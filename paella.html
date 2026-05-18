@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a0f08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Paella">
+<title>Paella · Caldo</title>
+
+<!-- Icono SVG embebido para Apple/Android -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI1MCUiIGN5PSI0NSUiIHI9IjYwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0Y1QzAzNyIvPjxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjRDg3OTE0Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjOEEzMjBBIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSI0MCIgZmlsbD0iIzFhMGYwOCIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iOTAiIHI9IjU1IiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSI5MCIgcj0iNDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhMGYwOCIgc3Ryb2tlLW9wYWNpdHk9IjAuMyIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNzIiIGN5PSI4MCIgcj0iMyIgZmlsbD0iI0ZGRTRBNyIvPjxjaXJjbGUgY3g9Ijk1IiBjeT0iOTUiIHI9IjIuNSIgZmlsbD0iI0ZGRTRBNyIvPjxjaXJjbGUgY3g9IjEwNSIgY3k9Ijc4IiByPSIzIiBmaWxsPSIjRkZFNEE3Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSIxMDIiIHI9IjIuNSIgZmlsbD0iI0ZGRTRBNyIvPjwvc3ZnPg==">
+
+<!-- Manifest PWA inline -->
+<link rel="manifest" href='data:application/manifest+json,{"name":"Calculadora de Paella","short_name":"Paella","start_url":".","display":"standalone","background_color":"%231a0f08","theme_color":"%231a0f08","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI1MCUiIGN5PSI0NSUiIHI9IjYwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0Y1QzAzNyIvPjxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjRDg3OTE0Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjOEEzMjBBIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSI0MCIgZmlsbD0iIzFhMGYwOCIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iOTAiIHI9IjU1IiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSI5MCIgcj0iNDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhMGYwOCIgc3Ryb2tlLW9wYWNpdHk9IjAuMyIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNzIiIGN5PSI4MCIgcj0iMyIgZmlsbD0iI0ZGRTRBNyIvPjxjaXJjbGUgY3g9Ijk1IiBjeT0iOTUiIHI9IjIuNSIgZmlsbD0iI0ZGRTRBNyIvPjxjaXJjbGUgY3g9IjEwNSIgY3k9Ijc4IiByPSIzIiBmaWxsPSIjRkZFNEE3Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSIxMDIiIHI9IjIuNSIgZmlsbD0iI0ZGRTRBNyIvPjwvc3ZnPg==","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300..800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #1a0f08;
+    --bg-soft: #261a10;
+    --surface: #2e2014;
+    --surface-2: #3a2818;
+    --line: #4a3424;
+    --text: #f4e7d3;
+    --text-soft: #c9b69a;
+    --text-dim: #8b7558;
+    --saffron: #f5c037;
+    --paprika: #e07a14;
+    --tomato: #c8341a;
+    --olive: #8a9a5b;
+    --safe: 16px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    min-height: 100vh;
+  }
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(245,192,55,0.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(200,52,26,0.06), transparent 60%),
+      var(--bg);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Grano sutil */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+    z-index: 100;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px 32px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-top: 8px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--saffron);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 42px;
+    line-height: 0.95;
+    margin: 0 0 4px;
+    color: var(--text);
+    font-variation-settings: "opsz" 144, "SOFT" 100;
+  }
+  .title em {
+    font-style: normal;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--saffron), var(--paprika));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  /* Card */
+  .card {
+    background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-label .value-hint {
+    color: var(--saffron);
+    font-weight: 700;
+  }
+
+  /* Diameter chips - scroll horizontal */
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px;
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    min-width: 60px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--text-soft);
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    scroll-snap-align: center;
+  }
+  .chip span {
+    display: block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+  .chip.active {
+    background: linear-gradient(180deg, var(--saffron), var(--paprika));
+    color: var(--bg);
+    border-color: var(--paprika);
+    box-shadow: 0 4px 14px rgba(245,192,55,0.3);
+  }
+  .chip.active span { color: rgba(26,15,8,0.6); }
+
+  /* Segmented control */
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg-soft);
+    border-radius: 14px;
+    padding: 4px;
+  }
+  .segmented.two { grid-template-columns: 1fr 1fr; }
+  .segment {
+    padding: 11px 8px;
+    text-align: center;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    font-family: inherit;
+  }
+  .segment.active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .segment.active.burner-normal { color: var(--saffron); }
+  .segment.active.burner-high { color: var(--tomato); }
+  .segment small {
+    display: block;
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  /* Slider + input */
+  .amount-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .amount-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 38px;
+    width: 100%;
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+  .amount-input::-webkit-outer-spin-button,
+  .amount-input::-webkit-inner-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+  .amount-input:focus { outline: none; }
+  .amount-unit {
+    font-family: 'Fraunces', serif;
+    color: var(--text-dim);
+    font-size: 22px;
+    font-style: italic;
+  }
+
+  /* Slider */
+  .slider-wrap { position: relative; padding: 10px 0 2px; }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+    margin: 0;
+  }
+  input[type=range]:focus { outline: none; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(90deg, var(--saffron) 0%, var(--paprika) 50%, var(--tomato) 100%);
+    border-radius: 3px;
+  }
+  input[type=range]::-moz-range-track {
+    height: 6px;
+    background: linear-gradient(90deg, var(--saffron) 0%, var(--paprika) 50%, var(--tomato) 100%);
+    border-radius: 3px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--paprika);
+    margin-top: -9px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--paprika);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .slider-marks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .slider-marks span { position: relative; cursor: pointer; }
+  .slider-marks span.active { color: var(--saffron); }
+
+  /* Result */
+  .result {
+    background:
+      radial-gradient(ellipse at top, rgba(245,192,55,0.12), transparent 60%),
+      linear-gradient(180deg, var(--surface), var(--bg-soft));
+    border: 1px solid var(--paprika);
+    border-radius: 24px;
+    padding: 22px 18px 20px;
+    margin-top: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(245,192,55,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .result-label {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--saffron);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .result-main {
+    font-family: 'Fraunces', serif;
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text);
+    font-variation-settings: "opsz" 144;
+    margin: 4px 0;
+    letter-spacing: -0.02em;
+  }
+  .result-main .unit {
+    font-size: 28px;
+    color: var(--paprika);
+    font-style: italic;
+    margin-left: 4px;
+  }
+  .result-range {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 6px;
+  }
+  .result-range strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .result-note {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .result-note .ml-extra {
+    color: var(--saffron);
+    font-weight: 600;
+  }
+
+  /* Footer info */
+  .info {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 14px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .info b { color: var(--text-soft); font-weight: 600; }
+  .flame-y { color: var(--saffron); }
+  .flame-r { color: var(--tomato); }
+
+  /* Botón cambiar entre tabla y calculadora */
+  .mode-toggle {
+    display: flex;
+    background: var(--bg-soft);
+    border-radius: 12px;
+    padding: 3px;
+    margin-bottom: 18px;
+  }
+  .mode-toggle button {
+    flex: 1;
+    padding: 9px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 9px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+  .mode-toggle button.active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Tabla view */
+  .table-wrap { display: none; }
+  .table-wrap.show { display: block; }
+  .calc-wrap.hide { display: none; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th, td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    background: var(--surface-2);
+    color: var(--saffron);
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  td.diam {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  td.rice-name {
+    color: var(--paprika);
+    font-weight: 600;
+    font-size: 11px;
+  }
+  td.range {
+    color: var(--text-soft);
+    font-size: 11px;
+  }
+
+  /* Install hint */
+  .install-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    max-width: 448px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--paprika);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text-soft);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    z-index: 50;
+  }
+  .install-hint.show { display: flex; }
+  .install-hint button {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .install-hint strong { color: var(--saffron); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="eyebrow">Caldo · Arroz · Paella</div>
+    <h1 class="title">La <em>paella</em><br>justa</h1>
+    <p class="subtitle">Calculadora de caldo según paellera y arroz</p>
+  </header>
+
+  <div class="mode-toggle">
+    <button id="mode-calc" class="active">Calcular</button>
+    <button id="mode-table">Tabla</button>
+  </div>
+
+  <!-- VISTA CALCULADORA -->
+  <div class="calc-wrap" id="calc-view">
+
+    <!-- Diámetro -->
+    <section class="card">
+      <div class="card-label">
+        <span>Diámetro paellera</span>
+        <span class="value-hint" id="diam-hint">—</span>
+      </div>
+      <div class="chips" id="diam-chips"></div>
+    </section>
+
+    <!-- Tipo de arroz -->
+    <section class="card">
+      <div class="card-label">
+        <span>Tipo de arroz</span>
+      </div>
+      <div class="segmented" id="rice-seg">
+        <button class="segment active" data-rice="JSendra">J. Sendra</button>
+        <button class="segment" data-rice="Albufera">Albufera</button>
+        <button class="segment" data-rice="Bomba">Bomba</button>
+      </div>
+    </section>
+
+    <!-- Cantidad de arroz -->
+    <section class="card">
+      <div class="card-label">
+        <span>Cantidad de arroz</span>
+        <span class="value-hint" id="layer-hint">capa media</span>
+      </div>
+      <div class="amount-row">
+        <input type="number" class="amount-input" id="rice-amount" inputmode="numeric" pattern="[0-9]*">
+        <span class="amount-unit">g</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="rice-slider" min="50" max="3000" step="10" value="700">
+        <div class="slider-marks">
+          <span data-set="fina">fina</span>
+          <span data-set="media" class="active">media</span>
+          <span data-set="gruesa">gruesa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tipo de quemador -->
+    <section class="card">
+      <div class="card-label">
+        <span>Tipo de quemador</span>
+      </div>
+      <div class="segmented two" id="burner-seg">
+        <button class="segment burner-normal active" data-burner="normal">
+          🔥 Normal
+          <small>tubo redondo</small>
+        </button>
+        <button class="segment burner-high" data-burner="high">
+          🔥 Alta potencia
+          <small>tubo plano</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- Resultado -->
+    <section class="result fade-in" id="result">
+      <div class="result-label">Caldo recomendado</div>
+      <div class="result-main"><span id="result-value">—</span><span class="unit">L</span></div>
+      <div class="result-range">Rango: <strong id="result-range">— – —</strong></div>
+      <div class="result-note" id="result-note"></div>
+    </section>
+
+    <div class="info">
+      <p><b>Sobre los quemadores:</b></p>
+      <p><span class="flame-y">🔥 Normal (tubo redondo):</span> menor potencia y peor distribución del calor → menos evaporación, se usa <b>menos caldo</b>.</p>
+      <p><span class="flame-r">🔥 Alta potencia (tubo plano/chafado):</span> mejor potencia y distribución → más evaporación, se usa <b>más caldo</b>.</p>
+      <p style="margin-top:10px"><b>Capas:</b> fina (poco arroz, más esponjosa), media (estándar), gruesa (más arroz por cm²).</p>
+    </div>
+  </div>
+
+  <!-- VISTA TABLA -->
+  <div class="table-wrap" id="table-view">
+    <section class="card">
+      <div class="card-label"><span>Tabla completa</span></div>
+      <div id="table-container"></div>
+    </section>
+  </div>
+</div>
+
+<div class="install-hint" id="install-hint">
+  <span>📲 <strong>Añade esta app</strong> a tu pantalla de inicio para acceso rápido.</span>
+  <button onclick="document.getElementById('install-hint').classList.remove('show')">×</button>
+</div>
+
+<script>
+  // ============== DATOS DE LA TABLA ==============
+  // Para cada diámetro y capa: cantidad de arroz (g) y rango [min, max] de caldo (L) por tipo de arroz
+  const data = {
+    32: {
+      fina:   { rice: 100, JSendra: [0.4, 0.6],  Albufera: [0.5, 0.7],   Bomba: [0.6, 0.8] },
+      media:  { rice: 200, JSendra: [0.7, 0.9],  Albufera: [0.75, 0.95], Bomba: [0.8, 1.0] },
+      gruesa: { rice: 300, JSendra: [0.8, 1.0],  Albufera: [0.85, 1.05], Bomba: [0.9, 1.1] }
+    },
+    40: {
+      fina:   { rice: 200, JSendra: [1.0, 1.2],  Albufera: [1.1, 1.3],   Bomba: [1.2, 1.4] },
+      media:  { rice: 300, JSendra: [1.1, 1.3],  Albufera: [1.2, 1.4],   Bomba: [1.3, 1.5] },
+      gruesa: { rice: 400, JSendra: [1.2, 1.4],  Albufera: [1.3, 1.5],   Bomba: [1.4, 1.6] }
+    },
+    45: {
+      fina:   { rice: 200, JSendra: [1.1, 1.3],  Albufera: [1.2, 1.4],   Bomba: [1.3, 1.5] },
+      media:  { rice: 300, JSendra: [1.4, 1.6],  Albufera: [1.5, 1.65],  Bomba: [1.6, 1.7] },
+      gruesa: { rice: 400, JSendra: [1.6, 1.7],  Albufera: [1.65, 1.75], Bomba: [1.7, 1.8] }
+    },
+    50: {
+      fina:   { rice: 300, JSendra: [1.6, 1.8],  Albufera: [1.7, 1.9],   Bomba: [1.8, 2.0] },
+      media:  { rice: 400, JSendra: [1.8, 2.0],  Albufera: [1.95, 2.05], Bomba: [2.1, 2.2] },
+      gruesa: { rice: 500, JSendra: [1.9, 2.1],  Albufera: [2.05, 2.15], Bomba: [2.2, 2.3] }
+    },
+    55: {
+      fina:   { rice: 400, JSendra: [2.1, 2.3],  Albufera: [2.25, 2.5],  Bomba: [2.4, 2.7] },
+      media:  { rice: 500, JSendra: [2.3, 2.5],  Albufera: [2.45, 2.65], Bomba: [2.6, 2.8] },
+      gruesa: { rice: 600, JSendra: [2.5, 2.6],  Albufera: [2.65, 2.75], Bomba: [2.8, 2.9] }
+    },
+    60: {
+      fina:   { rice: 600, JSendra: [2.5, 2.8],  Albufera: [2.7, 3.0],   Bomba: [2.9, 3.2] },
+      media:  { rice: 700, JSendra: [2.6, 2.9],  Albufera: [2.8, 3.1],   Bomba: [3.0, 3.3] },
+      gruesa: { rice: 800, JSendra: [2.8, 3.0],  Albufera: [3.0, 3.2],   Bomba: [3.2, 3.4] }
+    },
+    65: {
+      fina:   { rice: 700, JSendra: [2.8, 3.1],  Albufera: [3.05, 3.35], Bomba: [3.3, 3.6] },
+      media:  { rice: 800, JSendra: [2.9, 3.1],  Albufera: [3.15, 3.35], Bomba: [3.4, 3.6] },
+      gruesa: { rice: 900, JSendra: [3.1, 3.2],  Albufera: [3.3, 3.45],  Bomba: [3.5, 3.7] }
+    },
+    70: {
+      fina:   { rice: 800,  JSendra: [3.6, 4.0], Albufera: [3.85, 4.25], Bomba: [4.1, 4.4] },
+      media:  { rice: 1000, JSendra: [3.8, 4.2], Albufera: [4.05, 4.35], Bomba: [4.3, 4.7] },
+      gruesa: { rice: 1200, JSendra: [4.1, 4.5], Albufera: [4.4, 4.8],   Bomba: [4.7, 5.1] }
+    },
+    80: {
+      fina:   { rice: 1200, JSendra: [5.5, 5.7], Albufera: [5.7, 6.4],   Bomba: [6.1, 6.7] },
+      media:  { rice: 1500, JSendra: [5.4, 5.9], Albufera: [5.7, 6.45],  Bomba: [6.4, 7.0] },
+      gruesa: { rice: 1800, JSendra: [5.8, 6.2], Albufera: [6.15, 6.65], Bomba: [6.5, 7.1] }
+    },
+    90: {
+      fina:   { rice: 1800, JSendra: [5.5, 6.1], Albufera: [6.05, 6.95], Bomba: [7.6, 8.1] },
+      media:  { rice: 2000, JSendra: [6.8, 7.4], Albufera: [7.35, 7.95], Bomba: [7.9, 8.4] },
+      gruesa: { rice: 2500, JSendra: [7.2, 7.8], Albufera: [7.65, 8.25], Bomba: [8.1, 8.7] }
+    }
+  };
+
+  const diameters = Object.keys(data).map(Number);
+  const layers = ['fina', 'media', 'gruesa'];
+
+  // Estado
+  const state = {
+    diameter: 60,
+    rice: 'JSendra',
+    amount: 700,
+    burner: 'normal'
+  };
+
+  // Carga preferencias guardadas
+  try {
+    const saved = JSON.parse(localStorage.getItem('paella-state') || '{}');
+    Object.assign(state, saved);
+  } catch(e){}
+
+  // ============== INTERPOLACIÓN ==============
+  function calc(diameter, rice, amount) {
+    const sizeData = data[diameter];
+    const points = layers.map(l => ({
+      rice: sizeData[l].rice,
+      range: sizeData[l][rice]
+    }));
+    points.sort((a,b) => a.rice - b.rice);
+
+    // Por debajo del primero
+    if (amount <= points[0].rice) {
+      const f = amount / points[0].rice;
+      return {
+        low: points[0].range[0] * f,
+        high: points[0].range[1] * f,
+        exact: amount === points[0].rice,
+        extrapolated: amount < points[0].rice
+      };
+    }
+    // Por encima del último
+    if (amount >= points[2].rice) {
+      // Interpolar usando los últimos dos puntos
+      const p1 = points[1], p2 = points[2];
+      const f = (amount - p1.rice) / (p2.rice - p1.rice);
+      return {
+        low:  p1.range[0] + f * (p2.range[0] - p1.range[0]),
+        high: p1.range[1] + f * (p2.range[1] - p1.range[1]),
+        exact: amount === points[2].rice,
+        extrapolated: amount > points[2].rice
+      };
+    }
+    // Entre puntos
+    let p1, p2;
+    if (amount <= points[1].rice) { p1 = points[0]; p2 = points[1]; }
+    else                          { p1 = points[1]; p2 = points[2]; }
+    const f = (amount - p1.rice) / (p2.rice - p1.rice);
+    return {
+      low:  p1.range[0] + f * (p2.range[0] - p1.range[0]),
+      high: p1.range[1] + f * (p2.range[1] - p1.range[1]),
+      exact: amount === p1.rice || amount === p2.rice,
+      extrapolated: false
+    };
+  }
+
+  function formatL(v) {
+    if (v >= 10) return v.toFixed(1);
+    if (v >= 1)  return v.toFixed(2).replace(/0$/,'').replace(/\.$/,'');
+    return v.toFixed(2);
+  }
+
+  // ============== UI ==============
+  function renderChips() {
+    const c = document.getElementById('diam-chips');
+    c.innerHTML = diameters.map(d => `
+      <div class="chip ${d === state.diameter ? 'active' : ''}" data-d="${d}">
+        ${d}<span>cm</span>
+      </div>`).join('');
+    c.querySelectorAll('.chip').forEach(el => {
+      el.addEventListener('click', () => {
+        state.diameter = parseInt(el.dataset.d);
+        snapSliderToDefault();
+        renderAll();
+      });
+    });
+    // Scroll al chip activo
+    const active = c.querySelector('.chip.active');
+    if (active) active.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' });
+  }
+
+  function snapSliderToDefault() {
+    // Cuando cambia el diámetro, lleva el slider a la "capa media"
+    state.amount = data[state.diameter].media.rice;
+  }
+
+  function getLayerLabel(amount, diameter) {
+    const d = data[diameter];
+    if (amount < d.fina.rice) return 'menos que capa fina';
+    if (amount <= d.fina.rice + 5) return 'capa fina';
+    if (amount < d.media.rice - 5) return 'entre fina y media';
+    if (amount <= d.media.rice + 5) return 'capa media';
+    if (amount < d.gruesa.rice - 5) return 'entre media y gruesa';
+    if (amount <= d.gruesa.rice + 5) return 'capa gruesa';
+    return 'más que capa gruesa';
+  }
+
+  function updateSliderRange() {
+    const d = data[state.diameter];
+    const min = Math.max(50, Math.round(d.fina.rice * 0.5));
+    const max = Math.round(d.gruesa.rice * 1.5);
+    const slider = document.getElementById('rice-slider');
+    slider.min = min;
+    slider.max = max;
+    slider.step = max > 1000 ? 50 : (max > 500 ? 20 : 10);
+    if (state.amount < min) state.amount = min;
+    if (state.amount > max) state.amount = max;
+    slider.value = state.amount;
+  }
+
+  function renderResult() {
+    const r = calc(state.diameter, state.rice, state.amount);
+    const mid = (r.low + r.high) / 2;
+    const recommended = state.burner === 'normal' ? r.low + (r.high - r.low) * 0.25
+                                                   : r.low + (r.high - r.low) * 0.75;
+    const mlExtra = (recommended * 1000) | 0;
+
+    document.getElementById('result-value').textContent = formatL(recommended);
+    document.getElementById('result-range').textContent = `${formatL(r.low)} – ${formatL(r.high)} L`;
+
+    let note = '';
+    const refRice = data[state.diameter];
+    if (state.amount === refRice.fina.rice || state.amount === refRice.media.rice || state.amount === refRice.gruesa.rice) {
+      note = `Valor exacto de la tabla. Con quemador <b>${state.burner === 'normal' ? 'normal' : 'de alta potencia'}</b> usa <b>${mlExtra} ml</b> aprox.`;
+    } else {
+      note = `Calculado por interpolación para <b>${state.amount} g</b> de arroz. Con quemador <b>${state.burner === 'normal' ? 'normal' : 'de alta potencia'}</b> usa <b>${mlExtra} ml</b> aprox.`;
+    }
+    if (r.extrapolated) {
+      note += ` <span class="ml-extra">⚠️ Fuera del rango habitual de la tabla.</span>`;
+    }
+    document.getElementById('result-note').innerHTML = note;
+  }
+
+  function renderHints() {
+    document.getElementById('diam-hint').textContent = `${state.diameter} cm`;
+    document.getElementById('rice-amount').value = state.amount;
+    document.getElementById('layer-hint').textContent = getLayerLabel(state.amount, state.diameter);
+
+    // Marcas del slider
+    document.querySelectorAll('.slider-marks span').forEach(el => {
+      el.classList.remove('active');
+    });
+    const label = getLayerLabel(state.amount, state.diameter);
+    if (label.includes('fina')) document.querySelector('[data-set="fina"]').classList.add('active');
+    else if (label.includes('media')) document.querySelector('[data-set="media"]').classList.add('active');
+    else if (label.includes('gruesa')) document.querySelector('[data-set="gruesa"]').classList.add('active');
+  }
+
+  function renderRice() {
+    document.querySelectorAll('#rice-seg .segment').forEach(b => {
+      b.classList.toggle('active', b.dataset.rice === state.rice);
+    });
+  }
+
+  function renderBurner() {
+    document.querySelectorAll('#burner-seg .segment').forEach(b => {
+      b.classList.toggle('active', b.dataset.burner === state.burner);
+    });
+  }
+
+  function persist() {
+    try { localStorage.setItem('paella-state', JSON.stringify(state)); } catch(e){}
+  }
+
+  function renderAll() {
+    updateSliderRange();
+    renderChips();
+    renderHints();
+    renderRice();
+    renderBurner();
+    renderResult();
+    persist();
+  }
+
+  // ============== EVENTOS ==============
+  document.getElementById('rice-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.segment');
+    if (!btn) return;
+    state.rice = btn.dataset.rice;
+    renderAll();
+  });
+
+  document.getElementById('burner-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.segment');
+    if (!btn) return;
+    state.burner = btn.dataset.burner;
+    renderAll();
+  });
+
+  document.getElementById('rice-slider').addEventListener('input', (e) => {
+    state.amount = parseInt(e.target.value);
+    renderHints();
+    renderResult();
+    persist();
+  });
+
+  document.getElementById('rice-amount').addEventListener('input', (e) => {
+    let v = parseInt(e.target.value) || 0;
+    if (v < 10) v = 10;
+    if (v > 10000) v = 10000;
+    state.amount = v;
+    document.getElementById('rice-slider').value = Math.min(Math.max(v, document.getElementById('rice-slider').min), document.getElementById('rice-slider').max);
+    renderHints();
+    renderResult();
+    persist();
+  });
+
+  document.querySelectorAll('.slider-marks span').forEach(el => {
+    el.addEventListener('click', () => {
+      const which = el.dataset.set;
+      state.amount = data[state.diameter][which].rice;
+      renderAll();
+    });
+  });
+
+  // Modo tabla vs calculadora
+  const calcView = document.getElementById('calc-view');
+  const tableView = document.getElementById('table-view');
+  document.getElementById('mode-calc').addEventListener('click', () => {
+    document.getElementById('mode-calc').classList.add('active');
+    document.getElementById('mode-table').classList.remove('active');
+    calcView.classList.remove('hide');
+    tableView.classList.remove('show');
+  });
+  document.getElementById('mode-table').addEventListener('click', () => {
+    document.getElementById('mode-table').classList.add('active');
+    document.getElementById('mode-calc').classList.remove('active');
+    calcView.classList.add('hide');
+    tableView.classList.add('show');
+    renderTable();
+  });
+
+  function renderTable() {
+    const c = document.getElementById('table-container');
+    let html = `<table><thead><tr><th>Ø</th><th>Arroz</th><th>Fina</th><th>Media</th><th>Gruesa</th></tr></thead><tbody>`;
+    diameters.forEach(d => {
+      ['JSendra','Albufera','Bomba'].forEach((r, i) => {
+        html += `<tr>`;
+        if (i === 0) html += `<td class="diam" rowspan="3">${d}<br><span style="font-size:9px;color:var(--text-dim)">cm</span></td>`;
+        html += `<td class="rice-name">${r}</td>`;
+        layers.forEach(l => {
+          const rng = data[d][l][r];
+          const g = data[d][l].rice;
+          html += `<td class="range">${formatL(rng[0])}–${formatL(rng[1])}L<br><span style="color:var(--text-dim);font-size:9px">${g}g</span></td>`;
+        });
+        html += `</tr>`;
+      });
+    });
+    html += `</tbody></table>`;
+    c.innerHTML = html;
+  }
+
+  // Mostrar hint de instalación si no está como PWA
+  function checkInstallHint() {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    const dismissed = localStorage.getItem('install-hint-dismissed');
+    if (!isStandalone && !dismissed) {
+      setTimeout(() => {
+        document.getElementById('install-hint').classList.add('show');
+      }, 2500);
+    }
+  }
+  document.querySelector('#install-hint button').addEventListener('click', () => {
+    localStorage.setItem('install-hint-dismissed', '1');
+  });
+
+  // INIT
+  renderAll();
+  checkInstallHint();
+</script>
+</body>
+</html>
