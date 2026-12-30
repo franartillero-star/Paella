@@ -19,6 +19,7 @@ func st(n:String)->AudioStream:
 	if not _c.has(n):var p:="res://audio/%s.ogg"%n;_c[n]=load(p) if ResourceLoader.exists(p) else null
 	return _c[n]
 func music(n:String,fade:=.7)->void:
+	if Net.on:Net.rev(["mus",n])
 	if n==now or mudo:return
 	now=n;var o:=mus[cur];cur=1-cur;var p:=mus[cur]
 	if o.playing:var t:=create_tween();t.tween_property(o,"volume_db",-50.,fade);t.tween_callback(o.stop)
@@ -28,20 +29,24 @@ func music(n:String,fade:=.7)->void:
 		var x:=load("res://audio/m_%s_x.ogg"%n) as AudioStreamOggVorbis;x.loop=true;var y:=AudioStreamSynchronized.new();y.stream_count=2;y.set_sync_stream(0,s);y.set_sync_stream(1,x);y.set_sync_stream_volume(1,-60.);p.stream=y;k_=0.;want=0.
 	else:p.stream=s
 	p.volume_db=-24.;p.pitch_scale=1.;p.play();create_tween().tween_property(p,"volume_db",0.,fade*.5)
-func intensity(k:float)->void: want=clampf(k,0.,1.);if k>1.:create_tween().tween_property(mus[cur],"pitch_scale",1.+(k-1.)*.04,.6)
+func intensity(k:float)->void:
+	if Net.on:Net.rev(["int",k])
+	want=clampf(k,0.,1.);if k>1.:create_tween().tween_property(mus[cur],"pitch_scale",1.+(k-1.)*.04,.6)
 func _process(dt:float)->void:
 	if k_!=want:
 		k_=move_toward(k_,want,dt*1.3);var y=mus[cur].stream
 		if y is AudioStreamSynchronized:y.set_sync_stream_volume(1,linear_to_db(maxf(k_,.001)))
 func ambience(n:String)->void:
+	if Net.on:Net.rev(["amb",n])
 	var s=st("a_"+n)
 	if s==null:amb.stop();return
 	s.loop=true;amb.stream=s;amb.play()
-func sfx(n:String,x:float,vol:=0.,pv:=.08,bus:="Efectos",pit:=1.)->void:
-	if mudo:return
+func sfx(n:String,x:float,vol:=0.,pv:=.08,bus:="Efectos",pit:=1.,mio:=false)->void: ## mio: no se manda a los demas moviles
 	var t:=Time.get_ticks_msec()
 	if t-int(last.get(n,-999))<38:return
-	last[n]=t;var s=st(n)
+	last[n]=t;if Net.on and not mio:Net.ev(["sfx",n,x,vol,pv,bus,pit])
+	if mudo:return
+	var s=st(n)
 	if s==null:return
 	var a:AudioStreamPlayer2D=null
 	for i in pool.size():

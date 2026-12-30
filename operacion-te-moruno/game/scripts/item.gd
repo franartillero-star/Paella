@@ -5,7 +5,9 @@ func _init(st_,k:String,p:Vector2,uses:=0)->void:
 	st=st_;n=k;u=uses;position=p;s=Sheet.spr(k,1. if Data.WP.has(k) else .9);add_child(s)
 	if Data.WP.has(k):s.offset=-Sheet.ob(k).region.size*.5;if u<=0:u=int(Data.WP[k].u)
 func wpn()->bool: return Data.WP.has(n)
+var oid:=0
 func _process(dt:float)->void:
+	if st.cl:return
 	t+=dt;if z>0. or vz>0.:vz-=1300.*dt;z=maxf(0.,z+vz*dt);if z<=0.:vz=-vz*.4 if vz<-160. else 0.
 	s.position.y=-z-(8.+4.*sin(t*4.) if not wpn() else 14.);if t>18. and not wpn():s.modulate.a=1. if int(t*8.)%2==0 else .3
 	if t>23. and not wpn() or absf(position.x-st.cam.x)>2200.:queue_free();return

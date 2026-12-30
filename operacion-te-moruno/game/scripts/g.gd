@@ -10,8 +10,8 @@ func _ready()->void:
 	load_all();_map();apply();Input.joy_connection_changed.connect(func(_d,c):pads=c);pads=Input.get_connected_joypads().size()>0
 	for id in prog.names:if Data.CH.has(id):Data.CH[id].n=prog.names[id]
 func _map()->void: ## teclado y mando Bluetooth
-	var J:={atk=[JOY_BUTTON_X],str=[JOY_BUTTON_Y],jump=[JOY_BUTTON_A],dodge=[JOY_BUTTON_B],block=[JOY_BUTTON_LEFT_SHOULDER],grab=[JOY_BUTTON_RIGHT_SHOULDER],team=[JOY_BUTTON_LEFT_STICK,JOY_BUTTON_RIGHT_STICK],pause=[JOY_BUTTON_START],spec=[]}
-	var K:={atk=KEY_J,str=KEY_K,jump=KEY_SPACE,dodge=KEY_L,block=KEY_SHIFT,spec=KEY_I,grab=KEY_E,pause=KEY_ESCAPE,team=KEY_O}
+	var J:={atk=[JOY_BUTTON_X],str=[JOY_BUTTON_Y],jump=[JOY_BUTTON_A],dodge=[JOY_BUTTON_B],block=[JOY_BUTTON_LEFT_SHOULDER],grab=[JOY_BUTTON_RIGHT_SHOULDER],team=[JOY_BUTTON_LEFT_STICK,JOY_BUTTON_RIGHT_STICK],pause=[JOY_BUTTON_START],mic=[JOY_BUTTON_BACK],spec=[]}
+	var K:={atk=KEY_J,str=KEY_K,jump=KEY_SPACE,dodge=KEY_L,block=KEY_SHIFT,spec=KEY_I,grab=KEY_E,pause=KEY_ESCAPE,team=KEY_O,mic=KEY_M}
 	for a in J:
 		InputMap.add_action(a,.4)
 		for b in J[a]:var e:=InputEventJoypadButton.new();e.button_index=b;InputMap.action_add_event(a,e)

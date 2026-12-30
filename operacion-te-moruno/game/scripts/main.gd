@@ -1,20 +1,29 @@
 extends Node
 ## Pantallas: titulo, amigos, fases, ajustes, creditos, pausa, victoria, derrota y final.
-var ui:=CanvasLayer.new();var root:=Control.new();var stage:Stage;var scr:="";var th:Theme;var back:Callable;var tester;var cover:ColorRect;var fin:Final
+var ui:=CanvasLayer.new();var root:=Control.new();var stage:Stage;var scr:="";var th:Theme;var back:Callable;var tester;var cover:ColorRect;var fin:Final;var lob:Lobby
 const INK:=Color(.05,.03,.08);const CREAM:=Color(1,.97,.88);const GOLD:=Color(1,.86,.30)
 func _ready()->void:
 	process_mode=Node.PROCESS_MODE_ALWAYS;get_tree().set_auto_accept_quit(false);get_tree().quit_on_go_back=false;ui.layer=10;add_child(ui);root.set_anchors_preset(Control.PRESET_FULL_RECT);root.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(root);_theme()
 	cover=ColorRect.new();cover.set_anchors_preset(Control.PRESET_FULL_RECT);cover.color=INK;cover.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(cover);cover.modulate.a=0.
+	lob=Lobby.new(self)
 	if G.test.has("phase"):G.phase=int(G.test.phase)
 	if G.test.has("hero"):G.hero=G.test.hero
+	if G.test.has("uni"):tester=load("res://scripts/test_uni.gd").new();tester.start(self);return
 	if G.test.has("mem"):tester=load("res://scripts/test_mem.gd").new();tester.start(self);return
 	if G.test.has("ctl"):tester=load("res://scripts/test_ctl.gd").new();tester.start(self);return
 	if G.test.has("bot"):tester=load("res://scripts/test.gd").new();tester.start(self);return
+	if G.test.has("nethost") or G.test.has("netjoin"):tester=load("res://scripts/test_net.gd").new();tester.start(self);return
 	if G.test.has("screen"):_shot();return
 	title()
 func _shot()->void: ## captura de una pantalla concreta para revision
 	match G.test.screen:
 		"title":title()
+		"online":lob.menu()
+		"room","sala2":
+			G.prog.un=6;G.test.sig="ws://127.0.0.1:1/x";Net.host();Net.players.append({pid=5,hero="rubio"})
+			if G.test.screen=="room":Net.players.append({pid=6,hero="tanque"});Net.mics={5:true}
+			else:Net.role="cl"
+			lob.room()
 		"hero":heroes()
 		"map":G.prog.un=6;fases()
 		"set":ajustes()
@@ -39,11 +48,13 @@ func _shot()->void: ## captura de una pantalla concreta para revision
 		if G.test.has("tap") and stage and is_instance_valid(stage) and stage.hud and stage.hud.li>=0 and int(t*60)%int(G.test.tap)==0:stage.hud.adv=true
 		if t>float(L[i]):await RenderingServer.frame_post_draw;get_viewport().get_texture().get_image().save_png("%s_%02d.png"%[G.test.out,i]);i+=1
 	get_tree().quit()
+func _process(_dt:float)->void: if scr=="room":lob.tick()
 func _notification(w:int)->void:
 	if w==NOTIFICATION_WM_CLOSE_REQUEST:G.save();get_tree().quit()
 	elif w==NOTIFICATION_WM_GO_BACK_REQUEST:_goback()
 	elif w==NOTIFICATION_APPLICATION_PAUSED or w==NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if G.test.is_empty():G.save();if scr=="game":pausa()
+		if Voz.mic and w==NOTIFICATION_APPLICATION_PAUSED:Voz.off() ## nunca se escucha con el juego en segundo plano
+		if G.test.is_empty():G.save();if scr=="game" and not Net.playing:pausa()
 func _goback()->void:
 	if scr=="game":pausa()
 	elif scr=="pause":resume()
@@ -80,9 +91,10 @@ func title()->void:
 	var v:=VBoxContainer.new();v.add_theme_constant_override("separation",18);root.add_child(v);at(v,Vector4(0,1,0,1),Vector4(100,-590,640,-40));var f:Button;var saf:=int(G.prog.un)>1 or int(G.ck.get("arena",0))>0
 	if saf:f=btn(v,"CONTINUAR",func():G.phase=mini(int(G.prog.un),10) if G.ck.is_empty() else int(G.ck.phase);heroes(true))
 	var n:=btn(v,"NUEVA PARTIDA",func():G.ck={};G.phase=1;heroes(true));if not saf:f=n
-	btn(v,"ELEGIR FASE",fases);btn(v,"AJUSTES",ajustes);btn(v,"CRÉDITOS",creditos)
+	btn(v,"JUGAR ONLINE",lob.menu);btn(v,"ELEGIR FASE",fases)
+	var h:=HBoxContainer.new();h.add_theme_constant_override("separation",18);v.add_child(h);btn(h,"AJUSTES",ajustes,251,38);btn(h,"CRÉDITOS",creditos,251,38)
 	if G.prog.done:btn(v,"VER EL FINAL",final)
-	f.grab_focus();var c:=lab(root,"v1.0 · Ninguna tetería ha sufrido daños permanentes",24,Color(1,1,1,.8));at(c,Vector4(1,1,1,1),Vector4(-760,-48,-30,-12));c.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;await fade(0.)
+	f.grab_focus();var c:=lab(root,"v1.1 · Ninguna tetería ha sufrido daños permanentes",24,Color(1,1,1,.8));at(c,Vector4(1,1,1,1),Vector4(-760,-48,-30,-12));c.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;await fade(0.)
 # ---------------------------------------------------------------- amigos
 func heroes(play_:=false)->void:
 	clear("hero",title);bg("res://ui/fondo.webp");var sel:=[Data.HERO.find(G.hero)];var big:=img(root,"res://retratos/veterano_pose.webp");at(big,Vector4(.5,0,.5,1),Vector4(-430,90,330,60));var t:=lab(root,"¿QUIÉN PAGA… DIGO, QUIÉN PEGA?",76,GOLD,"b",1);at(t,Vector4(0,0,1,0),Vector4(0,18,0,110))
@@ -137,22 +149,38 @@ func play_stage()->Stage:
 func play()->void:
 	await fade(1.,.2);clear("load");var l:=lab(root,["Consejo: agarra a uno y lánzalo contra los demás. Bolos sociales.","Consejo: bloquea justo cuando te pegan y contraatacas.","Consejo: los caídos se levantan antes si les das a AGARRAR al lado.","Consejo: la comida del suelo es comida.","Consejo: no te fíes de los «cinco minutitos» de Joaquín.","Consejo: dos toques en una dirección y corres. Si puedes.","Consejo: cuando Hassan se burla, es el momento de interrumpirle."].pick_random(),40,CREAM,"o",1);at(l,Vector4(0,.5,1,.5),Vector4(100,-60,-100,60));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cover.color=INK;l.z_index=5;ui.move_child(root,1);await get_tree().create_timer(.05).timeout
 	for i in 2:await get_tree().process_frame
-	var s:=await play_stage();ui.move_child(root,0);s.finished.connect(func(w):(_won if w else _lose).call());await fade(0.,.35)
+	var s:=await play_stage();ui.move_child(root,0);s.finished.connect(_ended);await fade(0.,.35)
 func pausa()->void:
 	if scr!="game" or stage==null or stage.over:return
+	if Net.playing:_pausa_net();return
 	scr="pause";stage.hud.release_all();get_tree().paused=true;Snd.ui("mv");var p:=_panel("PAUSA (hasta los héroes mean)",900,760);p[0].name="P";var f:=btn(p[1],"SEGUIR",resume,620);btn(p[1],"AJUSTES",func():ajustes(true),620);btn(p[1],"REPETIR FASE",func():G.ck={};play(),620);btn(p[1],"SALIR AL MENÚ",func():G.save();title(),620);lab(p[1],"Mover: palanca  ·  dos toques: correr  ·  AGARRAR: coger, levantar amigos, lanzar",24,CREAM,"o",1);f.grab_focus()
-func resume()->void: get_tree().paused=false;clear("game")
+func resume()->void:
+	get_tree().paused=false;if stage:stage.menu=false
+	clear("game")
+func _pausa_net()->void: ## en linea la partida no se para
+	scr="pause";stage.hud.release_all();stage.menu=true;Snd.ui("mv");var p:=_panel("LA PARTIDA SIGUE SIN TI",900,640);var f:=btn(p[1],"SEGUIR",resume,620);btn(p[1],"AJUSTES",func():ajustes(true),620)
+	if Net.role=="host":btn(p[1],"TODOS A LA SALA",lob.to_room,620)
+	btn(p[1],"SALIR DE LA PARTIDA",lob.quit,620);f.grab_focus()
+func result(w:bool)->void: (_won if w else _lose).call()
+func _ended(w:bool)->void: ## fin de fase: en linea se avisa a los demas
+	var s:=stage
+	if Net.playing:Net.finish([w,s.score,s.best,s.kills,s.time,s.retries,s.dmg_in])
+	result(w)
 func _won()->void:
 	var s:=stage;var i:=G.phase;var sc:=s.score+maxi(0,3000-int(s.time)*4)+s.lives*500;var rec:bool=sc>int(G.prog.best.get(i,0));if rec:G.prog.best[i]=sc
 	G.prog.un=maxi(int(G.prog.un),mini(i+1,10));G.ck={};if i==10:G.prog.done=true
-	G.phase=mini(i+1,10);G.save();clear("win");var p:=_panel("%s: SUPERADA"%Data.PH[i-1].n.to_upper(),1180,820);var rk:=clampi(4-s.retries-int(s.dmg_in/260.)+int(s.best>=30),0,4)
+	if not Net.playing:G.phase=mini(i+1,10)
+	G.save();clear("win");var p:=_panel("%s: SUPERADA"%Data.PH[i-1].n.to_upper(),1180,820);var rk:=clampi(4-s.retries-int(s.dmg_in/260.)+int(s.best>=30),0,4)
 	for q in[["PUNTOS",str(sc)+("  ¡RÉCORD!" if rec else "")],["COMBO MÁXIMO","%d golpes"%s.best],["RIVALES TUMBADOS",str(s.kills)],["TIEMPO","%d:%02d"%[int(s.time)/60,int(s.time)%60]],["CAÍDAS",str(s.retries)]]:var h:=HBoxContainer.new();p[1].add_child(h);var a:=lab(h,q[0],42,CREAM,"b");a.size_flags_horizontal=Control.SIZE_EXPAND_FILL;lab(h,q[1],42,GOLD,"b")
 	lab(p[1],"LA NOTA DE NACHO: "+["INSUFICIENTE, PERO SIMPÁTICO","APROBADO RASPADO","BIEN, SIN MÁS","NOTABLE","SOBRESALIENTE (NO OS ACOSTUMBRÉIS)"][rk],40,Color(1,.6,.3),"b",1)
+	if Net.playing:lob.score(p[1]);return
 	var f:=btn(p[1],"SIGUIENTE FASE" if i<10 else "¡A TOMAR EL TÉ!",(play if i<10 else final),700);if i<10:btn(p[1],"MENÚ",title,360,38)
 	f.grab_focus()
+func s_np()->int: return stage.np if stage else 1
 func _lose()->void:
-	clear("lose");var o:=bg("res://ui/fondo.webp",Color(.45,.4,.55));o.name="b";var x:=img(root,"res://retratos/hassan_rie.webp");at(x,Vector4(1,1,1,1),Vector4(-860,-860,-60,0));var t:=lab(root,"OS HAN DADO LA MERIENDA",110,Color(1,.35,.3),"b");at(t,Vector4(0,0,1,0),Vector4(90,70,0,200));var q:=lab(root,["Hassan: «¡Cuando termine con vosotros, el té lo vais a tomar con pajita!»","Hassan: «¿Cinco contra uno? ¡Y aun así!»","Hassan: «¡Volved cuando tengáis reserva!»","Hassan: «¡Que alguien barra a estos señores!»"].pick_random(),44,CREAM,"l");at(q,Vector4(0,0,0,0),Vector4(90,220,1100,420));q.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var v:=VBoxContainer.new();v.add_theme_constant_override("separation",20);root.add_child(v);at(v,Vector4(0,1,0,1),Vector4(110,-460,760,-60));var f:=btn(v,"LEVANTARSE Y SEGUIR",play,650);btn(v,"CAMBIAR DE AMIGO",func():heroes(true),650);btn(v,"MENÚ",title,650);f.grab_focus()
+	clear("lose");var o:=bg("res://ui/fondo.webp",Color(.45,.4,.55));o.name="b";var x:=img(root,"res://retratos/hassan_rie.webp");at(x,Vector4(1,1,1,1),Vector4(-860,-860,-60,0));var t:=lab(root,"OS HAN DADO LA MERIENDA" if s_np()>1 else "TE HAN DADO LA MERIENDA",110,Color(1,.35,.3),"b");at(t,Vector4(0,0,1,0),Vector4(90,70,0,200));var q:=lab(root,(["Hassan: «¡Cuando termine con vosotros, el té lo vais a tomar con pajita!»","Hassan: «¡Volved cuando tengáis reserva!»","Hassan: «¡Que alguien barra a estos señores!»"] if s_np()>1 else["Hassan: «¿Tú solo? ¡Y encima sin reserva!»","Hassan: «¡Vuelve cuando tengas reserva!»","Hassan: «¡Que alguien barra a este señor!»"]).pick_random(),44,CREAM,"l");at(q,Vector4(0,0,0,0),Vector4(90,220,1100,420));q.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var v:=VBoxContainer.new();v.add_theme_constant_override("separation",20);root.add_child(v);at(v,Vector4(0,1,0,1),Vector4(110,-460,760,-60));if Net.playing:lob.score(v);return
+	var f:=btn(v,"LEVANTARSE Y SEGUIR",play,650);btn(v,"CAMBIAR DE AMIGO",func():heroes(true),650);btn(v,"MENÚ",title,650);f.grab_focus()
 # ---------------------------------------------------------------- ajustes y creditos
 func ajustes(inp:=false)->void:
 	if not inp:clear("set",title);bg("res://ui/fondo.webp")
@@ -186,6 +214,11 @@ func roll(p:Node,done:Callable)->void:
 func _fin_ok()->void:
 	clear("cred",title);bg("res://ui/fondo.webp",Color(.4,.35,.5));Snd.music("creditos")
 	if fin:fin.queue_free();fin=null
-	roll(root,title)
+	var bk:Callable=title if Net.role=="" else lob.to_room if Net.role=="host" else _cl_back
+	back=bk;roll(root,bk)
+func _cl_back()->void: ## el invitado vuelve a la sala tras los creditos
+	Net.seats=[];await kill();lob.room()
 func final()->void:
-	await fade(1.,.3);await kill();clear("final",title);fin=Final.new();add_child(fin);fin.done.connect(_fin_ok);await fade(0.,.4)
+	await fade(1.,.3);await kill();clear("final",title);fin=Final.new();fin.P=Net.heroes() if Net.role!="" else [G.hero]
+	if G.test.has("np"):fin.P=Data.HERO.slice(0,int(G.test.np))
+	add_child(fin);fin.done.connect(_fin_ok);await fade(0.,.4)

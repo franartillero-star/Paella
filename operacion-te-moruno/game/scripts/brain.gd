@@ -37,9 +37,9 @@ func _ally(dt:float)->void:
 		if f.state=="hold" and f.tm>.35:f.do("str" if randf()<.6 else "atk")
 		elif f.state=="atk" and combo>0 and f.landed and f.buf=="":f.do("atk");combo-=1
 		return
-	if f.lead and t==null: ## solo en las pruebas automaticas: el bot avanza
+	if t==null: ## solo en las pruebas automaticas: el bot avanza
 		f.run=not st.act;f.move=Vector2(0. if st.act else 1.,clampf((860.-f.position.y)/80.,-1.,1.)*.5);return
-	if t==null or absf(p.position.x-f.position.x)>880.:
+	if absf(p.position.x-f.position.x)>1400.:
 		var o:Vector2=st.slot(f);var far:=o.distance_to(f.position);_go(o,far>330.)
 		if far<60. and f.idle_t>1.:f.face=p.face
 		return

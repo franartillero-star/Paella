@@ -76,7 +76,7 @@ func m_estocada()->void:
 func m_banderines()->void:
 	cast("throw",.9);tel("¡SIGAN EL BANDERÍN!");if not await w(.4):return
 	for i in 6+ph*3:
-		var c:Vector2=st.player.position if i%3==0 else st.cam+Vector2(randf_range(-650,650),0);st.rain("banderin",Vector2(c.x+randf_range(-60,60),st.player.position.y if i%3==0 else randf_range(Data.Y0+10,Data.Y1)),.75,11.,f);if not await w(.13):return
+		var v:Fighter=st.vic();var c:Vector2=v.position if i%3==0 else st.cam+Vector2(randf_range(-650,650),0);st.rain("banderin",Vector2(c.x+randf_range(-60,60),v.position.y if i%3==0 else randf_range(Data.Y0+10,Data.Y1)),.75,11.,f);if not await w(.13):return
 	await w(.4)
 func m_discurso()->void:
 	cast("shout",.8);st.balloon(f,"En 1497, un día cualquiera, tal que martes…",2.6);tel("¡QUÉ ROLLO!")
@@ -92,7 +92,7 @@ func m_ancla()->void:
 func m_atunes()->void:
 	cast("roar",1.);tel("¡LLUEVE PESCADO!");if not await w(.5):return
 	for i in 7+ph*3:
-		var pl:bool=i%3==0;st.rain("atun",Vector2((st.player.position.x if pl else st.cam.x+randf_range(-680,680)),st.player.position.y if pl else randf_range(Data.Y0+10,Data.Y1)),.8,13.,f);if not await w(.14):return
+		var v:Fighter=st.vic();var pl:bool=i%3==0;st.rain("atun",Vector2((v.position.x if pl else st.cam.x+randf_range(-680,680)),v.position.y if pl else randf_range(Data.Y0+10,Data.Y1)),.8,13.,f);if not await w(.14):return
 	await w(.4)
 func m_remolino()->void:
 	cast("spin",1.);tel("¡QUE ME MAREO!");if not await w(.35):return

@@ -7,13 +7,20 @@ var sh:={};var anim:="";var ft:=0.;var aspd:=1.;var fr:=-1;var done:=false
 var state:="free";var tm:=0.;var z:=0.;var vz:=0.;var vx:=0.;var vy:=0.;var face:=1
 var hp:=100.;var mhp:=100.;var en:=0.;var mv:={};var mn:="";var hits:={};var sw:=false;var landed:=false;var ci:=0;var ct0:=0.;var buf:="";var mt:=0.
 var inv:=0.;var hs:=0.;var fl:=0.;var poise:=0.;var hold:Fighter=null;var by:Fighter=null;var wp:="";var wu:=0;var move:=Vector2.ZERO;var run:=false;var look:=0;var thrown:Fighter=null;var bn:=0;var slow:=0.;var buff:=0.;var last:Fighter=null
-var body:=Node2D.new();var sp:=Sprite2D.new();var ws:=Sprite2D.new();var sw_:=Sprite2D.new();var mat:=ShaderMaterial.new();var sq:=Vector2.ONE;var kn:=0;var boss:=false;var idle_t:=0.;var stepf:=-1;var cam_kill:=false;var tag:="";var jug:=0;var say_t:=0.
+var body:=Node2D.new();var sp:=Sprite2D.new();var ws:=Sprite2D.new();var sw_:=Sprite2D.new();var mat:=ShaderMaterial.new();var sq:=Vector2.ONE;var kn:=0;var nid:=0;var slot:=0;var pid:=0;var ctl:={};var combo:=0;var combo_t:=0.;var tgt:Fighter=null;var tgt_t:=0.;var elite:=false;var pup:=false;var boss:=false;var idle_t:=0.;var stepf:=-1;var cam_kill:=false;var tag:="";var jug:=0;var say_t:=0.
 func setup(i:String,t:int,data:Dictionary,s)->void:
 	id=i;team=t;d=data;st=s;mhp=float(d.hp);hp=mhp;sh=Sheet.get_c(i);boss=Data.BOSS.has(i)
 	sw_.texture=sh.tex;sw_.region_enabled=true;sw_.centered=false;sw_.modulate=Color(.05,.02,.10,.42);sw_.z_index=-1;add_child(sw_);add_child(body);body.add_child(sp);body.add_child(ws)
 	sp.texture=sh.tex;sp.region_enabled=true;sp.centered=false;mat.shader=preload("res://shaders/pj.gdshader");sp.material=mat;var c:Color=s.info.tint;mat.set_shader_parameter("tint",Vector3(c.r,c.g,c.b));ws.visible=false
 	if d.get("wp","")!="":give(d.wp,999)
 	play("idle");ft=randf()*3.;upd(0.)
+func net_show(e:Dictionary,dt:float)->void: ## mirador en linea: dibuja lo que manda la sala
+	var K:Array=Net.anims(id);anim=K[clampi(e.a,0,K.size()-1)];face=e.fc;z=e.z;state=Net.STN[clampi(e.s,0,Net.STN.size()-1)];hp=e.hp;mhp=e.mhp;fl=maxf(fl,e.fl);buff=1. if e.bf else 0.;hs=1. if e.hs else 0.;visible=e.vis;modulate.a=e.al
+	if elite!=e.el:elite=e.el
+	if wp!=e.wp:
+		if e.wp=="":wp="";ws.visible=false
+		else:give(e.wp,e.wu)
+	wu=e.wu;tm=e.tm;_draw_fr(clampi(e.f,0,sh.a[anim].f.size()-1));_pose(dt);mat.set_shader_parameter("aura",Color(1,.8,.2,.75) if buff>0. else Color(0,0,0,0))
 func has(a:String)->bool: return sh.a.has(a)
 func play(a:String,v:=1.,re:=false)->void:
 	if not sh.a.has(a):a=ALT.get(a,"idle") if sh.a.has(ALT.get(a,"idle")) else "idle"
@@ -38,15 +45,21 @@ func upd(dt:float)->void: ## avance de animacion y dibujo
 	var i:=clampi(int(ft),0,n-1)
 	if state=="air":i=clampi(2+int(clampf((300.-vz)/220.,0,3)),1,5)
 	if i!=fr or true:
-		fr=i;var f:Array=A.f[i];var r:=Rect2(f[0],f[1],f[2],f[3]);sp.region_rect=r;sp.offset=Vector2(f[4],f[5]);sw_.region_rect=r;sw_.offset=sp.offset
+		_draw_fr(i)
+	sq=sq.lerp(Vector2.ONE,1.-exp(-14.*dt));_pose(dt)
+func _draw_fr(i:int)->void:
+	if true:
+		fr=i;var A:Dictionary=sh.a[anim];var f:Array=A.f[i];var r:=Rect2(f[0],f[1],f[2],f[3]);sp.region_rect=r;sp.offset=Vector2(f[4],f[5]);sw_.region_rect=r;sw_.offset=sp.offset
 		if wp!="":
 			ws.visible=state!="down" and state!="getup";ws.position=Vector2(f[6],f[7]);var t:=Vector2(f[14]-f[6],f[15]-f[7]);ws.rotation=t.angle();ws.scale.x=clampf(t.length()/80.,.6,1.)
-	sq=sq.lerp(Vector2.ONE,1.-exp(-14.*dt));body.scale=Vector2(face*sq.x,sq.y);body.position=Vector2(randf_range(-7,7) if hs>0. and state in["hit","air","held"] else 0.,-z)
+func _pose(dt:float)->void:
+	var es:=1.1 if elite else 1.;body.scale=Vector2(face*sq.x,sq.y)*es;body.position=Vector2(randf_range(-7,7) if hs>0. and state in["hit","air","held"] else 0.,-z)
 	var S:Vector2=st.info.sh;sw_.transform=Transform2D(Vector2(face,0),Vector2(-S.x,-S.y),Vector2(z*S.x,z*S.y));fl=maxf(0.,fl-dt*7.);mat.set_shader_parameter("flash",clampf(fl,0,1)*.75)
 	if anim in["walk","run"] and state=="free" and fr!=stepf and fr%5==1:
 		stepf=fr
-		if anim=="run":st.fx.dust(position,.35);Snd.sfx("step",position.x,-14.)
+		if anim=="run":st.fx._dust(position,.35);Snd.sfx("step",position.x,-14.,.08,"Efectos",1.,true)
 func _process(dt:float)->void:
+	if pup:return
 	dt=minf(dt,.05);if st==null:return
 	if hs>0.:hs-=dt;upd(dt);return
 	tm+=dt;inv=maxf(0.,inv-dt);slow=maxf(0.,slow-dt);buff=maxf(0.,buff-dt);poise=maxf(0.,poise-dt*14.);say_t-=dt
@@ -129,11 +142,11 @@ func hit(o:Fighter,m:Dictionary,at:Vector2,mul:=1.)->bool:
 	landed=true;var big:bool=m.k in["k","u"];var h:=.055 if m.k=="l" else(.08 if not big else .12)
 	if r==2:hs=.06;o.hs=.06;st.fx.block(at);Snd.sfx("block",at.x);return true
 	hs=h;o.hs=h+.02;st.fx.hit(at,1.5 if big else(1.1 if m.k=="m" else .8),dir);Snd.sfx(m.get("s","hit1"),at.x,0. if big else -3.);if big:st.shake(7. if lead or o.lead else 4.)
-	if big and lead:G.vib(28)
+	if big and self==st.player:G.vib(28)
 	if wp!="" and m.get("wp",false):
 		wu-=1;Snd.sfx("metal" if wp in["llave","tubo","paellera"] else "wood",at.x,-3.)
 		if wu<=0:st.fx.burst(at,"madera" if wp in["barra","jamon","guitarra","silla"] else "metal",7);Snd.sfx("break",at.x,-4.);drop_wp(true)
-	if team==0:en=minf(100.,en+(2.6 if big else 1.8));st.team_g=minf(100.,st.team_g+(.9 if lead else .35));if lead:st.combo_hit(o,dm)
+	if team==0:en=minf(100.,en+(2.6 if big else 1.8));st.team_g=minf(100.,st.team_g+st.gain);if lead:st.combo_hit(self,o,dm)
 	return true
 func hurt(from:Fighter,m:Dictionary,dm:float,dir:int)->int: ## 0 nada, 1 golpe, 2 bloqueado
 	if not alive() or inv>0. or state in["cine","ko","dead","getup"]:return 0
@@ -150,7 +163,7 @@ func hurt(from:Fighter,m:Dictionary,dm:float,dir:int)->int: ## 0 nada, 1 golpe, 
 	_dmg(dm,from);last=from;fl=1.;kn+=1
 	if st.nums:st.fx.num(head()+Vector2(randf_range(-24,24),24),dm,team)
 	var big:bool=m.k in["k","u"];var arm:=float(d.get("armor",0.))
-	if team==0:en=minf(100.,en+3.);if lead and dm>4.:st.hurt_lead(dm)
+	if team==0:en=minf(100.,en+3.);if lead and dm>4.:st.hurt_lead(self,dm)
 	if hold and (big or randf()<.6):release()
 	if hp<=0.:_ko(from,m,dir);return 1
 	if arm>0. and z<=0. and state!="stun": ## aguante de pesados y jefes
@@ -259,7 +272,7 @@ func _s_throw(_dt:float)->void:
 		Snd.sfx("throw",position.x);o.jug=0
 		if o.hp<=0.:o._ko(self,{f=480.,k="k"},face);o.thrown=self
 		else:o.launch(face*560.*k,430.)
-		if team==0:en=minf(100.,en+5.);if lead:st.combo_hit(o,dm)
+		if team==0:en=minf(100.,en+5.);if lead:st.combo_hit(self,o,dm)
 	if done:set_state("free");hold=null
 # ================================================== ordenes
 func attack(n:String,v:=1.)->void:
