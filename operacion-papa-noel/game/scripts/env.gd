@@ -62,7 +62,7 @@ func _lights()->void:
 func _process(dt:float)->void:
 	flick+=dt
 	# las luces navidenas mas cercanas al centro de la accion iluminan de verdad a los personajes
-	if Engine.get_process_frames()%4==0:
+	if Engine.get_process_frames()%14==0:
 		var a:=lights.duplicate();a.sort_custom(func(x,y):return x.p.distance_squared_to(focus)/(x.e+2.)<y.p.distance_squared_to(focus)/(y.e+2.));a.resize(mini(pool.size(),a.size()))
 		for o in pool:
 			var l=o.get_meta("l") if o.has_meta("l") else null

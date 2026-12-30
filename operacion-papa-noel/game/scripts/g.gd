@@ -2,7 +2,7 @@ extends Node
 ## Estado global: ajustes, progreso, tipografias.
 var cfg:={music=.8,sfx=.9,voice=.9,quality=-1,fps=60,shake=1.,vib=true,diff=1,nums=true,scale=1.,btn=1.,aa=1}
 var prog:={un=1,best={},seen=false,done=false,names={}}
-var hero:="veterano";var phase:=1;var test:={};var pads:=false;var _f:={}
+var hero:="veterano";var phase:=1;var test:={};var pads:=false;var _f:={};var dyn:=1.;var _acc:=0.;var _n:=0;var _good:=0
 func _ready()->void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	for s in OS.get_cmdline_user_args():
@@ -32,7 +32,7 @@ func quality()->int:
 	if RenderingServer.get_current_rendering_method()=="gl_compatibility":return 0
 	return 2 if m>7.2 and OS.get_processor_count()>=8 else(1 if m>3.6 else 0)
 func apply()->void:
-	Engine.max_fps=int(cfg.fps);var v:=get_viewport();v.scaling_3d_scale=[.62,.78,1.][quality()]*float(cfg.scale);v.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA if cfg.aa==1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	Engine.max_fps=int(cfg.fps);var v:=get_viewport();v.scaling_3d_scale=[.62,.78,1.][quality()]*float(cfg.scale)*dyn;v.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA if cfg.aa==1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	if cfg.aa==2:v.msaa_3d=Viewport.MSAA_2X
 	else:v.msaa_3d=Viewport.MSAA_DISABLED
 	v.positional_shadow_atlas_size=1024;Snd.volumes()
@@ -51,3 +51,15 @@ func save()->void:
 	c.set_value("prog","hero",hero);c.save("user://partida.cfg")
 func vib(ms:int)->void:
 	if cfg.vib and not test.has("bot"):Input.vibrate_handheld(ms)
+
+func _process(dt:float)->void: ## resolucion adaptativa: mantiene los FPS y contiene la temperatura del movil
+	if test.size()>0 or get_tree().paused or dt>.4:return
+	_acc+=dt/maxf(Engine.time_scale,.05);_n+=1
+	if _acc<2.:return
+	var f:=_n/_acc;_acc=0.;_n=0;var w:=float(cfg.fps);var o:=dyn
+	if f<w*.88:dyn=maxf(.55,dyn-.09);_good=0
+	elif f>w*.97:
+		_good+=1
+		if _good>=8:dyn=minf(1.,dyn+.05);_good=0
+	else:_good=0
+	if o!=dyn:get_viewport().scaling_3d_scale=[.62,.78,1.][quality()]*float(cfg.scale)*dyn
