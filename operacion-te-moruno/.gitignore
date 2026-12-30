@@ -1,0 +1,9 @@
+game/.godot/
+__pycache__/
+*.pyc
+build/
+*.keystore
+*.jks
+*password*
+*.apk
+*.idsig
