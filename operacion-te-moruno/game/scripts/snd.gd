@@ -13,7 +13,7 @@ func _ready()->void:
 	for i in 20:var p:=AudioStreamPlayer2D.new();p.bus="Efectos";p.max_distance=4200;p.attenuation=.6;p.panning_strength=.8;add_child(p);pool.append(p)
 	volumes()
 func volumes()->void:
-	for a in[["Musica",G.cfg.music],["Efectos",G.cfg.sfx],["Voces",G.cfg.voice]]:
+	for a in[["Musica",float(G.cfg.music)*.62],["Efectos",G.cfg.sfx],["Voces",G.cfg.voice]]:
 		var i:=AudioServer.get_bus_index(a[0]);if i>=0:AudioServer.set_bus_volume_db(i,linear_to_db(maxf(float(a[1]),.0001)));AudioServer.set_bus_mute(i,float(a[1])<.01)
 func st(n:String)->AudioStream:
 	if not _c.has(n):var p:="res://audio/%s.ogg"%n;_c[n]=load(p) if ResourceLoader.exists(p) else null
