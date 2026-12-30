@@ -67,13 +67,13 @@ def profe():
     c=Char(sp);dress_hero(c,None,1.95,None,.13)
     c.scarf(3,.031,1,.30,-1);c.longhair(.185,.014,2.0,.026,100,1.0,.023,.09,seed=31,curl=.008)
     m=cg.beardmask(C,.02)*(1-M_LIP);c.tufts(m*(C[:,1]<6.78),360,.016,.0055,seed=2);c.tufts(m*(C[:,1]>6.70)*(np.abs(C[:,0])<.32),120,.014,.005,dirv=lambda P,N:np.c_[np.sign(P[:,0])*.8,-.8*np.ones(len(P)),0*P[:,0]],nmix=.35,seed=4)
-    c.brows(1.35,n=18);c.santahat(-1,y0=.100);c.glasses('square',.0255,frame=('d9d6cf',.12,0.),thick=.0024,clear=True);return c
+    c.brows(1.35,n=18);c.santahat(-1,y0=.100);c.glasses('square',.0255,frame=('8f9598',.10,0.),thick=.0017,clear=True);return c
 # ------------------------------------------------ 4. El Tanque: rubio oscuro liso, sin barba, gafas negras cuadradas, serio, corpulento
 def tanque():
-    sp=dict(name='tanque',hat=True,tall=1.86,head=1.18,hands=1.18,age=.18,muscle=.9,weight=.82,height=.5,seed=4,skin='e3b196',skin_red='cc7059',redness=.75,lips='bd6f63',wrinkles=.1,
-     face={'torso/torso-vshape-incr':.35,'torso/torso-scale-horiz-incr':.25,'head/head-square':.35,'head/head-fat-incr':.35,'cheek/*-cheek-volume-incr':.55,'chin/chin-width-incr':.35,'neck/neck-scale-horiz-incr':.4,'nose/nose-scale-vert-incr':.15,'nose/nose-volume-incr':.15,'mouth/mouth-scale-horiz-decr':.15,'chin/chin-prominent-incr':.2},
-     expr={'mouth-depression':.25,'mouth-compression':.2,'eyebrows-*-down':.25},
-     beard=dict(col='b58d6c',den=.18,w=-.02),brow=dict(col='7d5a38',thick=1.1,strand=('5f4226','8a653e','b08a5a')),haircol='7a5a34',hair=('5c3f20','946a38','cda262'),iris='55707f',
+    sp=dict(name='tanque',hat=True,tall=1.86,head=1.18,hands=1.18,age=.33,muscle=.9,weight=.82,height=.5,seed=4,skin='e3b196',skin_red='cc7059',redness=.75,lips='bd6f63',wrinkles=.1,
+     face={'torso/torso-vshape-incr':.35,'torso/torso-scale-horiz-incr':.25,'head/head-square':.75,'head/head-fat-incr':.35,'cheek/*-cheek-volume-incr':.55,'chin/chin-width-incr':.75,'neck/neck-scale-horiz-incr':.8,'nose/nose-scale-vert-incr':.15,'nose/nose-volume-incr':.45,'nose/nose-scale-horiz-incr':.25,'chin/chin-height-incr':.25,'mouth/mouth-scale-horiz-decr':.15,'chin/chin-prominent-incr':.2},
+     expr={'mouth-depression':.25,'mouth-compression':.2,'eyebrows-*-down':.55},
+     beard=dict(col='b58d6c',den=.34,w=-.02),brow=dict(col='7d5a38',thick=1.5,strand=('5f4226','8a653e','b08a5a')),haircol='7a5a34',hair=('5c3f20','946a38','cda262'),iris='55707f',
      shoes=dict(col='24272b',lace='b5161f',sole='e4ded2',stripe='b5161f',rough=.6),scarf=['b8141d'],
      paint=dict(top=lambda x:pt.sweater(x,[('zig',DG,W),('dots',DG,W),('flake',DG,W),('dots',DG,W),('zig',DG,W),('line',W,W),('gap',DG,DG),('star',DG,W),('gap',DG,DG),('dots',DG,W),('small',DG,W)],DG,1.38),pants=lambda x:pt.cargo(x,'1d2024'),strap=pt.leather('2e1f16')))
     c=Char(sp);dress_hero(c,None,1.38,None,.075,strap=dict(side=1))

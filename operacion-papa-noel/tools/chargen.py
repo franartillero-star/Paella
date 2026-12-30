@@ -180,7 +180,7 @@ class Char:
                     rr=r*(1+.055*np.exp(-(t/.42)**2));V.append(c+rr*np.array([np.sin(t)*np.cos(p),np.sin(t)*np.sin(p),np.cos(t)]));k=t/(np.pi*.72)*.48;U.append([R_EYE[0]+R_EYE[2]*(.5+k*np.cos(p)),R_EYE[1]+R_EYE[2]*(.5-k*np.sin(p))])
             F=[[i*nu+j,(i+1)*nu+j,(i+1)*nu+(j+1)%nu,i*nu+(j+1)%nu] for i in range(nv-1) for j in range(nu)];F=np.array(F);V=np.array(V);w=np.zeros((len(V),NB));w[:,BI['eye'+sd]]=1
             s.add(Part(V,F,np.array(U),F,w,'H','eye',kind='face',N=(V-c)/np.linalg.norm(V-c,axis=1)[:,None]))
-        cell=s.swatch(s.sp.get('teeth','e9e2d2'),.3);tg=s.swatch('a8474a',.45)
+        cell=s.swatch(s.sp.get('teeth','f3ecdc'),.3);tg=s.swatch('a8474a',.45)
         for n,cc in(('helper-upper-teeth',cell),('helper-lower-teeth',cell),('helper-tongue',tg)):
             f=B['F'][B['G']==B['names'].index(n)];U=np.tile(cc,(NV,1));s.add(Part(s.V,f,U,f,W0,'H','sw',C,s.morphs,'face'))
         ls=s.swatch('17100c',.7)
@@ -470,7 +470,7 @@ class Char:
                 if not m.any(): continue
                 t=tid[m];b=bc[m].astype(np.float64);v=vi[t];I=lambda A:np.einsum('ij,ij...->i...',b,A[v]);UVt=np.einsum('ij,ijk->ik',b,uv[t]);a3=np.linalg.norm(np.cross(p.V[v[:,1]]-p.V[v[:,0]],p.V[v[:,2]]-p.V[v[:,0]]),axis=1);e=uv[t];a2=np.abs(np.cross(np.c_[e[:,1]-e[:,0],0*e[:,0,0]],np.c_[e[:,2]-e[:,0],0*e[:,0,0]])[:,2])
                 mp=np.sqrt(np.maximum(a3,1e-12)/np.maximum(a2,1e-12))/sz;ctx=dict(C=I(p.C),P=I(p.V),N=I(p.N),uv=UVt,s=s,mp=mp,I=I,p=p,idx=v,b=b)
-                r=s.sp['paint'][p.paint](ctx) if p.paint in s.sp.get('paint',{}) else PAINT[p.paint](ctx);A=I(p.ao);rgb[m]=r[0];hgt[m]=r[1];rg[m]=r[2];mt[m]=r[3];ao[m]=A;em[m]=r[4] if len(r)>4 else 0;mpt[m]=mp
+                r=s.sp['paint'][p.paint](ctx) if p.paint in s.sp.get('paint',{}) else PAINT[p.paint](ctx);A=np.ones(m.sum(),np.float32) if p.paint=='sw' else I(p.ao);rgb[m]=r[0];hgt[m]=r[1];rg[m]=r[2];mt[m]=r[3];ao[m]=A;em[m]=r[4] if len(r)>4 else 0;mpt[m]=mp
             hx=np.where(ok&np.roll(ok,-1,1)&np.roll(ok,1,1),(np.roll(hgt,-1,1)-np.roll(hgt,1,1))/2,0)/mpt;hy=np.where(ok&np.roll(ok,-1,0)&np.roll(ok,1,0),(np.roll(hgt,-1,0)-np.roll(hgt,1,0))/2,0)/mpt
             e=(pidm!=np.roll(pidm,1,1))|(pidm!=np.roll(pidm,-1,1))|(pidm!=np.roll(pidm,1,0))|(pidm!=np.roll(pidm,-1,0));hx[e]=0;hy[e]=0;hx=np.clip(hx,-1.5,1.5);hy=np.clip(hy,-1.5,1.5);nm=np.stack([-hx,hy,np.ones_like(hx)],-1);nm/=np.linalg.norm(nm,axis=-1,keepdims=True)
             aoc=np.clip(ao,0,1)[...,None];rgb=np.clip(rgb,0,1)*(1-(1-aoc)*.42)
