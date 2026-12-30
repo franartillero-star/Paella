@@ -1,7 +1,8 @@
 extends Node
 ## Mezclador: musica en dos capas sincronizadas (calma y combate), efectos con panorama y voces.
-var mus:Array[AudioStreamPlayer]=[];var cur:=0;var now:="";var k_:=0.;var want:=0.;var amb:AudioStreamPlayer;var pool:Array[AudioStreamPlayer2D]=[];var ui_p:Array[AudioStreamPlayer]=[];var _c:={};var ix:=0;var ux:=0;var last:={};var ear:AudioListener2D
+var mus:Array[AudioStreamPlayer]=[];var cur:=0;var now:="";var k_:=0.;var want:=0.;var amb:AudioStreamPlayer;var pool:Array[AudioStreamPlayer2D]=[];var ui_p:Array[AudioStreamPlayer]=[];var _c:={};var ix:=0;var ux:=0;var last:={};var mudo:=false ## pruebas aceleradas: el motor libera memoria de audio por fotogramas y a miles de FPS falla
 func _ready()->void:
+	mudo=G.test.has("bot") and not G.test.has("snd")
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	for b in["Musica","Efectos","Voces"]:
 		if AudioServer.get_bus_index(b)<0:AudioServer.add_bus();AudioServer.set_bus_name(AudioServer.bus_count-1,b);AudioServer.set_bus_send(AudioServer.bus_count-1,"Master")
@@ -10,6 +11,7 @@ func _ready()->void:
 	amb=AudioStreamPlayer.new();amb.bus="Efectos";amb.volume_db=-15;add_child(amb)
 	for i in 6:var p:=AudioStreamPlayer.new();p.bus="Efectos";add_child(p);ui_p.append(p)
 	for i in 20:var p:=AudioStreamPlayer2D.new();p.bus="Efectos";p.max_distance=4200;p.attenuation=.6;p.panning_strength=.8;add_child(p);pool.append(p)
+	volumes()
 func volumes()->void:
 	for a in[["Musica",G.cfg.music],["Efectos",G.cfg.sfx],["Voces",G.cfg.voice]]:
 		var i:=AudioServer.get_bus_index(a[0]);if i>=0:AudioServer.set_bus_volume_db(i,linear_to_db(maxf(float(a[1]),.0001)));AudioServer.set_bus_mute(i,float(a[1])<.01)
@@ -17,7 +19,7 @@ func st(n:String)->AudioStream:
 	if not _c.has(n):var p:="res://audio/%s.ogg"%n;_c[n]=load(p) if ResourceLoader.exists(p) else null
 	return _c[n]
 func music(n:String,fade:=.7)->void:
-	if n==now:return
+	if n==now or mudo:return
 	now=n;var o:=mus[cur];cur=1-cur;var p:=mus[cur]
 	if o.playing:var t:=create_tween();t.tween_property(o,"volume_db",-50.,fade);t.tween_callback(o.stop)
 	if n=="" or not ResourceLoader.exists("res://audio/m_%s.ogg"%n):return
@@ -36,6 +38,7 @@ func ambience(n:String)->void:
 	if s==null:amb.stop();return
 	s.loop=true;amb.stream=s;amb.play()
 func sfx(n:String,x:float,vol:=0.,pv:=.08,bus:="Efectos",pit:=1.)->void:
+	if mudo:return
 	var t:=Time.get_ticks_msec()
 	if t-int(last.get(n,-999))<38:return
 	last[n]=t;var s=st(n)

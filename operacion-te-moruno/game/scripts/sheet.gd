@@ -4,7 +4,7 @@ static var C:={};static var OB:Texture2D;static var OJ:={}
 static func json(p:String)->Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(p))
 static func get_c(id:String)->Dictionary:
 	if not C.has(id):
-		var j:=json("res://chars/%s.json"%id);j["tex"]=load("res://chars/%s.png"%id);C[id]=j
+		var j:=json("res://chars/%s.json"%id);j["tex"]=load("res://chars/%s.webp"%id);C[id]=j
 	return C[id]
 static func free_unused(keep:Array)->void:
 	for k in C.keys():

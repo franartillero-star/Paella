@@ -30,16 +30,16 @@ def titulo():
     M=np.array(m.crop((1250,0,3050,700)).resize((2400,933))).astype(np.float32);M[...,:3]=M[...,:3]*np.array([.62,.30,.42])+np.array([40,8,34]);B.alpha_composite(Image.fromarray(M.clip(0,255).astype(np.uint8)),(0,150))
     s=Lienzo(2400,1080,4);s.poly([(0,930),(2400,880),(2400,1080),(0,1080)],'2a1030',5.);B.alpha_composite(im(s))
     H=Image.open(R_+'hassan_pose.png').convert('RGBA');k=1330/H.height;H=H.resize((int(H.width*k),1330),Image.LANCZOS);h=np.array(H).astype(np.float32);l=h[...,:3].mean(-1,keepdims=True)/255;h[...,:3]=np.where(l>.42,np.array([230,40,60.]),np.array([70,8,40.]));B.alpha_composite(Image.fromarray(h.astype(np.uint8)).crop((0,0,H.width,990)),(1560-H.width//2,60))
-    for n,x,h,f in(('rubio',1010,800,False),('profe',1850,810,True),('rockero',1190,850,False),('tanque',1640,850,True),('veterano',1400,900,False)):
-        q=R_+n+'_pose.png';w=Image.open(q);pega(B,q,x-(0),1090-h,h,f,(30,8,34,170))
+    for n,x,h,f in(('rubio',930,800,False),('profe',1900,800,False),('rockero',1110,850,False),('tanque',1645,850,False),('veterano',1400,900,False)):
+        q=R_+n+'_pose.png';w=Image.open(q);pega(B,q,x,1090-h,h,f,(30,8,34,170))
     s=Lienzo(2400,1080,5);s.poly([(0,1010),(2400,985),(2400,1080),(0,1080)],'120818',0);B.alpha_composite(im(s));B.convert('RGB').save(U+'titulo.webp',quality=90)
 def logo():
     s=Lienzo(1500,700,6)
     def w(t,x,y,z,c,c2,rot=-5,f='b',ink=30):
         s.text(t,x+12,y+14,z,f,'2a0818',ink+10,rot=rot,inkc=hx('2a0818'));s.text(t,x,y,z,f,'fff6dc',ink,rot=rot,inkc=INK);F=skia.Font(TF[f],z);F.setEdging(skia.Font.Edging.kAntiAlias);W=F.measureText(t);s.b.save();s.b.rotate(rot,x,y);p=s.paint(c);p.setShader(skia.GradientShader.MakeLinear([skia.Point(0,y-z*.75),skia.Point(0,y)],[pc(c).toColor(),pc(c2).toColor()]));s.b.drawString(t,x-W/2,y,F,p);s.b.restore()
-    w('MELILLA',700,250,300,'fff6d0','ffb020');s.poly([(110,330),(1330,226),(1346,330),(126,440)],'c81e32',8.);s.text('OPERACIÓN',420,376,96,'b','fff6dc',10,rot=-5);s.text('SALVAJE MERIENDA',1000,318,52,'l','ffe28a',8,rot=-5) if 0 else s.text('cinco amigos. un té. ningún acuerdo.',980,322,42,'l','ffe28a',7,rot=-5)
-    w('TÉ MORUNO',760,560,250,'b8ffc0','18a860');i=im(s,grain=0);
-    O=Image.open(U+'objetos.png');import json;J=json.load(open(U+'objetos.json'));r=J['tetera'];q=O.crop((r[0],r[1],r[0]+r[2],r[1]+r[3])).resize((r[2]*2,r[3]*2),Image.LANCZOS).rotate(12,expand=True);i.alpha_composite(q,(60,440));i=i.crop(i.getbbox());i.save(U+'logo.webp',quality=92);return i
+    w('MELILLA',700,250,300,'fff6d0','ffb020');s.poly([(110,312),(1330,208),(1346,312),(126,422)],'c81e32',8.);s.text('OPERACIÓN',400,364,96,'b','fff6dc',10,rot=-5);s.text('SALVAJE MERIENDA',1000,318,52,'l','ffe28a',8,rot=-5) if 0 else s.text('cinco amigos. un té. ningún acuerdo.',1000,302,42,'l','ffe28a',7,rot=-5)
+    w('TÉ MORUNO',800,600,250,'b8ffc0','18a860');i=im(s,grain=0);
+    O=Image.open(U+'objetos.png');import json;J=json.load(open(U+'objetos.json'));r=J['tetera'];q=O.crop((r[0],r[1],r[0]+r[2],r[1]+r[3])).resize((r[2]*2,r[3]*2),Image.LANCZOS).rotate(12,expand=True);i.alpha_composite(q,(40,480));i=i.crop(i.getbbox());i.save(U+'logo.webp',quality=92);return i
 def fondo():
     s=Lienzo(2400,1080,8);s.poly([(0,0),(2400,0),(2400,1080),(0,1080)],'4a1a52',0,0,c2='1c0c30');rayos(s,1050,620,26,'7a2a60',.45);q=60
     for i in range(41):
@@ -54,8 +54,8 @@ def minis():
         for i in range(4):q=Image.open(G+f'fondos/f{n}_p{i}.png').convert('RGBA');F.paste(q,(i*1920-x,0),q)
         F.convert('RGB').crop((260,0,1660,860)).resize((651,400),Image.LANCZOS).save(U+f'mini{n}.webp',quality=86)
 def icono():
-    s=Lienzo(512,512,9);s.poly([(0,0),(512,0),(512,512),(0,512)],'ffb030',0,0,c2='c81e3a');rayos(s,256,280,16,'ffe070',.6);B=im(s,grain=0);pega(B,R_+'veterano_grito.png',-30,60,470);pega(B,R_+'hassan_grito.png',250,90,440,True)
-    import json;O=Image.open(U+'objetos.png');J=json.load(open(U+'objetos.json'));r=J['tetera'];q=O.crop((r[0],r[1],r[0]+r[2],r[1]+r[3])).resize((r[2]*2,r[3]*2),Image.LANCZOS);B.alpha_composite(q,(150,326));B.save(U+'icon.png');B.resize((192,192),Image.LANCZOS).save(U+'icon192.png')
+    s=Lienzo(512,512,9);s.poly([(0,0),(512,0),(512,512),(0,512)],'ffb030',0,0,c2='c81e3a');rayos(s,256,280,16,'ffe070',.6);B=im(s,grain=0);pega(B,R_+'hassan_grito.png',190,-150,620,True);pega(B,R_+'veterano_grito.png',-150,-90,640)
+    import json;O=Image.open(U+'objetos.png');J=json.load(open(U+'objetos.json'));r=J['tetera'];q=O.crop((r[0],r[1],r[0]+r[2],r[1]+r[3])).resize((r[2]*2,r[3]*2),Image.LANCZOS);B.alpha_composite(q,(250,345));B.save(U+'icon.png');B.resize((192,192),Image.LANCZOS).save(U+'icon192.png')
     A=Image.new('RGBA',(432,432));A.alpha_composite(B.resize((432,432),Image.LANCZOS));A.save(U+'icon_bg.png');T=Image.new('RGBA',(432,432));T.save(U+'icon_fg.png')
     L=Image.open(U+'logo.webp');L.thumbnail((1100,700));L.save(U+'splash.png')
 def webp():

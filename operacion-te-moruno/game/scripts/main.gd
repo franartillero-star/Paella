@@ -7,6 +7,8 @@ func _ready()->void:
 	cover=ColorRect.new();cover.set_anchors_preset(Control.PRESET_FULL_RECT);cover.color=INK;cover.mouse_filter=Control.MOUSE_FILTER_IGNORE;ui.add_child(cover);cover.modulate.a=0.
 	if G.test.has("phase"):G.phase=int(G.test.phase)
 	if G.test.has("hero"):G.hero=G.test.hero
+	if G.test.has("mem"):tester=load("res://scripts/test_mem.gd").new();tester.start(self);return
+	if G.test.has("ctl"):tester=load("res://scripts/test_ctl.gd").new();tester.start(self);return
 	if G.test.has("bot"):tester=load("res://scripts/test.gd").new();tester.start(self);return
 	if G.test.has("screen"):_shot();return
 	title()
@@ -19,10 +21,19 @@ func _shot()->void: ## captura de una pantalla concreta para revision
 		"cred":creditos()
 		"lose":await play_stage();await get_tree().create_timer(1.).timeout;_lose()
 		"final":final()
-		"play":play()
+		"play":
+			if G.test.has("arena"):G.ck={phase=G.phase,arena=int(G.test.arena),score=0}
+			play()
 	var L:=String(G.test.get("shots","2")).split(",");var t:=0.;var i:=0
 	while i<L.size():
+		RenderingServer.render_loop_enabled=t>float(L[i])-.15 ## solo dibuja lo que se captura (requiere --fixed-fps)
 		await get_tree().process_frame;t+=get_process_delta_time()
+		if G.test.has("walk") and scr=="game":
+			if stage.act or stage.cine:Input.action_release("mr")
+			else:Input.action_press("mr")
+		if G.test.has("sp") and scr=="game" and stage.act and not stage.cine and stage.player.can():stage.player.en=100.;stage.player.do("spec")
+		if G.test.has("tm") and scr=="game" and stage.act and not stage.cine and stage.team_g<100. and t<float(G.test.tm):stage.team_g=100.
+		if G.test.has("tm") and scr=="game" and stage.act and t>float(G.test.tm) and stage.team_g>=100.:stage.team_attack()
 		if G.test.has("tap") and stage and is_instance_valid(stage) and stage.hud and stage.hud.li>=0 and int(t*60)%int(G.test.tap)==0:stage.hud.adv=true
 		if t>float(L[i]):await RenderingServer.frame_post_draw;get_viewport().get_texture().get_image().save_png("%s_%02d.png"%[G.test.out,i]);i+=1
 	get_tree().quit()
@@ -36,7 +47,9 @@ func _goback()->void:
 	elif scr=="pause":resume()
 	elif back.is_valid():Snd.ui("mv");back.call()
 	else:G.save();get_tree().quit()
-func _unhandled_input(e:InputEvent)->void: if e.is_action_pressed("ui_cancel") and scr!="game":_goback()
+func _unhandled_input(e:InputEvent)->void:
+	if scr=="game":return
+	if e.is_action_pressed("ui_cancel") or scr=="pause" and e.is_action_pressed("pause"):_goback()
 func _sb(c:Color,b:Color,w:=5,sk:=.12)->StyleBoxFlat: var s:=StyleBoxFlat.new();s.bg_color=c;s.border_color=b;s.set_border_width_all(w);s.skew=Vector2(sk,0);s.content_margin_left=34;s.content_margin_right=34;s.content_margin_top=8;s.content_margin_bottom=8;s.shadow_color=Color(0,0,0,.45);s.shadow_size=2;s.shadow_offset=Vector2(8,8);return s
 func _theme()->void:
 	th=Theme.new();th.default_font=G.font("o");th.default_font_size=36;th.set_stylebox("normal","Button",_sb(Color(.78,.11,.17),INK));th.set_stylebox("hover","Button",_sb(Color(.92,.20,.22),INK));th.set_stylebox("pressed","Button",_sb(Color(1,.72,.15),INK));th.set_stylebox("disabled","Button",_sb(Color(.32,.30,.38),INK));var f:=_sb(Color(1,.72,.15,.0),GOLD,7);f.draw_center=false;f.shadow_size=0;th.set_stylebox("focus","Button",f)
@@ -87,14 +100,19 @@ func heroes(play_:=false)->void:
 		if not first:Snd.ui("card");Snd.sfx("kiai%d"%(1+randi()%3),960.,-2.,0.,"Voces",float(d.voz))
 	for i in 5:
 		var id:String=Data.HERO[i];var b:=Button.new();b.custom_minimum_size=Vector2(180,164);var x:=_sb(Color(Data.CH[id].col).darkened(.3),INK,6,.08);for k in["normal","hover","pressed"]:b.add_theme_stylebox_override(k,x)
-		b.pivot_offset=Vector2(90,82);H.add_child(b);var p:=img(b,"res://retratos/%s_habla.webp"%id);at(p,Vector4(0,0,1,1),Vector4(4,-26,-4,-4));cards.append(b);b.pressed.connect(func():sel[0]=i;upd.call());b.focus_entered.connect(func():if sel[0]!=i:sel[0]=i;upd.call())
-	upd.call(true);var g:=btn(root,"¡A POR EL TÉ!" if play_ else "ELEGIR",func():_pick(play_),420,58);at(g,Vector4(1,1,1,1),Vector4(-490,-140,-60,-36));var r:=btn(root,"VOLVER",func():back.call(),230,40);at(r,Vector4(0,1,0,1),Vector4(50,-120,280,-40));var e:=btn(root,"MOTE",_rename,190,36);at(e,Vector4(0,1,0,1),Vector4(50,-220,240,-140));cards[sel[0]].grab_focus();await fade(0.,.12)
+		b.pivot_offset=Vector2(90,82);H.add_child(b);var p:=img(b,"res://retratos/%s_habla.webp"%id);at(p,Vector4(0,0,1,1),Vector4(4,-26,-4,-4));cards.append(b);b.pressed.connect(func():sel[0]=i;upd.call());b.focus_entered.connect(func():_foc(sel,i,upd))
+	upd.call(true);var g:=btn(root,"¡A POR EL TÉ!" if play_ else "ELEGIR",func():_pick(play_),420,58);at(g,Vector4(1,1,1,1),Vector4(-490,-140,-60,-36));var r:=btn(root,"VOLVER",func():back.call(),230,40);at(r,Vector4(0,1,0,1),Vector4(50,-120,280,-40));var e:=btn(root,"NOMBRE",_rename,190,34);at(e,Vector4(0,1,0,1),Vector4(50,-220,240,-140));cards[sel[0]].grab_focus();await fade(0.,.12)
+func _foc(sel:Array,i:int,u:Callable)->void:
+	if sel[0]!=i:sel[0]=i;u.call()
 func _pick(play_:bool)->void:
-	G.save();if play_:dificultad()
+	G.save()
+	if play_:dificultad()
 	else:back.call()
 func _rename()->void: ## cada grupo de amigos tiene sus motes
-	var p:=_panel("¿CÓMO LO LLAMÁIS?",900,420);var e:=LineEdit.new();e.max_length=16;e.text=Data.CH[G.hero].n;e.custom_minimum_size=Vector2(700,90);p[1].add_child(e);btn(p[1],"GUARDAR",func():var s:=e.text.strip_edges();if s!="":Data.CH[G.hero].n=s;G.prog.names[G.hero]=s;G.save()
-		p[0].queue_free();heroes(true),420,44);e.grab_focus()
+	var p:=_panel("¿CÓMO LO LLAMÁIS?",900,420);var e:=LineEdit.new();e.max_length=16;e.text=Data.CH[G.hero].n;e.custom_minimum_size=Vector2(700,90);p[1].add_child(e);btn(p[1],"GUARDAR",func():_named(e.text.strip_edges()),420,44);e.grab_focus()
+func _named(s:String)->void:
+	if s!="":Data.CH[G.hero].n=s;G.prog.names[G.hero]=s;G.save()
+	heroes(true)
 func _panel(t:String,w:float,h:float)->Array:
 	var o:=ColorRect.new();o.color=Color(0,0,0,.72);o.set_anchors_preset(Control.PRESET_FULL_RECT);root.add_child(o);var p:=Panel.new();p.add_theme_stylebox_override("panel",_sb(Color(.16,.10,.24),GOLD,6,0.));o.add_child(p);at(p,Vector4(.5,.5,.5,.5),Vector4(-w*.5,-h*.5,w*.5,h*.5));var v:=VBoxContainer.new();v.alignment=BoxContainer.ALIGNMENT_CENTER;v.add_theme_constant_override("separation",18);p.add_child(v);at(v,Vector4(0,0,1,1),Vector4(60,24,-60,-24));lab(v,t,64,GOLD,"b",1);return [o,v]
 func dificultad()->void:
@@ -108,16 +126,16 @@ func fases()->void:
 	clear("map",title);bg("res://ui/fondo.webp");var t:=lab(root,"RUTA DEL TÉ",84,GOLD,"b",1);at(t,Vector4(0,0,1,0),Vector4(0,14,0,110));var g:=GridContainer.new();g.columns=5;g.add_theme_constant_override("h_separation",26);g.add_theme_constant_override("v_separation",26);root.add_child(g);at(g,Vector4(.5,0,.5,0),Vector4(-890,150,890,900));var f:Button
 	for i in range(1,11):
 		var ok:=i<=int(G.prog.un);var b:=Button.new();b.custom_minimum_size=Vector2(335,350);b.disabled=not ok;for k in["normal","hover","pressed","disabled"]:b.add_theme_stylebox_override(k,_sb(Color(.16,.10,.24) if ok else Color(.12,.10,.16),INK,6,0.))
-		g.add_child(b);var m:=img(b,"res://ui/mini%d.webp"%i,true);at(m,Vector4(0,0,1,0),Vector4(10,10,-10,206));m.clip_contents=true;m.modulate=Color.WHITE if ok else Color(.2,.2,.25);var n:=lab(b,str(i),74,GOLD if ok else Color(.5,.5,.55),"b");at(n,Vector4(0,0,0,0),Vector4(18,0,120,90));var l:=lab(b,Data.PH[i-1].n if ok else "???",31,CREAM,"b",1);at(l,Vector4(0,1,1,1),Vector4(8,-136,-8,-60));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		var fo:=_sb(GOLD,GOLD,8,0.);fo.draw_center=false;b.add_theme_stylebox_override("focus",fo);g.add_child(b);var m:=img(b,"res://ui/mini%d.webp"%i,true);at(m,Vector4(0,0,1,0),Vector4(10,10,-10,206));m.clip_contents=true;m.modulate=Color.WHITE if ok else Color(.2,.2,.25);var n:=lab(b,str(i),74,GOLD if ok else Color(.5,.5,.55),"b");at(n,Vector4(0,0,0,0),Vector4(18,0,120,90));var l:=lab(b,Data.PH[i-1].n if ok else "???",31,CREAM,"b",1);at(l,Vector4(0,1,1,1),Vector4(8,-136,-8,-60));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		var s:=lab(b,("RÉCORD %d"%int(G.prog.best[i])) if G.prog.best.has(i) else("" if ok else "BLOQUEADA"),26,Color(1,.8,.4),"o",1);at(s,Vector4(0,1,1,1),Vector4(8,-54,-8,-12));b.pressed.connect(func():Snd.ui("ok");G.ck={};G.phase=i;heroes(true));b.focus_entered.connect(func():Snd.ui("mv"));if i==1 or i==mini(int(G.prog.un),10):f=b
 	var r:=btn(root,"VOLVER",func():back.call(),260,42);at(r,Vector4(0,1,0,1),Vector4(60,-116,320,-34));f.grab_focus();await fade(0.,.12)
 # ---------------------------------------------------------------- partida
 func play_stage()->Stage:
 	await kill();clear("game");Sheet.free_unused(Data.HERO+["vecina","turista","camarero"]);stage=Stage.new(G.phase);stage.process_mode=Node.PROCESS_MODE_PAUSABLE;add_child(stage);move_child(stage,0);stage.hud.pause.connect(pausa);await get_tree().process_frame;return stage
 func play()->void:
-	await fade(1.,.2);clear("load");var l:=lab(root,["Consejo: agarra a uno y lánzalo contra los demás. Bolos sociales.","Consejo: bloquea justo cuando te pegan y contraatacas.","Consejo: los caídos se levantan antes si les das a AGARRAR al lado.","Consejo: la comida del suelo es comida.","Consejo: no te fíes de los «cinco minutitos» del Rubio.","Consejo: dos toques en una dirección y corres. Si puedes.","Consejo: cuando Hassan se burla, es el momento de interrumpirle."].pick_random(),40,CREAM,"o",1);at(l,Vector4(0,.5,1,.5),Vector4(100,-60,-100,60));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cover.color=INK;l.z_index=5;ui.move_child(root,1);await get_tree().create_timer(.05).timeout
+	await fade(1.,.2);clear("load");var l:=lab(root,["Consejo: agarra a uno y lánzalo contra los demás. Bolos sociales.","Consejo: bloquea justo cuando te pegan y contraatacas.","Consejo: los caídos se levantan antes si les das a AGARRAR al lado.","Consejo: la comida del suelo es comida.","Consejo: no te fíes de los «cinco minutitos» de Joaquín.","Consejo: dos toques en una dirección y corres. Si puedes.","Consejo: cuando Hassan se burla, es el momento de interrumpirle."].pick_random(),40,CREAM,"o",1);at(l,Vector4(0,.5,1,.5),Vector4(100,-60,-100,60));l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;cover.color=INK;l.z_index=5;ui.move_child(root,1);await get_tree().create_timer(.05).timeout
 	for i in 2:await get_tree().process_frame
-	var s:=await play_stage();ui.move_child(root,0);s.finished.connect(func(w):if w:_won() else _lose());await fade(0.,.35)
+	var s:=await play_stage();ui.move_child(root,0);s.finished.connect(func(w):(_won if w else _lose).call());await fade(0.,.35)
 func pausa()->void:
 	if scr!="game" or stage==null or stage.over:return
 	scr="pause";stage.hud.release_all();get_tree().paused=true;Snd.ui("mv");var p:=_panel("PAUSA (hasta los héroes mean)",900,760);p[0].name="P";var f:=btn(p[1],"SEGUIR",resume,620);btn(p[1],"AJUSTES",func():ajustes(true),620);btn(p[1],"REPETIR FASE",func():G.ck={};play(),620);btn(p[1],"SALIR AL MENÚ",func():G.save();title(),620);lab(p[1],"Mover: palanca  ·  dos toques: correr  ·  AGARRAR: coger, levantar amigos, lanzar",24,CREAM,"o",1);f.grab_focus()
@@ -127,8 +145,8 @@ func _won()->void:
 	G.prog.un=maxi(int(G.prog.un),mini(i+1,10));G.ck={};if i==10:G.prog.done=true
 	G.phase=mini(i+1,10);G.save();clear("win");var p:=_panel("%s: SUPERADA"%Data.PH[i-1].n.to_upper(),1180,820);var rk:=clampi(4-s.retries-int(s.dmg_in/260.)+int(s.best>=30),0,4)
 	for q in[["PUNTOS",str(sc)+("  ¡RÉCORD!" if rec else "")],["COMBO MÁXIMO","%d golpes"%s.best],["RIVALES TUMBADOS",str(s.kills)],["TIEMPO","%d:%02d"%[int(s.time)/60,int(s.time)%60]],["CAÍDAS",str(s.retries)]]:var h:=HBoxContainer.new();p[1].add_child(h);var a:=lab(h,q[0],42,CREAM,"b");a.size_flags_horizontal=Control.SIZE_EXPAND_FILL;lab(h,q[1],42,GOLD,"b")
-	lab(p[1],"NOTA DEL PROFE: "+["INSUFICIENTE, PERO SIMPÁTICO","APROBADO RASPADO","BIEN, SIN MÁS","NOTABLE","SOBRESALIENTE (NO OS ACOSTUMBRÉIS)"][rk],40,Color(1,.6,.3),"b",1)
-	var f:=btn(p[1],"SIGUIENTE FASE" if i<10 else "¡A TOMAR EL TÉ!",func():if i<10:play() else final(),700);if i<10:btn(p[1],"MENÚ",title,360,38)
+	lab(p[1],"LA NOTA DE NACHO: "+["INSUFICIENTE, PERO SIMPÁTICO","APROBADO RASPADO","BIEN, SIN MÁS","NOTABLE","SOBRESALIENTE (NO OS ACOSTUMBRÉIS)"][rk],40,Color(1,.6,.3),"b",1)
+	var f:=btn(p[1],"SIGUIENTE FASE" if i<10 else "¡A TOMAR EL TÉ!",(play if i<10 else final),700);if i<10:btn(p[1],"MENÚ",title,360,38)
 	f.grab_focus()
 func _lose()->void:
 	clear("lose");var o:=bg("res://ui/fondo.webp",Color(.45,.4,.55));o.name="b";var x:=img(root,"res://retratos/hassan_rie.webp");at(x,Vector4(1,1,1,1),Vector4(-860,-860,-60,0));var t:=lab(root,"OS HAN DADO LA MERIENDA",110,Color(1,.35,.3),"b");at(t,Vector4(0,0,1,0),Vector4(90,70,0,200));var q:=lab(root,["Hassan: «¡Cuando termine con vosotros, el té lo vais a tomar con pajita!»","Hassan: «¿Cinco contra uno? ¡Y aun así!»","Hassan: «¡Volved cuando tengáis reserva!»","Hassan: «¡Que alguien barra a estos señores!»"].pick_random(),44,CREAM,"l");at(q,Vector4(0,0,0,0),Vector4(90,220,1100,420));q.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -136,16 +154,25 @@ func _lose()->void:
 # ---------------------------------------------------------------- ajustes y creditos
 func ajustes(inp:=false)->void:
 	if not inp:clear("set",title);bg("res://ui/fondo.webp")
-	var p:=_panel("AJUSTES",1240,960);if not inp:p[0].color=Color(0,0,0,.2)
-	var row:=func(n:String)->HBoxContainer:var h:=HBoxContainer.new();p[1].add_child(h);var l:=lab(h,n,38,CREAM,"b");l.custom_minimum_size.x=520;return h
+	var p:=_panel("AJUSTES",1240,1040);if not inp:p[0].color=Color(0,0,0,.2)
+	var row:=_row.bind(p[1])
 	for q in[["Música","music",1.],["Efectos","sfx",1.],["Voces","voice",1.],["Temblor de pantalla","shake",1.5],["Tamaño de botones","btn",1.3]]:
 		var h:HBoxContainer=row.call(q[0]);var s:=HSlider.new();s.min_value=0. if q[1]!="btn" else .75;s.max_value=q[2];s.step=.05;s.value=float(G.cfg[q[1]]);s.custom_minimum_size=Vector2(560,56);s.size_flags_vertical=Control.SIZE_SHRINK_CENTER;h.add_child(s);s.value_changed.connect(func(v):G.cfg[q[1]]=v;G.apply())
 	for q in[["Vibración","vib",[["NO",false],["SÍ",true]]],["Números de daño","nums",[["NO",false],["SÍ",true]]],["Fluidez","fps",[["30 FPS",30],["60 FPS",60]]],["Dificultad","diff",[["FÁCIL",0],["NORMAL",1],["DIFÍCIL",2]]]]:
-		var h:HBoxContainer=row.call(q[0]);var L:Array=q[2];var b:Button;b=btn(h,"",func():var i:=0;for j in L.size():if L[j][1]==G.cfg[q[1]]:i=j
-			G.cfg[q[1]]=L[(i+1)%L.size()][1];b.text=L[(i+1)%L.size()][0];G.apply(),360,36)
+		var h:HBoxContainer=row.call(q[0]);var L:Array=q[2];var b:=btn(h,"",func():pass,360,34);b.pressed.connect(_cyc.bind(b,q[1],L))
 		for x in L:if x[1]==G.cfg[q[1]]:b.text=x[0]
-	var f:=btn(p[1],"LISTO",func():G.save();p[0].queue_free();if not inp:title(),360,44);f.grab_focus()
-const CRED:=["MELILLA: OPERACIÓN TÉ MORUNO","","LOS CINCO QUE QUERÍAN MERENDAR","El Veterano · El Rockero · El Profe · El Tanque · El Rubio","","EL QUE NO QUERÍA","Hassan (y su chaqueta alquilada)","","LOS LUGARTENIENTES","Pepe «el Churrero» · Don Rodrigo, guía oficial","El patrón Cipriano · Don Anselmo, el casero","El Primo de Hassan","","LA CUADRILLA","Rachid · Yusra · Samir · Karim · Mimoun","Dris · Farida · Mustafá · Jordi · Hamed","Encarna · Paco · Toni · Nayim · Lola","","ESCENARIOS","Melilla, que se deja querer","","MÚSICA, DIBUJO Y PROGRAMACIÓN","Hecho a medida para cinco amigos","","HERRAMIENTAS LIBRES","Godot Engine (MIT) · MakeHuman (CC0)","Capturas de movimiento CMU Graphics Lab","Sonidos FluidR3 GM (MIT) · Tipografías Bangers, Oswald y Lobster (OFL)","","Todos los personajes son ficticios.","Cualquier parecido con tu casero es pura estadística.","","Ningún churro fue devuelto a la freidora.","","GRACIAS POR JUGAR","Y reserva mesa, hombre. Reserva mesa."]
+	for c in p[1].get_children():if c is HBoxContainer:for q in c.get_children():if q is Button:q.custom_minimum_size.y=66
+	p[1].add_theme_constant_override("separation",12);var f:=btn(p[1],"LISTO",_setdone.bind(p[0],inp),360,44);f.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;f.grab_focus()
+func _row(n:String,p:Node)->HBoxContainer: var h:=HBoxContainer.new();p.add_child(h);var l:=lab(h,n,38,CREAM,"b");l.custom_minimum_size.x=520;return h
+func _cyc(b:Button,k:String,L:Array)->void:
+	var i:=0
+	for j in L.size():
+		if L[j][1]==G.cfg[k]:i=j
+	i=(i+1)%L.size();G.cfg[k]=L[i][1];b.text=L[i][0];G.apply()
+func _setdone(p:Node,inp:bool)->void:
+	G.save();p.queue_free()
+	if not inp:title()
+const CRED:=["MELILLA: OPERACIÓN TÉ MORUNO","","LOS CINCO QUE QUERÍAN MERENDAR","Fran · Joserra · Nacho · José Polisia · Joaquín","","EL QUE NO QUERÍA","Hassan (y su chaqueta alquilada)","","LOS LUGARTENIENTES","Pepe «el Churrero» · Don Rodrigo, guía oficial","El patrón Cipriano · Don Anselmo, el casero","El Primo de Hassan","","LA CUADRILLA","Rachid · Yusra · Samir · Karim · Mimoun","Dris · Farida · Mustafá · Jordi · Hamed","Encarna · Paco · Toni · Nayim · Lola","","ESCENARIOS","Melilla, que se deja querer","","MÚSICA, DIBUJO Y PROGRAMACIÓN","Hecho a medida para cinco amigos","","HERRAMIENTAS LIBRES","Godot Engine (MIT) · MakeHuman (CC0)","Capturas de movimiento CMU Graphics Lab","Sonidos FluidR3 GM (MIT) · Tipografías Bangers, Oswald y Lobster (OFL)","","Todos los personajes son ficticios.","Cualquier parecido con tu casero es pura estadística.","","Ningún churro fue devuelto a la freidora.","","GRACIAS POR JUGAR","Y reserva mesa, hombre. Reserva mesa."]
 func creditos()->void:
 	clear("cred",title);bg("res://ui/fondo.webp",Color(.5,.45,.6));Snd.music("creditos");roll(root,title)
 func roll(p:Node,done:Callable)->void:
@@ -154,6 +181,9 @@ func roll(p:Node,done:Callable)->void:
 	var b:=btn(p,"VOLVER",done,260,40);at(b,Vector4(1,1,1,1),Vector4(-320,-120,-50,-36));b.grab_focus();await get_tree().process_frame
 	if not is_instance_valid(v):return
 	var w:=v.create_tween();w.tween_property(v,"position:y",-v.size.y-60.,38.);w.tween_callback(done)
+func _fin_ok()->void:
+	clear("cred",title);bg("res://ui/fondo.webp",Color(.4,.35,.5));Snd.music("creditos")
+	if fin:fin.queue_free();fin=null
+	roll(root,title)
 func final()->void:
-	await fade(1.,.3);await kill();clear("final",title);fin=Final.new();add_child(fin);fin.done.connect(func():clear("cred",title);bg("res://ui/fondo.webp",Color(.4,.35,.5));Snd.music("creditos");if fin:fin.queue_free();fin=null
-		roll(root,title));await fade(0.,.4)
+	await fade(1.,.3);await kill();clear("final",title);fin=Final.new();add_child(fin);fin.done.connect(_fin_ok);await fade(0.,.4)

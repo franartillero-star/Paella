@@ -13,7 +13,7 @@ func T(p:String)->Texture2D:
 	return tx[p]
 func por(id:String,e:="habla")->Texture2D: var x:=T("res://retratos/%s_%s.webp"%[id,e]);return x if x else T("res://retratos/%s_habla.webp"%id)
 func _layout()->void:
-	S=d.size;var k:=float(G.cfg.btn);safe=0.;var ws:=DisplayServer.window_get_size()
+	S=d.size;var k:=float(G.cfg.btn)*.84;safe=0.;var ws:=DisplayServer.window_get_size()
 	if OS.has_feature("mobile") and ws.x>0:var sa:=DisplayServer.get_display_safe_area();safe=minf(maxf(float(sa.position.x),float(ws.x-sa.end.x))*S.x/ws.x,120.)
 	var R:=S.x-40.-safe;var B:=S.y-34.
 	btn={atk=[Vector2(R-330*k,B-130*k),92.*k],str=[Vector2(R-128*k,B-150*k),86.*k],jump=[Vector2(R-240*k,B-318*k),74.*k],grab=[Vector2(R-516*k,B-92*k),68.*k],dodge=[Vector2(R-66*k,B-330*k),62.*k],block=[Vector2(R-430*k,B-272*k),64.*k],spec=[Vector2(R-96*k,B-480*k),70.*k],team=[Vector2(R-286*k,B-482*k),64.*k],pause=[Vector2(R-40,62),40.]}
@@ -22,7 +22,7 @@ func pressed(a:String)->bool:
 	return false
 func down(a:String)->bool: return a in tch.values()
 func _input(e:InputEvent)->void:
-	if e.is_action_pressed("pause"):pause.emit();return
+	if e.is_action_pressed("pause"):get_viewport().set_input_as_handled();pause.emit();return
 	if li>=0 and (e.is_action_pressed("atk") or e.is_action_pressed("jump") or e.is_action_pressed("ui_accept")):adv=true
 	if li>=0 and e.is_action_pressed("str"):skip=true
 	if e is InputEventScreenTouch:
@@ -103,7 +103,7 @@ func bar(p:Vector2,w:float,h:float,k:float,c:Color,g:=-1.)->void:
 	sk(p,w*clampf(k,0,1),h,c);sk(p+Vector2(h*.24,0),w*clampf(k,0,1),h*.34,Color(1,1,1,.30))
 func pic(tex:Texture2D,r:Rect2,m:=Color.WHITE,flip:=false)->void:
 	if tex==null:return
-	if flip:r=Rect2(r.position+Vector2(r.size.x,0),Vector2(-r.size.x,r.size.y))
+	if flip:r=Rect2(r.position,Vector2(-r.size.x,r.size.y)) ## Godot voltea sin mover la esquina
 	d.draw_texture_rect(tex,r,false,m)
 func _dr()->void:
 	var p:Fighter=st.player;if p==null:return
@@ -121,7 +121,7 @@ func _dr()->void:
 func _play(p:Fighter)->void:
 	var X:=36.+safe;var c:Color=p.d.col;d.draw_colored_polygon(PackedVector2Array([Vector2(X,24),Vector2(X+150,24),Vector2(X+118,176),Vector2(X-20,176)]),INK);d.draw_colored_polygon(PackedVector2Array([Vector2(X+8,32),Vector2(X+140,32),Vector2(X+111,168),Vector2(X-10,168)]),c.darkened(.25));pic(por(p.id,"grito" if hurt>.2 else("sorpresa" if p.hp<p.mhp*.25 else "habla")),Rect2(X-14,18,150,153))
 	tt(Vector2(X+160,62),p.d.n.to_upper(),38,CREAM);tt(Vector2(X+760,62),"%08d"%st.score,38,Color(1,.86,.35),"b",2)
-	var hc:=Color(.95,.75,.15) if p.hp>p.mhp*.3 else Color(1,.25,.18);bar(Vector2(X+148,76),560.,36.,p.hp/p.mhp,hc,hv);bar(Vector2(X+136,124),360.,18.,p.en/100.,Color(.25,.85,1) if p.en>=40. else Color(.35,.45,.65));for q in[.4,.8]:var ax:=X+136+360.*q;d.draw_line(Vector2(ax+6,122),Vector2(ax,144),INK,4.)
+	var hc:=Color(.95,.75,.15) if p.hp>p.mhp*.3 else Color(1,.25,.18);bar(Vector2(X+148,76),560.,36.,p.hp/p.mhp,hc,hv);bar(Vector2(X+136,124),360.,18.,p.en/100.,Color(.25,.85,1) if p.en>=40. else Color(.35,.45,.65));for q in[.4,.8]:var ax=X+136+360.*q;d.draw_line(Vector2(ax+6,122),Vector2(ax,144),INK,4.)
 	pic(Sheet.ob("vida"),Rect2(X+530,116,54,40));tt(Vector2(X+592,152),"x%d"%st.lives,36,CREAM)
 	if p.wp!="":pic(p.ws.texture,Rect2(X+666,118,96,36));tt(Vector2(X+770,150),str(p.wu),28,CREAM)
 	var y:=196.
@@ -131,7 +131,7 @@ func _play(p:Fighter)->void:
 		y+=50.
 	bar(Vector2(X+58,y+8),230.,20.,st.team_g/100.,Color(1,.45,.15) if st.team_g<100. else Color(1,.9,.2).lerp(Color(1,.3,.1),.5+.5*sin(t*12.)));tt(Vector2(X+66,y+26),"¡EQUIPO LISTO!" if st.team_g>=100. else "ATAQUE EN EQUIPO",20,CREAM,"b",0,6)
 	if boss and is_instance_valid(boss):
-		var w:=minf(980.,S.x*.5);var bx:=S.x*.5-w*.5;bar(Vector2(bx,S.y-66),w,30.,boss.hp/boss.mhp,Color(.9,.12,.2),bh);tt(Vector2(bx+10,S.y-76),String(boss.d.n).to_upper(),44,CREAM)
+		var w:=minf(900.,S.x*.46);var bx:=S.x*.47-w*.5;bar(Vector2(bx,S.y-66),w,30.,boss.hp/boss.mhp,Color(.9,.12,.2),bh);tt(Vector2(bx+10,S.y-76),String(boss.d.n).to_upper(),44,CREAM)
 		for i in range(1,int(boss.d.get("ph",1))):var q:=bx+w*i/float(boss.d.ph);d.draw_line(Vector2(q+10,S.y-68),Vector2(q,S.y-34),INK,5.)
 	elif st.tgt_t>0. and is_instance_valid(st.tgt):
 		var o:Fighter=st.tgt;var x:=S.x-620.-safe;tt(Vector2(x+470,62),String(o.d.n).to_upper(),32,CREAM,"b",2);bar(Vector2(x+90,76),380.,22.,o.hp/o.mhp,Color(.9,.2,.25))
@@ -145,14 +145,14 @@ const NM:={atk="GOLPE",str="FUERTE",jump="SALTO",grab="AGARRAR",dodge="ESQUIVA",
 func _pad(p:Fighter)->void:
 	var b0:=jo if jid>=0 else Vector2(220.+safe,S.y-220.);var b1:=jp if jid>=0 else b0;d.draw_circle(b0,122,Color(0,0,0,.25));d.draw_arc(b0,122,0,TAU,48,Color(1,1,1,.45),5.,true);d.draw_circle(b1,56,Color(1,.95,.85,.60));d.draw_arc(b1,56,0,TAU,32,INK,5.,true)
 	for b in btn:
-		var c:Vector2=btn[b][0];var r:float=btn[b][1];var on:bool=down(b);var col:Color={"atk":Color(.92,.20,.16),"str":Color(1,.55,.10),"jump":Color(.20,.62,.95),"grab":Color(.55,.35,.85),"dodge":Color(.15,.70,.62),"block":Color(.30,.42,.70),"spec":Color(1,.80,.12),"team":Color(1,.35,.55),"pause":Color(.2,.2,.3)}[b];var al:=.80
+		var c:Vector2=btn[b][0];var r:float=btn[b][1];var on:bool=down(b);var col:Color={"atk":Color(.92,.20,.16),"str":Color(1,.55,.10),"jump":Color(.20,.62,.95),"grab":Color(.55,.35,.85),"dodge":Color(.15,.70,.62),"block":Color(.30,.42,.70),"spec":Color(1,.80,.12),"team":Color(1,.35,.55),"pause":Color(.2,.2,.3)}[b];var al:=.46
 		if b=="spec" and p.en<40. or b=="team" and st.team_g<100.:col=Color(.35,.35,.4);al=.45
 		elif b in["spec","team"]:r*=1.+.05*sin(t*9.)
 		if on:r*=.9;col=col.lightened(.35)
 		d.draw_circle(c,r+6.,Color(INK.r,INK.g,INK.b,al));d.draw_circle(c,r,Color(col.r,col.g,col.b,al));d.draw_circle(c-Vector2(0,r*.12),r*.80,Color(1,1,1,.10));var i:=r*1.25;var n:String=b
 		if b=="grab" and st.near_item(p)!=null:d.draw_arc(c,r+10,0,TAU,32,Color(1,1,.4),6.,true)
 		pic(Sheet.ob("i_"+n),Rect2(c-Vector2(i,i)*.5,Vector2(i,i)),Color(1,1,1,.95 if al>.5 else .5))
-		if NM.has(b):tt(c+Vector2(0,r+4),NM[b],int(20*float(G.cfg.btn)),Color(1,1,1,.9),"b",1,6)
+		if NM.has(b):tt(c+Vector2(0,r+4),NM[b],int(19*float(G.cfg.btn)),Color(1,1,1,.75),"b",1,6)
 func _card()->void:
 	var k:=clampf((2.6-card_t)*4.,0,1);var o:=clampf(card_t*4.,0,1);var y:=S.y*.42;var x:=(1.-k)*-S.x+(1.-o)*S.x;d.draw_colored_polygon(PackedVector2Array([Vector2(x-80,y-120),Vector2(x+S.x+80,y-190),Vector2(x+S.x+80,y+120),Vector2(x-80,y+170)]),INK);d.draw_colored_polygon(PackedVector2Array([Vector2(x-80,y-100),Vector2(x+S.x+80,y-170),Vector2(x+S.x+80,y+94),Vector2(x-80,y+144)]),Color(.82,.12,.18));d.draw_set_transform(Vector2(S.x*.5-x*.4,y),-.03);tt(Vector2(0,-66),card_a[0],58,Color(1,.88,.35),"b",1);tt(Vector2(0,46),card_a[1],122,CREAM,"b",1);tt(Vector2(0,104),card_a[2],46,Color(1,.92,.75),"l",1);d.draw_set_transform(Vector2.ZERO)
 func _vs()->void:
@@ -170,8 +170,9 @@ func _tcut()->void:
 	tt(Vector2(S.x*.5,S.y*.92),"¡ATAQUE EN EQUIPO!",120,Color(1,.9,.3,o),"b",1)
 func _talk()->void:
 	var L:Array=lines[li];var who:String=L[0];var h:=Data.HERO.has(who);var x0:=60.+safe;var w:=S.x-x0*2.;var y:=S.y-330.;var c:Color=Data.CH[who].col if h else Color(.85,.15,.25);var pt:=por(who,L[1]);var bob:=absf(sin(t*13.))*6. if ch<String(L[2]).length() else 0.
-	var px:=x0+10. if h else S.x-x0-460.;pic(pt,Rect2(px,y-256-bob,450,460),Color.WHITE,not h);d.draw_colored_polygon(PackedVector2Array([Vector2(x0-8,y+8),Vector2(x0+w+20,y-14),Vector2(x0+w+6,y+272),Vector2(x0-22,y+262)]),INK);d.draw_colored_polygon(PackedVector2Array([Vector2(x0+4,y+20),Vector2(x0+w+7,y-1),Vector2(x0+w-6,y+259),Vector2(x0-8,y+250)]),Color(1,.985,.93))
-	var nm:String=G.hname(who).to_upper();var F:=G.font("b");var nw:=F.get_string_size(nm,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x+60.;var nx:=x0+40. if h else x0+w-nw-40.;sk(Vector2(nx-8,y-26),nw+16,66,INK);sk(Vector2(nx,y-19),nw,52,c.darkened(.15));tt(Vector2(nx+38,y+24),nm,46,CREAM)
-	d.draw_multiline_string(G.font("o"),Vector2(x0+56,y+104),String(L[2]).left(int(ch)),HORIZONTAL_ALIGNMENT_LEFT,w-112,48,3,Color(.08,.05,.12))
-	if ch>=String(L[2]).length() and int(t*3.)%2==0:pic(Sheet.ob("flecha"),Rect2(x0+w-92,y+196,54,38))
+	d.draw_colored_polygon(PackedVector2Array([Vector2(x0-8,y+8),Vector2(x0+w+20,y-14),Vector2(x0+w+6,y+272),Vector2(x0-22,y+262)]),INK);d.draw_colored_polygon(PackedVector2Array([Vector2(x0+4,y+20),Vector2(x0+w+7,y-1),Vector2(x0+w-6,y+259),Vector2(x0-8,y+250)]),Color(1,.985,.93))
+	pic(pt,Rect2(x0-14. if h else S.x-x0-396.,y-158-bob,410,419),Color.WHITE,not h)
+	var nm:String=G.hname(who).to_upper();var F:=G.font("b");var nw:=F.get_string_size(nm,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x+60.;var nx:=x0+410. if h else x0+60.;sk(Vector2(nx-8,y-26),nw+16,66,INK);sk(Vector2(nx,y-19),nw,52,c.darkened(.15));tt(Vector2(nx+38,y+24),nm,46,CREAM)
+	d.draw_multiline_string(G.font("o"),Vector2(x0+(420. if h else 60.),y+104),String(L[2]).left(int(ch)),HORIZONTAL_ALIGNMENT_LEFT,w-500,48,3,Color(.08,.05,.12))
+	if ch>=String(L[2]).length() and int(t*3.)%2==0:pic(Sheet.ob("flecha"),Rect2(x0+w-92 if h else x0+w-480,y+196,54,38))
 	sk(Vector2(S.x-250-safe,40),190,64,Color(INK,.8));tt(Vector2(S.x-150-safe,86),"SALTAR",38,CREAM,"b",1)

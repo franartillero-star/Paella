@@ -37,6 +37,8 @@ func _ally(dt:float)->void:
 		if f.state=="hold" and f.tm>.35:f.do("str" if randf()<.6 else "atk")
 		elif f.state=="atk" and combo>0 and f.landed and f.buf=="":f.do("atk");combo-=1
 		return
+	if f.lead and t==null: ## solo en las pruebas automaticas: el bot avanza
+		f.run=not st.act;f.move=Vector2(0. if st.act else 1.,clampf((860.-f.position.y)/80.,-1.,1.)*.5);return
 	if t==null or absf(p.position.x-f.position.x)>880.:
 		var o:Vector2=st.slot(f);var far:=o.distance_to(f.position);_go(o,far>330.)
 		if far<60. and f.idle_t>1.:f.face=p.face
@@ -64,6 +66,8 @@ func _ally(dt:float)->void:
 	else:_go(t.position+Vector2(s*118.,side*3.),dx>420.);if dx>200. and randf()<dt*.12:f.look=0;f.do("jump")
 # ------------------------------------------------ rivales
 func _enemy(dt:float)->void:
+	if not f.has_meta("in") and f.state=="free": ## primero hay que entrar en pantalla
+		f.look=0;_go(Vector2(st.cam.x+signf(f.position.x-st.cam.x)*(st.hw-200.),clampf(f.position.y,Data.Y0+20.,Data.Y1-20.)),true);return
 	if t==null:f.move=Vector2.ZERO;return
 	_face();var cat:String=f.d.get("cat","tecnico");var dx:=absf(t.position.x-f.position.x);var lv:float=st.agr
 	if f.state=="block":

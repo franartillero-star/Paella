@@ -4,7 +4,7 @@ import numpy as np,pix
 from PIL import Image
 OUT='/home/user/Paella/operacion-te-moruno/game/retratos';os.makedirs(OUT,exist_ok=True);K=1.5;PM=280
 H='veterano rockero profe tanque rubio'.split();B='churrero guia patron casero primo hassan'.split()
-POSE=dict(veterano='win_happy:1:1.2:1.2:30:rie',rockero='win_horns:1:1.4:1.4:30:rie',profe='idle:1:.3:.3:48:feliz',tanque='idle:1:.2:.2:48:serio',rubio='win_chicken:1:1.3:1.3:32:rie',hassan='shout:1:.62:.62:35:rie',primo='win_flex:1:1.6:1.6:35:grito',churrero='smash:1:.38:.38:45:grito',guia='swing2:1:.2:.2:55:grito',patron='shout:1:.6:.6:35:grito',casero='shout:1:.6:.6:40:furia')
+POSE=dict(veterano='win_happy:1:1.2:1.2:30:rie',rockero='win_horns:1:1.4:1.4:30:rie',profe='calm:1:1.1:1.1:-24:feliz',tanque='calm:1:.4:.4:26:serio',rubio='calm:1:.5:.5:26:rie',hassan='shout:1:.62:.62:35:rie',primo='win_flex:1:1.6:1.6:35:grito',churrero='smash:1:.38:.38:45:grito',guia='swing2:1:.2:.2:55:grito',patron='shout:1:.6:.6:35:grito',casero='shout:1:.6:.6:40:furia')
 def run(n):
     e=['habla','grito','rie','sorpresa'] if n in H+B else ['habla'];a=[f'calm:1:.4:.4:28:{x}' for x in e]
     if n in POSE:a+=[POSE[n],'idle:1:.3:.3:48:serio']

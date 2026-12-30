@@ -1,7 +1,7 @@
 class_name Prop extends Node2D
 ## Mobiliario urbano que se rompe y suelta comida, armas o puntos.
 const K:={"caja":[26.,"madera","crate"],"barril":[34.,"madera","crate"],"bidon":[30.,"metal","metal"],"tiesto":[14.,"barro","break"],"basura":[26.,"metal","metal"],"mesita":[20.,"madera","crate"],"vending":[70.,"metal","metal"],"pila":[24.,"papel","crate"]}
-var kind:="";var hp:=20.;var st;var drop:="";var s:Sprite2D;var sh:=Sprite2D.new();var q:=0.
+var kind:="";var hp:=20.;var st;var drop:="";var s:Sprite2D;var sh:Sprite2D;var q:=0.
 func _init(st_,k:String,p:Vector2,dr:String)->void:
 	st=st_;kind=k;position=p;drop=dr;hp=K[k][0];s=Sheet.spr(k,1.);sh=Sheet.spr(k,1.);sh.modulate=Color(.05,.02,.1,.38);sh.z_index=-1;var S:Vector2=st.info.sh;sh.transform=Transform2D(Vector2.RIGHT,Vector2(-S.x,-S.y),Vector2.ZERO);add_child(sh);add_child(s);var c:Color=st.info.tint;s.modulate=Color(c.r,c.g,c.b)
 func _process(dt:float)->void: q=maxf(0.,q-dt*5.);s.rotation=sin(q*22.)*q*.10

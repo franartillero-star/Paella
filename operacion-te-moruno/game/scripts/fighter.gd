@@ -138,13 +138,14 @@ func hit(o:Fighter,m:Dictionary,at:Vector2,mul:=1.)->bool:
 func hurt(from:Fighter,m:Dictionary,dm:float,dir:int)->int: ## 0 nada, 1 golpe, 2 bloqueado
 	if not alive() or inv>0. or state in["cine","ko","dead","getup"]:return 0
 	if state=="held" and from!=by and team==1:pass
+	if state=="air" and jug>=(3 if boss else 6) and thrown==null:return 0 ## sin malabares infinitos
 	if state=="dodge":
 		if lead:st.fx.txt(head(),"¡CASI!",Color(.6,.9,1));en=minf(100.,en+4.)
 		return 0
 	if state=="block" and face==-dir and not m.get("unb",false):
 		if tm<.17 and from and from.state=="atk" and from.z<=0.: ## contraataque
 			st.fx.txt(head(),"¡CONTRA!",Color(1,.9,.3));Snd.sfx("parry",position.x);st.slowmo(.28,.35);from.stun(.9);en=minf(100.,en+10.);inv=.35;return 2
-		_dmg(dm*.12,from);position.x+=dir*16.;return 2
+		_chip(dm*.12);position.x+=dir*16.;return 2
 	dm/=float(d.df);dm*=st.dscale(self,from);if jug>0:dm*=maxf(.4,1.-jug*.12)
 	_dmg(dm,from);last=from;fl=1.;kn+=1
 	if st.nums:st.fx.num(head()+Vector2(randf_range(-24,24),24),dm,team)
@@ -167,6 +168,7 @@ func hurt(from:Fighter,m:Dictionary,dm:float,dir:int)->int: ## 0 nada, 1 golpe, 
 		set_state("hit");play("hitC" if m.k=="m" and randf()<.6 else["hitA","hitB"].pick_random(),1.35,true);vx=dir*float(m.f)*1.4;sq=Vector2(.92,1.05)
 		if lead and randf()<.05:say("hit")
 	return 1
+func _chip(x:float)->void: hp=minf(hp,maxf(1.,hp-x)) ## dano que nunca remata
 func _dmg(x:float,_from:Fighter)->void: hp=maxf(0.,hp-x)
 func launch(px:float,pz:float)->void:
 	if hold:release()
@@ -192,7 +194,7 @@ func _s_down(dt:float)->void:
 		if tm>.25:set_state("ko" if team==0 else "dead")
 	elif tm>(.55 if team==0 else .8)+(0. if not boss else -.3):set_state("getup");play("getup",1.9 if team==0 or boss else 1.45,true);jug=0
 func _s_getup(_dt:float)->void:
-	if done:set_state("free");inv=.7 if team==0 else .35
+	if done:set_state("free");inv=.7 if team==0 else(.35 if not boss else .9)
 func _s_dead(_dt:float)->void:
 	play("knock");if ft<9.:ft=9.
 	modulate.a=1. if tm<.9 or int(tm*14.)%2==0 else .25
@@ -253,7 +255,7 @@ func throw_it(dir:int)->void:
 	if lead and randf()<.35:Snd.voice(self,"kiai")
 func _s_throw(_dt:float)->void:
 	if hold and clip()>=.24 and not sw:
-		sw=true;var o:=hold;hold=null;o.by=null;o.position=position+Vector2(face*70,0);o.thrown=self;o.hits={};var k:=1.25 if id=="tanque" else 1.;var dm:=16.*float(d.pw)/float(o.d.df)*st.dscale(o,self);o._dmg(dm,self);if st.nums:st.fx.num(o.head(),dm,o.team)
+		sw=true;var o:=hold;hold=null;o.by=null;o.position=position+Vector2(face*70,0);o.thrown=self;o.hits={};var k:=1.25 if id=="tanque" else 1.;var dm=16.*float(d.pw)/float(o.d.df)*st.dscale(o,self);o._dmg(dm,self);if st.nums:st.fx.num(o.head(),dm,o.team)
 		Snd.sfx("throw",position.x);o.jug=0
 		if o.hp<=0.:o._ko(self,{f=480.,k="k"},face);o.thrown=self
 		else:o.launch(face*560.*k,430.)

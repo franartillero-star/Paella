@@ -1,7 +1,7 @@
 class_name Final extends CanvasLayer
 ## Escena final: los cinco alrededor de la mesa, la cuenta y el ultimo chiste.
 signal done
-var d:=Control.new();var S:={};var t:=0.;var li:=-1;var ch:=0.;var adv:=false;var skip:=false;var L:=[];var flash:=0.;var fr:=false;var tot:=0.
+var d:=Control.new();var S:={};var TT:={};var t:=0.;var li:=-1;var ch:=0.;var adv:=false;var skip:=false;var L:=[];var flash:=0.;var fr:=false;var tot:=0.
 const TX:=[["veterano","rie","Por fin. Doce horas, diez calles y dos muelas. Pero aquí estamos."],["rockero","rie","Brindo por las muelas."],["tanque","habla","Pastas. Hay pastas. Que nadie me hable."],["rubio","rie","¿Veis? Cinco minutitos."],["profe","habla","Reconozco que la organización ha sido… estadísticamente insultante, pero el té está bueno."],["veterano","habla","Bueno, ¿quién paga?"],["*","silencio",""],["*","mira",""],["hassan","habla","Buenas tardes. La cuenta."],["hassan","rie","Después de todo lo que me habéis hecho pasar, el té lo pagáis vosotros."],["rockero","sorpresa","¿Novecientos noventa y nueve euros?"],["hassan","habla","Cinco tés, una docena de pastas, tres lunas de escaparate, un atún, y la fianza de la chaqueta."],["profe","grito","¡El IVA está mal calculado!"],["veterano","grito","¡Que pague el que lo organizó!"],["rubio","grito","¡Yo puse la IDEA! ¡Las ideas no pagan!"],["rockero","grito","¡A mí me debes una ronda desde el noventa y tres!"],["tanque","habla","Pago yo."],["*","silencio",""],["veterano","sorpresa","¿Tú? ¿Desde cuándo llevas tú cartera?"],["tanque","habla","Desde que se le cayó a este cuando lo tiré contra la barra."],["hassan","sorpresa","¡ESA ES MI CARTERA!"],["rubio","rie","¡Pues quédate con el cambio, campeón!"],["camarero","habla","Perdonen, señores… ¿les ha gustado el poleo menta?"],["profe","sorpresa","¿Cómo que poleo menta?"],["camarero","habla","Es que té no queda. Se acabó ayer."],["*","silencio",""],["*","mira",""],["rubio","habla","…Hay otra tetería aquí al lado. A cinco minutitos."],["*","bronca",""]]
 func _ready()->void:
 	layer=4;d.set_anchors_preset(Control.PRESET_FULL_RECT);d.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(d);d.draw.connect(_dr);Snd.music("teteria");Snd.ambience("teteria");for h in Data.HERO+["hassan","camarero"]:S[h]=Sheet.get_c(h)
@@ -37,13 +37,15 @@ func _run()->void:
 	done.emit()
 func _process(dt:float)->void: t+=dt;flash=maxf(0.,flash-dt*2.);d.queue_redraw()
 func spr(id:String,a:String,p:Vector2,face:int,sc:float,k:=0.)->void:
-	var A:Dictionary=S[id].a[a];var i:=int(t*float(A.fps)+k)%A.f.size();var f:Array=A.f[i];var o:=Vector2(f[4],f[5])*sc;var z:=Vector2(f[2],f[3])*sc;var r:=Rect2(p.x+o.x,p.y+o.y,z.x,z.y);if face<0:r=Rect2(p.x-o.x,p.y+o.y,-z.x,z.y)
+	var A:Dictionary=S[id].a[a];var i=int(t*float(A.fps)+k)%A.f.size();var f:Array=A.f[i];var o:=Vector2(f[4],f[5])*sc;var z:=Vector2(f[2],f[3])*sc;var r:=Rect2(p.x+o.x,p.y+o.y,z.x,z.y);if face<0:r=Rect2(p.x-o.x-z.x,p.y+o.y,-z.x,z.y)
 	d.draw_texture_rect_region(S[id].tex,r,Rect2(f[0],f[1],f[2],f[3]),Color(1,.93,.88))
 func ob(n:String,p:Vector2,sc:float,rot:=0.)->void: var a:=Sheet.ob(n);d.draw_set_transform(p,rot,Vector2.ONE*sc);d.draw_texture(a,-Sheet.piv(n));d.draw_set_transform(Vector2.ZERO)
 func _dr()->void:
-	var Z:=d.size;var c:=Z.x*.5;d.draw_texture_rect(load("res://fondos/f10_p1.webp"),Rect2(c-Z.x*.62,-Z.y*.18,Z.x*1.24,Z.x*1.24*.5625),false);var y:=Z.y*.80;var tp:String=TX[li][1] if li>=0 else "";var who:String=TX[li][0] if li>=0 else "";var has_h:=li>=7;var look:=li==7 or li==26
-	if has_h:var hx:=c+610.-maxf(0.,1.-minf(1.,(ch if li==7 else 99.)/70.))*-700.;spr("hassan","scared" if li in[20,21,22] else("laugh" if who=="hassan" and tp=="rie" else("calm" if li<28 else "stun")),Vector2(hx,y+30),-1,1.75);if li in range(8,21):ob("factura",Vector2(hx-150,y-270),2.1,sin(t*3.)*.08)
-	if li>=22:spr("camarero","calm",Vector2(c-690,y+20),1,1.7)
+	var Z:=d.size;var c:=Z.x*.5;d.draw_texture_rect(T_("res://fondos/f10_p1.webp"),Rect2(c-Z.x*.62,-Z.y*.18,Z.x*1.24,Z.x*1.24*.5625),false);var y:=Z.y*.71;var tp:String=TX[li][1] if li>=0 else "";var who:String=TX[li][0] if li>=0 else "";var has_h:=li>=7;var look:=li==7 or li==26
+	if has_h:var hx:=c+705.-maxf(0.,1.-minf(1.,(ch if li==7 else 99.)/70.))*-700.;spr("hassan","scared" if li in[20,21,22] else("laugh" if who=="hassan" and tp=="rie" else("calm" if li<28 else "stun")),Vector2(hx,y+110),-1,1.85)
+	if li>=22:spr("camarero","calm",Vector2(c-720,y+100),1,1.75)
+	var so:=PackedVector2Array([Vector2(c-600,y-250),Vector2(c+600,y-250),Vector2(c+640,y+90),Vector2(c-640,y+90)]);d.draw_colored_polygon(so,Color(.05,.03,.08));d.draw_colored_polygon(PackedVector2Array([Vector2(c-590,y-240),Vector2(c+590,y-240),Vector2(c+622,y-80),Vector2(c-622,y-80)]),Color(.16,.42,.46));d.draw_colored_polygon(PackedVector2Array([Vector2(c-624,y-70),Vector2(c+624,y-70),Vector2(c+632,y+80),Vector2(c-632,y+80)]),Color(.11,.31,.36))
+	for i in 6:var x:=c-590.+i*236.;d.draw_line(Vector2(x,y-240),Vector2(x*1.05-c*.05,y-80),Color(.05,.03,.08),6.);d.draw_circle(Vector2(x if i<5 else x-4.,y-240),13.,Color(.95,.72,.25))
 	var P:=[[-400,-1,.0],[-205,-1,2.],[0,-1,1.],[205,1,3.],[400,1,2.]];var O:=["rubio","rockero","veterano","profe","tanque"]
 	for i in 5:
 		var id:String=O[i];var a:="sit";var fc:=1 if P[i][0]<0 or i==2 else -1
@@ -53,7 +55,8 @@ func _dr()->void:
 		elif li in range(12,16):a="sit3" if int(t*3.+i)%2==0 else "sit2"
 		if look:fc=1
 		if fr:fc=1 if P[i][0]>0 else -1
-		var bob:=absf(sin(t*9.+i))*(8. if who==id and ch<TX[li][2].length() else 0.);spr(id,a,Vector2(c+P[i][0]*1.18,y-34.-bob-(60. if fr else 0.)),fc,1.9,P[i][2])
+		var bob:=absf(sin(t*9.+i))*(8. if who==id and ch<TX[li][2].length() else 0.);spr(id,a,Vector2(c+P[i][0]*1.1,y+66.-bob-(30. if fr else 0.)),fc,1.85,P[i][2])
+	if li in range(8,21):ob("factura",Vector2(c+560,y-150),2.1,sin(t*3.)*.08)
 	d.draw_colored_polygon(_el(c,y-56,640,84),Color(.05,.03,.08));d.draw_colored_polygon(_el(c,y-60,628,76),Color(.62,.34,.16));d.draw_colored_polygon(_el(c,y-66,590,62),Color(.78,.46,.22));d.draw_colored_polygon(PackedVector2Array([Vector2(c-630,y-56),Vector2(c+630,y-56),Vector2(c+560,y+250),Vector2(c-560,y+250)]),Color(.05,.03,.08));d.draw_colored_polygon(PackedVector2Array([Vector2(c-618,y-40),Vector2(c+618,y-40),Vector2(c+548,y+250),Vector2(c-548,y+250)]),Color(.55,.10,.20))
 	d.draw_colored_polygon(_el(c,y-60,628,76),Color(.62,.34,.16));d.draw_colored_polygon(_el(c,y-66,590,62),Color(.80,.48,.24))
 	for i in 9:var x:=c-520.+i*130.;d.draw_colored_polygon(PackedVector2Array([Vector2(x,y+60),Vector2(x+34,y+100),Vector2(x,y+140),Vector2(x-34,y+100)]),Color(.95,.72,.25))
@@ -67,8 +70,11 @@ func _dr()->void:
 	d.draw_rect(Rect2(0,0,Z.x,Z.y*.07),Color.BLACK);d.draw_rect(Rect2(0,Z.y*.93,Z.x,Z.y*.07),Color.BLACK)
 	if li>=0 and who!="*":
 		var s:String=TX[li][2];var h:=Data.HERO.has(who);var col:Color=Data.CH[who].col if h else(Color(.85,.15,.25) if who=="hassan" else Color(.4,.5,.6));var x0:=110.;var w:=Z.x-220.;var yy:=Z.y-262.;d.draw_colored_polygon(PackedVector2Array([Vector2(x0-8,yy-4),Vector2(x0+w+18,yy-18),Vector2(x0+w+6,yy+208),Vector2(x0-20,yy+200)]),Color(.05,.03,.08));d.draw_colored_polygon(PackedVector2Array([Vector2(x0+4,yy+8),Vector2(x0+w+6,yy-6),Vector2(x0+w-6,yy+196),Vector2(x0-8,yy+188)]),Color(1,.985,.93))
-		var tx:=x0+300. if h else x0+56.;var pt:Texture2D=load("res://retratos/%s_%s.webp"%[who,tp if who!="camarero" else "habla"]);d.draw_texture_rect(pt,Rect2(x0-10 if h else x0+w-330,yy-140,340 if h else -340,348),false);txt(Vector2(tx,yy+24),("EL CAMARERO" if who=="camarero" else G.hname(who).to_upper()),46,col.lightened(.2),"b",0);d.draw_multiline_string(G.font("o"),Vector2(tx,yy+82),s.left(int(ch)),HORIZONTAL_ALIGNMENT_LEFT,w-400,44,2,Color(.08,.05,.12))
+		var tx:=x0+300. if h else x0+56.;var pt:Texture2D=T_("res://retratos/%s_%s.webp"%[who,tp if who!="camarero" else "habla"]);d.draw_texture_rect(pt,Rect2(x0-10 if h else x0+w-330,yy-140,340 if h else -340,348),false);txt(Vector2(tx,yy+24),("EL CAMARERO" if who=="camarero" else G.hname(who).to_upper()),46,col.lightened(.2),"b",0);d.draw_multiline_string(G.font("o"),Vector2(tx,yy+82),s.left(int(ch)),HORIZONTAL_ALIGNMENT_LEFT,w-400,44,2,Color(.08,.05,.12))
 	txt(Vector2(Z.x-150,84),"SALTAR",38,Color(1,.97,.88))
+func T_(p:String)->Texture2D: ## guarda la textura: si se suelta en el mismo fotograma sale en blanco
+	if not TT.has(p):TT[p]=load(p)
+	return TT[p]
 func _el(x:float,y:float,a:float,b:float)->PackedVector2Array:
 	var o:=PackedVector2Array();for i in 40:o.append(Vector2(x+a*cos(i*TAU/40.),y+b*sin(i*TAU/40.)))
 	return o
