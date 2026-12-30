@@ -44,7 +44,7 @@ def icono():
     k=f.crop((20,0,200,180)).resize((132,132),Image.LANCZOS);al=k.split()[3].point(lambda v:255 if v>110 else 0);k.putalpha(al);o=dil(al,2);im.paste(Image.new('RGB',k.size,'#140818'),(-2,2),o);im.paste(k,(-2,2),al)
     m=mask('MG','tit',36);x,y=S-m.width+8,S-m.height+6;im.paste(Image.new('RGB',m.size,'#140818'),(x,y),dil(m,4));im.paste(grad(m.width,m.height,['fff8c0','ffe860','ffb030','f04a28']),(x,y),m)
     im=im.convert('RGB').resize((512,512),Image.NEAREST);im.save(U+'icon.png')
-    f4=im.resize((432,432),Image.LANCZOS);im.save(A+'/icono_512.png')
+    im.resize((192,192),Image.LANCZOS).save(U+'icon192.png');g=Image.new('RGBA',(432,432));q=im.resize((300,300),Image.LANCZOS);g.paste(q,(66,66));g.save(U+'icon_fg.png');grad(108,108,['ffd860','ffb038','ff7a28','e03838','a81440']).resize((432,432),0).save(U+'icon_bg.png')
 def veh():
     # coche, taxi, furgoneta de reparto, motillo, autobus urbano
     S=[];
@@ -55,7 +55,7 @@ def veh():
         if t:d.rectangle((42,0,56,4),fill='#30e070');d.rectangle((26,20,74,22),fill='#1450a0')
         return im
     S+=[car(('e04838','a01c30','ff9080')),car(('f4f4f8','b8bccc','ffffff'),1),car(('3c80d8','1c4898','90c8ff'))]
-    im=Image.new('RGBA',(120,60));d=ImageDraw.Draw(im);O='#120a1a';d.polygon([(3,50),(3,5),(84,5),(108,26),(116,34),(116,50)],fill=O);d.polygon([(5,48),(5,7),(83,7),(106,28),(114,35),(114,48)],fill='#f0e8d8');d.rectangle((5,38,114,48),fill='#d8a030');d.polygon([(86,26),(86,11),(103,26)],fill='#1c2c48');d.line((89,24,89,14),fill='#a0d0f0');d.rectangle((110,36,114,40),fill='#fff0a0');d.fontmode='1';d.text((13,15),'CHURROS',fill='#b02030',font=fnt('txt',16))
+    im=Image.new('RGBA',(120,60));d=ImageDraw.Draw(im);O='#120a1a';d.polygon([(3,50),(3,5),(84,5),(108,26),(116,34),(116,50)],fill=O);d.polygon([(5,48),(5,7),(83,7),(106,28),(114,35),(114,48)],fill='#f0e8d8');d.rectangle((5,38,114,48),fill='#d8a030');d.polygon([(86,26),(86,11),(103,26)],fill='#1c2c48');d.line((89,24,89,14),fill='#a0d0f0');d.rectangle((110,36,114,40),fill='#fff0a0');d.fontmode='1';d.text((13,15),'CHURROS',fill='#b02030',font=fnt('dia',18))
     for x in(24,94):d.ellipse((x-10,40,x+10,59),fill=O);d.ellipse((x-5,45,x+5,54),fill='#a0a8b8')
     S.append(im)
     im=Image.new('RGBA',(64,58));d=ImageDraw.Draw(im);d.line((14,44,50,44),fill=O,width=7);d.polygon([(10,38),(28,32),(40,38),(38,46),(14,46)],fill='#38c0c0');d.line((48,24,54,46),fill=O,width=4);d.line((44,23,52,22),fill=O,width=3);d.rectangle((51,25,56,30),fill='#fff0a0');d.polygon([(20,32),(24,14),(36,14),(38,26),(48,24),(48,28),(34,31),(34,34)],fill='#e87830');d.ellipse((23,1,38,16),fill='#f0f0f8');d.rectangle((31,6,38,11),fill='#1c2c48');d.polygon([(24,32),(40,32),(42,44),(34,44),(33,37),(24,38)],fill='#304070')

@@ -6,6 +6,7 @@ var pk:={};var esc:={};var arc:={};var res:={};var quien:=0;var after:Callable;v
 func _ready()->void:
 	logo=load("res://ui/logo.png");var c0:=CanvasLayer.new();c0.layer=0;c0.name="C0";add_child(c0);low=StageV.Sub.new();low.f=_low;c0.add_child(low);mid=Node2D.new();c0.add_child(mid);var c:=CanvasLayer.new();c.layer=8;c.name="C8";add_child(c);ui=StageV.Sub.new();ui.f=_ui;c.add_child(ui);M=Mando.new();M.ed=true;M.visible=false;c.add_child(M)
 	if ResourceLoader.exists("res://scripts/online.gd"):on=load("res://scripts/online.gd").new();on.m=self;add_child(on)
+	if G.arg.has("toques"):_toques()
 	if G.arg.has("scr"):_debug()
 	elif not G.arg.has("net"):ir("intro")
 func W()->float:return ui.get_viewport_rect().size.x
@@ -359,8 +360,10 @@ func _fuera()->void:
 func _done(r:Dictionary)->void:res=r;if after.is_valid():after.call(r)
 func _pausa()->void:
 	if scr!="pelea" or fight==null or fight.paused or fight.fin:return
-	if fight.roll!=null:fight.paused=false;if on:on.pausa_en_red()
-	else:fight.paused=true;fight.mando.act=false;fight.mando.off();sel="sigue";tab=0;Snd.sfx("ui_ok")
+	if fight.roll!=null:
+		if on:on.pausa_en_red()
+		return
+	fight.paused=true;fight.mando.act=false;fight.mando.off();sel="sigue";tab=0;Snd.sfx("ui_ok")
 func _sigue()->void:fight.paused=false;fight.mando.act=fight.mando.visible;tab=0;icu=[-1,-1]
 func _d_pelea(c:Node2D)->void:
 	if fight==null or not fight.paused:return
@@ -525,7 +528,7 @@ func _p_galeria(i:String)->void:
 		if i=="verfin" and not gal in G.sv.galeria:aviso("Termina el arcade con este personaje");return
 		arc={id=gal,row=0};escena(Story.H[gal].ini if i=="verini" else Story.H[gal].fin,Story.ESC[gal],func():arc={};ir("galeria","f:"+gal))
 # ---------- creditos
-const CR:=["#MELILLA A GUANTAZOS","","#LOS CINCO","Fran · Joserra · Nacho · José Polisia · Joaquín","","#LOS VECINOS","Mimoun · Habiba · El Joni · Issa · Samuel · Vijay","","#EL QUE COBRA","Don Evaristo","","#MOTOR","Hecho con Godot Engine, de licencia MIT","","#TIPOGRAFÍAS","Press Start 2P, Pixelify Sans, Silkscreen,","Bungee y Jersey 10, de licencia OFL","","#MÚSICA, EFECTOS Y DIBUJOS","Originales de este juego","","#VOCES","Sintetizadas. Ningún actor ha sufrido.","","#AGRADECIMIENTOS","A la hierbabuena","A quien sí paga la comunidad","A la señora del tercero, por no llamar a nadie","","#AVISO","Personajes e historias son ficción y se cuentan con cariño.","Ningún casero real ha bajado el alquiler durante el desarrollo.","","","#¿OTRO TÉ?"]
+const CR:=["#MELILLA A GUANTAZOS","","#LOS CINCO","Fran · Joserra · Nacho · José Polisia · Joaquín","","#LOS VECINOS","Mimoun · Habiba · El Joni · Issa · Samuel · Vijay","","#EL QUE COBRA","Don Evaristo","","#MOTOR","Hecho con Godot Engine, de licencia MIT","","#TIPOGRAFÍAS","Press Start 2P, Silkscreen,","Bungee y Jersey 10, de licencia OFL","","#MÚSICA, EFECTOS Y DIBUJOS","Originales de este juego","","#VOCES","Sintetizadas. Ningún actor ha sufrido.","","#AGRADECIMIENTOS","A la hierbabuena","A quien sí paga la comunidad","A la señora del tercero, por no llamar a nadie","","#AVISO","Personajes e historias son ficción y se cuentan con cariño.","Ningún casero real ha bajado el alquiler durante el desarrollo.","","","#¿OTRO TÉ?"]
 func _d_creditos(c:Node2D)->void:
 	_oscuro(c,.68);var y:=370.-t*.55
 	for l in CR:
@@ -547,6 +550,10 @@ func _debug()->void:
 			"escena":arc={id="habiba",row=0};escena(Story.H.habiba.fin,"calles",func():pass)
 			"puntos":arc={on=true,id="nacho",row=0,pts=182000,t=20000,cont=1,rec=true,nuevo=true,casero=true};ir("puntos")
 			"continua":arc={on=true,id="joserra",row=0,pts=1};ir("continua");fondo("puerto")
+			"teclado":on.teclado("CÓDIGO DE LA SALA","AB7",6,Net.ABC,func(_x):pass)
+			"sala":Net.host();Net.P=[Net.yo(),Net.yo()];Net.P[1].name="BETO";Net.P[1].id="samuel";Net.P[1].ok=true;Net.mics={Net.P[1].pid:true};ir("sala")
+			"cola":on.cm="igualada";on.ct=Time.get_ticks_msec()-9000;ir("cola")
+			"perfil":G.sv.stats={w=12,l=5,d=0};G.sv.rp=1213;G.sv.hist=[["","BETO","joni",true,16,""],["","CARLA","issa",false,-14,""],["","DAVID","fran",true,18,"abandono"]];ir("perfil")
 			_:ir(z[0]);if z[0] in["fin","vs"]:fondo("calles")
 		if z.size()>1 and z[0]=="galeria":tab=int(z[1])
 		for i in int(G.arg.get("esp","110")): # solo capturas, con --fixed-fps: se dibujan los ultimos cuadros
@@ -569,3 +576,15 @@ func _robot()->void:
 		"continua":pulsa("si")
 		"puntos":pulsa("sig")
 		"creditos":print("ROBOT OK casero=",G.sv.casero," galeria=",G.sv.galeria," mejor=",G.sv.best);get_tree().quit()
+# toques de prueba: --toques=x:y:cuadros;... en coordenadas de 640x360
+func _toques()->void:
+	for q in str(G.arg.toques).split(";"):
+		var z:=q.split(":")
+		for i in int(z[2]):await get_tree().physics_frame
+		var k:=Vector2(get_window().size)/get_viewport().get_visible_rect().size
+		for on_ in[true,false]:
+			var e:=InputEventScreenTouch.new();e.index=0;e.position=Vector2(float(z[0]),float(z[1])+oy)*k;e.pressed=on_;Input.parse_input_event(e)
+			if on_ and fight:await get_tree().physics_frame;await get_tree().physics_frame;print("  mandos=",G.touch)
+			for i in(int(z[3]) if z.size()>3 else 3):await get_tree().physics_frame
+		print("TOQUE ",z[0],",",z[1]," -> ",scr," sel=",sel," pj=",fight.sim.s[Sim.GN+Sim.X] if fight else "-"," mv=",fight.sim.s[Sim.GN+Sim.MV] if fight else "-"," pausa=",fight.paused if fight else "-")
+	get_tree().quit()

@@ -76,7 +76,7 @@ func lr(id:String,k:int)->bool:
 func teclado(t:String,v:String,n:int,abc:String,ok:Callable)->void:kb={t=t,v=v,n=n,abc=abc,ok=ok,de=m.scr};m.ir("teclado","nk_0")
 func _d_teclado(c:Node2D)->void:
 	var w:float=m.W();m.tit(c,kb.t);T.panel(c,Rect2(w*.5-230,44,460,38),Color("0c0616"),Color("f0b040"));var z:=24 if kb.v.length()<22 else 12;T.s(c,"txt" if z==12 else "tit",str(kb.v)+("_" if m.tick%40<22 else " "),Vector2(w*.5,72),16 if z==12 else z,Color.WHITE,0);var n:int=kb.abc.length()
-	for i in n:var r:=Rect2(w*.5-236+(i%10)*48,96+(i/10)*42,42,36);m.btn(c,"nk_%d"%i,r,kb.abc[i])
+	for i in n:var r:=Rect2(w*.5-236+(i%10)*48,96+(i/10)*42,42,36);m.btn(c,"nk_%d"%i,r,"");T.s(c,"tit",kb.abc[i],r.get_center()+Vector2(0,7),18,Color.WHITE,0,1)
 	m.btn(c,"nk_del",Rect2(w*.5-236,322,140,28),"BORRAR",16,0,Color("6a2038"));m.btn(c,"nk_ok",Rect2(w*.5+96,322,140,28),"LISTO",16,0,Color("0c6a60"));m.btn(c,"nk_no",Rect2(w*.5-70,322,140,28),"CANCELAR")
 	if kb.n==12:m.btn(c,"nk_sp",Rect2(w*.5+148,264,90,30),"ESPACIO")
 func _tecla(i:String)->void:
@@ -156,7 +156,7 @@ func _physics_process(_x:float)->void:
 	if hj>0 and m.scr=="sala" and Time.get_ticks_msec()>hj and Net.P.size()==2 and not Net.P[Net.soy()].ok:hj=0;Net.di(["ok",true])
 	_cola()
 func _rinde()->void:Net.rev(["rinde"]);_acaba(false,"rendicion")
-func pausa_en_red()->void:m.tab=2;m.fight.paused=false;m.aviso("En línea no hay pausa. Mantén pulsado para rendirte") if Time.get_ticks_msec()-pts>1500 else _rinde();pts=Time.get_ticks_msec()
+func pausa_en_red()->void:m.tab=2;m.fight.paused=false;m.aviso("En línea no hay pausa. Toca otra vez para rendirte") if Time.get_ticks_msec()-pts>1500 else _rinde();pts=Time.get_ticks_msec()
 func _acaba(gana:bool,por:String)->void:
 	if m.fight==null:return
 	var F:Fight=m.fight;F.fin=true;var r:Roll=F.roll;var yo:int=d.yo;var ri:Dictionary=d.P[1-yo];var s:PackedInt32Array=F.sim.s;var q:=Sim.GN;var z:=Sim.PN

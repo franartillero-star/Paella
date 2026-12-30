@@ -57,7 +57,7 @@ func _draw()->void:
 			var q:=Vector2(cx-(32+i*13)*sg,43);T.star8(self,q,6,Color("100818"));T.star8(self,q,4.5,Color("ffd040") if i<(s[Sim.W0] if p==0 else s[Sim.W1]) else Color("4a3a58"))
 		draw_rect(Rect2(5 if p==0 else W-47,7,42,38),Color("f0b848"),false,1.);
 		# HERVOR: tetera y tres niveles
-		var sm:=s[o+Sim.SM];var lv:=sm/1000;var yb:=344.;var tx:=22. if p==0 else W-22.;var full:=lv>=3
+		var sm:=s[o+Sim.SM];var lv:=sm/1000;var yb:=344.;var tq:bool=F.mando!=null and F.mando.visible;var tx:=(cx-150. if tq else 22.) if p==0 else(cx+150. if tq else W-22.);var full:=lv>=3
 		_tetera(Vector2(tx,yb),sg,lv,t);var L0:=104.;var sx:=tx+24 if p==0 else tx-24-L0
 		T.panel(self,Rect2(sx-2,yb-2,L0+4,9),Color("180a24"),Color("e07a30") if not full else Color("fff0a0"),3)
 		for i in 3:

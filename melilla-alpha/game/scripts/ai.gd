@@ -80,7 +80,9 @@ func think(m:Sim,p:int)->int:
 		elif d>230:
 			if x<c[1]*(.3+lv*.05) and _pjok(s,p):press([[256|_pj(),3]]);wait+=14
 			elif x<c[1]+c[6]*.4 and d>300:press([[4096,3]])
-			elif x<.72+c[0]*.2:mode=0;mt=r.randi_range(14,34);if r.randf()<c[0]*.5:press([[8,2],[0,2],[8,4]])
+			elif x<.72+c[0]*.2:
+				mode=0;mt=r.randi_range(14,34)
+				if r.randf()<c[0]*.5:press([[8,2],[0,2],[8,4]])
 			else:mode=2 if r.randf()<c[4] else 0;mt=16
 		elif d>110:
 			if x<c[2]*.45:press([[1|8,4]])

@@ -5,9 +5,12 @@ static func font(k:String)->FontFile:
 	if not F.has(k):
 		var f:=(load("res://fonts/%s.woff2"%k) as FontFile).duplicate() as FontFile;f.antialiasing=TextServer.FONT_ANTIALIASING_NONE;f.hinting=TextServer.HINTING_NONE;f.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_DISABLED;f.force_autohinter=false;F[k]=f
 	return F[k]
-static func w(k:String,t:String,z:int)->float:return font(k).get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,z).x
+static func w(k:String,t:String,z:int)->float:
+	if k=="txt":k="dia";z=z*5/4 ## la letra de botones es la de dialogos: se distinguen bien 2, 8, Z, 5 y S
+	return font(k).get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,z).x
 # al: -1 izquierda, 0 centro, 1 derecha
 static func s(c:CanvasItem,k:String,t:String,p:Vector2,z:int,col:=Color.WHITE,al:=-1,ol:=0,olc:=Color(.05,.03,.09))->float:
+	if k=="txt":k="dia";z=z*5/4
 	var f:=font(k);var W:=w(k,t,z);var q:=Vector2(roundf(p.x-(0. if al<0 else(W*.5 if al==0 else W))),roundf(p.y))
 	if ol>0:
 		for d in[Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1),Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:c.draw_string(f,q+d*ol,t,HORIZONTAL_ALIGNMENT_LEFT,-1,z,olc)
