@@ -21,6 +21,8 @@ func _shot()->void: ## captura de una pantalla concreta para revision
 		"cred":creditos()
 		"lose":await play_stage();await get_tree().create_timer(1.).timeout;_lose()
 		"final":final()
+		"pausa":await play_stage();await get_tree().create_timer(1.).timeout;pausa()
+		"win":await play_stage();await get_tree().create_timer(1.).timeout;_won()
 		"play":
 			if G.test.has("arena"):G.ck={phase=G.phase,arena=int(G.test.arena),score=0}
 			play()

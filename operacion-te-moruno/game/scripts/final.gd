@@ -65,7 +65,7 @@ func _dr()->void:
 	if tp=="silencio":
 		var n:=mini(int(ch/26.)+1,3);txt(Vector2(c,Z.y*.20),". ".repeat(n),160,Color(1,.95,.8))
 		if li==25:txt(Vector2(c,Z.y*.33),"(se oye una cucharilla)",44,Color(1,.95,.8),"l")
-	if fr:txt(Vector2(c,Z.y*.16),"¡A POR ÉL!",170,Color(1,.86,.25));for i in 5:ob("golpe%d"%(i%3),Vector2(c-420+i*210,Z.y*.36+sin(t*11.+i*2.)*50.),.5+.2*sin(t*13.+i))
+	if fr:txt(Vector2(c,Z.y*.235),"¡A POR ÉL!",130,Color(1,.86,.25));for i in 5:ob("golpe%d"%(i%3),Vector2(c-420+i*210,Z.y*.36+sin(t*11.+i*2.)*50.),.5+.2*sin(t*13.+i))
 	if flash>0.:d.draw_rect(Rect2(Vector2.ZERO,Z),Color(1,1,1,flash))
 	d.draw_rect(Rect2(0,0,Z.x,Z.y*.07),Color.BLACK);d.draw_rect(Rect2(0,Z.y*.93,Z.x,Z.y*.07),Color.BLACK)
 	if li>=0 and who!="*":
