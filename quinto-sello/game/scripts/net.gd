@@ -63,7 +63,7 @@ static func clean(c:String)->String:
 func leave(why:="",quiet:=false)->void: ## salir o quedarse sin sala
 	if role=="":return
 	for l in links.values():
-		if l.ok:for i in 3:_to(l,_pk(BYE))
+		if l.ok:for i in 3:_to(l,_pk(BYE,_u32(l.pid)))
 		_xs(l)
 	_flush_lag();role="";playing=false;P=[];links={};mics={};rdy={};recon=false;lot=[];mue={};stq=[];pub={};idos={}
 	if sig:sig.stop();sig.queue_free();sig=null
@@ -129,7 +129,7 @@ func _u32(v:int)->PackedByteArray: var b:=PackedByteArray();b.resize(4);b.encode
 func _rsend(l:Link,a:Array)->void: ## mensaje que tiene que llegar, y en orden
 	var b:=var_to_bytes(a);var i:=0
 	while true:
-		var c:=b.slice(i,i+1000);i+=1000;var h:=PackedByteArray();h.resize(5);h.encode_u32(0,l.sq);h[4]=1 if i<b.size() else 0;l.out.append([l.sq,_pk(REL,h+c),0,0]);l.sq+=1
+		var c:=b.slice(i,i+1000);i+=1000;var h:=PackedByteArray();h.resize(5);h.encode_u32(0,l.sq);h[4]=1 if i<b.size() else 0;l.out.append([l.sq,_pk(REL,_u32(l.pid)+h+c),0,0]);l.sq+=1
 		if i>=b.size():break
 func rev(a:Array)->void: for l in links.values():if l.ok:_rsend(l,a)
 func _process(dt:float)->void:
@@ -189,11 +189,14 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 	stat.rx+=p.size();var f:=p.decode_u32(7);var t:=p[2];var b:=p.slice(11)
 	if f==pid:return
 	var l:Link=links.get(f)
+	if t in[REL,ACK,FOT,BYE,REC]: ## a quien va: si cierras y abres el juego deprisa aun llegan paquetes para tu partida anterior
+		if b.size()<4 or b.decode_u32(0)!=pid:return
+		b=b.slice(4)
 	if t==REC:
 		if role=="cl" and playing and l:_gone(f)
 		return
 	if t==PING:
-		if idos.has(f):_tx(ip,port,_pk(REC),so);return ## lo dimos por perdido: que vuelva a entrar por la puerta
+		if idos.has(f):_tx(ip,port,_pk(REC,_u32(f)),so);return ## lo dimos por perdido: que vuelva a entrar por la puerta
 		if l==null and role=="host" and b.size()==4:l=_link(f)
 		if l==null:return
 		l.cand[ip+"|"+str(port)]=1
@@ -213,7 +216,8 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 		return
 	if l==null or not l.ok and role=="cl":return
 	if not l.ok:l.ok=true;l.ip=ip;l.port=port;l.so=so;_xs(l)
-	if l.ip!=ip or l.port!=port:return
+	if l.ip!=ip or l.port!=port: ## cada uno pudo encontrar un camino distinto (wifi, IPv6…): quien abre la sala contesta por el que usa la pareja
+		if role=="host":l.ip=ip;l.port=port;l.so=so
 	l.seen=now()
 	match t:
 		REL:
@@ -225,7 +229,7 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 				var c:PackedByteArray=l.oo[l.rq];l.oo.erase(l.rq);l.rq+=1;l.buf.append_array(c.slice(1))
 				if c[0]==0:got.append(l.buf);l.buf=PackedByteArray()
 				elif l.buf.size()>60000:l.buf=PackedByteArray()
-			_to(l,_pk(ACK,_u32(l.rq)))
+			_to(l,_pk(ACK,_u32(l.pid)+_u32(l.rq)))
 			for g in got:
 				var a=bytes_to_var(g);if a is Array and a.size()>0 and a[0] is String:
 					if role=="host":_h_msg(l,a)
@@ -238,7 +242,7 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 			_gone(l.pid,true)
 func _gone(p:int,adios:=false)->void: ## la pareja se va o se pierde
 	if links.has(p) and links[p].so and links[p].so!=sock:links[p].so.close()
-	if role=="host":idos[p]=1
+	if role=="host" and playing:idos[p]=1
 	links.erase(p);mics.erase(p);Voz.drop(p);var jug:bool=P.size()==2 and P[1-soy()].pid==p
 	if role=="cl":
 		if adios or not playing:leave("Tu pareja ha cerrado la sala. La partida queda guardada en los dos móviles." if playing else "Tu pareja ha cerrado la sala.");return
@@ -313,7 +317,7 @@ func foto(m:Mundo)->void:
 			var i:=b.size();b.resize(i+2);b.encode_u16(i,e.id&0xffff);b.append(Dat.B.keys().find(e.t) if not e.jefe else 100+Dat.J.keys().find(e.t));_i16(b,e.p.x*2);_i16(b,e.p.y*2)
 			b.append_array([int(clampf(e.z*2,0,255)),e.fr,e.st|(16 if e.flash>0 else 0)|(32 if e.hijo else 0)|(64 if e.rem else 0),int(clampf(e.hp/e.mx,0,1)*255) if e.hp<=0. or not e.jefe else maxi(1,int(e.hp/e.mx*255)),int(clampf(e.alfa,0,1)*255),_ang(e.f),mini(e.k,255)])
 			if e.jefe:b.append_array([_ang(e.dir),e.ojo_,e.cop,mini(e.mu,255)])
-	_to(l,_pk(FOT,b))
+	_to(l,_pk(FOT,_u32(l.pid)+b))
 const MAP_:=["r","a","casas","d1","d2","d3","d4","d5","d6","d7","d8","s1","s2","s3","s4","des"]
 func _foto_rx(b:PackedByteArray)->void:
 	var s:=b.decode_u16(0)

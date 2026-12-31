@@ -55,6 +55,8 @@ senor=["Examen de melillense","quiz","",1,"duros80","Tres preguntas junto al tem
 abuela=["Un gato llamado Interventor","gato","",1,"anillo2","El gato mira palomas en el Parque Hernández."],
 olvidados=["Los olvidados","olv","",6,"nervio1","Seis vecinos de la otra Melilla quieren que alguien se acuerde de ellos."]}
 const QUIZ:=[["¿Cómo le decimos aquí al quiosco?",["Carrillo","Puestecillo","Kioskón"],0],["¿Cuántos días duró el sitio de 1774 a 1775?",["Treinta","Cien","Un fin de semana"],1],["¿Qué arquitecto llenó el centro de casas modernistas?",["Gaudí","Mi cuñado","Enrique Nieto"],2]]
+## solo en pareja: losas gemelas. "dos": los dos a la vez encima. "guarda": uno aguanta en una losa y el otro despeja
+const PAR:={g1=["r",215,596,"dos","caja"],g2=["r",200,733,"guarda","nervio1"],g3=["r",338,609,"guarda","petmax"],g4=["r",152,837,"dos","caja"],g5=["a",263,613,"guarda","duros200"]}
 const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"]}
 const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220]}
 static func nueva(h:String)->Dictionary:
@@ -110,6 +112,11 @@ static func ciudad(m:Mundo)->void:
 	for i in S:
 		if i.begins_with("coa"):m._pon(Cosa.new("parada",Vector2i(int(S[i][0]),int(S[i][1])-1),1,1,{k=i}))
 		if i.begins_with("carrillo"):m._pon(Cosa.new("tienda",Vector2i(int(S[i][0])-1,int(S[i][1])-2),3,2,{k=i}))
+	if Net.role!="":
+		for g in PAR:
+			var a:Array=PAR[g]
+			if a[0]==id:
+				for i in 2:var c:=Cosa.new("gemela",Vector2i(a[1]+i*7,a[2]),1,1,{k=g});m._pon(c);c.s=1 if m.est.fl.has(g) else 0
 	for a in LU["ban" if id=="r" else "bana"]:m._pon(Cosa.new("banco",Vector2i(a[0],a[1]),1,1,{}))
 	for a in LU.cof[id]:var c:=Cosa.new("cofre",Vector2i(a[0],a[1]),1,1,{k="c",q=a[2]});m._pon(c);m._estado(c)
 static func abierta(d:String)->bool:
@@ -300,6 +307,7 @@ static func tick(m:Mundo)->void:
 			if c.t=="parada" and c.p.distance_to(m.yo.p)<60. and not c.d.k in es.par:m.pide(["parada",c.d.k]);m.hud.aviso("Parada del COA apuntada: "+nom_coa(c.d.k));Snd.sfx("mision")
 	if not m.manda():return
 	var p:=paso();var H2:=[m.yo.p]+([m.otro.p] if m.otro else [])
+	if m.otro and m.map.ciudad:gemelas(m)
 	match p[4]:
 		"intro":if id=="casas":cumple()
 		"calle":if id=="r":cumple()
@@ -330,6 +338,43 @@ static func tick(m:Mundo)->void:
 		if f>0 and m.map.ciudad and m.jefe==null and m.arena.is_empty() and m.cerca(m.yo.p,150.)==null and p[4]!="zona" and randf()<.12:
 			es.fl["p%d"%f]=1;m.j.escena("p_%s%d"%[h,f],func():da(["","caja","nervio1","duros200"][f],m.yo))
 		if es.fl.has("fin") and not es.fl.has("desp") and id=="r":es.fl.desp=1;m.j.escena("despues",Callable())
+static func gemelas(m:Mundo)->void: ## puzles de dos: solo los mueve quien manda
+	if m.arena.size()>0 or m.jefe:return
+	for g in PAR:
+		var a:Array=PAR[g];if a[0]!=m.map.id or m.est.fl.has(g):continue
+		var A:=Vector2(a[1]*16+8,a[2]*16+10);var B:=A+Vector2(112,0);var cen:=(A+B)*.5
+		if m.yo.p.distance_to(cen)>190. or m.otro.p.distance_to(cen)>190.:
+			if m.gem.get("g","")==g:_gem_fin(m)
+			continue
+		if m.gem.get("g","")!=g:m.gem={g=g,k=0,ol=0};avisa("Losas gemelas: una para cada uno, a la vez." if a[3]=="dos" else "Uno que no se mueva de la losa. El otro, a repartir.")
+		var P:=[false,false]
+		for i in 2:
+			for h in[m.yo,m.otro]:if not h.caido() and h.p.distance_to([A,B][i])<13.:P[i]=true
+			var c:Cosa=m.CK.get("%d,%dgemela"%[a[1]+i*7,a[2]])
+			if c and c.s!=int(P[i]):c.s=int(P[i]);Net.game(["cos",c.clave+c.t,c.s,c.c.x,c.c.y,0]);Snd.sfx("clic" if P[i] else "no",-6.)
+		if a[3]=="dos":
+			if P[0] and P[1]:m.gem.k+=1
+			else:m.gem.k=0
+			if m.gem.k==60:_gem_ya(m,g)
+		else:
+			var q:=0;for b in m.E.values():if b.mision=="gemela":q+=1
+			if not P[0] and not P[1]:
+				if m.gem.ol>0:m.gem.f=int(m.gem.get("f",0))+1
+				if int(m.gem.get("f",0))>90:avisa("La losa se ha apagado. Otra vez.");_gem_fin(m)
+			else:
+				m.gem.f=0
+				if q==0:
+					if m.gem.ol==3:_gem_ya(m,g)
+					else:
+						m.gem.ol+=1;var L:Array=[["cangrejo","rata"],["medusa","recibo","rata"],["patinete","murcielago","rata","rata"]][m.gem.ol-1]
+						for i in L.size():var b:=m.cria(L[i],cen+Vector2.from_angle(i*TAU/L.size()+.4)*Vector2(64,40));b.mision="gemela"
+static func _gem_fin(m:Mundo)->void:
+	for b in m.E.values():if b.mision=="gemela":m.E.erase(b.id);Net.game(["mue",b.id,1])
+	m.gem={}
+static func _gem_ya(m:Mundo,g:String)->void:
+	m.est.fl[g]=1;m.gem={};m.toca_est();avisa("¡Las gemelas se abren! Eso solo se hace entre dos.")
+	for i in 2:var c:Cosa=m.CK.get("%d,%dgemela"%[PAR[g][1]+i*7,PAR[g][2]]);if c:c.s=1;Net.game(["cos",c.clave+c.t,1,c.c.x,c.c.y,0])
+	Snd.sfx("secreto");da(PAR[g][4],m.yo)
 static func _pasean(m:Mundo)->void: ## gente de paso, solo en este movil
 	if m.map.id!="r" or m.n%50!=0:return
 	m.N=m.N.filter(func(g):return g.fijo or g.p.distance_to(m.yo.p)<340.)

@@ -1,6 +1,7 @@
 class_name Mundo extends Node2D
 ## El mundo en marcha: mapa, personajes, bichos, piezas y reglas. En linea manda el jugador 1.
 static var CO:={};static var TC:Texture2D
+var gem:={}
 var j:Node;var hud:Node;var est:Dictionary;var map:Mapa;var yo:Heroe;var otro:Heroe=null;var com:=[];var E:={};var P:=[];var X:=[];var N:=[];var C:=[];var CK:={};var nid:=1;var n:=0;var cong:=0;var tem:=0.;var cam:=Vector2.ZERO;var sala:="";var act:={};var pin:=false;var hielo:={};var apagon:=0;var golpeador:="fran";var jefe:Jefe=null;var cerrada:="";var arena:=[];var prisa_t:=0;var dr:={};var est_t:=0;var est_s:=false;var cierre:=0;var cor:={};var pel:=0;var LC:={};var ctx:="";var ctx_o=null;var foco=null;var zona_n:="";var calle_n:="";var mat:={};var hist_cel:=Vector2i(-1,-1);var lluv:=0.;var rel:=0;var usado:={};var trans:=false;var congel:=false;var seg_map:="";var ult_ent:={};var toque:=0
 var rs:ColorRect;var ra:ColorRect;var rl:ColorRect;var lay:Capa;var cli:Capa
 class Capa extends Node2D:
@@ -43,7 +44,7 @@ func _va(id:String,q:Vector2,puerta:=false,dim:=false)->void:
 	trans=true;est.mapa=id;est.x=q.x;est.y=q.y
 	await j.cortina(3 if dim else 1,true,yo.p-cam+Vector2(0,-10));monta(id,q);await j.cortina(3 if dim else 1,false,yo.p-cam+Vector2(0,-10));trans=false
 func monta(id:String,q:Vector2)->void:
-	map=Mapa.de(id);map.oc={};est.mapa=id;E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foco=null;cor={};usado={};ctx="";ctx_o=null
+	hud.jefe(null);map=Mapa.de(id);map.oc={};est.mapa=id;gem={};E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foco=null;cor={};usado={};ctx="";ctx_o=null
 	for r in[rs,ra]:
 		var m:ShaderMaterial=r.material;m.set_shader_parameter("idx",map.ts if r==rs else map.ta);m.set_shader_parameter("atl",map.as_ if r==rs else map.ao_);m.set_shader_parameter("cols",map.cs if r==rs else map.ao_.get_width()/16);var A:=id=="a"
 		for c in[["a1",Color("16406e") if not A else Color("1c1048")],["a2",Color("22689c") if not A else Color("3c2878")],["a3",Color("4ca0c0") if not A else Color("7850b8")],["a4",Color("d0f4f4") if not A else Color("c8a8f8")]]:m.set_shader_parameter(c[0],Vector3(c[1].r,c[1].g,c[1].b))
@@ -52,10 +53,14 @@ func monta(id:String,q:Vector2)->void:
 		if not LC.has(k):LC[k]=[]
 		LC[k].append(l)
 	yo.p=q;yo.seg=q;yo.rast=[];yo._a(Heroe.LIB);yo.inv=maxi(yo.inv,50)
-	if otro:otro.p=q+Vector2(10,0);otro.gan=otro.p;otro.rast=[]
+	if otro: ## en pareja, uno al lado del otro: quien se une aparece a la derecha
+		var w2:=q+Vector2(18,8);if not yo.cabe(w2,Ent.AND):w2=q+Vector2(8,0)
+		if Net.role=="cl":yo.p=w2;yo.seg=w2;otro.p=q
+		else:otro.p=w2
+		otro.gan=otro.p;otro.rast=[]
 	_piezas()
 	for i in com.size():
-		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+[Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)][i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
+		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+([Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)] if otro==null else [Vector2(-18,6),Vector2(-30,-8),Vector2(34,-6),Vector2(0,-10)])[i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
 	Guion.puebla(self);_cam(true);_sala();j.musica();map.refresca()
 	if map.ciudad:est.dim=id
 	elif id!="casas":ult_ent[id]=q
@@ -338,13 +343,13 @@ func _cosa(c:Cosa,ac:String,a:Array,h:Heroe)->void:
 			if c.t=="bloqueg" and str(a[5])!="jose":return
 			for q in c.casillas():
 				var w:Vector2i=q+D;if w in c.casillas():continue
-				var o=map.oc.get(w);if map.c(w.x,w.y)!=0 or(o!=null and not o.t in["placa","placag","prisa","pinchos"]):Snd.sfx("no",-10.);return
+				var o=map.oc.get(w);if map.c(w.x,w.y)!=0 or(o!=null and not o.t in["placa","placag","prisa","pinchos","gemela"]):Snd.sfx("no",-10.);return
 				if c.sala!="" and sala_de(Vector2(w.x*16+8,w.y*16+8))!=c.sala:return
 				var oo:Dictionary=map.js.salas.get(c.sala,{}) if map.js.has("salas") else {}
 				if not oo.is_empty() and(w.x<int(oo.x)+2 or w.x>int(oo.x)+17 or w.y<int(oo.y)+2 or w.y>int(oo.y)+9):return
 			c.libera();c.c+=D;c._pos();_reocupa();c.ocupa();c.des=Vector2(-D*16);Snd.sfx("arrastra",-4.)
 	Net.game(["cos",c.clave+c.t if ac!="emp" else CK.find_key(c),c.s,c.c.x,c.c.y,c.k])
-func _reocupa()->void:for c in C:if c.t in["placa","placag","prisa","pinchos"]:c.ocupa()
+func _reocupa()->void:for c in C:if c.t in["placa","placag","prisa","pinchos","gemela"]:c.ocupa()
 func empuja(h:Heroe,D:Vector2i)->void: ## lleva un rato apretando contra algo
 	var q:=Mapa.ce(h.p+Vector2(D)*11.+Vector2(0,-3));var c=map.oc.get(q)
 	if c==null:
@@ -442,8 +447,10 @@ func relevo(d:int)->void:
 	rel=n;var i:int=est.grupo.find(yo.h)
 	for q in est.grupo.size():
 		i=wrapi(i+d,0,est.grupo.size());var h:String=est.grupo[i]
-		if h!=yo.h and not(otro and otro.h==h):pide(["act",h]);if not manda():_relevo(yo,h)
-		if h!=yo.h and not(otro and otro.h==h):return
+		if h!=yo.h and not(otro and otro.h==h):
+			pide(["act",h])
+			if not manda():_relevo(yo,h)
+			return
 func _relevo(h:Heroe,q:String)->void:
 	if h.h==q:return
 	var a:=h.h;h.pon(q)
@@ -717,7 +724,7 @@ func _dibuja(c:CanvasItem)->void:
 	for h in hielo:Ent.cosa(c,"hielo",Vector2(h.x*16+8,h.y*16+8),false,Color(1,1,1,1. if hielo[h]-n>90 or n%10<6 else .4))
 	for x in C:
 		if not V.has_point(x.p):continue
-		if x.t in["placa","placag","prisa","pinchos","portal"]:x.dib(c)
+		if x.t in["placa","placag","prisa","pinchos","portal","gemela"]:x.dib(c)
 		else:L.append(x)
 	if map.ciudad:
 		for y in range(int(V.position.y)>>4,(int(V.end.y)>>4)+1):for x in range(int(V.position.x)>>4,(int(V.end.x)>>4)+1):if mata_en(x,y):Ent.cosa(c,"mata" if map.id=="r" else "mata_a",Vector2(x*16+8,y*16+7))

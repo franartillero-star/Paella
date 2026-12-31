@@ -50,7 +50,7 @@ func _draw()->void:
 	if ot<330 and not M.quieto() and jf==null:
 		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-150));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		var r:=Rect2(V.x*.5-w*.5-6,4,w+12,L.size()*11+5);if V.x<350:r.position.x=V.x-r.size.x-(48 if G.used_touch else 28)
+		var r:=Rect2(V.x*.5-w*.5-6,4,w+12,L.size()*11+5);if V.x<350:r.position.x=V.x-r.size.x-(60 if G.used_touch else 28)
 		if r.position.x<100+vm*3 and vm>14:r.position.y=30
 		draw_rect(r,Color(.06,.03,.14,.8*a));draw_rect(Rect2(r.position,Vector2(2,r.size.y)),Color(1,.8,.3,a))
 		for i in L.size():T.s(self,L[i],r.position+Vector2(6,11+i*11),Color(1,.95,.82,a),-1,false)
@@ -58,7 +58,7 @@ func _draw()->void:
 	if zt<170 and zo!="":
 		var a:=clampf(minf(zt/18.,(170-zt)/24.),0,1);var z:=2 if T.w(zo,2)<V.x-20 else 1;T.s(self,zo,Vector2(V.x*.5,V.y*.27),Color(1,.92,.7,a),0,true,z)
 		var w:=T.w(zo,z)*.5;draw_rect(Rect2(V.x*.5-w,V.y*.27+4,w*2,1),Color(1,.8,.3,a))
-	if ct<150 and ca!="" and zt>150 and jf==null:T.s(self,ca,Vector2(V.x*.5,V.y-6),Color(1,1,1,clampf((150-ct)/30.,0,.85)),0)
+	if ct<150 and ca!="" and zt>150 and jf==null:T.s(self,ca,Vector2(V.x*.5-(21. if G.used_touch else 0.),V.y-6),Color(1,1,1,clampf((150-ct)/30.,0,.85)),0)
 	# jefe
 	if jf and jf.hp>=0.:
 		jv=lerpf(jv,jf.hp/jf.mx,.12);var w:=minf(180.,V.x-150);var x:=V.x*.5-w*.5;var y2:=V.y-13. if not G.used_touch else 32.
@@ -69,21 +69,24 @@ func _draw()->void:
 		var w:=80.*M.prisa_t/205.;draw_rect(Rect2(V.x*.5-41,28,82,6),Color("0c0618"));draw_rect(Rect2(V.x*.5-40,29,w,4),Color("ff9030"))
 	# avisos
 	for i in av.size():
-		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(170 if G.used_touch else 60));var w:=0.
+		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(206 if G.used_touch else 60));var w:=0.;var cx:=V.x*.5-(21. if G.used_touch else 0.)
 		for l in L:w=maxf(w,T.w(l))
-		var y3:=V.y-30.-(av.size()-1-i)*17.-(L.size()-1)*11;var r:=Rect2(V.x*.5-w*.5-5,y3,w+10,L.size()*11+4);draw_rect(r,Color(.06,.03,.14,.85*al))
-		for k in L.size():T.s(self,L[k],Vector2(V.x*.5,y3+11+k*11),Color(.75,1,.92,al),0,false)
+		var y3:=V.y-30.-(av.size()-1-i)*17.-(L.size()-1)*11;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);draw_rect(r,Color(.06,.03,.14,.85*al))
+		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
 	# objeto conseguido
 	if ct2<190 and con.size()>0:
-		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+22,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5));T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
+		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+22 if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5));T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
 		for i in L.size():T.s(self,L[i],r.position+Vector2(34,25+i*11),T.CRE,-1,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
 	if c!=null and jt>0 and G.cfg.sub:
-		var L:=T.lines(c[2],minf(V.x-(150 if G.used_touch else 70),230.));var w:=0.
+		var ta:=G.used_touch;var arr:=ta and V.x<380. ## en el movil, entre la cruceta y los botones; si no cabe, arriba
+		var L:=T.lines(c[2],minf(V.x-(228. if ta and not arr else 90.),230.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else V.y-hh-34.
 		if av.size()>0:y3-=20.*av.size()
+		if arr:y3=44.
+		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)
 		var co:Color=Dat.H[c[0]].col if Dat.H.has(c[0]) else Color("60c0b0")
 		draw_rect(Rect2(x-1,y3-1,w+36,hh+2),Color("0c0618"));draw_rect(Rect2(x,y3,w+34,hh),Color(.12,.08,.24,.93));draw_rect(Rect2(x,y3,2,hh),co);draw_rect(Rect2(x+4,y3+3,22,22),co);draw_texture_rect_region(G.tex("caras"),Rect2(x+4,y3+3,22,22),Rect2(int(Dlg.CX.get(c[0],0))*48+7,48*(1 if n%12<6 else 0)+3,36,36));T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.35))
 		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+21+i*11),T.CRE,-1,false)

@@ -11,7 +11,7 @@ func _ready()->void:
 func _physics_process(_d:float)->void:
 	if L.is_empty():return
 	if t>0:
-		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
+		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") or G.arg.has("pinta") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
 		if t==0:bo.b=0;bo.eje=Vector2.ZERO
 		return
 	var c:String=L.pop_front();var a:=c.substr(c.find(":")+1);var q:=a.split(",");var m:Mundo=j.m
@@ -37,6 +37,14 @@ func _physics_process(_d:float)->void:
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
 		"dios":m.yo.inv=999999
+		"tap":_toca(int(q[0]),Vector2(float(q[1]),float(q[2])),true) ## dedo de verdad: numero, x, y (negativos: desde el otro borde)
+		"mov":
+			var ev:=InputEventScreenDrag.new();ev.index=int(q[0]);ev.position=_pt(Vector2(float(q[1]),float(q[2])));Input.parse_input_event(ev)
+		"sol":_toca(int(q[0]),Vector2(float(q[1]),float(q[2])),false)
+		"pad":var ev:=InputEventJoypadButton.new();ev.button_index=int(q[0]);ev.pressed=q[1]=="1";Input.parse_input_event(ev)
+		"eje":var ev:=InputEventJoypadMotion.new();ev.axis=int(q[0]);ev.axis_value=float(q[1]);Input.parse_input_event(ev)
+		"suelta":G.bot=null
+		"est":print(a," p=",m.yo.p.round() if m and m.yo else 0," est=",m.yo.est if m and m.yo else 0," menu=",j.menu.pag," heroe=",m.yo.h if m and m.yo else "-"," musica=",Snd.estado()," sala=",Net.code," P=",Net.P.size()," jug=",Net.playing)
 		"esc":j.escena(a,Callable())
 		"no":j.dlg.salta()
 		"ya":j.dlg.k=999.
@@ -61,3 +69,9 @@ func _pas(n:int,otra:={})->void:
 func _foto(n:String)->void:
 	await RenderingServer.frame_post_draw
 	var i:=get_viewport().get_texture().get_image();DirAccess.make_dir_recursive_absolute(dir);i.save_png(dir+n+".png")
+
+func _pt(p:Vector2)->Vector2:
+	var V:Vector2=get_viewport().get_visible_rect().size;if p.x<0:p.x+=V.x
+	if p.y<0:p.y+=V.y
+	return get_viewport().get_screen_transform()*p
+func _toca(i:int,p:Vector2,on:bool)->void:var ev:=InputEventScreenTouch.new();ev.index=i;ev.position=_pt(p);ev.pressed=on;Input.parse_input_event(ev)

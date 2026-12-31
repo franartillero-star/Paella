@@ -54,3 +54,4 @@ func calla()->void:vo.stop()
 func grito(h:String,k:String)->void:
 	if mudo or gr.playing or vo.playing and k=="ata":return
 	var s:=st("g_%s_%s%d"%[h,k,randi()%2]);if s:gr.stream=s;gr.pitch_scale=randf_range(.97,1.04);gr.play()
+func estado()->String:return "touch=%d "%G.touch+"%s:%s capa2 %.1f efectos %d voz %s"%[now,mus[cur].playing,pel,pool.filter(func(p):return p.playing).size(),vo.playing]

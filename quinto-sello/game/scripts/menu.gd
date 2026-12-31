@@ -42,7 +42,9 @@ func muneco(h:String,q:Vector2,fr:=-1,fila:=0)->void:var f:int=fr if fr>=0 else 
 ## ---------------------------------------------------------------- entrada
 func toca(e:InputEvent)->void:
 	if e is InputEventScreenTouch:
-		if e.pressed:arr=true;ay=e.position.y;am=0.;var h0=_en(e.position);if h0!=null:sel=h0[0]
+		if e.pressed:
+			arr=true;ay=e.position.y;am=0.;var h0=_en(e.position)
+			if h0!=null:sel=h0[0]
 		else:
 			arr=false
 			if am<7.:
@@ -270,7 +272,7 @@ func _p_moch(e:Dictionary)->void:
 		for i in q[2]:
 			var k:String="%s%d"%[q[0],i+1];_celda(k,Vector2(8+(i+q[3])*25,100+q[4]*25),k,e.inv.has(k),int(e.eq[q[1]])==i+1,func():
 				if e.inv.has(k):j.m.pide(["eq",q[1],0 if int(e.eq[q[1]])==i+1 and q[1] in["anillo"] else i+1]);Snd.sfx("mision",-6.))
-	var X:=size.x*.5+34.
+	var X:=minf(size.x*.5+34.,size.x-132.)
 	for i in 6:var k:String=["sello1","sello2","sello3","sello4","sello5","foto"][i];_celda(k,Vector2(X+i*21.5,24),k,e.inv.has(k),false,func():pass)
 	for i in 3:var k:String=["flotador","botas","guantes"][i];_celda(k,Vector2(X+i*25,50),k,e.inv.has(k),false,func():pass)
 	T.s(self,"Cañas: %d"%(int(e.vmax)/2)+("½" if int(e.vmax)%2 else ""),Vector2(X+80,58),T.CRE,-1,false) if false else T.s(self,"Vida %d"%int(e.vmax),Vector2(X+80,58),T.CRE,-1,false);T.s(self,"Nervio %d"%int(e.nmax),Vector2(X+80,69),T.CRE,-1,false)
@@ -293,6 +295,7 @@ func _p_mapa(e:Dictionary)->void:
 			elif k.begins_with("carrillo"):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0c0618"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ff9040"))
 			elif i=="sello5" and e.sal.any(func(x):return str(x).begins_with(k+":")):draw_circle(o,4.,Color("0c0618"));draw_circle(o,3.,Color("e04060"))
 		if m.map.id=="r":for k in Guion.LU.casas:var a:Array=Guion.LU.casas[k];var o:Vector2=P.call(Vector2(a[0]+1,a[1]+1));if R.has_point(o):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0c0618"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ffe080"))
+		if Net.role!="":for k in Guion.PAR:var a:Array=Guion.PAR[k];if a[0]==m.map.id and not e.fl.has(k):for dx in[-5.,5.]:var o:Vector2=P.call(Vector2(a[1]+4,a[2]))+Vector2(dx,0);if R.has_point(o):draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("0c0618"));draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("ffd050"))
 		var g:=Guion.meta()
 		if g.size()>1 and g[1]!=null and n%30<22:
 			var o:Vector2=P.call(g[1]/16.);var f:=R.grow(-7);var o2:=Vector2(clampf(o.x,f.position.x,f.end.x),clampf(o.y,f.position.y,f.end.y));Ent.cosa(self,"marca",o2)
@@ -315,7 +318,7 @@ func _p_mapa(e:Dictionary)->void:
 		if br:for x in m.map.js.ent:if x.t=="jefe" and not m.ab("J:%s:%s"%[m.map.id,x.k]):var r:=o+Vector2((int(S[x.s].x)/20+.5)*u,(int(S[x.s].y)/12+.5)*v);draw_circle(r,4.,Color("0c0618"));draw_circle(r,3.,Color("e83848"))
 		for a in[Vector2(1,0),Vector2(0,1)]:for c in m.C:
 			if c.t=="puerta" and c.s==0 and c.d.k in["k","j"] and m.map.id+":"+c.sala in e.sal:var r:=o+Vector2(c.p.x/320.*u,c.p.y/192.*v);draw_rect(Rect2(r-Vector2(1,2),Vector2(3,3)),Color("ff9040") if c.d.k=="k" else Color("ff4060"))
-		T.s(self,("" if pl else "Sin plano: solo ves lo que has pisado. ")+("" if br else "Sin brújula: ni idea de los cofres."),Vector2(6,size.y-6),T.GRI,-1,false)
+		var tt:=T.lines(("" if pl else "Sin plano: solo ves lo que has pisado. ")+("" if br else "Sin brújula: ni idea de los cofres."),size.x-34.);for i in tt.size():T.s(self,tt[i],Vector2(6,size.y-6-(tt.size()-1-i)*11),T.GRI,-1,false)
 func _zc(m:Mapa)->void: ## centro de cada zona, para poner su nombre
 	var A:={}
 	for y in range(0,m.h,6):

@@ -500,7 +500,8 @@ func _go()->void:
 		for q in {7:["farol"],11:["farol","chancla"],15:["farol","chancla","petardos"],18:["farol","chancla","petardos","cana_p"],22:["farol","chancla","petardos","cana_p","tirachinas"],25:["farol","chancla","petardos","cana_p","tirachinas","poniente"],26:["farol","chancla","petardos","cana_p","tirachinas","poniente","levante"]}.keys():if int(G.arg.desde)>=q:for x in {7:["farol"],11:["chancla"],15:["petardos"],18:["cana_p"],22:["tirachinas"],25:["poniente"],26:["levante"]}[q]:e.inv[x]=1
 		if e.inv.has("petardos"):e.pet=10
 		if int(G.arg.desde)>26:for g in Guion.GU:e.fl["g_"+g]=1
-		e.vmax=6+2*int(e.cap);e.nmax=8+int(e.cap)/2;M.yo.hp=e.vmax;M.va("r",Guion.cel("r","fuente_")+Vector2(0,30));await tic(80)
+		if int(G.arg.desde)>17:e.inv.guantes=1;e.inv.anillo1=1;e.eq.anillo=1;e.inv.ropa1=1;e.eq.ropa=1;e.inv.bocata=2
+		e.vmax=6+2*int(e.cap)+int(e.cap)/2;e.nmax=8+int(e.cap)/2;M.yo.hp=e.vmax;M.va("r",Guion.cel("r","fuente_")+Vector2(0,30));await tic(80)
 	await historia(int(G.arg.get("hasta","99")))
 	if G.arg.get("todo","")=="1":await extras()
 	if G.arg.has("sal"):
@@ -536,6 +537,9 @@ func _red()->void:
 		if n%60==30 and Net.P.size()==2 and not Net.P[Net.soy()].ok:di("sala: %s"%[Net.P.map(func(p):return p.name+" "+p.h)]);Net.di(["ok",true])
 	if not Net.playing:di("SIN PAREJA "+Net.status);get_tree().quit();return
 	await tic(80);M=j.m;di("jugando con "+Net.otro_nombre());_corte();_cae()
+	if G.arg.has("voz"):
+		var o:=load("res://audio/v/"+DirAccess.get_files_at("res://audio/v")[40 if G.arg.red=="host" else 400].get_basename().trim_suffix(".ogg")+".ogg") as AudioStreamOggVorbis;o.loop=true;Voz.fake=o;await Voz.turn_on();_oye()
+	if G.arg.has("gem"):await _gem2();return
 	if G.arg.has("tipo") and G.arg.tipo=="des":await _des2()
 	elif G.arg.red=="host":await historia(int(G.arg.get("hasta","99")))
 	else:await acompana()
@@ -686,3 +690,33 @@ func _des()->void:
 		else:await tic(10)
 		if int(j.des.ola)!=v:v=int(j.des.ola);di("oleada %d vida %.1f"%[v,M.yo.hp])
 	di("AZOTEA: oleada %d, %s, marcas %s"%[j.des.ola,j.reloj(j.des.t),G.best]);get_tree().quit()
+
+func _oye()->void: ## que llega de la voz del otro y con que nivel
+	var i:=AudioServer.get_bus_index("Charla");var c:=AudioEffectCapture.new();AudioServer.add_bus_effect(i,c)
+	while true:
+		var e:=0.;var n:=0;for k in 480:
+			await tic()
+			var b:=c.get_buffer(c.get_frames_available());for v in b:e+=v.x*v.x;n+=1
+			if G.arg.voz=="2" and k==200:Voz.toggle()
+		di("VOZ mic %s oigo %s nivel %.4f (mio %.4f) muestras %d"%[Voz.mic,Voz.T.keys().map(func(p):return Voz.talking(p)),sqrt(e/maxf(1,n)),Voz.nivel,n])
+
+func _gem2()->void: ## los puzles de dos
+	if G.arg.red=="host":
+		await espera();M.yo.inv=99999
+		for g in Guion.PAR:
+			if G.arg.gem!="1" and not g in str(G.arg.gem):continue
+			var a:Array=Guion.PAR[g];await _salta(a[0],Vector2i(a[1]+3,a[2]+1));var n:=0
+			await ve(Vector2i(a[1],a[2]))
+			while not M.est.fl.has(g) and n<60*32:n+=1;await tic()
+			di("%s %s: %s en %d s, gem %s duros %d vmax %d nmax %d petmax %d"%[g,a[3],M.est.fl.has(g),n/60,M.gem,M.est.duros,M.est.vmax,M.est.nmax,M.est.petmax]);await tic(60);await espera()
+			if not M.est.fl.has(g):falla("gemelas "+g)
+		di("FIN GEMELAS fallos %s"%[fallos]);get_tree().quit();return
+	while Net.playing:
+		await espera();M.yo.inv=99999;var g:="";for k in Guion.PAR:if Guion.PAR[k][0]==M.map.id and not M.est.fl.has(k) and M.yo.p.distance_to(Vector2(Guion.PAR[k][1]*16+64,Guion.PAR[k][2]*16+8))<150.:g=k
+		var b:=M.cerca(M.yo.p,130.)
+		if g=="":
+			if M.otro and M.otro.p.distance_to(M.yo.p)>70.:await ve(Mapa.ce(M.otro.p)+Vector2i(3,1))
+			await tic(5)
+		elif Guion.PAR[g][3]=="dos":await ve(Vector2i(Guion.PAR[g][1]+7,Guion.PAR[g][2]));await tic(30)
+		elif b:await golpea(b);await tic()
+		else:await tic(5)

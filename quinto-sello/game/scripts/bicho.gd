@@ -181,15 +181,21 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 				if c<int(par.m)+1:var b:=M.cria(par.k,p+u*14);b.v=u*2.4;b.hijo=true;Snd.sfx("escupe")
 		"ladron":
 			z=10.+sin(n*.1)*4
-			if robado>0:anda(-u,vel*1.25);if L>230.:hp=0;M.quita(self)
+			if robado>0:
+				anda(-u,vel*1.25)
+				if L>230.:hp=0;M.quita(self)
 			else:anda(u,vel)
 		"teleporta":
 			if st==OCULTO:
 				alfa=maxf(0.,alfa-.06)
 				if k>50:p=h.p+Vector2.from_angle(randf()*TAU)*46.;alfa=.1;_pasa(AVISO)
 				if k==50 and not cabe(p,AND|NADA):p=h.p-h.f*30
-			elif st==AVISO:alfa=minf(1.,alfa+.05);if k>30:_pasa(ACTUA);dir=u;Snd.sfx("sombra",-6.)
-			elif st==ACTUA:anda(dir,150.);if k>22:_pasa(RECUP)
+			elif st==AVISO:
+				alfa=minf(1.,alfa+.05)
+				if k>30:_pasa(ACTUA);dir=u;Snd.sfx("sombra",-6.)
+			elif st==ACTUA:
+				anda(dir,150.)
+				if k>22:_pasa(RECUP)
 			elif st==RECUP:if k>40:_pasa(OCULTO)
 			else:anda(u,vel);if k>90 and L<140.:_pasa(OCULTO)
 		"mago":

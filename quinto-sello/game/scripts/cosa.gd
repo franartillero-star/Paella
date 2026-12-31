@@ -41,6 +41,8 @@ func dib(ci:CanvasItem)->void:
 		"bloque":cosa(ci,"bloque",m)
 		"bloqueg":cosa(ci,"bloqueg",o+Vector2(16,16))
 		"placa","prisa":cosa(ci,t+str(mini(s,1)),m)
+		"gemela":
+			cosa(ci,"placa%d"%mini(s,1),m);var g:=.5+.5*sin(M.n*.08);ci.draw_rect(Rect2(o-Vector2(1,1),Vector2(18,18)),Color(1,.8,.3,.35+.5*g) if s==0 else Color(.4,1,.7,.9),false,1.)
 		"placag":cosa(ci,"placag%d"%mini(s,1),o+Vector2(16,16))
 		"inter":cosa(ci,"inter%d"%mini(s,1),m)
 		"palanca":cosa(ci,"inter%d"%mini(s,1),m);cosa(ci,"gota2" if s==0 else "marca",m+Vector2(0,-14+sin(n*.1)*2))
