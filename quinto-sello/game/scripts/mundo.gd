@@ -55,7 +55,8 @@ func monta(id:String,q:Vector2)->void:
 	if otro:otro.p=q+Vector2(10,0);otro.gan=otro.p;otro.rast=[]
 	_piezas()
 	for i in com.size():
-		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+[Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)][i%4];if com[i].cabe(w,Ent.AND):com[i].p=w;Guion.puebla(self);_cam(true);_sala();j.musica();map.refresca()
+		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+[Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)][i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
+	Guion.puebla(self);_cam(true);_sala();j.musica();map.refresca()
 	if map.ciudad:est.dim=id
 	elif id!="casas":ult_ent[id]=q
 func _pon(c:Cosa)->Cosa:C.append(c);CK[c.clave+c.t]=c;c.ocupa();return c
@@ -84,6 +85,7 @@ func _estado(c:Cosa)->void: ## como quedo la ultima vez
 	if c.s==1 and c.t in["roca","rocon","raiz","puerta"]:c.libera()
 	if c.s==2:c.libera()
 func _puente(s:String)->void:
+	if not map.js.has("salas") or not map.js.salas.has(s):return
 	var o:Dictionary=map.js.salas[s]
 	if o.has("puente"):
 		var a:PackedStringArray=str(o.puente).split(",")
@@ -371,12 +373,14 @@ func contexto()->void: ## que haria el boton de atacar aqui delante
 	if quieto() or yo.caido():return
 	if otro and otro.caido() and otro.p.distance_to(yo.p)<26.:ctx="LEVANTAR";ctx_o=otro;return
 	var q:=yo.p+yo.f*13.+Vector2(0,-4);var L:=25.
-	for g in N:
+	var pelea:=cerca(yo.p,46.)!=null ## con un bicho encima el boton pega, no saluda
+	for g in N if not pelea else []:
 		var d:float=g.p.distance_to(yo.p+yo.f*8.);if g.habla!="" and d<L:L=d;ctx="HABLAR";ctx_o=g
 	if ctx!="":return
 	for c in C:
 		if absf(c.p.x-q.x)<c.a*8.+8. and absf(c.p.y-c.b*8.-q.y)<c.b*8.+9.:
 			if c.t=="cofre" and c.s==0:ctx="ABRIR"
+			elif pelea:continue
 			elif c.t=="cartel":ctx="LEER"
 			elif c.t=="tienda":ctx="COMPRAR"
 			elif c.t=="parada":ctx="COA"
@@ -505,7 +509,7 @@ func _trampas()->void:
 	if pin!=(m>66):pin=m>66;if pin and C.any(func(x):return x.t=="pinchos" and x.sala==sala):Snd.sfx("pinchos",-12.)
 	if c and c.t=="pinchos" and pin and not(yo.est==Heroe.DON and yo.h=="joserra"):yo.dano(1.+int(est.cap)*.12,yo.p-yo.f*6,"suelo")
 	for x in C:
-		if x.sala!=sala:continue
+		if x.sala!=sala and x.t!="salida":continue
 		if x.t=="llama": ## chorro que cruza la sala
 			var D:Vector2={">":Vector2(1,0),"<":Vector2(-1,0),"v":Vector2(0,1)}[x.d.k];var f:=(n+int(x.c.y)*17)%170
 			if f==60:Snd.sfx("fuego",-8.)

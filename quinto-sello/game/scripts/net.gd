@@ -8,19 +8,21 @@ signal go(d:Dictionary)
 signal aviso(a:Array)
 const VER:=1;const PORT:=47891;const ABC:="ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const STUN:=[["stun.l.google.com",19302],["stun.cloudflare.com",3478]]
-enum{PING=1,PONG,REL,ACK,FOT,VOZ,BYE}
+enum{PING=1,PONG,REL,ACK,FOT,VOZ,BYE,REC}
 class Link:
 	var so:PacketPeerUDP=null;var xs:=[];var ps:=false;var bt:=0;var pi:="";var pid:=0;var ip:="";var port:=0;var ok:=false;var cand:={};var born:=0;var seen:=0;var png:=0;var rtt:=80.
 	var out:=[];var sq:=0;var rq:=0;var oo:={};var buf:=PackedByteArray()
 var role:="";var code:="";var pid:=0;var playing:=false;var mics:={};var M:Mundo=null;var lot:=[];var fs:=0;var fr_:=-1;var mue:={};var mudo_:=0;var recon:=false;var ses:="";var P:=[];var sala:={};var firma:=0
-var sock:PacketPeerUDP=null;var links:={};var sig:Sig=null;var key:=PackedByteArray();var room:=0;var t_join:=0;var pub:={};var stq:=[];var st_t:=0;var lan_t:=0;var sg_t:=0;var status:="";var rdy:={}
+var sock:PacketPeerUDP=null;var links:={};var sig:Sig=null;var key:=PackedByteArray();var room:=0;var t_join:=0;var pub:={};var stq:=[];var st_t:=0;var lan_t:=0;var sg_t:=0;var status:="";var rdy:={};var idos:={}
 var lagq:=[];var lag:=0;var loss:=0.;var stat:={tx=0,rx=0,lost=0,perd=0}
 func _ready()->void:
 	process_mode=Node.PROCESS_MODE_ALWAYS;process_priority=-60;lag=int(G.arg.get("lag","0"));loss=float(G.arg.get("loss","0"))
 	var h:="1|"+G.VER
 	for i in["textos.json","d1.json","d8.json","r.json"]:h+=FileAccess.get_file_as_string("res://mapa/"+i).md5_text()
 	firma=h.hash()&0x7fffffff ## dos moviles con mapas distintos no pueden jugar juntos
-	ses=Crypto.new().generate_random_bytes(8).hex_encode()
+	if str(G.cfg.ses)=="":G.cfg.ses=Crypto.new().generate_random_bytes(8).hex_encode();G.save() ## para reconocer a la misma pareja si cierra el juego y vuelve
+	ses=str(G.cfg.ses) if not G.arg.has("yo") else str(G.arg.yo).md5_text().left(16)
+static func _azar()->int:return(Crypto.new().generate_random_bytes(4).decode_u32(0)&0x7fffffff)|1
 func now()->int:return Time.get_ticks_msec()
 func nombre()->String:return str(G.cfg.name) if str(G.cfg.name)!="" else "JUGADOR"
 func yo()->Dictionary:return{pid=pid,name=nombre(),h=str(sala.get("mio","fran")),ses=ses,ok=false}
@@ -34,7 +36,7 @@ func link()->Link:
 func ping()->int:var l:=link();return int(l.rtt) if l else -1
 # ================================================================ sala
 func _open(c:String)->bool:
-	leave("",true);code=c;pid=(randi()&0x7fffffff)|1;var h:=("cronicas-quinto-sello:"+c).sha256_buffer()
+	leave("",true);code=c;pid=_azar();var h:=("cronicas-quinto-sello:"+c).sha256_buffer()
 	for i in 6000:
 		var x:=HashingContext.new();x.start(HashingContext.HASH_SHA256);x.update(h);h=x.finish()
 	key=h;room=(h.hex_encode()+"sala").sha256_buffer().decode_u32(0);sock=PacketPeerUDP.new();var ok_:=false
@@ -53,6 +55,7 @@ func host(h:String,info:Dictionary,c:="")->bool: ## info: que partida se va a ju
 func join(c:String,h:="jose")->bool:
 	c=clean(c)
 	if c.length()<6 or not _open(c):return false
+	if G.cfg.ult!=c:G.cfg.ult=c;G.save()
 	role="cl";recon=false;P=[];sala={mio=h};status="Buscando la sala…";changed.emit();return true
 static func clean(c:String)->String:
 	var o:="";for x in c.to_upper():if ABC.contains(x):o+=x
@@ -62,7 +65,7 @@ func leave(why:="",quiet:=false)->void: ## salir o quedarse sin sala
 	for l in links.values():
 		if l.ok:for i in 3:_to(l,_pk(BYE))
 		_xs(l)
-	_flush_lag();role="";playing=false;P=[];links={};mics={};rdy={};recon=false;lot=[];mue={};stq=[];pub={}
+	_flush_lag();role="";playing=false;P=[];links={};mics={};rdy={};recon=false;lot=[];mue={};stq=[];pub={};idos={}
 	if sig:sig.stop();sig.queue_free();sig=null
 	if sock:sock.close();sock=null
 	Voz.stop();lagq=[]
@@ -186,7 +189,11 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 	stat.rx+=p.size();var f:=p.decode_u32(7);var t:=p[2];var b:=p.slice(11)
 	if f==pid:return
 	var l:Link=links.get(f)
+	if t==REC:
+		if role=="cl" and playing and l:_gone(f)
+		return
 	if t==PING:
+		if idos.has(f):_tx(ip,port,_pk(REC),so);return ## lo dimos por perdido: que vuelva a entrar por la puerta
 		if l==null and role=="host" and b.size()==4:l=_link(f)
 		if l==null:return
 		l.cand[ip+"|"+str(port)]=1
@@ -231,10 +238,11 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 			_gone(l.pid,true)
 func _gone(p:int,adios:=false)->void: ## la pareja se va o se pierde
 	if links.has(p) and links[p].so and links[p].so!=sock:links[p].so.close()
+	if role=="host":idos[p]=1
 	links.erase(p);mics.erase(p);Voz.drop(p);var jug:bool=P.size()==2 and P[1-soy()].pid==p
 	if role=="cl":
 		if adios or not playing:leave("Tu pareja ha cerrado la sala. La partida queda guardada en los dos móviles." if playing else "Tu pareja ha cerrado la sala.");return
-		recon=true;links={};t_join=now();sg_t=0;pid=(randi()&0x7fffffff)|1;status="Reconectando…";aviso.emit(["corte"]);changed.emit() ## vuelve a llamar a la misma sala
+		recon=true;links={};t_join=now();sg_t=0;pid=_azar();status="Reconectando…";aviso.emit(["corte"]);changed.emit() ## vuelve a llamar a la misma sala
 	elif jug:P=[P[0]];P[0].ok=false;aviso.emit(["fuera",adios]);changed.emit()
 # ================================================================ mensajes
 func _lob()->void:if role=="host":rev(["sala",P,sala,mics])

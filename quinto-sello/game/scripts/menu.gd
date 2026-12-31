@@ -162,7 +162,7 @@ func _ok_elige(q:String)->void:
 		"solo":j.nueva(q,slot)
 		"des":j.desafio(q)
 		"host":nuevo.h=q;_abre_sala(q)
-		"join":nuevo.h=q;abre("teclas")
+		"join":nuevo.h=q;cod=str(G.cfg.ult);abre("teclas")
 ## ================================================================ en linea
 func p_linea()->void:
 	_cielo();fondo(.72);titulo("EN PAREJA, EN LÍNEA");var x:=size.x*.5-120;var e=j.par

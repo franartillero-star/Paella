@@ -47,8 +47,8 @@ func _physics_process(_d:float)->void:
 		"di":print(a," p=",m.yo.p," cel=",Mapa.ce(m.yo.p)," hp=",m.yo.hp," n=",m.n," E=",m.E.size()," N=",m.N.size()," C=",m.C.size())
 	if L.is_empty() and c!="q":get_tree().quit()
 ## deja la partida como si se hubieran hecho n pasos
-func _pas(n:int)->void:
-	var e:Dictionary=j.m.est
+func _pas(n:int,otra:={})->void:
+	var e:Dictionary=j.m.est if otra.is_empty() else otra
 	for i in n:
 		for x in Guion.H[i][7]:
 			if x.begins_with("cap:"):e.cap=int(x.substr(4))
