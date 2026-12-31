@@ -92,10 +92,10 @@ def resuelve(camaras):
     for n_,q in enumerate(QUI):
         c=A_[q];ob=c['ob'];Y_=np.zeros((NF,2))
         for i in range(NF):
-            t=TT[i];h=cabeza(q,t);w=POS[q][0][i,2];ta=ob[i];p=cabeza(ta,t) if ta in QUI else camaras[i] if ta=='camara' else fijo(ta,q,t,h,w);d=p-h;ya=np.arctan2(d[0],d[2])-w;ya=(ya+PI)%(2*PI)-PI;Y_[i]=[np.clip(ya,-1.9,1.9) if t<S6 else 1.02*np.tanh(ya/1.02),np.clip(-np.arctan2(d[1],np.hypot(d[0],d[2])),-.8,.8)]
+            t=TT[i];h=cabeza(q,t);w=POS[q][0][i,2];ta=ob[i];p=cabeza(ta,t) if ta in QUI else camaras[i] if ta=='camara' else fijo(ta,q,t,h,w);d=p-h;ya=np.arctan2(d[0],d[2])-w;ya=(ya+PI)%(2*PI)-PI;li=9. if t<S3 or ta=='atras' else .72 if t<S4 else .86 if t<S4B else 1.05 if t<S6 else .92;Y_[i]=[np.clip(ya,-1.9,1.9) if li>8 else li*np.tanh(ya/li),np.clip(-np.arctan2(d[1],np.hypot(d[0],d[2])),-.8,.8)]
         L=np.zeros_like(Y_);tz=TRZ[q]
         for a,b in tz:L[a:b]=muelle(Y_[a:b]*np.array([.76 if TT[a]<S6 else .62,.70]),1.5,.85)
-        tor=np.concatenate([suave(Y_[a:b,0]*.26,.35) for a,b in tz]);c['tor']+=np.clip(tor,-.42,.42);cy=np.clip(L[:,0]-c['tor'],-1.10,1.10);c['cy']+=cy;c['cx']+=np.clip(L[:,1],-.45,.5)
+        tor=np.concatenate([suave(Y_[a:b,0]*.26,.35) for a,b in tz]);c['tor']+=np.clip(tor,-.42,.42);cy=np.clip(L[:,0]-c['tor'],-1.10,1.10);c['cy']+=cy;c['cx']+=np.minimum(np.clip(L[:,1],-.45,.5),.5-.36*np.clip(suave(c['habla'],.30)*1.4,0,1))
         c['mx']=suave(np.clip((Y_[:,0]-c['tor']-cy)*1.7,-1,1),.03);c['my']=suave(np.clip(-(Y_[:,1]-L[:,1])*2.2,-1,1),.03);cuerpo(n_,q)
 # ------------------------------------------------------------------ cuerpo vivo
 AG=dict(matarin=.70,bernal=1.1,olivero=1.2,riano=1.35,sergio=.65,pozuelo=.95,bustos=1.,pepe=1.05,maria=1.,isaac=1.25,eli=1.)
