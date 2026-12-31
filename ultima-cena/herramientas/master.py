@@ -39,8 +39,8 @@ def letrero(t):
     if 12.12<=t<15.25:L=Image.new('RGBA',(W,H));pone(L,cae(TIT,t,12.14,W/2,148),1 if t<14.95 else max(0,1-(t-14.95)/.28));return np.array(L),1.
     if t>=144.7:
         L=Image.new('RGBA',(W,H));pone(L,cae(FA,t,144.72,W/2,52));k=np.clip((t-145.3)/.35,0,1)
-        if k>0:pone(L,(QU,W//2-QU.size[0]//2,96+int(8*(1-k)**2)),float(k))
-        pone(L,cae(AB,t,145.86,W/2,184,.16));return np.array(L),1-.16*float(np.clip((t-144.6)/.8,0,1))
+        if k>0:pone(L,(QU,W//2-QU.size[0]//2,92+int(8*(1-k)**2)),float(k))
+        pone(L,cae(AB,t,145.86,W/2,189,.16));return np.array(L),1-.16*float(np.clip((t-144.6)/.8,0,1))
     return None,1.
 def fundido(t):return float(np.clip(t/.7,0,1)**1.2*np.clip((149.85-t)/.75,0,1))
 def monta4(i,K):
