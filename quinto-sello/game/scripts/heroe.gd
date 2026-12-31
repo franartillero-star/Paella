@@ -67,6 +67,19 @@ func _rastro()->void: ## camino que siguen los amigos
 	if rast.is_empty() or rast[0][0].distance_to(p)>3.:
 		rast.push_front([p,f]);if rast.size()>64:rast.pop_back()
 func _a(q:int)->void:est=q;k=0;gol={};sobre=false
+## si aprietas hacia arriba con una puerta a medio cuerpo, te lleva al centro en vez de resbalar por la esquina
+func _puerta()->void:
+	if eje.y>-.5 or absf(eje.x)>.5:return
+	for e in[-1.,1.]:
+		var q=M.map.oc.get(Mapa.ce(p+Vector2(e*(hw+3.),-15.)))
+		if q==null or not q.t in["entrada","casa"]:continue
+		if p.x<q.c.x*16.-3. or p.x>(q.c.x+q.a)*16.+3.:continue ## solo si vas hacia ella, no si pasas al lado
+		var x0:float=q.c.x*16.+hw+1.;var x1:float=(q.c.x+q.a)*16.-hw-1.;var t:=clampf(p.x,x0,x1)-p.x
+		if absf(t)<.05:return
+		var u:=clampf(t,-1.6,1.6)
+		if signf(vel_.x)!=signf(t):vel_.x=0.
+		if cabe(p+Vector2(u,0),modo()):p.x+=u
+		return
 func _suelo()->void:
 	var c:=Mapa.ce(p-Vector2(0,3));var q:=M.map.c(c.x,c.y);agua=q in[2,3] and est!=GAN;var ice:=M.hielo.has(c)
 	if q==0 and est in[LIB,ATA,CAR,OBJ] and M.map.oc.get(c)==null and not ice:seg=p if M.map.te(c.x,c.y)!=19 else seg
@@ -100,7 +113,7 @@ func _libre()->void:
 	var s:=vel()*1.26*(1.52 if corre else 1.)*(.62 if agua else 1.)*(.5 if lento>0 else 1.)/60.;var hie:=hielo>0 and M.hielo.has(Mapa.ce(p-Vector2(0,3)));var q:=eje*s
 	vel_=vel_.move_toward(q,(.30 if q.length()>=vel_.length() else .42)*(1. if not hie else .2));if eje==Vector2.ZERO and vel_.length()<.12:vel_=Vector2.ZERO
 	if vel_!=Vector2.ZERO:
-		var o=M.map.oc.get(Mapa.ce(p+(Vector2(signf(eje.x),0) if absf(eje.x)>absf(eje.y) else Vector2(0,signf(eje.y)))*12.+Vector2(0,-3)));var ch:=mueve(vel_,modo(),o==null or not o.t in["bloque","bloqueg","puerta","entrada","casa"])
+		var o=M.map.oc.get(Mapa.ce(p+(Vector2(signf(eje.x),0) if absf(eje.x)>absf(eje.y) else Vector2(0,signf(eje.y)))*12.+Vector2(0,-3)));_puerta();var ch:=mueve(vel_,modo(),o==null or not o.t in["bloque","bloqueg","puerta","entrada","casa"])
 		if ch.x!=0.:vel_.x*=.3
 		if ch.y!=0.:vel_.y*=.3
 		if ch!=Vector2.ZERO and eje.length()>.3:

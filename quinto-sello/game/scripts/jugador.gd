@@ -71,6 +71,7 @@ func ve(b:Vector2i,op:={})->bool:
 	while true:
 		if par_ or M.map==null or M.map.id!=id:apaga();return false
 		if not libre():await espera();continue
+		if M.yo.pat:M.yo.baja()
 		if celda()==b and M.yo.p.distance_to(Mapa.px(b))<(2.2 if op.has("fino") else 4.):
 			apaga()
 			if op.has("fino"):
@@ -81,11 +82,6 @@ func ve(b:Vector2i,op:={})->bool:
 			rt=ruta(celda(),b);i=0
 			if rt.is_empty():
 				var c0:=celda()
-				if G.arg.has("pul"):
-					for yy in range(-3,4):
-						var ln:='';for xx in range(-4,5):var cc:=c0+Vector2i(xx,yy);ln+='%d%s%s '%[M.map.c(cc.x,cc.y),'m' if M.mata_en(cc.x,cc.y) else '-',M.map.oc[cc].t if M.map.oc.has(cc) else '']
-						di('CE '+ln)
-					di('CE a %s b %s p %s'%[c0,b,M.yo.p])
 				if M.map.c(c0.x,c0.y)!=0 and fa<3:fa+=1;await tic(40);continue
 				apaga();return false
 		if not op.has("nolucha") and await _pelea(op):rt=[];continue
@@ -103,9 +99,10 @@ func ve(b:Vector2i,op:={})->bool:
 		bo.b=int(op.get("don",0))
 		if op.has("corre") and M.yo.cd<=0 and i+5<rt.size() and rt[i+5]-rt[i]==(rt[i+1]-rt[i])*5 and absf(d.normalized().dot(Vector2(rt[i+1]-rt[i])))>.95:bo.b|=G.ESQ ## solo en rectas
 		await tic();qu=qu+1 if M.yo.p.distance_to(ul)<.3 else 0;ul=M.yo.p
+		if qu>116 and G.arg.has("pul"):di("qu %d p %s eje %s bo %s yoeje %s v %s libre %s quieto %s est %d emp %d cong %s n %d"%[qu,M.yo.p,bo.eje,bo.b,M.yo.eje,M.yo.vel_,libre(),M.quieto(),M.yo.est,M.yo.emp,M.cong,M.n])
 		if qu>120:
 			qu=0;fa+=1;rt=[];apaga();await pulsa(G.ATQ);await espera();bo.eje=Vector2.from_angle(randf()*TAU);await tic(16);apaga()
-			if G.arg.has("pul"):di("QU rt %d i %d q %s d %s cuerpo %s est %d lento %s ctx %s cab %s V %s"%[rt.size(),i,q,d,M.yo.p,M.yo.est,M.yo.lento,M.ctx,M.yo.cabe(M.yo.p+Vector2(0,-2),1),M.vida.filter(func(w):return w.p.distance_to(M.yo.p)<70.).map(func(w):return w.t)])
+			if G.arg.has("pul"):di("ATASCO rt %d q %s p %s eje %s vel %s est %d pat %s ctx %s cabe %s cerca %s gente %s oc %s"%[i,q,M.yo.p,d.normalized(),M.yo.vel_,M.yo.est,M.yo.pat,M.ctx,M.yo.cabe(M.yo.p+d.normalized(),M.yo.modo()),M.vida.filter(func(w):return w.p.distance_to(M.yo.p)<50.).map(func(w):return w.t),M.N.filter(func(w):return w.p.distance_to(M.yo.p)<50.).size(),M.E.values().filter(func(w):return w.p.distance_to(M.yo.p)<80.).map(func(w):return [w.t,w.con,w.st])])
 			if fa>6:falla("atascado hacia %s (%s)"%[b,o.t if o else "-"]);return false
 	return false
 func _revienta(o:Cosa)->void:
@@ -387,6 +384,7 @@ func mazmorra(id:String)->void:
 		## sala pendiente mas cercana
 		var me:="";var L:=99999;var q0:=Vector2i.ZERO;var bs:=""
 		for e in M.map.js.ent:if e.t=="jefe" and not M.ab("J:%s:%s"%[id,e.k]):bs=e.s if bs=="" else bs
+		if bs=="" and id=="d8" and Guion.paso()[5]=="umbral":bs="H"
 		for s in M.map.js.salas:
 			if not pendiente(s) or int(hec.get(s,0))>=4 or s==bs or not puede(s):continue
 			var q:=entra_sala(s);if q.x<0:continue
@@ -440,6 +438,7 @@ func ve2(d:String,b:Vector2i)->bool: ## a un punto de una de las dos ciudades, c
 	if M.map.id=="casas" or not M.map.ciudad:await sal()
 	for i in 14:
 		await espera();await orilla()
+		if not M.map.ciudad:await sal()
 		if M.map.id==d:
 			if ruta(celda(),b).size()>0 or celda()==b:
 				if await ve(b,{corre=1}):return true
@@ -489,9 +488,9 @@ func puerta(d:String,to:String)->bool: ## entra por una puerta de la calle
 		if c.s==0 and c.d.get("g","")=="y":await usa("farol");await tic(60)
 		if c.s==0 and c.d.get("g","")=="g":M.pide(["obj","petardos"]);await tic(2);await ve(Vector2i(c.c.x,c.c.y+c.b+1));await mira(Vector2(0,-1));if int(M.est.pet)<=0:M.est.pet=1
 		if c.s==0 and c.d.get("g","")=="g":await pulsa(G.OBJ);await tic(130)
-		await ve(Vector2i(c.c.x,c.c.y+c.b));bo.eje=Vector2(0,-1);var k:=0
-		while not M.trans and k<120:k+=1;await tic()
-		if G.arg.has("pul"):di("PTA %s c %s s %d g %s p %s cel %s avisos %s trans %s"%[to,c.c,c.s,c.d.get("g",""),M.yo.p,celda(),j.hud.av.map(func(w):return w[0]),M.trans])
+		var vv=await ve(Vector2i(c.c.x,c.c.y+c.b));bo.eje=Vector2(0,-1);var k:=0
+		while not M.trans and k<120:
+			k+=1;await tic()
 		apaga();await tic(6);await espera()
 	return M.map.id==to or to in Guion.LU.casas and M.map.id=="casas"
 func habla(quien:String)->void:

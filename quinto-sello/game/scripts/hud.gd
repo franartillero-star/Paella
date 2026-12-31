@@ -89,10 +89,6 @@ func _draw()->void:
 		for l in L:w=maxf(w,T.w(l))
 		ys-=L.size()*11.;var y3:=ys;ys-=6.5;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(.05,.09,.16,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
 		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
-	# objeto conseguido
-	if ct2<190 and con.size()>0:
-		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+(22. if av.is_empty() else -14.) if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
-		for i in L.size():T.s(self,L[i],r.position+Vector2(34,25+i*11),T.CRE,-1,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
 	if c!=null and jt>0 and G.cfg.sub:
@@ -100,12 +96,17 @@ func _draw()->void:
 		var L:=T.lines(c[2],minf(V.x-(228. if ta and not arr else 90.),230.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else V.y-hh-(34. if jt>200 else 46.)
-		if av.size()>0:y3-=20.*av.size()
-		if arr:y3=44.
+		if av.size()>0:y3=minf(y3,ys-hh-3.)
+		if arr:y3=44. if ct2>=190 or con.is_empty() else 38.+20.+T.lines(con[2],minf(250.,V.x-24)-40).size()*11
 		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)
 		var co:Color=Dat.H[c[0]].col if Dat.H.has(c[0]) else Color("60c0b0")
+		if not arr:ys=minf(ys,y3)
 		T.caja(self,Rect2(x-2,y3-1,w+40,hh+2),Color(.10,.06,.20,.90),Color(co.lightened(.2),.75),6.,3.);T.disco(self,c[0],Vector2(x+13,y3+hh*.5),11.,co,1 if n%12<6 else 0);T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.45))
 		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+21+i*11),T.CRE,-1,false)
+	# objeto conseguido
+	if ct2<190 and con.size()>0:
+		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,minf(V.y*.5+22.,ys-hh-7.) if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
+		for i in L.size():T.s(self,L[i],r.position+Vector2(34,25+i*11),T.CRE,-1,false)
 	if e.mapa=="des" and j.des.size()>0:
 		T.h(self,"OLEADA %d"%j.des.ola,Vector2(V.x*.5,14),T.ORO,0,12.);T.s(self,j.reloj(j.des.t),Vector2(V.x*.5,25),Color.WHITE,0)
 	if M.ctx!="" and not M.quieto():

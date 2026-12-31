@@ -79,8 +79,8 @@ func _am(ya:=false)->void:
 		c=hora_col(h);di=clampf((c.r-.44)/.5,0.,1.)
 		if h>6.4 and h<20.2:sol=Vector2(lerpf(-1.25,1.35,a),.30+.20*sin(a*PI));ks=.92*sube
 		else:sol=Vector2(.62,.42);ks=.34
-		if M.map.id=="a":c=Color(.74,.64,.94).lerp(Color(.60,.70,1.),.5+.5*sin(M.n*.004));sol=Vector2(-.8,.45);ks=.7;di=0.
-		if nu>0.:c=c.lerp(Color(.50,.55,.72)*(.55+.45*di),nu*.72);ks*=1.-nu*.85
+		if M.map.id=="a":c=Color(.92,.80,1.0).lerp(Color(.80,.86,1.04),.5+.5*sin(M.n*.004));sol=Vector2(-.8,.45);ks=.7;di=0.
+		if nu>0.:c=c.lerp(Color(.62,.67,.82)*(.50+.50*di),nu*.72);ks*=1.-nu*.85
 	elif M.map.id=="casas":c=Dat.LUZ.casa;di=.4
 	elif M.map.js.get("osc",0):c=Color(.25,.23,.38);di=0.
 	else:c=Dat.LUZ.get(M.map.js.tema,Color.WHITE)*Color(.80,.80,.84);di=0.
@@ -132,13 +132,17 @@ func _junta(r:Rect2)->void:
 	L=[];var osc:=1.-clampf(amc.v,0.,1.);var no:=1.-dia;var g:=r.grow(110.);var P_:=func(q:Vector2,rx:float,ry:float,c:Color,w:float):if g.has_point(q) and w>.02:L.append([q,rx,ry,c,w])
 	var A:=M.map.id=="a"
 	if ciu and no>.05 and M.apagon<=0:
-		var co:=Color(1,.74,.40) if not A else Color(.35,.95,1.)
+		var co:=Color(1,.74,.40) if not A else Color(.20,.60,.70)
 		for l in LL:
 			var q:=Vector2(l[0],l[1])
 			if l[2]==2:P_.call(q+Vector2(0,30),92.,66.,co,no*1.15);P_.call(q,30.,30.,co,no*.9)
 			else:P_.call(q,46.,30.,Color(1,.80,.50) if not A else Color(.9,.4,1.),no*.62)
 	if M.yo and osc>.35:var f:bool=M.est.inv.has("farol");P_.call(M.yo.p+Vector2(0,-8),118. if f else 74.,88. if f else 56.,Color(1,.84,.60),(osc-.2)*(1.15 if f else .8))
 	if M.otro and osc>.35:P_.call(M.otro.p+Vector2(0,-8),84.,64.,Color(1,.84,.6),osc*.8)
+	if A and ciu: ## en la otra Melilla los vivos llevan luz calida: se ven de un vistazo
+		for h in [M.yo,M.otro]+M.com:if h:P_.call(h.p+Vector2(0,-10),46.,38.,Color(1,.72,.42),.30 if h==M.yo or h==M.otro else .09)
+		for x in M.N:P_.call(x.p+Vector2(0,-10),34.,30.,Color(1,.72,.42),.26)
+		for x in M.E.values():P_.call(x.p+Vector2(0,-10),36.,32.,Color(1,.40,.50),.34)
 	for x in M.P:
 		if x.t in["fuego","llamita","llama","petardo","bomba"]:P_.call(x.p+Vector2(0,-x.z),48.,40.,Color(1,.55,.22),.8)
 		elif x.t in["orbe","orbev","chispazo"]:P_.call(x.p,44.,38.,Color(.60,.45,1.),.8)

@@ -98,13 +98,18 @@ func _coche()->void:
 		k+=1;if k>240 and p.distance_to(M.yo.p)>M.vista().x*.55:fin=true
 		elif k%50==0:f=f.rotated(PI*.5);ha=f
 	if n%7==0 and va>.4 and G.cfg.cal>1 and randf()<.4:M.fx("humito",p-f*lar*.7+Vector2(0,-3))
+	apr=maxi(0,apr-1);blando-=1
 	for x in[M.yo,M.otro]: ## la chapa no se atraviesa
 		if x==null or x.z>14.:continue
 		var d:Vector2=x.p-p;var o:=f.orthogonal();var a:=d.dot(f);var b:=d.dot(o);var A:=lar-7.;var B:=13.
-		if absf(a)<A and absf(b)<B:
+		if absf(a)<A and absf(b)<B and blando<=0:
 			var w:=o*signf(b)*(B-absf(b)) if B-absf(b)<A-absf(a) else f*signf(a)*(A-absf(a));x.mueve(w.limit_length(3.),x.modo())
+			if x.eje.length()>.4 and x.eje.normalized().dot(w.normalized())<-.7: ## empujando contra la chapa se rodea el coche en vez de quedarse clavado
+				var s_:=f*(signf(a) if absf(a)>2. else signf(x.eje.dot(f)+.01)) if absf(w.dot(o))>absf(w.dot(f)) else o*(signf(b) if absf(b)>2. else 1.)
+				x.mueve(s_*1.5,x.modo());apr+=2
+				if apr>150:apr=0;blando=150 ## ni un atasco puede encerrarte
 static var ale_:=0
-var esp_:=0
+var esp_:=0;var apr:=0;var blando:=0
 func _susto(r:float)->Vector2:
 	for x in[M.yo,M.otro]:if x!=null and x.p.distance_to(p)<r*(1.7 if x.corre or x.est==Heroe.ATA or x.pat else 1.):return x.p
 	for x in M.vida:if x.t in["coche","perro"] and x!=self and x.p.distance_to(p)<r*.9:return x.p

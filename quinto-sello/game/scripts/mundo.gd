@@ -47,9 +47,36 @@ func monta(id:String,q:Vector2)->void:
 	_piezas()
 	for i in com.size():
 		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+([Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)] if otro==null else [Vector2(-18,6),Vector2(-30,-8),Vector2(34,-6),Vector2(0,-10)])[i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
+	if map.ciudad: ## una partida de otra version puede haber guardado donde ahora hay una casa
+		var h_:=_hueco(yo.p,carga)
+		carga=false
+		if h_!=yo.p:
+			yo.p=h_;yo.seg=h_;if otro:otro.p=h_
+			for c in com:c.p=h_
 	Guion.puebla(self);_sala();vis.monta();j.musica()
 	if map.ciudad:est.dim=id
 	elif id!="casas":ult_ent[id]=q
+## el sitio mas cercano donde se cabe y desde el que se puede ir a alguna parte
+var carga:=false
+func _hueco(q:Vector2,am:bool)->Vector2:
+	var c0:=Mapa.ce(q-Vector2(0,3))
+	if yo.cabe(q,yo.modo()) and(not am or _amplio(c0)):return q
+	for r in range(1,40):
+		var me:=Vector2.INF
+		for y in range(-r,r+1):
+			for x in range(-r,r+1):
+				if maxi(absi(x),absi(y))!=r:continue
+				var w:=Mapa.px(c0+Vector2i(x,y))
+				if w.distance_squared_to(q)<me.distance_squared_to(q) and yo.cabe(w,yo.modo()) and _amplio(c0+Vector2i(x,y)):me=w
+		if me!=Vector2.INF:return me
+	return q
+func _amplio(c:Vector2i)->bool: ## al menos 60 casillas seguidas
+	var V:={c:1};var A:=[c]
+	while A.size()>0 and V.size()<60:
+		var u:Vector2i=A.pop_back()
+		for d in[Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			if not V.has(u+d) and pasa(u.x+d.x,u.y+d.y,yo.modo(),yo):V[u+d]=1;A.append(u+d)
+	return V.size()>=60
 func _pon(c:Cosa)->Cosa:C.append(c);CK[c.clave+c.t]=c;c.ocupa();return c
 func ab(k:String)->bool:return est.ab.has(k)
 func _piezas()->void:
@@ -547,10 +574,20 @@ func _trampas()->void:
 		if x.t=="salida" and map.id!="casas" and yo.p.y>x.c.y*16+9 and yo.p.y<x.c.y*16+64 and absf(yo.p.x-(x.c.x*16+16))<18. and not trans and yo.est==Heroe.LIB:pide(["sale"])
 	if map.id=="casas" and not trans:
 		for x in C:if x.t=="salida" and x.sala==sala and yo.p.y>x.c.y*16+9:pide(["sale"])
+var pj:={} ## mazmorra -> sitio seguro a la puerta de su jefe
+func hay_jefe(s:String)->bool:
+	if map.id=="d8" and s=="H" and Guion.paso()[5]=="umbral":return true
+	for e in map.js.ent if map.js.has("ent") else []:if e.t=="jefe" and e.s==s and not ab("J:%s:%s"%[map.id,e.k]):return true
+	return false
+func _antes_jefe(s:String)->void:
+	if map.ciudad or not hay_jefe(s):return
+	for a in yo.rast:
+		var q:Vector2=a[0]
+		if sala_de(q)==sala and sala!="" and q.distance_to(yo.p)>34. and yo.cabe(q,Ent.AND):pj[map.id]=q;return
 func _sala()->void:
 	if map.js.has("salas"):
 		var s:=sala_de(yo.p)
-		if s!="" and s!=sala:sala=s;P=P.filter(func(x):return x.de==1);if not map.id+":"+s in est.sal:est.sal.append(map.id+":"+s)
+		if s!="" and s!=sala:_antes_jefe(s);sala=s;P=P.filter(func(x):return x.de==1);if not map.id+":"+s in est.sal:est.sal.append(map.id+":"+s)
 	elif n%12==0:
 		var c:=Mapa.ce(yo.p);var z:String=Dat.REG[map.re(c.x,c.y)]
 		if z!=zona_n:

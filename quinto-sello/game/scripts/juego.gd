@@ -37,7 +37,7 @@ func _lanza(e:Dictionary,s:String)->void:
 	if id=="r" and est.cap==0:pass
 	if not M_.ciudad and id!="casas":q=Vector2(int(M_.js.ini[0])*16,int(M_.js.ini[1])*16+8)
 	if q==Vector2.ZERO:q=Guion.cel("r","fuente_");id="r"
-	menu.cierra();m.empieza();jugando=true;m.trans=false;await cortina(1,true,Vector2.ZERO,.01);m.monta(id,q);hud.obj();await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)))
+	menu.cierra();m.empieza();jugando=true;m.trans=false;await cortina(1,true,Vector2.ZERO,.01);m.carga=true;m.monta(id,q);hud.obj();await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)))
 	if int(est.pas)==0 and not est.fl.has("c0"):capitulo(1)
 func desafio(h:String)->void:
 	var e:Dictionary=Guion.nueva(h);_kit(e);_lanza_des(e)
@@ -136,6 +136,7 @@ func reintenta()->void:
 		for a in Guion.LU["ban" if id=="r" else "bana"]:var w:=Vector2(a[0]*16+8,a[1]*16+24);if w.distance_to(m.yo.p)<L and m.map.c(a[0],a[1]+1)==0:L=w.distance_to(m.yo.p);q=w
 		if m.arena.size()>0:q=m.arena[0]+Vector2(0,150);if m.map.c(int(q.x)>>4,int(q.y)>>4)!=0:q=m.yo.p
 	else:q=m.ult_ent.get(id,Vector2(int(m.map.js.ini[0])*16,int(m.map.js.ini[1])*16+8))
+	if m.jefe and not m.map.ciudad:q=m.pj.get(id,q) ## si te tumba un jefe, vuelves a su puerta
 	menu.cierra();Net.game(["ret"]);_revive();Snd.para();m.va(id,q)
 func _revive()->void:
 	for h in[m.yo]:h.hp=float(est.vmax);h.nv=h.nmax();h._a(Heroe.LIB);h.rev=0.;h.inv=90

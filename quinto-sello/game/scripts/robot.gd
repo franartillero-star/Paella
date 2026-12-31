@@ -59,6 +59,14 @@ func _physics_process(_d:float)->void:
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"ya":j.dlg.k=999.
 		"rel":m.pide(["act",a])
+		"plano":
+			for yy in range(int(q[1]),int(q[3])+1):
+				var ln:="";for xx in range(int(q[0]),int(q[2])+1):var c_:=Vector2i(xx,yy);var oc_=m.map.oc.get(c_);ln+=oc_.t[0].to_upper() if oc_!=null else("m" if m.map.c(xx,yy)==0 and m.mata_en(xx,yy) else ".~#"[mini(m.map.c(xx,yy),1)*2 if m.map.c(xx,yy)<2 else 1])
+				print("%d "%yy,ln)
+		"llu":m.lluv=float(a);m.lluq=float(a);m.moja=1. if float(a)>0. else 0.
+		"avi":j.hud.aviso(a.replace("_"," "))
+		"con":j.hud.consigue("sello1","Sello de la Sal","Prueba larga de dos líneas para ver que los letreros no se pisan entre ellos nunca.")
+		"cha":j.charla.act=["jose",0,"Esto es una frase larga de prueba, de las que ocupan dos líneas en pantalla, primo."] if a=="1" else null
 		"touch":G.used_touch=a=="1"
 		"cfg":G.cfg[q[0]]=float(q[1])
 		"q":get_tree().quit()
