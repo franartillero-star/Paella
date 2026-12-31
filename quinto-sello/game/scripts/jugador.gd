@@ -1,0 +1,546 @@
+extends Node
+## Robot de pruebas: juega la aventura entera con los mismos botones que una persona. No va en el juego publicado.
+## --robot=historia [--dios=1] [--desde=N] [--hasta=N] [--heroe=fran] [--todo=1]   --robot=red ...
+var j:Node;var bo;var M:Mundo;var S:Dictionary;var tk:=0;var muertes:=0;var fallos:=[];var dios:=false;var AG:={};var hol:=0;var log_t:=0;var esq:=0;var tpas:=0;var usos:={};var par_:=false;var acaba:=false
+func _ready()->void:
+	S=JSON.parse_string(FileAccess.get_file_as_string("/home/user/Paella/quinto-sello/pruebas/sol.json"));dios=G.arg.has("dios");seed(int(G.arg.get("semilla","7")));_go.call_deferred()
+func di(s:String)->void:print("[%d:%02d] %s"%[tk/3600,tk/60%60,s])
+func tic(n:=1)->void:for i in n:await get_tree().physics_frame
+func _physics_process(_d:float)->void:
+	M=j.m;tk+=1
+	if dios and M.yo:M.yo.hp=maxf(M.yo.hp,M.yo.vmax()*.6);M.yo.inv=2 if M.yo.est!=Heroe.DON else 0
+	if j.dlg.act:
+		bo.eje=Vector2.ZERO
+		if j.dlg.q.size()>0:j.dlg.sel=int(j.dlg.q.Q[j.dlg.q.i][2]) if j.dlg.q.i<j.dlg.q.Q.size() else 0
+		bo.b=G.ATQ if tk%6<2 else 0;if G.arg.has("rapido") and j.dlg.n>12 and j.dlg.q.is_empty():j.dlg.salta()
+	elif j.menu.pag=="derrota" and Net.role!="cl":
+		if j.menu.n>70:muertes+=1;par_=true;bo.b=0;bo.eje=Vector2.ZERO;j.reintenta()
+	elif j.menu.pag=="creditos":bo.b=0;acaba=true
+	elif j.menu.pag in["cartel","mochila","tienda","coa"] and j.menu.n>20:j.menu.cierra()
+func libre()->bool:return not j.ocupado() and not M.trans and M.map!=null and M.yo.est in[Heroe.LIB,Heroe.ATA,Heroe.OBJ,Heroe.DON,Heroe.ESQ,Heroe.CAR]
+func espera(mx:=3600)->void:
+	bo.b=0;bo.eje=Vector2.ZERO;var n:=0
+	while not libre() and n<mx and not acaba:n+=1;await tic()
+	if n>=mx:falla("espera infinita: dlg %s menu %s trans %s est %d"%[j.dlg.ids if j.dlg.act else "-",j.menu.pag,M.trans,M.yo.est])
+func falla(t:String)->void:fallos.append(t);di("FALLO: "+t+"  mapa %s sala %s celda %s"%[M.map.id if M.map else "-",M.sala,Mapa.ce(M.yo.p)])
+func pulsa(q:int,n:=3)->void:
+	bo.b=0;await tic(2);bo.b=q;await tic(n);bo.b=0;await tic(1)
+func mira(d:Vector2)->void:bo.eje=d;await tic(2);bo.eje=Vector2.ZERO;await tic(1)
+## ------------------------------------------------------------------ rutas
+func _solida(x:int,y:int,fin:Vector2i)->bool:
+	var v:=Vector2i(x,y)
+	if v==fin:return false
+	var q:=M.map.c(x,y)
+	if q!=0:return true
+	var o=M.map.oc.get(v)
+	if o!=null:
+		if o.t=="puerta" and o.s==0:return not(o.d.k=="k" and int(M.est.llaves.get(M.map.id,0))>0 or o.d.k=="j" and M.est.llavon.has(M.map.id) or o.d.k=="g")
+		if o.t=="pinchos":return false
+		if o.t in["salida","placa","placag","prisa"]:return false
+		if o.t=="portal":return true
+		if o.t in["olla","roca"]:return o.s==0
+		if o.solida(1,M.yo):return true
+	return M.map.ciudad and M.mata_en(x,y)
+func ruta(a:Vector2i,b:Vector2i)->Array:
+	var g:AStarGrid2D;var id:String=M.map.id
+	if M.map.ciudad:
+		if not AG.has(id):
+			g=AStarGrid2D.new();g.region=Rect2i(0,0,M.map.w,M.map.h);g.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_NEVER;g.update()
+			for y in M.map.h:for x in M.map.w:if M.map.c(x,y)!=0 or M.mata_en(x,y):g.set_point_solid(Vector2i(x,y))
+			AG[id]=g
+		g=AG[id];var pu:=[]
+		for c in M.map.oc:
+			if not g.region.has_point(c):continue
+			var s:=_solida(c.x,c.y,b);if s!=g.is_point_solid(c):pu.append([c,g.is_point_solid(c)]);g.set_point_solid(c,s)
+		if not g.region.has_point(a) or not g.region.has_point(b):return []
+		var sb:=g.is_point_solid(b);var sa:=g.is_point_solid(a);g.set_point_solid(b,false);g.set_point_solid(a,false);var r:=g.get_id_path(a,b);g.set_point_solid(b,sb);g.set_point_solid(a,sa)
+		for q in pu:g.set_point_solid(q[0],q[1])
+		return Array(r)
+	g=AStarGrid2D.new();g.region=Rect2i(0,0,M.map.w,M.map.h);g.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_NEVER;g.update()
+	for y in M.map.h:for x in M.map.w:
+			if _solida(x,y,b) and Vector2i(x,y)!=a:g.set_point_solid(Vector2i(x,y))
+			elif M.map.oc.get(Vector2i(x,y))!=null and M.map.oc[Vector2i(x,y)].t in["pinchos","puerta","placa"]:g.set_point_weight_scale(Vector2i(x,y),6. if M.map.oc[Vector2i(x,y)].t!="puerta" or M.map.oc[Vector2i(x,y)].s==0 else 1.)
+	return Array(g.get_id_path(a,b))
+func celda()->Vector2i:return Mapa.ce(M.yo.p-Vector2(0,3))
+func apaga()->void:bo.b=0;bo.eje=Vector2.ZERO
+## anda hasta una casilla. op: corre, don (mantener un boton), nolucha
+func ve(b:Vector2i,op:={})->bool:
+	var id:String=M.map.id;var fa:=0;var rt:=[];var i:=0;var qu:=0;var ul:=Vector2.ZERO;par_=false
+	while true:
+		if par_ or M.map==null or M.map.id!=id:apaga();return false
+		if not libre():await espera();continue
+		if celda()==b and M.yo.p.distance_to(Mapa.px(b))<4.:apaga();return true
+		if rt.is_empty():
+			rt=ruta(celda(),b);i=0
+			if rt.is_empty():
+				var c0:=celda()
+				if M.map.c(c0.x,c0.y)!=0 and fa<3:fa+=1;await tic(40);continue
+				apaga();return false
+		if not op.has("nolucha") and await _pelea(op):rt=[];continue
+		while i<rt.size() and M.yo.p.distance_to(Mapa.px(rt[i]))<3.2:i+=1
+		if i>=rt.size():rt=[];continue
+		var q:=Mapa.px(rt[i]);var d:=q-M.yo.p
+		if d.length()>40.:rt=[];continue
+		var o=M.map.oc.get(rt[i])
+		if o!=null and o.t=="puerta" and o.d.k=="g" and o.s==0:await _revienta(o);rt=[];continue
+		bo.eje=d.normalized() if d.length()>1. else Vector2.ZERO
+		if absf(d.x)<1.5:bo.eje=Vector2(0,signf(d.y))
+		elif absf(d.y)<1.5:bo.eje=Vector2(signf(d.x),0)
+		if o!=null and o.t=="pinchos" and M.n%130>40 and not op.has("don") and celda()!=rt[i] and M.map.oc.get(celda())!=o:bo.eje=Vector2.ZERO
+		bo.b=int(op.get("don",0))
+		if op.has("corre") and M.yo.cd<=0:bo.b|=G.ESQ
+		await tic();qu=qu+1 if M.yo.p.distance_to(ul)<.3 else 0;ul=M.yo.p
+		if qu>120:
+			qu=0;fa+=1;rt=[];apaga();await pulsa(G.ATQ);await espera();bo.eje=Vector2.from_angle(randf()*TAU);await tic(16);apaga()
+			if fa>6:falla("atascado hacia %s (%s)"%[b,o.t if o else "-"]);return false
+	return false
+func _revienta(o:Cosa)->void:
+	await pon("fran");var d:=(o.p+Vector2(0,-16)-M.yo.p);var u:=Vector2(signf(d.x),0) if absf(d.x)>absf(d.y) else Vector2(0,signf(d.y));await mira(u);await pulsa(G.DON);await tic(40)
+	if o.s==0 and M.yo.nv<2.:await tic(240)
+func pon(h:String)->void:
+	if M.yo.h!=h:M.pide(["act",h]);await tic(4)
+## ------------------------------------------------------------------ pelear
+func _cura_()->void:
+	if M.yo.hp<=M.yo.vmax()*.35 and int(M.est.inv.get("bocata",0))>0:M.pide(["obj","bocata"]);await pulsa(G.OBJ);await espera()
+	elif M.yo.hp<=2. and usos.get(tk/600,0)<1:usos[tk/600]=1
+func _pelea(op:={})->bool:
+	var r:=float(op.get("r",42.));var b:=M.cerca(M.yo.p,r)
+	if b==null or b.jefe and not op.has("jefe"):return false
+	if b.con in["electrica"] and b.st==Bicho.ACTUA:return false
+	await golpea(b);return true
+func amenaza()->Vector2: ## hacia donde apartarse
+	var a:=Vector2.ZERO;var p:=M.yo.p
+	for x in M.P:
+		if x.de!=0:continue
+		if x.t in["aviso","bomba"]:
+			if x.p.distance_to(p)<30.:a+=(p-x.p).normalized()*1.4
+			continue
+		if x.t=="rayo":continue
+		var d:Vector2=p+Vector2(0,-6)-x.p
+		if d.length()<62. and x.v.length()>.1 and x.v.normalized().dot(d.normalized())>.55:var o:Vector2=x.v.orthogonal().normalized();a+=o*(1. if o.dot(d)>0 else -1.)*(1.4-d.length()/62.)
+	return a
+func golpea(b:Bicho)->void:
+	var n:=0
+	while is_instance_valid(b) and M.E.has(b.id) and b.hp>0. and n<260 and libre():
+		n+=1;var d:=b.p-M.yo.p;var L:=d.length();var u:=d.normalized();var al:=M.yo.alcance()+(10. if b.jefe else 0.)
+		if L>120. or b.intocable() and n>60:break
+		var am:=amenaza()
+		if am.length()>.7 and M.yo.cd<=0 and randf()<.10:bo.eje=am.normalized();bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0;continue
+		if b.st==Bicho.AVISO and L<46. and not b.jefe and randf()<.05:bo.eje=u.orthogonal();await tic();bo.b=G.ESQ;await tic(2);bo.b=0;continue
+		if L<al:
+			bo.eje=u if ang(M.yo.f,u)>.5 else Vector2.ZERO;bo.b=G.ATQ if n%5<2 and ang(M.yo.f,u)<.8 else 0
+		else:bo.eje=(u+am*.7).normalized();bo.b=0
+		await tic()
+	apaga();await _cura_()
+static func ang(a:Vector2,b:Vector2)->float:return absf(a.angle_to(b))
+func limpia(s:String,mx:=5400)->void: ## mata a todo lo que hay en la sala
+	var n:=0
+	while n<mx and not par_:
+		var L:=M.E.values().filter(func(b):return b.sala==s and b.hp>0.)
+		if L.is_empty():break
+		if not libre():await espera()
+		var V:=L.filter(func(b):return not b.intocable());var o:Bicho=null;var m:=1e9
+		for b in(V if V.size()>0 else L):if b.p.distance_to(M.yo.p)<m:m=b.p.distance_to(M.yo.p);o=b
+		n+=1
+		if o.intocable():
+			if o.con in["estatua","entierra","timido"]:bo.eje=(o.p-M.yo.p).normalized() if m>30. else Vector2.ZERO
+			await tic();continue
+		var rt:=ruta(celda(),Mapa.ce(o.p-Vector2(0,3)))
+		if m>60. and rt.size()>2 and rt.size()<40:
+			for i in range(1,mini(rt.size(),5)):
+				var q:=Mapa.px(rt[i]);var k:=0
+				while M.yo.p.distance_to(q)>3. and k<40 and libre():k+=1;n+=1;bo.eje=(q-M.yo.p).normalized();await tic()
+				if M.cerca(M.yo.p,34.):break
+			continue
+		if rt.is_empty() and m>34.: ## al otro lado de un hueco: a distancia
+			for w in["tirachinas","petardos","chancla"]:if M.est.inv.has(w):M.pide(["obj",w]);await mira((o.p-M.yo.p).normalized());await pulsa(G.OBJ);await tic(30);n+=40;break
+			n+=30;await tic(30);continue
+		var t0:=tk;await golpea(o);n+=tk-t0+1
+	apaga()
+	if n>=mx:falla("no acaba con la sala "+s+": "+str(M.E.values().filter(func(b):return b.sala==s).map(func(b):return b.t)))
+	await espera()
+const DEB:={fuego="farol",chancla="chancla",bomba="petardos",cana="cana_p",piedra="tirachinas",hielo="poniente",viento="levante"}
+func jefe()->void: ## pelea con el jefe que haya
+	var b:Jefe=M.jefe;var n:=0;var u0:=0;var hp0:=M.yo.hp
+	if b==null:return
+	di("jefe %s vida %d"%[b.t,int(b.mx)])
+	while M.jefe==b and is_instance_valid(b) and n<60*60*6 and not par_:
+		if b.hp<=0.:apaga();await tic(10);continue
+		if not libre():await espera();continue
+		n+=1;var d:=b.p-M.yo.p;var L:=d.length();var u:=d.normalized();var c:String=b.c.deb;var am:=amenaza()
+		if b.t=="umbral" and M.yo.h!=Dat.HE[b.ojo_] and M.n-M.rel>30:await pon(Dat.HE[b.ojo_])
+		if M.yo.hp<=M.yo.vmax()*.35 and int(M.est.inv.get("bocata",0))>0:M.pide(["obj","bocata"]);await pulsa(G.OBJ);await espera();continue
+		if b.st!=Bicho.ATUR and b.cdb<=0 and tk-u0>150 and M.yo.nv>=1.5:
+			if DEB.has(c) and M.est.inv.has(DEB[c]) and L<120.:
+				u0=tk;M.pide(["obj",DEB[c]]);await tic(2);await mira(u);await pulsa(G.OBJ);continue
+			if c=="empujon" and L<70.:u0=tk;await pon("jose");await mira(u);await pulsa(G.DON);continue
+			if c=="esprint" and L<110.:u0=tk;await pon("joaquin");bo.eje=u;bo.b=G.DON;await tic(30);apaga();continue
+			if c=="reflejo" and am.length()>.3:u0=tk-90;await pon("nacho");await mira(u);bo.b=G.DON;await tic(50);apaga();continue
+		if b.st==Bicho.ACTUA and b.at=="embiste" and L<90. or am.length()>.75:
+			bo.eje=(am.normalized() if am.length()>.3 else u.orthogonal()*(1. if (n/200)%2 else -1.));if M.yo.cd<=0:bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0
+			await tic(4);continue
+		var des:=b.p
+		if c=="espalda" and b.st!=Bicho.ATUR:des=b.p-b.f*26.
+		var dd:=des-M.yo.p
+		if L<M.yo.alcance()+16. and(c!="espalda" or dd.length()<16. or b.st==Bicho.ATUR):bo.eje=u if ang(M.yo.f,u)>.5 else Vector2.ZERO;bo.b=G.ATQ if n%5<2 else 0
+		else:bo.eje=(dd.normalized()+am*.8).normalized();bo.b=0
+		await tic()
+	apaga();di("  jefe acabado en %d s, vida %.1f/%d, muertes %d"%[n/60,M.yo.hp,int(M.yo.vmax()),muertes])
+	if n>=60*60*6:falla("jefe eterno "+b.t)
+	await espera()
+## ------------------------------------------------------------------ mazmorras
+const DD:={u=Vector2(0,-1),d=Vector2(0,1),l=Vector2(-1,0),r=Vector2(1,0)}
+func abs_(s:String,t:String)->Vector2i:var o:Dictionary=M.map.js.salas[s];var a:=t.split(",");return Vector2i(int(o.x)+2+int(a[0]),int(o.y)+2+int(a[1]))
+func usa(o:String)->void:M.pide(["obj",o]);await tic(2);await pulsa(G.OBJ);await tic(14)
+func junto_a(q:Vector2i,mn:=1,mx:=1)->Array: ## casilla desde la que se ve q en linea recta: [casilla, direccion]
+	var o:=[];for k in DD:
+		var d:=Vector2i(DD[k]);var ok:=true
+		for i in range(1,mx+1):
+			var w:=q-d*i;var c:=M.map.c(w.x,w.y);if c==1 or M.map.oc.get(w)!=null and M.map.oc[w].solida(1,M.yo) and not M.map.oc[w].t in["pinchos","placa"]:ok=false
+			if not ok:break
+			if i>=mn and not _solida(w.x,w.y,Vector2i(-1,-1)):var r:=ruta(celda(),w);if r.size()>0:o.append([r.size(),w,DD[k]])
+	o.sort_custom(func(a,b):return a[0]<b[0]);return o[0].slice(1) if o.size()>0 else []
+func resuelve(s:String)->void:
+	for it in String(S[M.map.id][s]).replace("i:cana","i:cana_p").split(" ",false):
+		if par_:return
+		var a:=it.split(":");await espera();var K:String=a[0]
+		match K:
+			"k":await limpia(s)
+			"g":if not await ve(abs_(s,a[1]),{r=30.}) and not par_:falla("no llega a %s en %s"%[a[1],s])
+			"f":await mira(DD[a[1]])
+			"a":await pulsa(G.ATQ);await tic(16)
+			"w":await tic(int(a[1]))
+			"h":await pon(a[1])
+			"i":M.pide(["obj",a[1]]);await tic(2);var sg:=String(S[M.map.id][s]).replace("i:cana","i:cana_p");if not(sg.contains("i:"+a[1]+" T:") or sg.contains("i:"+a[1]+" Q:") or sg.contains("i:"+a[1]+" W:")):await pulsa(G.OBJ);await tic(10)
+			"H":
+				var ho:=M.yo.h in["nacho","joaquin"];while M.yo.nv<2.:await tic(20)
+				bo.b=G.DON;await tic(26 if ho else 3);bo.b=0;await tic(34);await espera()
+			"Q","T","W":
+				var q:=abs_(s,a[1]);var o=M.map.oc.get(q)
+				for i in 5:
+					if o==null or o.s!=0:break
+					var w:=junto_a(q,1,1 if K!="W" else 4);if w.is_empty():falla("sin sitio para "+it);break
+					await ve(w[0]);await mira(w[1]);while M.yo.nv<1.:await tic(20)
+					await usa("farol" if K!="W" else "levante");await tic(40)
+				if o!=null and o.s==0 and not par_:falla("no funciona "+it+" en "+s)
+			"p":
+				var q:=abs_(s,a[1]);var d:=Vector2i(DD[a[2]]);var n:=int(a[3]);var c:Cosa=null
+				for x in M.C:if x.t in["bloque","bloqueg"] and q in x.casillas():c=x
+				if c==null:falla("no hay bloque en "+it+" "+s);continue
+				var fin:Vector2i=c.c+d*n;var tr:=0
+				while c.c!=fin and tr<n*4 and not par_:
+					tr+=1;var w:Vector2i=(q-d) if c.t=="bloque" else c.c+(Vector2i(0 if d.x>0 else 0,0) if false else Vector2i(-1 if d.x>0 else(2 if d.x<0 else 0),-1 if d.y>0 else(2 if d.y<0 else 0)))
+					if c.t=="bloque":w=c.c-d
+					if not await ve(w,{r=24.}):
+						if not par_:falla("no puede empujar "+it+" en "+s)
+						break
+					var c0:=c.c;bo.eje=Vector2(d);var k:=0
+					while c.c==c0 and k<120:k+=1;await tic();if not libre():await espera();bo.eje=Vector2(d)
+					apaga();await tic(16)
+				if c.c!=fin and not par_:falla("bloque a medias "+it+" en "+s+" bloque %s fin %s oc %s"%[c.c,fin,M.map.oc.get(c.c+d*2)])
+			"N":
+				var q:=abs_(s,a[1]);await ve(q,{don=G.DON,nolucha=1})
+			"X":
+				var q:=abs_(s,a[1]);var o=M.map.oc.get(q);var t0:=tk
+				while o!=null and o.s==0 and tk-t0<60*70 and not par_:
+					var w:=junto_a(q,2,5);if w.is_empty():w=junto_a(q,1,2)
+					if w.is_empty():falla("sin sitio para "+it);break
+					await ve(w[0],{r=26.});await mira(w[1]);while M.yo.nv<3.:await tic(30)
+					var k:=0
+					while k<260 and o.s==0 and M.yo.nv>.4 and libre():
+						k+=1;bo.b=G.DON if amenaza().length()>0. or M.P.any(func(x):return x.de==0 and x.p.distance_to(M.yo.p)<44.) else 0;await tic()
+					apaga();await tic(20)
+				if o!=null and o.s==0 and not par_:falla("cristal sin encender "+it+" en "+s)
+			"I":
+				await ve(abs_(s,a[1]));await hiela(DD[a[2]],abs_(s,a[1]),int(a[3]));continue
+				var d:Vector2=DD[a[2]];var fin:=abs_(s,a[1])+Vector2i(d)*int(a[3]);var t0:=tk
+				while celda()!=fin and tk-t0<60*40 and not par_:
+					if not libre():await espera()
+					if M.yo.p.distance_to(Mapa.px(abs_(s,a[1])))>16*int(a[3])+30 or ang(d,Mapa.px(fin)-M.yo.p)>1. and celda()!=fin:await ve(abs_(s,a[1]))
+					var w:=celda()+Vector2i(d);var q:=M.map.c(w.x,w.y)
+					if q in[2,3,5] and(not M.hielo.has(w) or M.hielo[w]-M.n<70):
+						apaga();await mira(d);while M.yo.nv<1.:await tic(10)
+						await usa("poniente");await tic(8)
+					var lat:=Mapa.px(celda())-M.yo.p;bo.eje=(d*1.+(Vector2(0,lat.y*.1) if d.x!=0 else Vector2(lat.x*.1,0))).normalized();await tic()
+				apaga()
+				if celda()!=fin and not par_:falla("hielo "+it+" en "+s)
+			"J":
+				var q:=abs_(s,a[1]);var o=M.map.oc.get(q);if o!=null and o.s==1:continue
+				if M.prisa_t<=0:while M.yo.nv<M.yo.nmax()-.5:await tic(20)
+				await ve(q,{don=G.DON,nolucha=1})
+func cofres(s:String)->void:
+	for c in M.C.duplicate():
+		if c.t!="cofre" or c.sala!=s or c.s!=0 or par_:continue
+		var w:=[];var b:=Vector2i(c.c.x,c.c.y+c.b)
+		for q in[b,b+Vector2i(1,0) if c.a>1 else b,c.c+Vector2i(-1,0),c.c+Vector2i(c.a,0),c.c+Vector2i(0,-1)]:
+			if not _solida(q.x,q.y,Vector2i(-1,-1)) and(q==celda() or ruta(celda(),q).size()>0):w=[q];break
+		if w.is_empty():continue
+		if not await ve(w[0]):continue
+		var d:Vector2=(c.p+Vector2(0,-c.b*8)-M.yo.p+Vector2(0,4));await mira(Vector2(signf(d.x),0) if absf(d.x)>absf(d.y) else Vector2(0,signf(d.y)));await pulsa(G.ATQ);await tic(8);await espera()
+		if c.s!=1:await pulsa(G.ATQ);await tic(20);await espera()
+		if c.s==1:di("  cofre %s: %s"%[s,c.d.q])
+func entra_sala(s:String)->Vector2i: ## casilla de la sala mas cercana a la que se llega
+	var o:Dictionary=M.map.js.salas[s];var me:=Vector2i(-1,-1);var L:=99999
+	if M.sala==s:return celda()
+	var x0:=int(o.x)+2;var y0:=int(o.y)+2
+	for q in[Vector2i(x0+7,y0+7),Vector2i(x0+8,y0),Vector2i(x0,y0+3),Vector2i(x0+15,y0+4),Vector2i(x0+15,y0+3),Vector2i(x0,y0+4),Vector2i(x0+7,y0),Vector2i(x0+8,y0+7)]:
+		if _solida(q.x,q.y,Vector2i(-1,-1)):continue
+		var r:=ruta(celda(),q).size();if r>0 and r<L:L=r;me=q
+	return me
+func pendiente(s:String)->bool:
+	if String(S[M.map.id][s])!="" and not M.ab("S:%s:%s"%[M.map.id,s]) and M.map.js.salas[s].has("si"):return true
+	return M.C.any(func(c):return c.t=="cofre" and c.sala==s and c.s!=1)
+func cruza(met:Callable)->bool: ## camino con saltos (Joserra), hielo y poste: da el primer tramo especial
+	var c0:=celda();var D:={c0:0};var P:={};var B:=[];for i in 900:B.append([])
+	B[0].append(c0);var fin:=Vector2i(-1,-1);var k0:=0
+	while k0<900 and fin.x<0:
+		var i:=0
+		while i<B[k0].size():
+			var c:Vector2i=B[k0][i];i+=1
+			if int(D[c])<k0:continue
+			if met.call(c):fin=c;break
+			for k in DD:
+				var d:=Vector2i(DD[k]);var q:Vector2i=c+d
+				if not _solida(q.x,q.y,Vector2i(-1,-1)):
+					if int(D.get(q,99999))>k0+1 and k0+1<900:D[q]=k0+1;P[q]=[c,k,"",1];B[k0+1].append(q)
+					continue
+				var h:=M.map.c(q.x,q.y);if not h in[4,5]:continue
+				var n:=1;while n<16 and M.map.c(c.x+d.x*n,c.y+d.y*n)==h and M.map.oc.get(c+d*n)==null:n+=1
+				var f:Vector2i=c+d*n;var como:="";var co:=0
+				if _solida(f.x,f.y,Vector2i(-1,-1)):
+					var po=M.map.oc.get(f)
+					if po!=null and po.t=="poste" and n<11 and n>2 and M.est.inv.has("cana_p") and M.map.c(f.x,f.y)==0:como="cana";co=14;f-=d;n-=1
+					## se cae junto al poste, del lado que haya suelo
+					if como!="":
+						for e in[Vector2i(0,1),Vector2i(0,-1),d]:
+							var g:Vector2i=f+d+e;if not _solida(g.x,g.y,Vector2i(-1,-1)):f=g;break
+				elif n<=4:como="H";co=12
+				elif h==5 and M.est.inv.has("poniente"):como="I";co=30+n
+				if como=="":continue
+				co+=int(vis_.get([c,k],0))*120;if k0+co<900 and int(D.get(f,99999))>k0+co:D[f]=k0+co;P[f]=[c,k,como,n];B[k0+co].append(f)
+		k0+=1
+	if fin.x<0:
+		if G.arg.has("dbg"):di("   cruza nada: vistas %d salas %s puertas %s"%[D.size(),M.map.js.salas.keys().filter(func(s):return D.keys().any(func(c):return en_sala(c,s))),M.C.filter(func(c):return c.t=="puerta").map(func(c):return [c.c,c.d.k,c.s,_solida(c.c.x,c.c.y,Vector2i(-1,-1))])])
+		return false
+	var pr=null;var z:=fin
+	while z!=c0:
+		if P[z][2]!="":pr=P[z]
+		z=P[z][0]
+	if pr==null:return await ve(fin)
+	var v:Vector2i=pr[0];var u:Vector2=DD[pr[1]];vis_[[v,pr[1]]]=int(vis_.get([v,pr[1]],0))+1;di("  cruza %s en %s %s con %s"%[M.sala,v,pr[1],pr[2]])
+	if not await ve(v):return true
+	if pr[2]=="H":await pon("joserra");await mira(u);while M.yo.nv<2.:await tic(20)
+	await mira(u)
+	if pr[2]=="H":await pulsa(G.DON);await tic(40);await espera()
+	elif pr[2]=="cana":await usa("cana_p");await tic(70);await espera()
+	else:await hiela(u,v,int(pr[3]))
+	return true
+func en_sala(c:Vector2i,s:String)->bool:var o:Dictionary=M.map.js.salas[s];return c.x>=int(o.x)+2 and c.x<int(o.x)+18 and c.y>=int(o.y)+2 and c.y<int(o.y)+10
+func puede(s:String)->bool: ## tenemos lo que pide la solucion?
+	for it in String(S[M.map.id][s]).split(" ",false):
+		if it.begins_with("i:"):
+			var o:String=it.substr(2);if o=="cana":o="cana_p"
+			if not M.est.inv.has(o) and not M.C.any(func(c):return c.t=="cofre" and c.sala==s and String(c.d.q)==it.substr(2)):return false
+		if it.begins_with("I:") and not M.est.inv.has("poniente"):return false
+		if it.begins_with("W:") and not M.est.inv.has("levante"):return false
+	return true
+func hiela(d:Vector2,ini:Vector2i,n:int)->void:
+	var fin:=ini+Vector2i(d)*n;var t0:=tk
+	while celda()!=fin and tk-t0<60*40 and not par_:
+		if not libre():await espera()
+		if M.yo.p.distance_to(Mapa.px(ini))>16*n+30 or ang(d,Mapa.px(fin)-M.yo.p)>1. and celda()!=fin:await ve(ini)
+		var w:=celda()+Vector2i(d);var q:=M.map.c(w.x,w.y)
+		if q in[2,3,5] and(not M.hielo.has(w) or M.hielo[w]-M.n<70):
+			apaga();await mira(d);while M.yo.nv<1.:await tic(10)
+			await usa("poniente");await tic(8)
+		var lat:=Mapa.px(celda())-M.yo.p;bo.eje=(d*1.+(Vector2(0,lat.y*.1) if d.x!=0 else Vector2(lat.x*.1,0))).normalized();await tic()
+	apaga()
+	if celda()!=fin and not par_:falla("hielo desde %s"%ini)
+var vis_:={}
+func mazmorra(id:String)->void:
+	vis_={}
+	var hec:={};var v:=0;var fin:=func()->bool:return M.map.id!=id
+	while not fin.call() and v<70 and not acaba:
+		v+=1;par_=false;await espera()
+		if M.jefe:await jefe();continue
+		## sala pendiente mas cercana
+		var me:="";var L:=99999;var q0:=Vector2i.ZERO;var bs:=""
+		for e in M.map.js.ent:if e.t=="jefe" and not M.ab("J:%s:%s"%[id,e.k]):bs=e.s if bs=="" else bs
+		for s in M.map.js.salas:
+			if not pendiente(s) or int(hec.get(s,0))>=4 or s==bs or not puede(s):continue
+			var q:=entra_sala(s);if q.x<0:continue
+			var r:=ruta(celda(),q).size()+int(hec.get(s,0))*200;if r<L:L=r;me=s;q0=q
+		if me!="":
+			hec[me]=int(hec.get(me,0))+1
+			if M.sala!=me:
+				if not await ve(q0):continue
+			await tic(20);await espera()
+			if M.sala!=me:continue
+			var ya:=M.ab("S:%s:%s"%[id,me]);var cl:=M.C.any(func(c):return c.t=="cofre" and c.sala==me and c.s==0)
+			await cofres(me)
+			if not pendiente(me):continue
+			if String(S[id][me])!="" and not ya:await resuelve(me)
+			await tic(60);await espera();await cofres(me)
+			if pendiente(me):di("  sala %s sin acabar (intento %d)"%[me,hec[me]])
+			else:di("  sala %s resuelta"%me)
+			continue
+		if bs!="":
+			var o:Dictionary=M.map.js.salas[bs];var q:=Vector2i(int(o.x)+9,int(o.y)+6)
+			if not await ve(q):
+				if M.map.id!=id or M.jefe or par_:continue
+				var pe:Array=M.map.js.salas.keys().filter(func(s):return pendiente(s) and int(hec.get(s,0))<4 and s!=bs and puede(s))
+				if await cruza(func(c:Vector2i)->bool:return en_sala(c,bs) or pe.any(func(s):return en_sala(c,s) and M.sala!=s)):continue
+				if int(hec.get("JJ",0))>2:
+					falla("no llega al jefe de "+id);print("   llaves ",M.est.llaves," llavon ",M.est.llavon," puertas cerradas ",M.C.filter(func(c):return c.t=="puerta" and c.s==0).map(func(c):return "%s%s%s"%[c.sala,c.d.l,c.d.k])," pendientes ",M.map.js.salas.keys().filter(pendiente)," alcanza ",M.map.js.salas.keys().filter(func(s):return entra_sala(s).x>=0)," cofres ",M.C.filter(func(c):return c.t=="cofre" and c.s!=1).map(func(c):return "%s:%s:%d"%[c.sala,c.d.q,c.s]))
+					if G.arg.has("dios"):get_tree().quit()
+					return
+				hec.JJ=int(hec.get("JJ",0))+1
+			await tic(30);continue
+		await tic(60)
+		if v>60 or M.jefe==null and bs=="":return
+	if v>=70:falla("mazmorra sin acabar "+id)
+## ------------------------------------------------------------------ ciudad
+func dim(d:String)->bool: ## cambia de dimension
+	if M.map.id==d:return true
+	for i in 8:
+		await espera();M.pide(["obj","torcida"]);await tic(2);await pulsa(G.OBJ);await tic(20);await espera()
+		if M.map.id==d:return true
+		var c:=celda();for q in 30:
+			var w:=c+Vector2i(randi()%17-8,randi()%17-8);if not _solida(w.x,w.y,Vector2i(-1,-1)) and ruta(c,w).size()>0:await ve(w);break
+	return false
+func ve2(d:String,b:Vector2i)->bool: ## a un punto de una de las dos ciudades, cruzando si hace falta
+	if M.map.id=="casas" or not M.map.ciudad:await sal()
+	for i in 14:
+		await espera()
+		if M.map.id==d:
+			if ruta(celda(),b).size()>0 or celda()==b:
+				if await ve(b,{corre=1}):return true
+				if M.map.id!=d and not M.map.ciudad:return true
+				continue
+		## busca a pie el punto de cruce que deja mas cerca
+		if not M.est.inv.has("torcida"):falla("sin camino a %s"%b);return false
+		var ot:String="a" if M.map.id=="r" else "r";var O:Mapa=Mapa.cache.get(ot,null);if O==null:O=Mapa.de(ot)
+		var r:=_cruce(d,b);if r.is_empty():falla("sin cruce hacia %s %s"%[d,b]);return false
+		if not await ve(r[0],{corre=1}):continue
+		if not await dim(ot):falla("no cambia de dimension");return false
+	return false
+func _cruce(d:String,b:Vector2i)->Array: ## busqueda conjunta en las dos ciudades desde el destino
+	var A:=[Mapa.de("r") if M.map.id!="r" else M.map,Mapa.de("a") if M.map.id!="a" else M.map];var w:int=A[0].w;var h:int=A[0].h;var N:=w*h;var V:=PackedByteArray();V.resize(N*2);var me:=0 if M.map.id=="r" else 1;var g0:=ruta(celda(),celda());var Q:=PackedInt32Array();var s:=(0 if d=="r" else N)+b.y*w+b.x;Q.append(s);V[s]=1;var i:=0;var yo_:=me*N+celda().y*w+celda().x;var PR:=PackedInt32Array();PR.resize(N*2)
+	var LB:=[];for k in 2:
+		var B:=PackedByteArray(A[k].col);LB.append(B)
+	while i<Q.size():
+		var c:=Q[i];i+=1
+		if c==yo_:
+			while true:
+				var n:=PR[c];if (n>=N)!=(c>=N):var z:=c%N;return [Vector2i(z%w,z/w)]
+				c=n;if c==s:return []
+		var k:=0 if c<N else 1;var z:=c%N
+		for o in[1,-1,w,-w]:
+			var y:int=z+o;if y<0 or y>=N or LB[k][y]!=0 or V[k*N+y]:continue
+			if A[k].mata_(y%w,y/w) if false else M.map!=null and k==me and M.mata_en(y%w,y/w):continue
+			V[k*N+y]=1;PR[k*N+y]=c;Q.append(k*N+y)
+		var u:=(1-k)*N+z;if LB[1-k][z]==0 and not V[u]:V[u]=1;PR[u]=c;Q.append(u)
+	return []
+func sal()->void: ## salir de una casa o mazmorra andando
+	for i in 4:
+		await espera();if M.map.ciudad:return
+		var o=null;for c in M.C:if c.t=="salida" and(M.map.id!="casas" or c.sala==M.sala):o=c
+		if o==null:falla("sin salida");return
+		await ve(Vector2i(o.c.x,o.c.y));if M.map.ciudad:return
+		bo.eje=Vector2(0,1);var k:=0
+		while not M.trans and k<90:k+=1;await tic()
+		apaga();await tic(10);await espera()
+func puerta(d:String,to:String)->bool: ## entra por una puerta de la calle
+	for i in 5:
+		await espera();if M.map.id==to or to in Guion.LU.casas and M.map.id=="casas":return true
+		var a:Vector2=Guion.cel(d,to if not to in["s3","s4"] else {s3="toros",s4="faro"}[to]);if not await ve2(d,Mapa.ce(a)):if not par_:return false
+		var c=null;for x in M.C:if x.t in["entrada","casa"] and x.d.to==to:c=x
+		if c==null:continue
+		await ve(Vector2i(c.c.x,c.c.y+c.b));await mira(Vector2(0,-1))
+		if c.s==0 and c.d.get("g","")=="y":await usa("farol");await tic(60)
+		if c.s==0 and c.d.get("g","")=="g":M.pide(["obj","petardos"]);await tic(2);await ve(Vector2i(c.c.x,c.c.y+c.b+1));await mira(Vector2(0,-1));if int(M.est.pet)<=0:M.est.pet=1
+		if c.s==0 and c.d.get("g","")=="g":await pulsa(G.OBJ);await tic(130)
+		await ve(Vector2i(c.c.x,c.c.y+c.b));bo.eje=Vector2(0,-1);var k:=0
+		while not M.trans and k<120:k+=1;await tic()
+		apaga();await tic(6);await espera()
+	return M.map.id==to or to in Guion.LU.casas and M.map.id=="casas"
+func habla(quien:String)->void:
+	for i in 5:
+		await espera();var g:Gente=null;for x in M.N:if x.id_==quien:g=x
+		if g==null:falla("no esta "+quien);return
+		var c:=Mapa.ce(g.p-Vector2(0,3));var h:=false
+		for d in[Vector2i(0,1),Vector2i(1,0),Vector2i(-1,0),Vector2i(0,-1),Vector2i(0,2)]:
+			var q:Vector2i=c+d;if _solida(q.x,q.y,Vector2i(-1,-1)) or ruta(celda(),q).is_empty() and celda()!=q:continue
+			await ve(q);await mira((g.p-M.yo.p).normalized());await pulsa(G.ATQ);await tic(6)
+			if j.dlg.act:h=true
+			await espera();if h:return
+	falla("no consigue hablar con "+quien)
+func _go()->void:
+	await tic(20);var he:String=G.arg.get("heroe","fran")
+	if G.arg.get("robot","")=="des":await _des();return
+	if G.arg.has("cargar"):j.lee_ranuras();j.continua(1)
+	else:j.nueva(he,1)
+	await tic(70);M=j.m
+	if G.arg.has("desde"):
+		j.dlg.salta();await tic(4);get_parent()._pas(int(G.arg.desde));var e:Dictionary=M.est;e.duros=300
+		for q in {7:["farol"],11:["farol","chancla"],15:["farol","chancla","petardos"],18:["farol","chancla","petardos","cana_p"],22:["farol","chancla","petardos","cana_p","tirachinas"],25:["farol","chancla","petardos","cana_p","tirachinas","poniente"],26:["farol","chancla","petardos","cana_p","tirachinas","poniente","levante"]}.keys():if int(G.arg.desde)>=q:for x in {7:["farol"],11:["chancla"],15:["petardos"],18:["cana_p"],22:["tirachinas"],25:["poniente"],26:["levante"]}[q]:e.inv[x]=1
+		if e.inv.has("petardos"):e.pet=10
+		e.vmax=6+2*int(e.cap);e.nmax=8+int(e.cap)/2;M.yo.hp=e.vmax;M.va("r",Guion.cel("r","fuente_")+Vector2(0,30));await tic(80)
+	await historia(int(G.arg.get("hasta","99")))
+	if G.arg.has("todo"):await extras()
+	di("FIN pas=%d cap=%d muertes=%d fallos=%d tiempo=%s vmax=%d nmax=%d duros=%d inv=%s"%[M.est.pas,M.est.cap,muertes,fallos.size(),j.reloj(M.est.t),M.est.vmax,M.est.nmax,M.est.duros,M.est.inv.keys()]);for f in fallos:print("  - ",f)
+	get_tree().quit()
+func historia(ha:int)->void:
+	var ant:=-1;var rep:=0
+	while int(M.est.pas)<mini(ha,Guion.H.size()-1) and not acaba:
+		await espera();par_=false;var i:=int(M.est.pas);var p:=Guion.paso()
+		if i!=ant:di("PASO %d cap %d: %s  (vida %d, muertes %d)"%[i,M.est.cap,p[1],M.est.vmax,muertes]);ant=i;rep=0
+		else:
+			rep+=1;if rep>9:falla("paso %d no avanza"%i);return
+		match p[4]:
+			"intro":await tic(30)
+			"calle":await sal();await tic(30)
+			"zona":await ve2(p[2],Mapa.ce(Guion.cel(p[2],p[3])+Vector2(0,16)));await tic(40)
+			"lucha":await limpia("");await tic(30)
+			"habla":
+				if Guion.LU.casas.has(p[3]):
+					if await puerta("r",p[3]):await habla(p[5])
+				else:
+					var c:=Mapa.ce(Guion.cel("r",p[3]));for d in[Vector2i(0,1),Vector2i(1,1),Vector2i(-1,1),Vector2i(1,0),Vector2i(-1,0)]:if M.map.c(c.x+d.x,c.y+d.y)==0:c+=d;break
+					await ve2("r",c);await habla(p[5])
+			"maz":await puerta(p[2],p[5]);await tic(30)
+			"dim":
+				if M.map.id=="casas":await sal()
+				await dim("a")
+			"jefe":
+				if M.map.id!=p[2]:
+					var de:="r" if p[2] in["d1","d2","d3","d5"] else "a";await puerta(de,p[2])
+				await mazmorra(p[2]);await tic(30)
+			"guard":
+				var L:=[];for g in Guion.GU:if not M.est.fl.has("g_"+g):L.append(g)
+				if M.jefe:await jefe()
+				elif L.size()>0:
+					var a:Array=Guion.LU.are[L[0]];await ve2("r",Vector2i(int(a[0]),int(a[1])));await tic(30);await espera();await jefe()
+				await tic(30)
+			_:await tic(30)
+	if acaba:di("CRÉDITOS a los %s de juego"%j.reloj(M.est.t))
+func extras()->void:
+	if j.menu.pag=="creditos":await tic(100);j.menu.cierra();await tic(200)
+	acaba=false;await espera();await tic(200);await espera()
+	for i in["abdel","taxista","raquel","samuel","chavala","chaval","enfermera","vijay","senor","abuela","yamina"]:
+		await espera();di("recado "+i);if Guion.LU.npc.has(i):await ve2("r",_cerca(Mapa.ce(Guion.cel("r","n:"+i))))
+		elif i=="abuela":await puerta("r","casa_abuela")
+		await habla(i);await tic(10);await espera()
+	for i in["pescador","legion"]:await ve2("r",_cerca(Mapa.ce(Guion.cel("r","n:"+i))));await habla(i)
+	di("mis "+str(M.est.mis))
+func _cerca(c:Vector2i)->Vector2i:
+	for d in[Vector2i(0,1),Vector2i(1,1),Vector2i(-1,1),Vector2i(1,0),Vector2i(-1,0),Vector2i(0,2)]:if M.map.c(c.x+d.x,c.y+d.y)==0 and M.map.oc.get(c+d)==null:return c+d
+	return c
+func _des()->void:
+	j.desafio(G.arg.get("heroe","fran"));await tic(80);M=j.m;var v:=0
+	while j.menu.pag!="findes" and tk<60*60*12:
+		if M.jefe:await jefe()
+		elif M.E.size()>0:await limpia("",1200)
+		else:await tic(10)
+		if int(j.des.ola)!=v:v=int(j.des.ola);di("oleada %d vida %.1f"%[v,M.yo.hp])
+	di("AZOTEA: oleada %d, %s, marcas %s"%[j.des.ola,j.reloj(j.des.t),G.best]);get_tree().quit()

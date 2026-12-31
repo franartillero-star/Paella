@@ -84,7 +84,7 @@ func _libre()->void:
 	var d:=eje*s
 	if hielo>0 and M.hielo.has(Mapa.ce(p-Vector2(0,3))):d=d*1.1
 	if d!=Vector2.ZERO:
-		var ch:=mueve(d,modo(),true)
+		var o=M.map.oc.get(Mapa.ce(p+(Vector2(signf(eje.x),0) if absf(eje.x)>absf(eje.y) else Vector2(0,signf(eje.y)))*12.+Vector2(0,-3)));var ch:=mueve(d,modo(),o==null or not o.t in["bloque","bloqueg","puerta","entrada","casa"])
 		if ch!=Vector2.ZERO:
 			emp+=1
 			if emp>13:emp=0;M.empuja(self,Vector2i(int(ch.x),0) if absf(eje.x)>absf(eje.y) else Vector2i(0,int(ch.y)))

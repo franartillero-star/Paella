@@ -154,6 +154,7 @@ static func _premia(L:Array,i:int)->void:
 		elif x=="bar":cola.append(func():es.fl.fin=1;es.hora=22.;es.vuelta=["r",0,0];m.va("casas",Vector2(9*16+8.,9*16.)))
 		elif x=="final2":cola.append(func():m.get_tree().create_timer(2.4).timeout.connect(func():m.j.escena("final2",func():es.inv.sello5=1;m.toca_est();m.j.guarda(true);Net.game(["cre"]);m.j.creditos())))
 		else:da(x,m.yo,true)
+	if H[i][4]=="jefe" and str(H[i][2]) in["d1","d2","d3","d4","d5","d6"]:cola.append(func():sale(m.yo,"")) ## a la calle sin deshacer el camino
 	m.toca_est();m.map.refresca();marcas(m);refresca(m)
 	for f in cola:f.call()
 	if c2>0 and c2!=int(es.cap):es.cap=c2;Net.game(["cap",c2]);m.j.capitulo(c2);m.j.musica()
@@ -229,6 +230,7 @@ static func _cuenta(i:String)->void: ## misiones que miran lo que ya llevas hech
 static func duros_(q:int)->void:M().duros(q);Snd.sfx("duro")
 ## =========================================================== premios
 static func da(q:String,h:Heroe,callado:=false)->void:
+	if q=="cana":q="cana_p"
 	var m:=M();var es:=e();var id:=m.map.id;var n:="";var x:="";var ic:=q
 	if q.begins_with("duros"):
 		var c:=int(q.substr(5));m.duros(c*(2 if int(es.eq.anillo)==4 else 1));n="%d duros"%c;ic="billete"

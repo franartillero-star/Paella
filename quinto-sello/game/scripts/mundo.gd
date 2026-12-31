@@ -43,7 +43,7 @@ func _va(id:String,q:Vector2,puerta:=false,dim:=false)->void:
 	trans=true;est.mapa=id;est.x=q.x;est.y=q.y
 	await j.cortina(3 if dim else 1,true,yo.p-cam+Vector2(0,-10));monta(id,q);await j.cortina(3 if dim else 1,false,yo.p-cam+Vector2(0,-10));trans=false
 func monta(id:String,q:Vector2)->void:
-	map=Mapa.de(id);est.mapa=id;E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foco=null;cor={};usado={};ctx="";ctx_o=null
+	map=Mapa.de(id);map.oc={};est.mapa=id;E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foco=null;cor={};usado={};ctx="";ctx_o=null
 	for r in[rs,ra]:
 		var m:ShaderMaterial=r.material;m.set_shader_parameter("idx",map.ts if r==rs else map.ta);m.set_shader_parameter("atl",map.as_ if r==rs else map.ao_);m.set_shader_parameter("cols",map.cs if r==rs else map.ao_.get_width()/16);var A:=id=="a"
 		for c in[["a1",Color("16406e") if not A else Color("1c1048")],["a2",Color("22689c") if not A else Color("3c2878")],["a3",Color("4ca0c0") if not A else Color("7850b8")],["a4",Color("d0f4f4") if not A else Color("c8a8f8")]]:m.set_shader_parameter(c[0],Vector3(c[1].r,c[1].g,c[1].b))
@@ -87,7 +87,7 @@ func _puente(s:String)->void:
 	var o:Dictionary=map.js.salas[s]
 	if o.has("puente"):
 		var a:PackedStringArray=str(o.puente).split(",")
-		for i in int(a[2]):map.pon(int(o.x)+2+int(a[0])+i,int(o.y)+2+int(a[1]),int(map.js.puente),0)
+		for k in(int(a[3]) if a.size()>3 else 1):for i in int(a[2]):map.pon(int(o.x)+2+int(a[0])+i,int(o.y)+2+int(a[1])+k,int(map.js.puente),0)
 func _vacia(s:String,ruido:=true)->void: ## se va el agua
 	for e in map.js.ent:
 		if e.t=="hondo" and e.s==s:

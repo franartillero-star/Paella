@@ -6,7 +6,7 @@ var oc:={} ## casilla -> cosa que la ocupa
 static var cache:={}
 static func de(n:String)->Mapa:
 	if n in["r","a"] and cache.has(n):
-		var c:Mapa=cache[n];c.oc={};return c
+		return cache[n]
 	var m:=Mapa.new();m.carga(n)
 	if n in["r","a"]:cache[n]=m
 	return m

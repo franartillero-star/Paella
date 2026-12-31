@@ -18,9 +18,9 @@ func solida(mo:int,e:Ent)->bool:
 		"bloque","bloqueg","antorcha","cristal","ojo","inter","palanca","cartel","tienda","banco","llama":return not(mo&(SALTO|VUELA)) or t in["bloqueg"]
 		"poste","molino":return not mo&(SALTO|VUELA)
 		"entrada","casa":return s==0
-		"rendija":return not(e is Heroe and e.h=="joaquin" and(e.est==Heroe.DON or cabe_en(e)))
+		"rendija":return not(e is Heroe and(e.h=="joaquin" and e.est==Heroe.DON or cabe_en(e)))
 	return false
-func cabe_en(e:Ent)->bool:return Mapa.ce(e.p-Vector2(0,3))==c
+func cabe_en(e:Ent)->bool:return e.p.x+e.hw>c.x*16 and e.p.x-e.hw<c.x*16+16 and e.p.y>c.y*16 and e.p.y-e.hh<c.y*16+16
 func upd()->void:
 	n+=1;if fl>0:fl-=1
 	if des!=Vector2.ZERO:des=des.move_toward(Vector2.ZERO,1.4)
