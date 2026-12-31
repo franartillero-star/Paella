@@ -22,11 +22,15 @@ func anda(u:Vector2,s:float)->Vector2:
 	if u!=Vector2.ZERO:f=u
 	return mueve(u*s/60.,modo())
 func upd()->void:
+	_upd()
+	if not red and not jefe and not M.map.ciudad and M.map.js.has("salas"): ## nadie se escapa de su sala: si no, no se podria acabar con todos
+		var o:=Vector2(floorf(ini.x/320.)*320.,floorf(ini.y/192.)*192.);p=p.clamp(o+Vector2(32.+hw,32.+hh),o+Vector2(288.-hw,160.))
+func _upd()->void:
 	n+=1
 	if flash>0:flash-=1
 	if red:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<60. else gan;return
-	if v.length()>.15:mueve(v,modo());v*=.8
+	if v.length()>.15:mueve(v,modo()&~FANT if cabe(p,modo()&~FANT) else modo());v*=.8 ## un golpe no los mete en la pared
 	else:v=Vector2.ZERO
 	k+=1
 	if cd>0:cd-=1
@@ -188,16 +192,22 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 		"teleporta":
 			if st==OCULTO:
 				alfa=maxf(0.,alfa-.06)
-				if k>50:p=h.p+Vector2.from_angle(randf()*TAU)*46.;alfa=.1;_pasa(AVISO)
-				if k==50 and not cabe(p,AND|NADA):p=h.p-h.f*30
+				if k>50:
+					var q:=h.p-h.f*30 ## si no encuentra suelo, a la espalda
+					for i in 6:
+						var w:=h.p+Vector2.from_angle(randf()*TAU)*46.;if cabe(w,AND|NADA|VUELA):q=w;break
+					p=q;alfa=.1;_pasa(AVISO)
 			elif st==AVISO:
 				alfa=minf(1.,alfa+.05)
 				if k>30:_pasa(ACTUA);dir=u;Snd.sfx("sombra",-6.)
 			elif st==ACTUA:
 				anda(dir,150.)
 				if k>22:_pasa(RECUP)
-			elif st==RECUP:if k>40:_pasa(OCULTO)
-			else:anda(u,vel);if k>90 and L<140.:_pasa(OCULTO)
+			elif st==RECUP:
+				if k>40:_pasa(OCULTO)
+			else:
+				anda(u,vel)
+				if k>90 and L<140.:_pasa(OCULTO)
 		"mago":
 			if st==VAGA:
 				anda(-u if L<60. else u.rotated(1.4),vel);f=u

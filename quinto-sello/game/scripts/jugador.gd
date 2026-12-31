@@ -144,6 +144,8 @@ func limpia(s:String,mx:=5400)->void: ## mata a todo lo que hay en la sala
 		var V:=L.filter(func(b):return not b.intocable());var o:Bicho=null;var m:=1e9
 		for b in(V if V.size()>0 else L):if b.p.distance_to(M.yo.p)<m:m=b.p.distance_to(M.yo.p);o=b
 		n+=1
+		if o.con=="timido" and m<46. and o.alfa<.8: ## se le espera de espaldas y se le pega al girarse
+			await mira((M.yo.p-o.p).normalized());await tic(20);n+=24;continue
 		if o.intocable():
 			if o.con in["estatua","entierra","timido"]:bo.eje=(o.p-M.yo.p).normalized() if m>30. else Vector2.ZERO
 			await tic();continue
@@ -159,7 +161,7 @@ func limpia(s:String,mx:=5400)->void: ## mata a todo lo que hay en la sala
 			n+=30;await tic(30);continue
 		var t0:=tk;await golpea(o);n+=tk-t0+1
 	apaga()
-	if n>=mx:falla("no acaba con la sala "+s+": "+str(M.E.values().filter(func(b):return b.sala==s).map(func(b):return b.t)))
+	if n>=mx:falla("no acaba con la sala "+s+": "+str(M.E.values().filter(func(b):return b.sala==s).map(func(b):return[b.t,b.p,b.st,b.k,b.cd,b.hp,b.alfa,b.f]))+" yo "+str([M.yo.p,M.yo.est,M.yo.hp,M.yo.f,M.quieto(),ruta(celda(),celda()+Vector2i(1,1)).size()]))
 	await espera()
 const DEB:={fuego="farol",chancla="chancla",bomba="petardos",cana="cana_p",piedra="tirachinas",hielo="poniente",viento="levante"}
 func jefe()->void: ## pelea con el jefe que haya
@@ -587,10 +589,12 @@ func _golpe_jefe(b:Bicho)->void:
 func _des2()->void:
 	var t0:=tk
 	while j.menu.pag!="findes" and tk-t0<60*int(G.arg.get("seg","60")) and Net.playing:
+		if G.arg.has("quieto"):apaga();await tic(10);continue ## dejarse ganar, para ver como acaba
 		if G.arg.red!="host":await acompana2();continue
 		if M.jefe:await jefe()
 		elif M.E.size()>0:await limpia("",300)
 		else:await tic(10)
+	di("DESAFIO oleada %d menu %s marcas %s"%[j.des.get("ola",0),j.menu.pag,G.best])
 func acompana2()->void:
 	if not libre():apaga();await tic();return
 	var b:=M.cerca(M.yo.p,300.)
@@ -687,6 +691,13 @@ func _cerca(c:Vector2i)->Vector2i:
 	return c
 func _des()->void:
 	j.desafio(G.arg.get("heroe","fran"));await tic(80);M=j.m;var v:=0
+	if G.arg.has("bi"): ## los cuarenta enemigos, de tres en tres: todos tienen que poder caer
+		j.des.fin=true
+		for k in(Dat.B.keys() if G.arg.bi=="1" else G.arg.bi.split(",")):
+			var t0:=tk;M.yo.hp=16.;M.yo.inv=99999;j.des.esp=99999
+			for i in 3:M.cria(k,[Vector2(70,70),Vector2(250,70),Vector2(160,140)][i])
+			await tic(5);await limpia("",3000);di("%s: %d vivos en %d s"%[k,M.E.size(),(tk-t0)/60]);for e in M.E.values():M.quita(e)
+		di("FIN BICHOS fallos %s"%[fallos]);get_tree().quit();return
 	while j.menu.pag!="findes" and tk<60*60*12:
 		if M.jefe:await jefe()
 		elif M.E.size()>0:await limpia("",1200)

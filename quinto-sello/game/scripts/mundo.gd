@@ -103,8 +103,9 @@ func _vacia(s:String,ruido:=true)->void: ## se va el agua
 func pasa(x:int,y:int,mo:int,e:Ent)->bool:
 	var q:=map.c(x,y);var K:=Vector2i(x,y)
 	if q==1:return mo&8!=0 and map.den(x,y)
-	if cerrada!="" and e is Heroe:
-		var o:Dictionary=map.js.salas[cerrada];if x<int(o.x)+2 or x>int(o.x)+17 or y<int(o.y)+2 or y>int(o.y)+9:return false
+	var ce:="A" if map.id=="des" else cerrada ## la azotea no tiene salida: la puerta es de adorno
+	if ce!="" and e is Heroe:
+		var o:Dictionary=map.js.salas[ce];if x<int(o.x)+2 or x>int(o.x)+17 or y<int(o.y)+2 or y>int(o.y)+9:return false
 	if arena.size()>0 and (e is Heroe or e is Bicho) and Vector2(x*16+8,y*16+8).distance_to(arena[0])>arena[1]:return false
 	if q==4:return mo&20!=0
 	if q==5 or q==3:return mo&20!=0 or hielo.has(K)

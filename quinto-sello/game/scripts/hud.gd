@@ -47,7 +47,7 @@ func _draw()->void:
 		var o:=M.otro;T.s(self,(Net.otro_nombre()),Vector2(V.x-28 if not G.used_touch else V.x-62,11),o.dat.col.lightened(.4),1);var x0:=(V.x-28 if not G.used_touch else V.x-62)-41;draw_rect(Rect2(x0,14,41,4),Color("0c0618"));draw_rect(Rect2(x0+1,15,39*clampf(o.hp/float(e.vmax),0,1),2),Color("60e090") if o.hp>2 else Color("ff5040"))
 		if Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
-	if ot<330 and not M.quieto() and jf==null:
+	if ot<330 and not M.quieto() and jf==null and M.map.id!="des":
 		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-150));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		var r:=Rect2(V.x*.5-w*.5-6,4,w+12,L.size()*11+5);if V.x<350:r.position.x=V.x-r.size.x-(60 if G.used_touch else 28)
