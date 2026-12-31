@@ -530,7 +530,7 @@ func _trampas()->void:
 					cierre=n;yo.p=Mapa.px(y.c);yo.rast=[];fx("aro",yo.p);Snd.sfx("portal");for a in com:a.p=yo.p
 					return
 		if x.t=="prisa" and x.s==0 and Mapa.ce(yo.p-Vector2(0,3))==x.c:pide(["cosa",CK.find_key(x),"act"]);x.s=1 if not manda() else x.s
-		if x.t=="salida" and yo.p.y>x.c.y*16+9 and absf(yo.p.x-(x.c.x*16+16))<18. and not trans and yo.est==Heroe.LIB:pide(["sale"])
+		if x.t=="salida" and map.id!="casas" and yo.p.y>x.c.y*16+9 and yo.p.y<x.c.y*16+64 and absf(yo.p.x-(x.c.x*16+16))<18. and not trans and yo.est==Heroe.LIB:pide(["sale"])
 	if map.id=="casas" and not trans:
 		for x in C:if x.t=="salida" and x.sala==sala and yo.p.y>x.c.y*16+9:pide(["sale"])
 func _sala()->void:

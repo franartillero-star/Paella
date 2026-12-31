@@ -44,6 +44,7 @@ func _physics_process(_d:float)->void:
 		"pad":var ev:=InputEventJoypadButton.new();ev.button_index=int(q[0]);ev.pressed=q[1]=="1";Input.parse_input_event(ev)
 		"eje":var ev:=InputEventJoypadMotion.new();ev.axis=int(q[0]);ev.axis_value=float(q[1]);Input.parse_input_event(ev)
 		"suelta":G.bot=null
+		"rinde":print("rinde ",a," paso %.2f ms dibujo %.2f ms llamadas %d objetos %d memoria %d MB"%[Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,Performance.get_monitor(Performance.TIME_PROCESS)*1000,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576])
 		"est":print(a," p=",m.yo.p.round() if m and m.yo else 0," est=",m.yo.est if m and m.yo else 0," menu=",j.menu.pag," heroe=",m.yo.h if m and m.yo else "-"," musica=",Snd.estado()," sala=",Net.code," P=",Net.P.size()," jug=",Net.playing)
 		"esc":j.escena(a,Callable())
 		"no":j.dlg.salta()

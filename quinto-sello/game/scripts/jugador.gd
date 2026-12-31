@@ -36,7 +36,8 @@ func _solida(x:int,y:int,fin:Vector2i)->bool:
 	if o!=null:
 		if o.t=="puerta" and o.s==0:return not(o.d.k=="k" and int(M.est.llaves.get(M.map.id,0))>0 or o.d.k=="j" and M.est.llavon.has(M.map.id) or o.d.k=="g")
 		if o.t=="pinchos":return false
-		if o.t in["salida","placa","placag","prisa"]:return false
+		if o.t=="salida":return true
+		if o.t in["placa","placag","prisa"]:return false
 		if o.t=="portal":return true
 		if o.t in["olla","roca"]:return o.s==0
 		if o.solida(1,M.yo):return true
@@ -478,6 +479,7 @@ func puerta(d:String,to:String)->bool: ## entra por una puerta de la calle
 		apaga();await tic(6);await espera()
 	return M.map.id==to or to in Guion.LU.casas and M.map.id=="casas"
 func habla(quien:String)->void:
+	var f0:=fallos.size()
 	for i in 5:
 		await espera();var g:Gente=null;for x in M.N:if x.id_==quien:g=x
 		if g==null:falla("no esta "+quien);return
@@ -486,7 +488,8 @@ func habla(quien:String)->void:
 			var q:Vector2i=c+d;if _solida(q.x,q.y,Vector2i(-1,-1)) or ruta(celda(),q).is_empty() and celda()!=q:continue
 			await ve(q);await mira((g.p-M.yo.p).normalized());await pulsa(G.ATQ);await tic(6)
 			if j.dlg.act:h=true
-			await espera();if h:return
+			await espera()
+			if h:fallos.resize(f0);return ## si al final hablo, los tropiezos no cuentan
 	falla("no consigue hablar con "+quien)
 func _go()->void:
 	await tic(20);var he:String=G.arg.get("heroe","fran")
