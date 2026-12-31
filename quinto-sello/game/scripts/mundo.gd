@@ -207,12 +207,13 @@ func rompe(q:Vector2,r:float,tipo:String)->void: ## vasijas, matas, rocas, inter
 				if mata_en(x,y):usado[Vector2i(x,y)]=n;fx("humo",Vector2(x*16+8,y*16+8),Color(.6,1,.5));Snd.sfx("mata",-6.,1.4,.1,Vector2(x*16+8,y*16+8));Net.game(["mata",x,y]);if randf()<.34:pide(["premio",x*16+8,y*16+12])
 func quema(q:Vector2)->void:
 	for c in C:
-		if (c.p+Vector2(0,-8)).distance_to(q)<15.:
+		var d_:Vector2=c.p+Vector2(0,-8)-q;d_.x=maxf(0.,absf(d_.x)-(c.a-1)*8.)
+		if d_.length()<(15. if c.a<2 else 18.): ## las cosas anchas arden por cualquier lado
 			if c.t=="raiz" and c.s==0:pide(["cosa",c.clave+c.t,"quema"])
 			if c.t=="antorcha" and c.s==0:pide(["cosa",c.clave+c.t,"act"])
 			if c.t=="entrada" and c.s==0 and c.d.get("g","")=="y":pide(["cosa",c.clave+c.t,"abre"])
 func sopla(q:Vector2)->void:
-	for c in C:if c.t=="molino" and c.s==0 and (c.p+Vector2(0,-8)).distance_to(q)<20.:pide(["cosa",c.clave+c.t,"act"])
+	for c in C:if c.t=="molino" and c.s==0 and (c.p+Vector2(0,-8)).distance_to(q)<22.:pide(["cosa",c.clave+c.t,"act"])
 func hiela(q:Vector2)->void:
 	for dx in[0,-7,7]:
 		for dy in[0,-6,6]:
@@ -255,6 +256,7 @@ func avisa_grupo(b:Bicho)->void:for o in E.values():if o is Bicho and not o.jefe
 func anillo_(h:Heroe)->void:var e:=Efe.new("tajo",h.p+Vector2(0,-13));e.giro=h.f.angle();e.ex=1;e.ra=44.;e.du=16;e.due=h;e.col=Color(.7,1.,1.);X.append(e)
 # ==================================================================== bichos
 func tira(k:String,q:Vector2,w:Vector2,dn:float,vida:=150)->void: ## disparo enemigo (solo quien manda)
+	if jefe==null:var lt:float=[.68,.80,1.][int(G.cfg.dif)];w*=lt;vida=int(vida/lt) ## los disparos de la tropa se ven venir
 	var o:=Proy.new(k,q,w,dn,vida);if k=="onda":o.r=8.
 	P.append(o);Net.lote([k,q.x,q.y,w.x,w.y,dn,vida])
 func cria(k:String,q:Vector2,sl:="")->Bicho:
@@ -687,22 +689,24 @@ func cae_heroe(h:Heroe)->void:Snd.sfx("cae_h");j.charla.pon("caido")
 func derrota()->void:j.derrota()
 # ==================================================================== la calle: manchas del Umbral en sitios fijos
 ## la ciudad esta tranquila; los bichos viven en manchas repartidas y una mancha limpia tarda en volver
-const GU:=22 ## casillas por sector
+const GU:=40 ## casillas por sector: una mancha como mucho cada 640 px, y no en todos
 var gua:={};var limp:={}
+static func hacen_falta(z:String)->int:return {centro=1,vieja=1,parque=1,paseo=2}.get(z,4) ## manchas que tiene que borrar cada barrio para quedar en calma
+func en_calma()->int:return est.cal.keys().filter(func(z):return int(est.cal[z])>=hacen_falta(z)).size()
 func noche()->bool:return map.id=="r" and(est.hora<6.5 or est.hora>20.5)
 static func dado(x:int,y:int,k:int)->float:return float(((x*73856093)^(y*19349663)^(k*83492791))&0x7fffffff)/2147483647.
 func hay_mancha(s:Vector2i)->bool:
 	if est.cap==0 or est.fl.has("paz") or int(G.cfg.calle)==0 and map.id=="r" and int(est.cap)<2:return false
 	var z:=re_sector(s);if z==0:return false
-	var pr:=.62 if map.id=="a" else(.30+.015*int(est.cap))*(1.35 if noche() else 1.)
-	pr*=[.5,1.,1.6][int(G.cfg.calle)];if map.id=="r" and int(est.cal.get(Dat.REG[z],0))>=4:pr*=.35
+	var pr:=.70 if map.id=="a" else(.44+.012*int(est.cap))*(1.25 if noche() else 1.)
+	pr*=[.5,1.,1.6][int(G.cfg.calle)];if map.id=="r" and int(est.cal.get(Dat.REG[z],0))>=hacen_falta(Dat.REG[z]):pr*=.35
 	return dado(s.x,s.y,11 if map.id=="r" else 12)<pr
 func re_sector(s:Vector2i)->int:return map.re(s.x*GU+GU/2,s.y*GU+GU/2)
 func sitio_mancha(s:Vector2i)->Vector2: ## punto despejado y fijo dentro del sector
-	for i in 14:
+	for i in 22:
 		var c:=Vector2i(s.x*GU+2+int(dado(s.x,s.y,20+i)*(GU-4)),s.y*GU+2+int(dado(s.x,s.y,50+i)*(GU-4)));var ok:=true
 		for y in range(-1,2):for x in range(-1,2):if map.c(c.x+x,c.y+y)!=0 or map.oc.has(c+Vector2i(x,y)):ok=false
-		if not ok or not map.te(c.x,c.y)in[2,4,5,6,7,10,11,13,14,15,16,17,18,20]:continue
+		if not ok or not map.te(c.x,c.y)in[2,4,5,7,10,11,13,14,15,16,17,18,20]:continue ## nunca en mitad de la calzada
 		var q:=Mapa.px(c)
 		for g in N:if g.fijo and g.p.distance_to(q)<190.:ok=false
 		for t in C:if t.t in["tienda","parada","casa","banco","entrada"] and t.p.distance_to(q)<150.:ok=false
@@ -743,10 +747,11 @@ func _limpia(g:Dictionary)->void: ## mancha borrada: propina y un paso mas para 
 func _haz_calma(z:String,q:Vector2)->void:
 	fx("aro",q+Vector2(0,-6),Color(.7,1,.8));Snd.sfx("resuelto",-4.);if z=="":return
 	var v:int=int(est.cal.get(z,0))
-	if v<4:hud.aviso("Mancha borrada en %s: %d de 4."%[Dat.RN[z],v])
-	elif v==4:
+	var hf:=hacen_falta(z)
+	if v<hf:hud.aviso("Mancha borrada en %s: %d de %d."%[Dat.RN[z],v,hf])
+	elif v==hf:
 		hud.aviso("¡%s recupera la calma!"%Dat.RN[z]);Snd.sfx("secreto");if manda():duros(60)
-		if manda() and est.cal.values().filter(func(x):return int(x)>=4).size()in[3,7,11]:Guion.da("caja",yo)
+		if manda() and en_calma()in[3,6,9]:Guion.da("caja",yo)
 # ==================================================================== tiempo que hace
 func _tiempo()->void:
 	if not map.ciudad:lluv=0.;moja=0.;return

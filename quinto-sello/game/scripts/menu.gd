@@ -113,7 +113,7 @@ func _cielo()->void: ## Melilla la Vieja desde el mar, en capas que se mueven a 
 	if ci_.is_empty():for k in 4:ci_.append(G.tex("portada%d"%k))
 	var V:=size;var t:=n*.01;var mx:=(sin(t*.22)*.5+.5);var H:=V.y;var z:=H/360.
 	for k in 4:
-		var x:Texture2D=ci_[k];var w:float=x.get_width()*z;var dx:float=-(w-V.x)*mx*[.35,.6,.85,1.][k];var dy:=0. if k<3 else sin(t*3.)*1.2
+		var x:Texture2D=ci_[k];var w:float=maxf(x.get_width()*z,V.x*1.04);var dx:float=-(w-V.x)*mx*[.35,.6,.85,1.][k];var dy:=0. if k<3 else sin(t*3.)*1.2
 		draw_texture_rect(x,Rect2(dx,dy,w,x.get_height()*z),false)
 	for i in 26: ## destellos en el agua y pavesas del Umbral
 		var x:=fposmod(i*97.3+sin(t*2.+i)*8.,V.x);var y:=H*(.80+.19*fposmod(i*.37,1.));var a:=maxf(0.,sin(t*7.+i*1.9));draw_rect(Rect2(x,y,5.+3.*a,.6),Color(1,.82,.62,a*.7))

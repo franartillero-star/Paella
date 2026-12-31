@@ -60,7 +60,7 @@ func _draw()->void:
 		if Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
 	if ot<330 and not M.quieto() and jf==null and M.map.id!="des":
-		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-150));var w:=0.
+		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(50. if G.used_touch else 0.)));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11+6);if r.position.x<46+W:r.position.x=46+W
 		T.caja(self,r,Color(.07,.035,.16,.82*a),Color(1,.8,.35,.55*a),5.,3.);T.rombo(self,Vector2(r.position.x,r.get_center().y),5.,Color(.06,.02,.12,a));T.rombo(self,Vector2(r.position.x,r.get_center().y),3.6,Color(1,.8,.3,a))

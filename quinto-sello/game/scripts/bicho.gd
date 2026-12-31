@@ -1,7 +1,7 @@
 class_name Bicho extends Ent
 ## Los cuarenta enemigos. La cabeza la pone quien manda (jugador 1); el otro movil solo los ve moverse
 enum{VAGA,AVISO,ACTUA,RECUP,ATUR,OCULTO}
-var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:="";var ale:=0;var pie_:=0;var despi:=false;var tur:=0;var lad:=1.
+var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:="";var ale:=0;var pie_:=0;var harto:=0;var despi:=false;var tur:=0;var lad:=1.
 static var IX:={}
 func _init(kind:="",q:=Vector2.ZERO)->void:
 	if kind=="":return
@@ -16,6 +16,7 @@ func modo()->int:
 	return AND
 func toca_dano()->float: ## dano por contacto ahora mismo
 	if st==OCULTO or st==ATUR or alfa<.4 or M.quieto():return 0.
+	if int(G.cfg.dif)<2 and not self is Jefe and not con in["electrica","aplasta","gira"] and(not despi or st!=ACTUA and tur<=0):return 0. ## solo hace dano el que ataca, no el que pasea (en LEVANTE, cualquiera)
 	return d[2]*nv
 func intocable()->bool:return st==OCULTO or(con=="concha" and st==RECUP) or alfa<.35
 func anda(u:Vector2,s:float)->Vector2:
@@ -44,14 +45,15 @@ func _upd()->void:
 	if ale>0:ale-=1;f=u;return
 	if pie_>0:pie_-=1
 	if not despi: ## a lo suyo hasta que te ve
+		if harto>0:harto-=1;_a_su_aire();return
 		if mision!="" or hijo or L<_oido() and _ve(h):
-			despi=true;ale=30 if not hijo else 8;f=u;cd=maxi(cd,24);son("alerta",-9.);M.avisa_grupo(self);return
+			despi=true;ale=(44 if M.map.ciudad else 30) if not hijo else 8;f=u;cd=maxi(cd,24);son("alerta",-9.);M.avisa_grupo(self);return
 		_a_su_aire();return
-	if M.map.ciudad and mision=="" and not hijo and(p.distance_to(ini)>230. or L>250.) and st==VAGA: ## se cansa y vuelve
-		despi=false;pie_=40;M.suelta_turno(self);return
+	if M.map.ciudad and mision=="" and not hijo and(p.distance_to(ini)>140. or L>150.) and st==VAGA: ## se cansa y vuelve
+		despi=false;pie_=40;harto=420;M.suelta_turno(self);return
 	if st==VAGA and not con in["torreta","estatua","entierra","aplasta","electrica","mirame","timido"] and robado==0:
 		if tur>0:
-			tur-=1;if tur==0:M.suelta_turno(self);cd=maxi(cd,70)
+			tur-=1;if tur==0:M.suelta_turno(self);cd=maxi(cd,[150,110,60][int(G.cfg.dif)])
 		elif L<112.:
 			if cd<=0 and M.coge_turno(self):tur=210
 			else: ## sin turno: ronda a distancia y amenaza
@@ -60,9 +62,9 @@ func _upd()->void:
 				f=u;if con in["pica","vuela","bombardea","gira","ladron"]:z=lerpf(z,16.+sin(n*.1)*3,.1)
 				z=maxf(z,0.);return
 	_cabeza(h,D,L,u)
-	if tur>0 and st==RECUP:tur=0;M.suelta_turno(self)
+	if tur>0 and st==RECUP:tur=0;M.suelta_turno(self);cd=maxi(cd,[130,90,40][int(G.cfg.dif)])
 	z=maxf(z,0.)
-func _oido()->float:return (112. if M.map.ciudad else 190.)*(.8 if M.yo and not M.yo.corre else 1.05)*[.8,1.,1.2][int(G.cfg.dif)]
+func _oido()->float:return (84. if M.map.ciudad else 190.)*(.8 if M.yo and not M.yo.corre else 1.05)*[.8,1.,1.2][int(G.cfg.dif)]
 func _ve(h:Heroe)->bool: ## no ve a traves de los edificios
 	if modo()&FANT or not M.map.ciudad:return true
 	for i in range(1,7):var q:=Mapa.ce(p.lerp(h.p,i/7.));if M.map.c(q.x,q.y)==1 and M.map.hg(q.x*4+2,q.y*4+2,0)>0:return false
@@ -141,8 +143,8 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 			f=u
 			if cd<=0 and L<par.r+50.:
 				if st!=AVISO:_pasa(AVISO)
-				elif k>24:
-					_pasa(VAGA);cd=int(par.c);son("escupe",-6.);var m:=int(par.get("n",1))
+				elif k>[36,30,24][int(G.cfg.dif)]:
+					_pasa(VAGA);cd=int(par.c*[1.7,1.35,1.][int(G.cfg.dif)]);son("escupe",-6.);var m:=int(par.get("n",1))
 					for i in m:M.tira(par.k,p+Vector2(0,-9-z),u.rotated((i-(m-1)*.5)*.32)*2.1,d[2]*nv)
 			if t=="planta" and L<24. and cd<60:M.tira("mordisco",p+u*8,u*1.5,d[2]*nv,9);cd=80
 		"concha":
@@ -269,7 +271,7 @@ func golpe(q:float,emp:Vector2,tipo:String)->bool:
 		else:son("tin",-6.);return false
 	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla","remate"] and f.dot(-emp.normalized())>.35:v=emp*.4;son("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
 	if con=="electrica" and st==ACTUA and tipo in["tajo","remate"]:M.nota_golpe(self);M.tira("chispazo",p+Vector2(0,-9),Vector2.ZERO,d[2]*nv,14);return false
-	hp-=q;flash=7;if not despi:despi=true;M.avisa_grupo(self)
+	hp-=q;flash=7;harto=0;if not despi:despi=true;M.avisa_grupo(self)
 	v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);z=maxf(z,0.);ult=tipo
 	if con=="concha":_pasa(RECUP)
 	if tipo in["mazazo","empujon","chancla","cana","viento","remate"] and con!="aplasta":_pasa(ATUR)

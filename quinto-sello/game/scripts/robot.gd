@@ -63,6 +63,11 @@ func _physics_process(_d:float)->void:
 			for yy in range(int(q[1]),int(q[3])+1):
 				var ln:="";for xx in range(int(q[0]),int(q[2])+1):var c_:=Vector2i(xx,yy);var oc_=m.map.oc.get(c_);ln+=oc_.t[0].to_upper() if oc_!=null else("m" if m.map.c(xx,yy)==0 and m.mata_en(xx,yy) else ".~#"[mini(m.map.c(xx,yy),1)*2 if m.map.c(xx,yy)<2 else 1])
 				print("%d "%yy,ln)
+		"censo":
+			var Z:={}
+			for yy in m.map.h/Mundo.GU+1:for xx in m.map.w/Mundo.GU+1:
+				var s_:=Vector2i(xx,yy);if m.hay_mancha(s_) and m.sitio_mancha(s_)!=Vector2.ZERO:var z_:String=Dat.REG[m.re_sector(s_)];Z[z_]=Z.get(z_,0)+1
+			print("censo ",a," ",Z)
 		"llu":m.lluv=float(a);m.lluq=float(a);m.moja=1. if float(a)>0. else 0.
 		"avi":j.hud.aviso(a.replace("_"," "))
 		"con":j.hud.consigue("sello1","Sello de la Sal","Prueba larga de dos líneas para ver que los letreros no se pisan entre ellos nunca.")

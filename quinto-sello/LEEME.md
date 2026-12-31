@@ -21,11 +21,14 @@ No lleva anuncios, compras ni registro. Se guarda solo en el móvil: tres partid
 | Morado | Relevo: pasa delante otro de los cinco |
 | Arriba a la derecha | Mapa y menú |
 
-En Ajustes puedes mover los botones, cambiar su tamaño y brillo, quitar temblores y destellos y elegir dificultad. También vale un mando Bluetooth o un teclado (WASD, J, K, L, Mayús, U, I, M, Esc).
+En Ajustes puedes alejar o acercar la cámara, elegir la calidad de los gráficos, la dificultad y cuántos bichos quieres por la calle, mover los botones, cambiar su tamaño y brillo y quitar temblores y destellos. También vale un mando Bluetooth o un teclado (WASD, J, K, L, Mayús, U, I, M, Esc).
 
 - **Los cinco**: Fran rompe, José empuja, Joserra se escaquea, Nacho para los golpes, Joaquín corre. Cada mazmorra pide mezclarlos.
 - **La otra Melilla**: desde el capítulo 3, la Foto te cambia de ciudad estés donde estés. Lo que está tapiado en una suele estar abierto en la otra.
 - **Autobús**: al pasar junto a una parada queda apuntada y luego puedes viajar a ella.
+- **Patinete**: lo venden por 90 duros en uno de los carrillos. Elígelo como objeto y úsalo en la calle; con otra pulsación te bajas.
+- **Manchas**: los bichos de la calle están en sitios fijos. Si limpias un barrio, queda en calma.
+- **Si te tumba un jefe**, vuelves a su puerta, no a la entrada.
 - **Diario**: historia, recados y diccionario.
 
 ## En pareja
@@ -38,6 +41,9 @@ Uno toca EN PAREJA → ABRIR SALA y le pasa el código al otro, que entra por TE
 
 ## La Azotea del Tiempo
 Oleadas sin fin, con un jefe cada cinco. Cuenta la oleada y el reloj; en solitario o en pareja. Las marcas se guardan en tu móvil: no hay clasificación mundial.
+
+## Si vienes de la 1.0
+Instala la 2.0 encima, sin borrar la anterior: las partidas siguen valiendo. Para jugar en pareja los dos necesitáis la 2.0.
 
 ## Carpetas
 - `game/`: proyecto de Godot 4.7 (código, gráficos, música, voces, mapas).
