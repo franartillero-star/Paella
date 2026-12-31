@@ -26,8 +26,8 @@ pon('olivero',R0,RS,(-5.8,-200,0,1));pon('pepe',R0,RS,(5.8,-200,0,1));pon('olive
 pon('pepe',RP-.55,RP+.20,(5.8,-30,0,1),(7.,37,0,1));pon('pepe',RP+.20,T('p2',-.12),(10.4,37,-.46,1));pon('olivero',RP-.55,RJ,(-5.8,-84,0,1),(-7.,33,.0,1));pon('olivero',RJ,T('p2',-.12),(-7.,33,.35,1))
 # escena 4: la pausa
 pon('pozuelo',S4,S4B,(1,-23,.50,1));pon('eli',S4,S4B,(16.5,-25,-.25,1));pon('matarin',S4,S4B,(-60,60,2.2,1));pon('riano',E('r7',-1.0),S4B,(33,-28,-.22,0),(33,-29,-.3,1));pon('bustos',S4,S4B,(-9,-47,.7,1));pon('isaac',S4,S4B,(-20,-46,.7,1))
-W0,W1=S4B,T('m6',.12);G4=dict(pozuelo=(-14.5,0,.10),eli=(-3.6,3.5,.0),riano=(16.4,-1,-.12),bustos=(-22.5,-9,.2),isaac=(23.,-11,-.24))
-for q,(x,z,w) in G4.items():pon(q,W0,W1,(x,-84+z,w,1),(x,-59+z,w,1));pon(q,W1,T('m6',.75),(x,-59+z,w,1));pon(q,T('m6',.75),S5,(x*1.04,-59+z,(PI_*.97 if x<10 else -PI_*.97)-x*.012,1))
+W0,W1=S4B,T('m6',.12);G4=dict(pozuelo=(-14.5,0,.10),eli=(-3.6,3.5,.0),riano=(16.4,-1,-.12),bustos=(-19.2,-10,.2),isaac=(19.4,-12,-.24))
+for q,(x,z,w) in G4.items():pon(q,W0,W1,(x,-84+z,w,1),(x,-59+z,w,1));pon(q,W1,T('m6',.75),(x,-59+z,w,1));pon(q,T('m6',.75),S5,(x*(1.04 if abs(x)<18 else .94),-59+z*(1. if abs(x)<18 else 1.25),(PI_*.97 if x<10 else -PI_*.97)-x*.012,1))
 pon('matarin',S4B,S5,(9.8,-94,-.08,1));[pon(q,S4B,S5,(0,-400-20*i,0,1)) for i,q in enumerate(('bernal','olivero','sergio','pepe','maria'))]
 # escena 5: el caos
 pon('isaac',T('x1',-.1),S6,(0,16,0,1));pon('olivero',S5,DA,(-19,4,.95,1));pon('pozuelo',T('x1',-.3),S6,(17,0,-.75,1));pon('eli',T('x1',-.3),S6,(20,14,-1.1,1));pon('bustos',T('x1',-.3),S6,(-11,-1,.45,1));pon('matarin',S5,S6,(6,-27,0,1));pon('sergio',S5,S6,(49.5,-30,-.55,1));pon('riano',S5,T('r8',-.35),(33,-28,-.22,0));pon('riano',T('r8',-.35),T('r8',.1),(33,-28,-.22,0),(33,-29,-.22,1));pon('riano',T('r8',.1),S6,(33,-29,-.22,1))

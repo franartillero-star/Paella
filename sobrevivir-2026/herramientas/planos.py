@@ -65,8 +65,8 @@ L_=[
 (T('r6',-.08),me('riano',-.12,2.6,28,50),'riano',.85),
 (E('r6',.05),me('riano',-.02,2.,26,50,emp=.12,mira=(0,-4.,0)),'riano',.85),
 (S4B,tra((0,30,-10),(0,33,-12),(0,25,-62),(0,25.5,-62),40,39),('eli','matarin',T('m6',.05),.35),1.),
-(T('c1',-.08),me('bustos',-.40,1.4,30,46,mira=(3.,-4.8,0)),'bustos',.6),
-(T('i1',-.05),me('isaac',.40,1.2,29,46,mira=(-3,-4.8,0)),'isaac',.7),
+(T('c1',-.08),me('bustos',-.40,1.4,31,48,mira=(8.,-4.8,0)),'bustos',.6),
+(T('i1',-.05),me('isaac',.40,1.2,31,48,mira=(-7.5,-4.8,0)),'isaac',.7),
 (E('i1',.0),tra((-10,31,-106),(-6,31,-104),(0,24.5,-62),(0,24.5,-62),46,45),'eli',.25),
 (S5,dos('pozuelo','bustos',-.25,5.,31,54,mira=(0,-6.4,0)),'bustos',.5),
 (fr_(S5+.60),me('riano',-.20,4.,33,54,mira=(6,-6.2,0)),'riano',.45),
@@ -139,5 +139,5 @@ def tapan(k):
             if z<2:continue
             if any(z<zz-4 and abs(x/z-xx/zz)<(8.5 if q!='eli' else 9.5)/z+4.5/zz for zz,xx in zs) or z<30:o.add(q)
     return frozenset(o)
-TAP=[tapan(k) for k in range(len(P))];FUERA={fr_(S5+1.20):{'olivero','matarin'}}
+TAP=[tapan(k) for k in range(len(P))];FUERA={fr_(S5+1.20):{'olivero','matarin'},E('r6',.05):{'eli'}}
 for k,p in enumerate(P):TAP[k]=TAP[k]|FUERA.get(p[0],set())
