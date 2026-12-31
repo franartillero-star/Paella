@@ -100,6 +100,7 @@ def gesto(g,sg,u,t,q,ex):
     if g=='copa':return (s*4.9,YT+3.4,7.6),(-s*.15,.05,1),(s,.1,.1),'copa'
     if g=='alza':return (s*7.7+.3*o2,23.4+.5*o2,6.2),(-s*.1,.25,1),(s,.1,.1),'copa'
     if g=='sost':return (s*5.2+.2*o2,17.5+.35*o2,7.2),(-s*.2,.2,1),(s,.1,.1),'copa'
+    if g=='aupa':return (s*4.5+.2*o2,20.9+.6*o,8.8),(-s*.2,.2,1),(s,.1,.1),'copa'
     if g=='brinda':return (s*2.6,26.4,8.6),(-s*.45,.2,1),(s,.1,.2),'copa'
     if g=='bebe':k=ss_(.25,.7,u);return (s*(3.2-1.1*k),20.6+1.6*k,7.4),(-s*.55,.2,.9),(s*.8,.1,.5),'copa'
     if g=='senala':
