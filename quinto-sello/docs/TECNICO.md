@@ -18,7 +18,7 @@ Imagen interna de 320×180 (se ensancha según el móvil) ampliada por números 
 
 ## De dónde sale cada cosa
 Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
-- **Mapa**: `geo.py` y `mapa.py` convierten la planta real de Melilla en casillas de 6 m; `mundo.py` levanta las dos ciudades (470×900 casillas); `lugares.py` coloca vecinos, cofres y puertas comprobando que se llega.
+- **Mapa**: `geo.py` descarga los datos abiertos (hacen falta internet y las bibliotecas `pyarrow` y `shapely`) y `mapa.py` los convierte: ya van hechos en `tools/geo/`, así que se puede empezar en `mundo.py`. Parten de la planta real de Melilla en casillas de 6 m; `mundo.py` levanta las dos ciudades (470×900 casillas); `lugares.py` coloca vecinos, cofres y puertas comprobando que se llega.
 - **Mazmorras**: `salas.py` (dibujo de cada sala y su solución) → `mazmo.py`. Después, `pruebas/saca_sol.py`.
 - **Gráficos**: `arte.py`, `casas.py`, `gente.py`, `bichos.py`, `cosas.py`, `letra.py`, `logo.py`.
 - **Música**: `musica.py` (partituras) con `banda.py` (instrumentos). Los temas de ciudad y mazmorra llevan una segunda capa de percusión que entra con el peligro.

@@ -73,4 +73,4 @@ def icono(n=432):
     al=np.where(fg[...,3:]>0,fg,bg);q=lambda a,m:Image.fromarray(a).resize((m,m),0)
     q(al[6:42,6:42],432).save(A+'icon.png');q(al[6:42,6:42],192).save(A+'icon192.png');q(fg,432).save(A+'icon_fg.png');q(bg,432).save(A+'icon_bg.png')
 L=logo();L.save(A+'logo.png');icono();print(L.size)
-z=Image.new('RGB',(900,460),(60,40,90));z.paste(L.resize((L.width*4,L.height*4),0),(20,10),L.resize((L.width*4,L.height*4),0));z.paste(Image.open(A+'icon.png').resize((216,216),0),(20,240));z.paste(Image.open(A+'icon_fg.png').resize((216,216),0),(260,240));z.save('/opt/q/logo.png')
+z=Image.new('RGB',(900,460),(60,40,90));z.paste(L.resize((L.width*4,L.height*4),0),(20,10),L.resize((L.width*4,L.height*4),0));z.paste(Image.open(A+'icon.png').resize((216,216),0),(20,240));z.paste(Image.open(A+'icon_fg.png').resize((216,216),0),(260,240));None

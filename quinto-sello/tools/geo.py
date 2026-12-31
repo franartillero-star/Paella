@@ -1,3 +1,4 @@
+import os;GEO=os.environ.get('GEO',os.path.dirname(os.path.abspath(__file__))+'/geo');os.makedirs(GEO,exist_ok=True)
 import pyarrow.parquet as pq,pyarrow.fs as fs,pyarrow as pa,sys,os,json
 from concurrent.futures import ThreadPoolExecutor as T
 from shapely import wkb
@@ -23,4 +24,4 @@ for p,R in H:
             b=r['bbox']
             if b['xmin']<=B[2] and b['xmax']>=B[0] and b['ymin']<=B[3] and b['ymax']>=B[1]:
                 r['geometry']=wkb.loads(r['geometry']).wkt;out.append(r)
-json.dump(out,open(f'/opt/q/geo/{ty}.json','w'),default=str,ensure_ascii=False);print(ty,len(out))
+json.dump(out,open(f'{GEO}/{ty}.json','w'),default=str,ensure_ascii=False);print(ty,len(out))

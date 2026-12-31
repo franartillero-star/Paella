@@ -90,5 +90,5 @@ def main():
     P=[p for p in P if 0<=p['x']<W and 0<=p['y']<H];arb=[[round(v,1) for v in T(g.coords[0])] for g in f(D,lambda r:r['class']=='tree') if g.geom_type=='Point']
     json.dump(dict(calles=N,edif=info,sitios=P,arboles=arb),open(GEO+'/nombres.json','w'),ensure_ascii=False)
     np.savez_compressed(GEO+'/terreno.npz',ter=ter,ids=ids,cal=cal);print({i:int((ter==i).sum()) for i in range(18)},len(info),len(N))
-    im=np.array(COL,np.uint8)[ter];Image.fromarray(im).resize((W*2,H*2),0).save('/opt/q/ter.png')
+    im=np.array(COL,np.uint8)[ter];Image.fromarray(im).resize((W*2,H*2),0).save(GEO+'/ter.png')
 if __name__=='__main__':main()

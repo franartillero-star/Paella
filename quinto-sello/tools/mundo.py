@@ -262,7 +262,7 @@ class Mundo:
         bl=[z(s.suelo.astype('<u2')),z(s.over.astype('<u2')),z(s.col),z(s.t.astype(np.uint8)),z(s.reg),z(s.cal.astype('<u2'))]
         open(f'{OUT}{k}.dat','wb').write(struct.pack('<IIIIIIII',s.W,s.H,*map(len,bl))+b''.join(bl))
         json.dump(dict(w=s.W,h=s.H,sitios={a:[int(c) for c in b] for a,b in s.puerta.items()},luces=lz,calles=s.J['calles'] if not s.al else []),open(f'{OUT}{k}.json','w'),ensure_ascii=False,separators=(',',':'))
-        np.savez_compressed(f'/opt/q/m_{k}.npz',s=s.suelo,o=s.over,col=s.col,t=s.t);import pickle;pickle.dump((s.at.L,s.ao.L),open(f'/opt/q/m_{k}.pk','wb'))
+        if os.environ.get('DEPURA'):np.savez_compressed(f'{GEO}/m_{k}.npz',s=s.suelo,o=s.over,col=s.col,t=s.t)
 WOB=np.tile((ruido(16,2,31)-.5)*.5,(3,3))
 WOB=np.pad(WOB,((0,16),(0,0)),mode='wrap')
 if __name__=='__main__':
