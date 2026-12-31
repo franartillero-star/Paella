@@ -1,0 +1,127 @@
+# q_abdel_a
+abdel: ¡Eh, chavales! Bueno, chavales… Tengo el almacén lleno de ratas. Una se ha comido el libro de cuentas. Me han dejado sin deudas, pero también sin queso.
+fran: ¿Cuántas ratas?
+abdel: Seis gordas. Quitádmelas y os doy algo que abriga. Es de los noventa, pero abriga.
+# q_abdel_b
+abdel: ¿Las ratas? Ahí siguen. Una ya me saluda por el nombre.
+# q_abdel_c
+abdel: ¡Ni una! Agach, toma, un chándal gordo. Algodón del bueno. Me lo quitaba mi madre a tortas.
+jose: Es de mi talla. Eso no me había pasado nunca con un regalo.
+# q_yamina_a
+yamina: Tengo pan recién hecho y las piernas en huelga. ¿Se lo lleváis al legionario de Victoria Grande y al pescador del puerto? Si no comen, se ponen poéticos.
+joaquin: ¡Eso está hecho! ¡Diez minutos!
+nacho: Joaquín, está en la otra punta.
+joaquin: ¡Ocho!
+# q_yamina_b
+yamina: ¿Y mi pan? Que el pan es como vosotros: si espera, se pone duro y no sirve para nada.
+# q_yamina_c
+yamina: Aghrum caliente y amigos que lo reparten. Tomad, una caja de cañas de la nevera. No digáis de quién es.
+# pan_legion
+legion: ¡Pan de Yamina! Dieciséis años de guardia y lo único que ha llegado puntual es esto.
+# pan_pescador
+pescador: Huele a casa. Decidle a Yamina que le guardo un pez. Uno normal. De los que no hablan.
+# q_taxista_a
+taxista: ¿El COA? Pasa cuando quiere. Yo os llevo por cuarenta duros… ¿No? Pues buscad las paradas. Con cinco apuntadas ya podéis ir de una a otra.
+jose: Pero sigue habiendo que esperarlo.
+taxista: Hombre, claro. Eso es lo que lo hace un COA. Encontradme ocho y os doy unas zapatillas que se dejó un cliente.
+# q_taxista_b
+taxista: Ocho paradas, artistas. Que sois peores que los de la línea dos.
+# q_taxista_c
+taxista: ¡Ocho paradas! Eso no lo ha hecho ni un conductor. Tomad las zapatillas. La izquierda suena, pero corre.
+# q_raquel_a
+raquel: ¡No entréis al agua! Está lleno de medusas. Bueno, y alguna anda por la arena, que ya es mala educación.
+joserra: ¿Y no se puede avisar a alguien?
+raquel: Yo soy ese alguien. Quitadme cinco y os doy un anillo de nácar que devolvió la marea.
+# q_raquel_b
+raquel: Cinco medusas. Se distinguen de los bañistas en que las medusas recogen al irse.
+# q_raquel_c
+raquel: Playa limpia. No me lo creo ni yo. Tomad el anillo. Y poneos crema, que la calva también es piel.
+fran: ¿Por qué me mira a mí?
+# q_samuel_a
+samuel: Había en mi portal un mosaico modernista. Seis trozos se fueron con la tormenta. No es por el dinero. Es que mi abuelo pisaba siempre el tercero, y sonaba.
+nacho: Lo arreglamos, don Samuel. Yo de azulejos entiendo.
+jose: Y de caerte de andamios.
+# q_samuel_b
+samuel: Seis trozos. Están repartidos por la ciudad. Como mi familia en Navidad.
+# q_samuel_c
+samuel: Escuchad… Toc. ¡Ese es el tercero! Tomad esta señal. De escudo hace muy bien. De señal ya no la respetaba nadie.
+# q_chavala_a
+chavala: Aqh, ¿vosotros habéis visto la ciudad entera? O sea, entera, entera. Va del rollo ruta, ¿sabes? Las once zonas. Nadie lo ha hecho. Sería top.
+fran: ¿Qué ha dicho?
+joaquin: ¡Que demos un voltio por las once zonas!
+chavala: Kie, literal eso.
+# q_chavala_b
+chavala: Os faltan zonas, ¿eh? Sin prisa, de chill. Pero lite prisa sí.
+# q_chavala_c
+chavala: ¡Las once! ¡Estáis pro! Lleváis un flipe los cinco. Tomad cien duros, que era para el botellín.
+nacho: ¿Estar pro es bueno o me voy ofendiendo?
+# q_chaval_a
+chaval: Nichan, los patinetes se han vuelto locos. Van solos. Uno me ha echado la peta por ir andando.
+joserra: ¿Un patinete te ha regañado?
+chaval: Te lo juro, hermano. Tumbad cuatro y os doy unos guantes que encontré en la obra.
+nacho: …Esos guantes son míos.
+# q_chaval_b
+chaval: Cuatro patinetes, titos. Cuatro. ¿Sabéis contar o eso ya no entraba en vuestro plan de estudios?
+# q_chaval_c
+chaval: ¡Qué combo, hermano! Los guantes, tomad. Huelen a batalla.
+nacho: Huelen a mí. Es distinto. Es peor.
+# q_enfermera_a
+enfermera: Tensión alta, rodillas de papel, y ese señor lleva tres días durmiendo de pie. Traedme cinco murciélagos menos en el pasillo y os pongo una vitamina.
+jose: Yo no duermo de pie. Medito en vertical.
+# q_enfermera_b
+enfermera: Los murciélagos siguen entrando en urgencias. Y no cogen número.
+# q_enfermera_c
+enfermera: Muy bien. Pinchacito. Ya está. A partir de hoy tenéis más nervio. Si os sale un sarpullido con forma de Melilla, es normal.
+# q_vijay_a
+vijay: ¡Amigos! Tengo de todo menos tranquilidad. Los recibos de la luz van volando por el centro y todos llevan mi nombre. Cazadme cinco.
+fran: ¿Y si te los quedas y los pagas?
+vijay: Fran, por favor. Que somos personas serias.
+# q_vijay_b
+vijay: Uno me ha seguido hasta el baño. Cinco recibos, amigo. Cinco.
+# q_vijay_c
+vijay: ¡Silencio en el buzón! Qué maravilla. Tomad un anillo del usurero. Era de mi competencia. Ya no compite.
+# q_senor_a
+senor: ¿Vosotros sois de aquí? A ver si es verdad. Tres preguntas. Si acertáis, ochenta duros. Si falláis, me río yo, que ya me toca.
+# q_senor_c
+senor: Pues sí que sois de aquí. O sabéis fosconear bien, que viene a ser lo mismo. Los ochenta duros.
+# q_senor_x
+senor: ¡No, hombre, no! Anda, dad un rule y volved cuando hayáis vivido un poco más. Que no os falta tanto.
+# q_senor_d
+senor: Ya os di los ochenta duros. Ahora dejadme, que me he entanao al sol y no pienso moverme hasta octubre.
+# q_abuela_a
+abuela: Hijos, ¿habéis visto a mi gato? Se llama Interventor, porque aparece cuando no se le espera y nunca trae nada bueno.
+jose: ¿Dónde se le vio por última vez?
+abuela: En el Parque, mirando a las palomas como mira un notario una herencia.
+# q_abuela_b
+abuela: Interventor es naranja, gordo y no viene cuando lo llaman. Como mi difunto, pero con pelo.
+# gato
+N: Es un gato naranja. Os mira. Decide que no sois una amenaza. Se mete solo en la mochila de Nacho, como si la hubiera alquilado.
+nacho: Pesa más que José en ayunas.
+# q_abuela_c
+abuela: ¡Interventor! ¡Sinvergüenza! Tomad el anillo de mi abuela. Con él puesto no os falta de comer. Y comed, que estáis en los huesos. Bueno, tú no.
+jose: Me ha mirado a mí. Todo el mundo lo ha visto.
+# o_aguador
+aguador: ¿Me veis? Hacía mucho que no me veía nadie. Yo llevaba el agua por las casas. La gente se acuerda de la sed, pero no de quien la quitaba.
+nacho: Nosotros nos acordamos. Lleva usted el cubo tallado en el aljibe.
+# o_panadera
+panadera: Yo amasaba a oscuras para que no apuntaran a la luz del horno. ¿Siguen haciendo pan en Melilla?
+joaquin: ¡Y está potentísimo, señora!
+panadera: Entonces mereció la pena madrugar.
+# o_colono
+colono: Vine en un barco buscando trabajo. No lo encontré, pero encontré una mujer. Luego no la encontré a ella. Vine a menos, ¿sabéis?
+jose: Eso no es una historia triste, caballero. Eso es la mía.
+# o_nina
+nina: ¿Jugáis al ziriguizo? Me falta uno. Siempre me falta uno. Hay otro niño, pero está ocupado sujetando una puerta.
+fran: Cuando lo saquemos, vendremos a jugar. Te lo prometo.
+nina: Los mayores decís eso con una cara que ya es mentira. Tú no la has puesto.
+# o_sereno
+sereno: ¡Las doce en punto y sereno! Bueno, las tres y diecisiete. Desde que vino el del reloj no doy una.
+joserra: ¿Y para qué sigue dando la ronda?
+sereno: Porque si no la doy, no la da nadie. Es lo que tiene la vida: es un trabajo muy tonto que alguien tiene que hacer.
+# o_torero
+torero: Toreé una tarde en el 47. Una sola. Me salió tan mal que el toro vino a darme el pésame.
+fran: Pero saliste.
+torero: Eso sí. Sin miedo no se puede salir, ¿eh? Lo que hay que hacer es salir con él.
+# olvidados_fin
+N: Los seis olvidados se saludan desde seis esquinas distintas. Al recordarlos, algo en vosotros pesa menos.
+nacho: Para esto era la brújula. No para los sellos. Para esto.

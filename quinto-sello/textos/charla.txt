@@ -1,0 +1,195 @@
+@anda
+fran>jose: José, ¿tú vienes o te mandamos un burofax?|jose: Mándalo por el COA. Así llegamos a la vez.
+fran>joserra: Joserra, ¿has traído algo de comer?|joserra: He traído hambre. Es lo que ponía cada uno.
+fran>nacho: Nacho, si nos atacan, ¿tú qué haces?|nacho: Ponerme delante. Lo que hacías tú en las fotos.
+fran>joaquin: ¡Joaquín, para un momento!|joaquin: ¡Ya he parado! ¡Fue ayer, un ratito!
+jose>fran: Fran, llevas diez minutos callado. ¿Estás bien?|fran: Estaba pensando.|jose: Ya decía yo que olía a quemado.
+jose>joserra: Este camino es más largo que esperar el COA.|joserra: No blasfemes. Nada es más largo que esperar el COA.
+jose>nacho: ¿Falta mucho?|nacho: Lo mismo que hace un minuto. No te has movido.
+jose>joaquin: Joaquín, que esto es una aventura, no un encierro.|joaquin: ¡Para mí es lo mismo, pero sin toros! ¡De momento!
+joserra>fran: Yo no corro, administro las fuerzas.|fran: Pues eres el peor administrador de Melilla. Y mira que hay nivel.
+joserra>jose: Safi, yo ya he hecho bastante.|jose: ¿El qué?|joserra: Venir.
+joserra>nacho: Nacho, si me pasa algo, borra mi historial.|nacho: Si te pasa algo, lo leo en voz alta en el entierro.
+joserra>joaquin: Ahora que corra Joaquín, que lo disfruta.|joaquin: ¡No lo disfruto! ¡Es que no sé andar!
+nacho>fran: No fosconeéis tanto y mirad si hay una trampa.|fran: La única trampa es que me dijisteis que era una caña rápida.
+nacho>jose: Tú tranquilo, José, que yo defiendo.|jose: Lo que no sé es quién nos defiende de las ideas de Fran.
+nacho>joserra: ¿Tú has pagado la ronda del bar?|joserra: Se fue la luz. Es fuerza mayor.
+nacho>joaquin: Cinco adultos de excursión y no encontramos ni la salida.|joaquin: ¡Yo la he encontrado dos veces! ¡Pero no me hacéis caso!
+joaquin>fran: ¡Venga, que llevamos aquí más tiempo que una cola en la parada!|fran: ¡Weio, qué estrés! ¡Que vas a gastar el suelo!
+joaquin>jose: ¡José, te echo una carrera!|jose: Vale. Sal tú. Yo te alcanzo en la jubilación.
+joaquin>joserra: ¡Iwa, qué! ¿Todavía estáis entanaos?|joserra: Entanao se está muy bien. Tendrías que probarlo sentado.
+joaquin>nacho: ¡Nacho, no mires tanto el plano y tira!|nacho: Es que en el plano no sale tu cabeza, y nos vamos a dar con ella.
+fran>nacho: ¿Cuántos años teníamos en el 99?|nacho: Doce.|fran: ¿Y cuándo hemos cumplido los demás? Yo no estaba.
+jose>fran: Fran, ¿tú el flequillo lo diste en adopción?|fran: Se fue voluntario. Como tu cintura.
+joserra>fran: Oye, ¿esto cuenta como deporte?|fran: En tu caso cuenta como milagro.
+nacho>jose: José, respira.|jose: Respiro. Lo que pasa es que lo hago por fascículos.
+joaquin>fran: ¡Tengo un pálpito!|fran: Eso son los tres cafés.
+jose>nacho: Me ha salido una ampolla.|nacho: Enhorabuena. ¿Niño o niña?
+fran>joserra: Cuando acabe esto me apunto al gimnasio.|joserra: Llevas apuntado desde 2011. El dueño tiene tu foto en el altar de los clientes perfectos.
+joserra>jose: ¿A ti te pagan horas extra por esto?|jose: A mí no me pagan ni las normales.
+nacho>fran: Has pisado algo.|fran: ¿Una trampa?|nacho: Peor. Un perro. O lo que dejó.
+joaquin>nacho: ¡He contado los pasos! ¡Dos mil trescientos!|nacho: Y has hablado en todos.
+jose>joaquin: ¿Tú de pequeño eras así?|joaquin: ¡Peor! ¡Mi madre me ponía cascabel!
+fran>jose: Damos un rule y volvemos.|jose: Eso dijiste en 2004 y acabé casado.
+joserra>nacho: Si salimos de esta, invito yo.|nacho: Entonces no salimos. El destino no lo permitiría.
+nacho>joserra: ¿Qué llevas en la mochila que suena tanto?|joserra: Excusas. De repuesto.
+joaquin>joserra: ¡Que nos cierran!|joserra: ¿El qué? ¡Si estamos en la calle!|joaquin: ¡Por si acaso!
+@anda2
+fran>nacho: Seis platos, dijo Mohamed. No, dos. Puso dos platos.|nacho: Cada noche, Fran. Durante años.
+jose>joaquin: He vuelto a contar. Vamos cinco.|joaquin: Ya lo sé, José. Yo también cuento ahora.
+joserra>fran: ¿Tú crees que nos perdonará?|fran: A mí me cuesta perdonarte la ronda del bar. Imagínate.
+nacho>joserra: Hoy no has intentado irte.|joserra: Se me ha pasado la hora.
+joaquin>jose: Voy despacio, ¿eh? A tu lado.|jose: Ya lo veo. Da más miedo que los monstruos.
+fran>joaquin: Oye. Que no fue culpa tuya.|joaquin: Fue de todos. Es lo que tiene ser pandilla. Se paga a medias.
+@maz
+fran: ¡Venga, para dentro! ¿Qué puede pasar?|nacho: Eso va a ir en tu lápida.
+jose: Damos un rule, decía el artista. Mira dónde estamos: metíos en una cueva.
+joserra: Yo vigilo la puerta. Desde fuera. Desde el bar.
+nacho: Todos detrás de mí y sin tocar nada. Fran, eso va por ti.|fran: ¡Si no he tocado nada!|nacho: Todavía.
+joaquin: ¡Me pido primero! ¡Ya estoy dentro! ¡Está oscurísimo! ¡Me salgo!
+fran: Huele a cerrado, a humedad y a los pies de Joserra.|joserra: Son botas de marca.
+jose: Si hay ascensor, avisadme.
+joserra: ¿Hay cobertura? No. ¿Hay salida? Tampoco. Como una boda.
+@cofre
+fran: ¡Está ganso! ¡Mira lo que hay!
+jose: Un cofre abandonado. Legalmente es un hallazgo. Moralmente también, que ya me he sentado.
+joserra: Deja de fosconear y abre, que llevas diez minutos mirándolo.
+nacho: Cógelo con cuidado, que lo antiguo se rompe.|fran: ¿Lo dices por mí?|nacho: Lo digo por tus rodillas.
+joaquin: ¡Lo he visto yo primero! ¡Bueno, segundo! ¡Pero lo he visto más rápido!
+joserra: ¿Esto se declara?|jose: Yo no he visto nada. Se me da muy bien.
+@dolor
+fran: ¡Weio! ¡Eso ha dolido!|joserra: ¿El golpe o el orgullo?
+fran: ¡Que me he dejado! ¡Para que se confíe!|jose: Pues se está confiando muchísimo.
+jose: Me han dado en la barriga.|nacho: Era imposible no darle.
+jose: Ay. Mañana lo voy a notar.|joaquin: ¡Pero si lo notas hoy!|jose: Mañana. Yo voy con retraso.
+joserra: ¡Me ha dado un apechusque! ¡A ver quién me recoge ahora!
+joserra: ¡Falta! ¡Eso es falta! ¿Dónde está el árbitro?
+nacho: Bien. Bien. No pasa nada. Me crujen cosas que no sabía que tenía.
+nacho: Lo he parado.|fran: ¿Con qué?|nacho: Con la cara.
+joaquin: ¡Au! ¡Vale! ¡Ya! ¡Sigo! ¡Estoy bien! ¡No estoy bien! ¡Sigo!
+joaquin: ¡Me ha pillado! ¡A mí! ¡Qué humillación!
+@caida
+fran: ¡Qué chatarra! ¡Hasta el monstruo se está riendo!|jose: Se reía de antes.
+jose: Me he caído.|joaquin: ¿Y qué has visto?|jose: Mi vida. Iba lenta también.
+joserra: No me he caído. He bajado a comprobar.
+nacho: Avisé. Dije «cuidado». Lo dije para mí, pero lo dije.
+joaquin: ¡Iba tan rápido que se me ha acabado el suelo!
+@puzle
+nacho: Mira por dónde. Pensando. A nuestra edad.
+fran: ¡Lo sabía! ¡Lo sabía desde el principio!|joserra: Has empujado la pared cinco minutos.|fran: Descartando.
+jose: Ha hecho clic. Me encanta cuando hace clic y no soy yo.
+joserra: Safi. Resuelto. ¿Quién quiere mi autógrafo?
+joaquin: ¡Ya está! ¡Siguiente! ¡Siguiente!
+nacho: Si esto lo hizo alguien en 1774, no quiero saber qué hacía los domingos.
+jose: Diez minutos para abrir una reja. Como Hacienda, pero con piedras.
+@mata
+fran: ¡Te piso la cabesa! ¡Y te la vuelvo a pisar!
+fran: ¡Uno menos! ¿Quién quiere?
+jose: Circule. Aquí no hay nada que ver.
+joserra: Ese era mío. Te lo he dejado por educación.
+joaquin: ¡Pim, pam, fuera! ¡Ni lo ha visto venir!
+nacho: Tranquilos. No venía con nadie. Creo.
+@caido
+fran: ¡Eh! ¡Arriba! ¡Que todavía no he heredado nada!
+jose: Hombre al suelo. Yo me tumbo también, por solidaridad.
+joserra: ¡Así no! ¡Ese era mi truco!
+nacho: Aguanta. Te tengo. Pesas una barbaridad, pero te tengo.
+joaquin: ¡Levanta, levanta, levanta, por favor!
+@pesa
+jose: Aparta, que eso es trabajo para una barriga.
+nacho: Ese bloque pesa como la conciencia de Joserra. Que lo empuje José.
+fran: Yo podría, ¿eh? Pero me está sentando mal el bocata. ¡José!
+@secreto
+joaquin: ¡Un sitio secreto! ¡Esto no sale ni en el mapa! ¡Va a salir potente en la foto!
+fran: ¿Y esto lleva aquí toda la vida? ¡Y yo pagando por ir a Torremolinos!
+jose: Zona sin señalizar. Me siento como en casa.
+joserra: Yo me escondería aquí. De hecho, creo que una vez me escondí aquí.
+nacho: No está en el plano. Entonces es que alguien no quería que estuviera.
+@mohamed
+nacho: Mohamed no nos odia. Es peor. Nos echa de menos.
+joaquin: ¡Como lo pille, le doy un rule que no vuelve!|jose: Eso es exactamente lo que le hicimos.
+fran: Tiene cara de haberme visto llorar.|joserra: Todos te hemos visto llorar, Fran. En el fútbol, en las bodas y con la factura del agua.
+joserra: ¿Y si tiene razón?|nacho: Por eso me preocupa. Porque la tiene a trozos.
+@vieja
+nacho: La Vieja. Cinco siglos de murallas y ni una sola cuesta hacia abajo.
+jose: Aquí subía yo de joven. En moto.
+joserra: Mi abuela decía que estas piedras lo oyen todo. Pues vaya ratito les hemos dado.
+@centro
+nacho: Mirad para arriba. Las mejores casas modernistas y todo el mundo mirando el móvil.
+fran: Por esta calle ligaba yo.|joserra: Por esta calle te decían que no. Es distinto.
+jose: He puesto más multas aquí que besos he dado en mi vida.
+@parque
+joaquin: ¡El Hernández! ¡Una vuelta entera, cuatro minutos doce! ¡Con carrito!
+fran: Aquí me caí a la fuente.|nacho: Aquí te tiramos a la fuente.
+@puerto
+joserra: El puerto. Aquí siempre se está yendo alguien. Menos yo, que lo intento.
+jose: Huele a sal, a gasoil y a despedida. Y un poco a Fran.
+@paseo
+fran: ¡El Paseo! ¡Un domingo aquí con pipas y no hace falta más!|nacho: Hacen falta riñones.
+joaquin: ¡Playa, playa, playa! ¡El último es chatarra!|jose: Ya me sé cómo acaba esto.
+@real
+jose: El Real. Aquí hay un vecino que se queja del ruido. Con megáfono.
+joaquin: ¡Todas las calles rectas! ¡Aquí sí que se corre bien!
+nacho: En este barrio, si te caes, te levantan tres y opinan cuatro.
+@rastro
+fran: ¡El Rastro! ¡Aquí le compré la tele a mi madre!|joserra: Aquí le compraste a tu madre su propia tele.
+nacho: Huele a especias, a té y a que alguien se está llevando una ganga.
+@fuertes
+nacho: Los fuertes. Cada uno a un cañonazo del otro. Así se medían antes las distancias.
+jose: Todo cuesta arriba. Los construyó alguien que me odiaba.
+@acantilados
+joserra: No os asoméis.|fran: ¿Tienes vértigo?|joserra: Tengo seguro, y no cubre idiotas.
+joaquin: ¡Cien metros hasta abajo! ¡No lo he medido! ¡Pero casi!
+@rio
+jose: El Río de Oro. Oro no hay. Y río, según el año.
+nacho: Cuando este río se enfada, no pregunta. Vamos por la orilla.
+@cabrerizas
+fran: ¡Cabrerizas! ¡Aquí les metí un gol en el 98!|joserra: Que sí, Fran.|fran: ¡Por la escuadra!|joserra: Que sí, Fran.
+jose: Desde aquí se ve toda la ciudad. Y se ve lo lejos que está mi sofá.
+@alterada
+joaquin: ¡Está todo igual pero mal! ¡Como cuando vuelves a casa y han cambiado los muebles!
+nacho: Aquí no hay nadie. Y, sin embargo, todas las ventanas están encendidas.
+joserra: Me gusta más esta. Aquí no debo dinero.
+jose: Una ciudad entera hecha de cosas que se nos han olvidado. Con razón hay tantas llaves.
+fran: ¡Ganso! ¡El cielo está ganso! ¡Y no pienso preguntar por qué!
+@noche
+jose: Se ha hecho de noche. A estas horas yo ya habría cenado dos veces.
+joserra: De noche todos los gatos son pardos y todos los planes son malos.
+nacho: Poca luz. Juntos, y que nadie se haga el valiente.
+@lluvia
+fran: ¡Weio, la que está cayendo!|jose: Es agua, Fran. Se usa para lavarse.
+joaquin: ¡Si corro entre las gotas no me mojo!
+@secos
+fran>jose: ¿Tú cuántas pulsaciones tienes?|jose: Las justas.
+joserra>joaquin: Joaquín, ¿tú cuándo duermes?|joaquin: ¡Por turnos! ¡Primero una pierna y luego la otra!
+nacho>fran: Fran, eso es una puerta de tirar.|fran: ¡Llevo cuarenta años empujando y me ha ido bien!|nacho: Defíneme «bien».
+@j_anguila
+nacho: Eso no es una tubería.
+@j_ficus
+fran: ¡Me está mirando un árbol! ¡Decidme que lo veis!
+@j_canon
+jose: Un cañón que se mueve solo. Y yo sin las esposas grandes.
+@j_percebe
+joserra: Un percebe con gorra. Yo a este lo he visto en una boda.
+@j_coronel
+joaquin: ¡No tiene cabeza! ¡Ah, sí! ¡La lleva en la mano!
+@j_marea
+nacho: Cuando el mar te mira a ti, ya es tarde para mirar el mar.
+@j_reflejo
+fran: ¡Tres señoras iguales! ¡Como en casa de mis tías!
+@j_ladron
+joserra: Devuelve la luz, que luego me la cobran a mí.
+@j_perro
+jose: Sentado. Sentado. ¡Sentado! No funciona.
+@j_toro
+fran: Vale. Yo le digo «eh» y vosotros… ¿dónde vais?
+@j_farero
+nacho: Ese foco no alumbra. Ese foco acusa.
+@j_prisa
+joaquin: ¡No corras tanto! ¡Pero qué estoy diciendo!
+@j_mohamed
+fran: Levanta la guardia, hermano. Que esto nos va a doler a los dos.
+@j_relojero
+joaquin: ¡Se va a enterar de la hora que es!
+@j_umbral
+karim: ¡Uno por uno! ¡Miradlo a los ojos!

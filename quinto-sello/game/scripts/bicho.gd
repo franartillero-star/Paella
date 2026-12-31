@@ -1,0 +1,252 @@
+class_name Bicho extends Ent
+## Los cuarenta enemigos. La cabeza la pone quien manda (jugador 1); el otro movil solo los ve moverse
+enum{VAGA,AVISO,ACTUA,RECUP,ATUR,OCULTO}
+var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:=""
+static var IX:={}
+func _init(kind:="",q:=Vector2.ZERO)->void:
+	if kind=="":return
+	t=kind;p=q;ini=q;gan=q
+	if Dat.B.has(kind):
+		d=Dat.B[kind];par=d[5];con=d[4];mx=d[1]*M.dureza();hp=mx;nv=M.fiereza();hw=6.;hh=8.;k=randi()%60
+		if con in["estatua","entierra"]:st=OCULTO
+func modo()->int:
+	if con in["pica","bombardea","vuela","ladron","gira"]:return AND|VUELA|NADA
+	if con in["timido","teleporta"]:return AND|FANT|VUELA|NADA
+	if t in["medusa","pez","charco","pulpo","estrella"]:return AND|NADA
+	return AND
+func toca_dano()->float: ## dano por contacto ahora mismo
+	if st==OCULTO or st==ATUR or alfa<.4 or M.quieto():return 0.
+	return d[2]*nv
+func intocable()->bool:return st==OCULTO or(con=="concha" and st==RECUP) or alfa<.35
+func anda(u:Vector2,s:float)->Vector2:
+	if u!=Vector2.ZERO:f=u
+	return mueve(u*s/60.,modo())
+func upd()->void:
+	n+=1
+	if flash>0:flash-=1
+	if red:
+		p=p.lerp(gan,.3) if p.distance_to(gan)<60. else gan;return
+	if v.length()>.15:mueve(v,modo());v*=.8
+	else:v=Vector2.ZERO
+	k+=1
+	if cd>0:cd-=1
+	if st==ATUR:
+		z=maxf(0.,z-1.)
+		if k>70:st=VAGA;k=0
+		return
+	var h:=M.obj(p)
+	if h==null:_vaga(.5);return
+	var D:Vector2=h.p-p;var L:=D.length();var u:=D/maxf(L,.01)
+	_cabeza(h,D,L,u)
+	z=maxf(z,0.)
+func _vaga(s:=.6)->void:
+	if k%70==1:dir=Vector2.from_angle(randf()*TAU) if randf()<.7 else Vector2.ZERO
+	if p.distance_to(ini)>90.:dir=(ini-p).normalized()
+	if anda(dir,d[3]*s)!=Vector2.ZERO:dir=-dir
+func _pasa(s:int)->void:st=s;k=0
+func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
+	var vel:float=d[3]
+	match con:
+		"lanza","salta": ## avisa y se lanza en linea recta
+			match st:
+				VAGA:
+					if L<150.:anda(u,vel)
+					else:_vaga()
+					if L<par.r and cd<=0:_pasa(AVISO);dir=u;f=u
+				AVISO:
+					if k>22:_pasa(ACTUA);dir=u;Snd.sfx("salto" if con=="salta" else "embiste",-8.)
+				ACTUA:
+					var ch:=anda(dir,par.v)
+					if con=="salta":z=sin(k/24.*PI)*float(par.h)
+					if k>24 or ch!=Vector2.ZERO:z=0.;_pasa(RECUP)
+				RECUP:if k>28:_pasa(VAGA);cd=50+randi()%40
+		"pica":
+			match st:
+				VAGA:
+					z=lerpf(z,22.,.08);anda(u.rotated(.9) if L<90. else u,vel)
+					if L<par.r and cd<=0 and k>50:_pasa(AVISO)
+				AVISO:
+					z=lerpf(z,30.,.1);if k>20:_pasa(ACTUA);dir=u;Snd.sfx("gaviota" if t=="gaviota" else "embiste",-6.)
+				ACTUA:anda(dir,par.v);z=maxf(0.,z-1.6);if k>34:_pasa(RECUP)
+				RECUP:z=minf(22.,z+.7);anda(dir,vel);if k>44:_pasa(VAGA);cd=60
+		"bombardea":
+			z=lerpf(z,20.+sin(n*.1)*3,.1);anda((u+Vector2.from_angle(n*.03)*.8).normalized(),vel)
+			if L<24. and cd<=0:cd=95;M.tira("caca",p+Vector2(0,-14),Vector2(0,1.2),d[2]*nv,22)
+		"zigzag":
+			if L<170.:
+				if k%16==0:dir=u.rotated(randf_range(-1.1,1.1)) if k%80<56 else Vector2.ZERO
+				if anda(dir,vel)!=Vector2.ZERO:dir=dir.rotated(1.8)
+			else:_vaga()
+		"vuela":z=lerpf(z,9.+sin(n*.14)*5,.2);anda((u+Vector2.from_angle(n*.09+id)*.95).normalized(),vel) if L<190. else _vaga()
+		"lado":
+			if L>170.:_vaga();return
+			if k%50==1:dir=Vector2(signf(D.x),0)
+			if k%50<34:
+				if anda(dir,vel)!=Vector2.ZERO:dir=-dir
+			else:anda(Vector2(0,signf(D.y)),vel*.7)
+			if cd<=0 and L<90.:cd=130;M.tira("gota_b",p+Vector2(0,-8),u*1.7,d[2]*nv)
+		"electrica":z=4.+sin(n*.08)*3;anda(u,vel);st=ACTUA if n%150>95 else VAGA
+		"divide":anda(u if k%40<24 else Vector2.ZERO,vel*1.5) if L<150. else _vaga()
+		"puas":
+			if L<140.:anda(u,vel)
+			else:_vaga()
+			if cd<=0 and L<110.:
+				if st!=AVISO:_pasa(AVISO)
+				elif k>26:
+					_pasa(VAGA);cd=140;Snd.sfx("puas",-6.)
+					for i in int(par.n):M.tira("pua",p+Vector2(0,-8),Vector2.from_angle(TAU*i/par.n+n*.1)*1.8,d[2]*nv)
+		"dispara","torreta":
+			if con=="dispara":
+				if L<70.:anda(-u,vel)
+				elif L<190.:anda(u.rotated(1.3 if id%2 else -1.3),vel*.7)
+				else:_vaga()
+				if t in["farolillo","ojo"]:z=6.+sin(n*.07)*3
+			f=u
+			if cd<=0 and L<par.r+50.:
+				if st!=AVISO:_pasa(AVISO)
+				elif k>24:
+					_pasa(VAGA);cd=int(par.c);Snd.sfx("escupe",-6.);var m:=int(par.get("n",1))
+					for i in m:M.tira(par.k,p+Vector2(0,-9-z),u.rotated((i-(m-1)*.5)*.32)*2.1,d[2]*nv)
+			if t=="planta" and L<24. and cd<60:M.tira("mordisco",p+u*8,u*1.5,d[2]*nv,9);cd=80
+		"concha":
+			if st==RECUP:
+				if k>80:_pasa(VAGA)
+			else:anda(u,vel)
+		"gira":z=5.;anda((u+Vector2.from_angle(n*.06+id)*1.3).normalized(),vel*(1.35 if n%200>150 else .9))
+		"entierra":
+			match st:
+				OCULTO:if L<140. and k>50 and cd<=0:p=h.p+h.eje*14;_pasa(AVISO);if not cabe(p,AND):p=ini
+				AVISO:if k>30:_pasa(ACTUA);Snd.sfx("raiz",-5.)
+				ACTUA:if k>75:_pasa(OCULTO);cd=30
+				_:_pasa(OCULTO)
+		"timido": ## solo avanza si no lo miras
+			var mira:=h.f.dot(-u)>.55;alfa=lerpf(alfa,.25 if mira else 1.,.08);z=5+sin(n*.08)*2
+			if not mira:anda(u,vel)
+		"escudo":
+			if L<150.:
+				if st==VAGA:anda(u,vel);f=u
+				if st==VAGA and L<34. and cd<=0:_pasa(AVISO)
+				elif st==AVISO and k>24:_pasa(ACTUA);dir=u;Snd.sfx("tajo3",-6.)
+				elif st==ACTUA:
+					anda(dir,130.);if k>12:_pasa(RECUP)
+				elif st==RECUP and k>40:_pasa(VAGA);cd=50
+			else:_vaga()
+		"estatua":
+			if st==OCULTO:
+				if L<58.:_pasa(AVISO);Snd.sfx("piedra")
+			elif st==AVISO:
+				if k>26:_pasa(VAGA)
+			else:z=10.+sin(n*.12)*4;anda(u if n%110<70 else -u.rotated(.7),vel)
+		"mirame":
+			if h.f.dot(-u)<.35 or L>120.:anda(u,vel);if n%14==0:Snd.sfx("tac",-16.)
+		"imita":
+			var e:=h.eje if h.est==Heroe.LIB else Vector2.ZERO;anda(Vector2(-e.x,-e.y),vel*1.6)
+			if e==Vector2.ZERO:anda(u,vel*.35)
+			if cd<=0 and L<140.:cd=150;M.tira("orbev",p+Vector2(0,-9),u*1.9,d[2]*nv)
+		"explota":
+			if st==AVISO:
+				if k%8==0:Snd.sfx("tac")
+				anda(u,vel*.6)
+				if k>54:M.explota(p,34.,d[2]*nv,"bicho");hp=0;M.muere(self,false)
+			elif L<150.:
+				anda(u,vel);if L<34.:_pasa(AVISO);Snd.sfx("alarma",-3.)
+			else:_vaga()
+		"rastro":
+			anda(u,vel) if L<160. else _vaga()
+			if n%48==0:M.tira("fuego",p,Vector2.ZERO,d[2]*nv,110)
+		"rebota":
+			if st==VAGA:
+				if L<150.:
+					anda(u,vel);if cd<=0:_pasa(AVISO);dir=u;f=u;Snd.sfx("bocina",-8.)
+				else:_vaga()
+			elif st==AVISO and k>26:_pasa(ACTUA);res=3
+			elif st==ACTUA:
+				var ch:=anda(dir,par.v)
+				if ch.x!=0:dir.x=-dir.x
+				if ch.y!=0:dir.y=-dir.y
+				if ch!=Vector2.ZERO:res-=1;Snd.sfx("bote",-8.)
+				if res<=0 or k>110:_pasa(RECUP)
+			elif st==RECUP and k>50:_pasa(VAGA);cd=60
+		"bomba":
+			if L<80.:anda(-u,vel)
+			elif L<180.:anda(u,vel*.6)
+			f=u
+			if cd<=0 and L<150.:cd=int(par.c);M.tira("bomba",p+Vector2(0,-10),D/46.,d[2]*nv,46);Snd.sfx("lanza",-5.)
+		"escupe":
+			if vel>0. and t!="grieta":
+				if L<160.:anda(u,vel)
+			if cd<=0 and L<170.:
+				cd=170;var c:=0
+				for q in M.E.values():if q is Bicho and q.t==par.k:c+=1
+				if c<int(par.m)+1:var b:=M.cria(par.k,p+u*14);b.v=u*2.4;b.hijo=true;Snd.sfx("escupe")
+		"ladron":
+			z=10.+sin(n*.1)*4
+			if robado>0:anda(-u,vel*1.25);if L>230.:hp=0;M.quita(self)
+			else:anda(u,vel)
+		"teleporta":
+			if st==OCULTO:
+				alfa=maxf(0.,alfa-.06)
+				if k>50:p=h.p+Vector2.from_angle(randf()*TAU)*46.;alfa=.1;_pasa(AVISO)
+				if k==50 and not cabe(p,AND|NADA):p=h.p-h.f*30
+			elif st==AVISO:alfa=minf(1.,alfa+.05);if k>30:_pasa(ACTUA);dir=u;Snd.sfx("sombra",-6.)
+			elif st==ACTUA:anda(dir,150.);if k>22:_pasa(RECUP)
+			elif st==RECUP:if k>40:_pasa(OCULTO)
+			else:anda(u,vel);if k>90 and L<140.:_pasa(OCULTO)
+		"mago":
+			if st==VAGA:
+				anda(-u if L<60. else u.rotated(1.4),vel);f=u
+				if cd<=0 and L<170.:_pasa(AVISO)
+			elif st==AVISO and k>30:
+				for i in 3:M.tira("orbe",p+Vector2(0,-14),u.rotated((i-1)*.4)*1.8,d[2]*nv)
+				Snd.sfx("magia",-5.);_pasa(OCULTO)
+			elif st==OCULTO:
+				alfa=maxf(0.,1.-k*.05)
+				if k==30:
+					var q:=p+Vector2.from_angle(randf()*TAU)*70.;if cabe(q,AND):p=q
+				if k>36:alfa=1.;_pasa(VAGA);cd=100
+		"aplasta":
+			match st:
+				VAGA:
+					if absf(D.x)<12. and L<120. or absf(D.y)<12. and L<120.:_pasa(AVISO);dir=Vector2(0,signf(D.y)) if absf(D.x)<absf(D.y) else Vector2(signf(D.x),0)
+				AVISO:if k>16:_pasa(ACTUA);Snd.sfx("piedra",-4.)
+				ACTUA:
+					var ch:=anda(dir,par.v);if ch!=Vector2.ZERO or k>45:M.sacude(2.);Snd.sfx("mazazo",-8.);_pasa(RECUP)
+				RECUP:if k>50:_pasa(VAGA)
+## recibe un golpe (solo donde manda). Devuelve si ha hecho dano
+func golpe(q:float,emp:Vector2,tipo:String)->bool:
+	if hp<=0. or red:return false
+	if intocable():
+		if con=="estatua" and st==OCULTO and tipo in["mazazo","bomba"]:_pasa(VAGA)
+		else:Snd.sfx("tin",-6.);return false
+	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla"] and f.dot(-emp.normalized())>.35:v=emp*.4;Snd.sfx("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
+	if con=="electrica" and st==ACTUA and tipo=="tajo":M.nota_golpe(self);M.tira("chispazo",p+Vector2(0,-9),Vector2.ZERO,d[2]*nv,14);return false
+	hp-=q;flash=6;v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);z=maxf(z,0.);ult=tipo
+	if con=="concha":_pasa(RECUP)
+	if tipo in["mazazo","empujon","chancla","cana","viento"] and con!="aplasta":_pasa(ATUR)
+	elif st==AVISO:_pasa(RECUP if con in["lanza","salta","rebota","escudo"] else VAGA)
+	if hp<=0.:M.muere(self,true)
+	return true
+func foto()->Array:return [id,p.x,p.y,z,cuadro(),flash,alfa,st]
+func cuadro()->int:
+	if con=="electrica" and st==ACTUA:return 3 if n%6<3 else 1
+	if con in["mirame"] and v==Vector2.ZERO:return 0
+	return int(n/(9. if d[3]<50 else 6.))%4
+func dib(c:CanvasItem)->void:
+	if st==OCULTO and con=="entierra":cosa(c,"humo%d"%(int(n/8.)%2),p,false,Color(1,1,1,.5));return
+	var i:int=IX.get(t,0);var x:=0.
+	if not red:fr=cuadro()
+	if st==AVISO:x=sin(n*1.6)*1.4
+	if z<30.:sombra(c,false,alfa)
+	var m:=Color(0,0,0) if flash>2 else Color(1,1,1,alfa)
+	if st==ATUR and flash<=2:m=Color(.75,.75,1.)
+	if con=="estatua" and st==OCULTO:m=Color(.6,.6,.62)
+	if con=="electrica" and st==ACTUA and n%8<4:m=Color(1.4,1.4,.7)
+	if con=="explota" and st==AVISO and n%10<5:m=Color(1.5,.6,.5)
+	var q:=(p+Vector2(x-12,-22-z)).round();var g:=f.x<-.05 and not t in["maniqui"]
+	if st==AVISO and con=="entierra":cosa(c,"humo0",p)
+	c.draw_texture_rect_region(G.tex("bichos"),Rect2(q,Vector2(-24 if g else 24,24)),Rect2(i*24,fr*24,24,24),m)
+	if con=="concha" and st==RECUP:cosa(c,"aro1",p+Vector2(0,-10))
+	if st==ATUR:
+		for a in 3:c.draw_rect(Rect2((p+Vector2(cos(n*.15+a*2.1)*9,-25-z+sin(n*.15+a*2.1)*3)).round(),Vector2(2,2)),Color("ffe060"))
+	if st==AVISO and con!="entierra" and n%8<5:T.s(c,"!",p+Vector2(-1,-26-z),Color("ff6050"))
+	if mision!="":cosa(c,"marca",p+Vector2(0,-36-z))

@@ -1,0 +1,58 @@
+class_name Dat
+## Tablas del juego
+const HE:=["fran","jose","joserra","nacho","joaquin"]
+const REG:=["mar","vieja","centro","parque","puerto","paseo","real","rastro","fuertes","acantilados","rio","cabrerizas"]
+const RN:={mar="Mar de Alborán",vieja="Melilla la Vieja",centro="Centro modernista",parque="Parque Hernández",puerto="Puerto",paseo="Paseo Marítimo",real="Barrio del Real",rastro="El Rastro",fuertes="Fuertes exteriores",acantilados="Acantilados de Aguadú",rio="Río de Oro",cabrerizas="Cabrerizas"}
+const RA:={mar="Mar sin fondo",vieja="La Vieja que recuerda",centro="Centro del revés",parque="Parque que respira",puerto="Puerto seco",paseo="Paseo sin mar",real="El Real hundido",rastro="Rastro de nadie",fuertes="Fuertes que vigilan",acantilados="Filo del mundo",rio="Río de polvo",cabrerizas="Cabrerizas en sombra"}
+## fuerza, velocidad, aguante (menos = mejor), ticks por golpe, color, nombre, clase, don, texto del don
+static var H:={
+fran=dict_h(1.35,82,1.,15,"e05038","FRAN","Guerrero","MAZAZO","Rompe rocas grandes y deja sentado al que pille. Pégale a algo gordo y ya."),
+jose=dict_h(1.2,66,.6,18,"4878d8","JOSÉ POLISIA","Coloso","EMPUJÓN","Arrolla sin despeinarse y empuja bloques de dos por dos. Llegar, llega. Cuándo, ya veremos."),
+joserra=dict_h(1.,92,1.,13,"38b070","JOSERRA","Escurridizo","ESCAQUEO","Rueda por encima de trampas y huecos. Si le atacan mientras rueda, devuelve el doble."),
+nacho=dict_h(.95,80,.75,14,"e0a030","NACHO","Guardián","PARAPETO","Escudo por los cuatro lados: frena llamas y devuelve los disparos hacia donde apuntes."),
+joaquin=dict_h(.85,108,1.1,9,"b060e0","JOAQUÍN","Rayo","ESPRINT","Corre como si le fueran a cobrar. Se cuela por rendijas y llega a las placas con prisa.")}
+static func dict_h(a:float,v:float,d:float,t:int,c:String,n:String,k:String,o:String,x:String)->Dictionary:return{atk=a,vel=v,def=d,t=t,col=Color(c),n=n,k=k,don=o,txt=x}
+const ESP:=[0.,2.,3.2,4.8,7.]
+const IT:={
+petardos=["Petardos del año pasado","Humedecidos, ilegales y con la mecha corta. Como el grupo."],
+chancla=["Chancla voladora","Vuelve siempre. Tecnología de madre, siglos de desarrollo."],
+tirachinas=["Tirachinas del coronel","Requisado en 1893. Todavía apunta mejor que Joserra al baño."],
+cana_p=["Caña de pescar","Se engancha a los postes de madera y te arrastra. También pesca bichos."],
+farol=["Farol de aguador","Enciende antorchas y quema raíces. No sirve para asar pinchitos. Ya lo hemos probado."],
+levante=["Bastón de Levante","Sopla. Mueve molinos, empuja bichos y vuelve locos a los peinados."],
+poniente=["Bastón de Poniente","Hiela el agua delante de ti. Cruza ligero, que esto no es Groenlandia."],
+torcida=["Brújula Torcida","No señala el norte. Señala la otra Melilla. Úsala en la calle."],
+bocata=["Bocata de calamares","Recupera cuatro cañas. El pan es de ayer. Los calamares, ni idea."],
+termo=["Termo de té","Recupera todo el nervio. Lleva media bolsa de azúcar."],
+flotador=["Flotador de patito","Para cruzar el agua. La dignidad, en la orilla."],
+botas=["Zapatillas de rebajas","Corres más. La izquierda suena."],
+guantes=["Guantes de obra","Pegas más fuerte. Son de Nacho; no preguntes por el olor."],
+espada1=["Palo de fregona","El arma de un héroe con el bar recién fregado."],espada2=["Sable del desván","Cortaba cabezas. Ahora corta, y ya es mucho."],espada3=["Levantina","Forjada con viento. Pesa como una multa."],espada4=["Filo del Quinto Sello","Corta hasta lo que se ha olvidado."],
+escudo1=["Tapa de olla exprés","Para piedras. Huele a lentejas."],escudo2=["Señal de prohibido","Para casi todo, menos los patinetes."],escudo3=["Rodela de Rostrogordo","Para balas de cañón. Y a los pesados."],
+ropa1=["Chándal gordo","Algodón de 1994. Indestructible."],ropa2=["Coraza de cangrejo","Duele menos. Pica más."],ropa3=["Capote del farero","Con esto no te mata ni el IBI."],
+anillo1=["Anillo del mal genio","Pegas un cuarto más."],anillo2=["Anillo de la abuela","Recuperas cañas poco a poco. Come algo, hijo."],anillo3=["Anillo de la cafeína","El nervio vuelve el doble de rápido."],anillo4=["Anillo del usurero","Doble de duros. Triple de remordimientos."],anillo5=["Anillo del ruedo","Los golpes cargados salen antes."],anillo6=["Anillo de nácar","Aguantas más y te llueven los objetos."],
+sello1=["Sello del Agua","Del aguador. Está siempre húmedo."],sello2=["Sello del Pan","De la panadera. Cruje."],sello3=["Sello de la Pólvora","Del artillero. Mejor no acercarlo al farol."],sello4=["Sello de la Sal","Del pescador. Sabe a lo que parece."],sello5=["Quinto Sello","No era una cosa. Nunca fue una cosa."],
+foto=["Foto con seis niños","Vosotros cinco, en el 99. Y un hueco con zapatillas."],carta=["Carta sin remite","Huele a archivo."],hierba=["Hierbabuena de Yamina","Dice que sin esto no hay té ni hay nada."],pan=["Pan de Yamina","Todavía quema."],pieza=["Trozo de cerámica","Encaja con otro. Como vosotros, a golpes."]}
+## conducta de los cuarenta bichos: nombre, vida, dano, velocidad, conducta, parametros
+const B:={
+rata=["Rata de callejón",4,1,46,"lanza",{r=70,v=130}],gaviota=["Gaviota chulesca",5,1,60,"pica",{r=100,v=165}],paloma=["Paloma sin vergüenza",3,1,55,"bombardea",{}],gato=["Gato con antecedentes",6,1,50,"salta",{r=84,v=150,h=16}],
+cucaracha=["Cucaracha de campeonato",3,1,85,"zigzag",{}],avispa=["Avispa del parque",4,1,62,"vuela",{}],cangrejo=["Cangrejo con prisa",6,1,64,"lado",{}],medusa=["Medusa de agosto",5,1,24,"electrica",{}],
+pez=["Pez fuera del agua",4,1,40,"salta",{r=120,v=90,h=20}],charco=["Charco con carácter",6,1,32,"divide",{}],erizo=["Erizo de mar y de malas",8,1,22,"puas",{n=8}],pulpo=["Pulpo de oficina",7,1,36,"dispara",{k="tinta",r=120,c=95}],
+caracol=["Caracol del Rif",9,1,16,"concha",{}],planta=["Planta que no riegas",6,1,0,"torreta",{k="piedra",n=1,r=120,c=90}],chumbera=["Chumbera rencorosa",7,1,26,"puas",{n=5}],hoja=["Hoja en modo hacha",4,1,75,"gira",{}],
+raiz=["Raíz inoportuna",6,1,0,"entierra",{}],murcielago=["Murciélago de mina",3,1,72,"vuela",{}],farolillo=["Farolillo suelto",6,1,34,"dispara",{k="fuego",r=110,c=110}],fantasma=["Fantasma tímido",6,1,46,"timido",{}],
+sabana=["Sábana del tendedero",5,1,58,"vuela",{}],soldado=["Soldado sin relevo",8,1,42,"lanza",{r=90,v=140}],artillero=["Artillero de permiso",8,1,34,"bomba",{r=110,c=130}],armadura=["Armadura vacía",15,2,30,"escudo",{}],
+gargola=["Gárgola de cornisa",11,2,85,"estatua",{}],maniqui=["Maniquí de escaparate",8,1,78,"mirame",{}],espejo=["Espejo ofendido",8,1,52,"imita",{}],reloj=["Despertador furioso",7,2,62,"explota",{}],
+candil=["Candil andante",6,1,34,"rastro",{}],buzon=["Buzón con hambre",9,1,0,"torreta",{k="papel",n=3,r=130,c=110}],cono=["Cono de obra eterna",7,1,40,"rebota",{v=135}],contenedor=["Contenedor habitado",14,1,30,"escupe",{k="rata",m=2}],
+patinete=["Patinete sin dueño",6,1,30,"rebota",{v=185}],recibo=["Recibo de la luz",5,1,66,"ladron",{}],sombra=["Sombra prestada",7,1,58,"teleporta",{}],ojo=["Ojo de escalera",8,1,30,"dispara",{k="orbe",r=140,c=85}],
+grieta=["Grieta con ideas",12,1,0,"escupe",{k="sombra",m=2}],estrella=["Estrella de mal fondo",7,1,72,"gira",{}],gremial=["Agremiado del Umbral",9,1,34,"mago",{}],ladrillo=["Ladrillo de los de antes",14,2,30,"aplasta",{v=200}]}
+const RB:={vieja=["gaviota","gato","paloma","murcielago"],centro=["paloma","rata","patinete","recibo","buzon","cono"],parque=["avispa","planta","hoja","paloma"],puerto=["gaviota","cangrejo","rata","contenedor"],paseo=["cangrejo","medusa","gaviota","pez"],real=["rata","cucaracha","patinete","contenedor","cono"],rastro=["rata","gato","cucaracha","buzon"],fuertes=["chumbera","avispa","soldado","murcielago"],acantilados=["chumbera","gaviota","erizo","caracol"],rio=["rata","charco","caracol","avispa"],cabrerizas=["chumbera","gato","ladrillo","cono"],mar=["gaviota"]}
+const RBA:={vieja=["fantasma","soldado","gargola","sombra"],centro=["maniqui","espejo","reloj","ojo"],parque=["raiz","hoja","grieta","planta"],puerto=["pulpo","estrella","erizo","sombra"],paseo=["estrella","medusa","ojo","farolillo"],real=["charco","pulpo","sabana","gremial"],rastro=["sabana","candil","sombra","gremial"],fuertes=["armadura","artillero","fantasma","gargola"],acantilados=["ojo","grieta","sombra","caracol"],rio=["candil","reloj","sombra","raiz"],cabrerizas=["ladrillo","gargola","ojo","gremial"],mar=["sombra"]}
+## jefes: nombre, apodo, vida, dano, musica
+const J:={
+anguila=["LA MADRE DEL ALJIBE","Lleva abajo desde 1571. Y con hambre.",70,2,"j_anguila"],ficus=["EL FICUS QUE VINO A QUEDARSE","Lo plantaron en una maceta. Craso error.",95,2,"j_ficus"],canon=["EL SITIADOR","Nadie le ha dicho que el sitio acabó.",115,2,"j_canon"],percebe=["CAPITÁN PERCEBE","Agarrado al cargo desde la botadura.",135,2,"j_percebe"],
+coronel=["EL CORONEL SIN CABEZA","La cabeza la tiene. No la lleva puesta.",160,3,"j_coronel"],marea=["LA MAREA","Sube. Y no pide permiso.",185,3,"j_marea"],reflejo=["LA DUEÑA DEL ESPEJO","Vive en la planta que no existe.",205,3,"j_reflejo"],
+ladron=["EL COBRADOR DE FAROLAS","La luz sube cada mes. Él la baja.",110,2,"j_mini"],perro=["CANCERBERO DEL CONTENEDOR","Tres cabezas y ninguna está vacunada.",120,2,"j_mini"],toro=["EL RECUERDO DEL TORO","No quiere pelea. Quiere que te apartes.",130,3,"j_mini"],farero=["EL FARERO QUE NO DUERME","Ciento veintiún escalones de insomnio.",130,3,"j_mini"],prisa=["LA PRISA","Siempre llega antes que tú. No sabe a dónde.",110,2,"j_mini"],
+mohamed=["MOHAMED","El sexto de la foto.",240,3,"j_mohamed"],relojero=["DON ANSELMO, EL RELOJERO","Siempre son las 3:17.",270,3,"j_relojero"],umbral=["EL UMBRAL","Todo lo que Melilla olvidó, mirándote.",300,3,"j_umbral"]}
+const TEMA:={aljibe="d_agua",raices="d_raices",cueva="d_cueva",barco="d_barco",fuerte="d_fuerte",inundada="d_hundida",espejo="d_espejo",sello="d_sello",arena="secreto",faro="secreto",casa="casa"}
+const LUZ:={aljibe=Color(.62,.72,.84),raices=Color(.78,.82,.66),cueva=Color(.72,.62,.62),barco=Color(.70,.68,.80),fuerte=Color(.76,.68,.66),inundada=Color(.58,.76,.88),espejo=Color(.80,.68,.88),sello=Color(.60,.54,.80),arena=Color(1,.94,.84),faro=Color(.78,.82,.92),casa=Color(1,.95,.88)}
+const MA:={d1="Aljibes de las Peñuelas",d2="Las Raíces del Parque",d3="Cuevas del Conventico",d4="El Vapor Que No Salió",d5="Minas de Victoria Grande",d6="El Mercado Sumergido",d7="La Casa Que Sobra",d8="El Último Umbral",s1="Cueva de Aguadú",s2="Fuerte de Rostrogordo",s3="El Ruedo de los Recuerdos",s4="El Faro",r="Melilla",a="La otra Melilla",casas="Interior",des="La Azotea del Tiempo"}

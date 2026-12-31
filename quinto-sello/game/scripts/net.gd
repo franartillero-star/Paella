@@ -1,0 +1,343 @@
+extends Node
+## Conexion entre dos moviles sin servidor propio: UDP directo (red local, IPv6 o IPv4 con apertura de NAT por STUN).
+## Quien crea la sala es el jugador 1 y manda en el mundo: bichos, puertas, cofres e inventario comun. Cada movil mueve a su heroe.
+## Dos caminos: mensajes que tienen que llegar (REL) y fotos de posicion que se pueden perder (FOT).
+signal changed
+signal closed(why:String)
+signal go(d:Dictionary)
+signal aviso(a:Array)
+const VER:=1;const PORT:=47891;const ABC:="ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+const STUN:=[["stun.l.google.com",19302],["stun.cloudflare.com",3478]]
+enum{PING=1,PONG,REL,ACK,FOT,VOZ,BYE}
+class Link:
+	var so:PacketPeerUDP=null;var xs:=[];var ps:=false;var bt:=0;var pi:="";var pid:=0;var ip:="";var port:=0;var ok:=false;var cand:={};var born:=0;var seen:=0;var png:=0;var rtt:=80.
+	var out:=[];var sq:=0;var rq:=0;var oo:={};var buf:=PackedByteArray()
+var role:="";var code:="";var pid:=0;var playing:=false;var mics:={};var M:Mundo=null;var lot:=[];var fs:=0;var fr_:=-1;var mue:={};var mudo_:=0;var recon:=false;var ses:="";var P:=[];var sala:={};var firma:=0
+var sock:PacketPeerUDP=null;var links:={};var sig:Sig=null;var key:=PackedByteArray();var room:=0;var t_join:=0;var pub:={};var stq:=[];var st_t:=0;var lan_t:=0;var sg_t:=0;var status:="";var rdy:={}
+var lagq:=[];var lag:=0;var loss:=0.;var stat:={tx=0,rx=0,lost=0,perd=0}
+func _ready()->void:
+	process_mode=Node.PROCESS_MODE_ALWAYS;process_priority=-60;lag=int(G.arg.get("lag","0"));loss=float(G.arg.get("loss","0"))
+	var h:="1|"+G.VER
+	for i in["textos.json","d1.json","d8.json","r.json"]:h+=FileAccess.get_file_as_string("res://mapa/"+i).md5_text()
+	firma=h.hash()&0x7fffffff ## dos moviles con mapas distintos no pueden jugar juntos
+	ses=Crypto.new().generate_random_bytes(8).hex_encode()
+func now()->int:return Time.get_ticks_msec()
+func nombre()->String:return str(G.cfg.name) if str(G.cfg.name)!="" else "JUGADOR"
+func yo()->Dictionary:return{pid=pid,name=nombre(),h=str(sala.get("mio","fran")),ses=ses,ok=false}
+func otro_nombre()->String:var o:=otro();return str(o.get("name","PAREJA"))
+func soy()->int:return 0 if role=="host" else 1
+func otro()->Dictionary:return P[1-soy()] if P.size()==2 else {}
+func link()->Link:
+	for l in links.values():
+		if l.ok:return l
+	return null
+func ping()->int:var l:=link();return int(l.rtt) if l else -1
+# ================================================================ sala
+func _open(c:String)->bool:
+	leave("",true);code=c;pid=(randi()&0x7fffffff)|1;var h:=("cronicas-quinto-sello:"+c).sha256_buffer()
+	for i in 6000:
+		var x:=HashingContext.new();x.start(HashingContext.HASH_SHA256);x.update(h);h=x.finish()
+	key=h;room=(h.hex_encode()+"sala").sha256_buffer().decode_u32(0);sock=PacketPeerUDP.new();var ok_:=false
+	for i in 9:
+		if sock.bind(PORT+i if i<8 else 0,"*",262144)==OK:ok_=true;break
+	if not ok_:sock=null;return false
+	sock.set_broadcast_enabled(true);sig=Sig.new();add_child(sig);sig.msg.connect(_sig);sig.start((h.hex_encode()+"tema").sha256_text().left(24),key)
+	for s in(STUN if not G.arg.has("stun") else[[G.arg.stun,3478],[G.arg.stun,3479]]):if not G.arg.has("sig") or G.arg.has("stun"):stq.append({h=s[0],p=s[1],id=IP.resolve_hostname_queue_item(s[0],IP.TYPE_IPV4),ip="",tx=Crypto.new().generate_random_bytes(12)})
+	t_join=now();return true
+func host(h:String,info:Dictionary,c:="")->bool: ## info: que partida se va a jugar
+	if c=="":
+		for i in 6:c+=ABC[randi()%ABC.length()]
+	if G.arg.has("code"):c=G.arg.code
+	if not _open(c):return false
+	role="host";sala=info.duplicate();sala.mio=h;P=[yo()];status="Sala abierta";changed.emit();return true
+func join(c:String,h:="jose")->bool:
+	c=clean(c)
+	if c.length()<6 or not _open(c):return false
+	role="cl";recon=false;P=[];sala={mio=h};status="Buscando la sala…";changed.emit();return true
+static func clean(c:String)->String:
+	var o:="";for x in c.to_upper():if ABC.contains(x):o+=x
+	return o
+func leave(why:="",quiet:=false)->void: ## salir o quedarse sin sala
+	if role=="":return
+	for l in links.values():
+		if l.ok:for i in 3:_to(l,_pk(BYE))
+		_xs(l)
+	_flush_lag();role="";playing=false;P=[];links={};mics={};rdy={};recon=false;lot=[];mue={};stq=[];pub={}
+	if sig:sig.stop();sig.queue_free();sig=null
+	if sock:sock.close();sock=null
+	Voz.stop();lagq=[]
+	if not quiet:closed.emit(why)
+func _cands()->Array:
+	var o:=[]
+	for a in IP.get_local_addresses():
+		if a.contains(":"):
+			if (a.begins_with("2") or a.begins_with("3")) and o.size()<8:o.append([a,sock.get_local_port()])
+		elif not a.begins_with("127.") and not a.begins_with("169.254."):o.append([a,sock.get_local_port()])
+	for k in pub:o.append([k.get_slice("|",0),int(k.get_slice("|",1))])
+	return o
+func _sig(d:Dictionary)->void: ## mensajes del punto de encuentro
+	if role=="" or int(d.get("p",0))==pid or not d.get("c") is Array:return
+	var p:=int(d.p);var t:=String(d.get("t",""))
+	if role=="host" and t=="j":
+		var l:=_link(p);if l==null:return
+		_addc(l,d.c);l.ps=bool(d.get("s",false));sig.send({t="h",p=pid,to=p,c=_cands(),s=sym()})
+	elif role=="cl" and t=="h" and int(d.get("to",0))==pid:
+		var l:=_link(p);if l==null:return
+		l.ps=bool(d.get("s",false));_addc(l,d.c);if not l.ok:status="Sala encontrada. Conectando…";changed.emit()
+func _addc(l:Link,c:Array)->void:
+	for q in c.slice(0,12):
+		if q is Array and q.size()==2 and String(q[0]).is_valid_ip_address() and int(q[1])>1023 and int(q[1])<65536:l.cand[String(q[0])+"|"+str(int(q[1]))]=1;if String(q[0]).count(".")==3 and not _priv(String(q[0])):l.pi=String(q[0])
+func _priv(a:String)->bool: return a.begins_with("10.") or a.begins_with("192.168.") or a.begins_with("172.") and int(a.get_slice(".",1)) in range(16,32) or a.begins_with("100.") and int(a.get_slice(".",1)) in range(64,128)
+func sym()->bool: ## nuestra red cambia de puerto con cada destino (pasa con datos moviles)
+	var a:={};for k in pub:a[k.get_slice("|",0)]=int(a.get(k.get_slice("|",0),0))+1
+	return a.values().any(func(n):return n>1)
+func _xs(l:Link)->void:
+	for x in l.xs:if x!=l.so:x.close()
+	l.xs=[]
+func _brute(l:Link,n:int)->void: ## uno abre muchas puertas y el otro llama a muchas: basta con que una coincida
+	if n-l.born<1800 or l.pi=="" or sym()==l.ps:return
+	if sym():
+		if l.xs.is_empty():
+			for i in 170:var u:=PacketPeerUDP.new();if u.bind(0,"0.0.0.0")==OK:l.xs.append(u)
+			l.bt=0
+		if n-l.bt>3000:
+			l.bt=n;for c in l.cand:if c.begins_with(l.pi+"|"):for x in l.xs:_tx(l.pi,int(c.get_slice("|",1)),_pk(PING,_u32(n)),x)
+	elif n-l.bt>100:l.bt=n;for i in 28:_tx(l.pi,randi_range(1024,65535),_pk(PING,_u32(n)))
+func _link(p:int)->Link:
+	if links.has(p):return links[p]
+	if role=="host" and links.size()>=3 or role=="cl" and links.size()>=1:return null
+	var l:=Link.new();l.pid=p;l.born=now();l.seen=now();links[p]=l;return l
+# ================================================================ paquetes
+func _pk(t:int,b:=PackedByteArray())->PackedByteArray:
+	var h:=PackedByteArray();h.resize(11);h[0]=77;h[1]=71;h[2]=t;h.encode_u32(3,room);h.encode_u32(7,pid);return h+b
+func _tx(ip:String,port:int,b:PackedByteArray,so:PacketPeerUDP=null)->void:
+	if sock==null:return
+	if so==null:so=sock
+	stat.tx+=b.size()
+	if lag>0 or loss>0.: ## red mala de mentira, para las pruebas
+		if randf()<loss:stat.lost+=1;return
+		lagq.append([now()+int(lag*randf_range(.7,1.3)),ip,port,b,so]);return
+	so.set_dest_address(ip,port);so.put_packet(b)
+func _flush_lag()->void:
+	for q in lagq:q[4].set_dest_address(q[1],q[2]);q[4].put_packet(q[3])
+	lagq=[]
+func _to(l:Link,b:PackedByteArray)->void: if l.ok:_tx(l.ip,l.port,b,l.so)
+func _u32(v:int)->PackedByteArray: var b:=PackedByteArray();b.resize(4);b.encode_u32(0,v);return b
+func _rsend(l:Link,a:Array)->void: ## mensaje que tiene que llegar, y en orden
+	var b:=var_to_bytes(a);var i:=0
+	while true:
+		var c:=b.slice(i,i+1000);i+=1000;var h:=PackedByteArray();h.resize(5);h.encode_u32(0,l.sq);h[4]=1 if i<b.size() else 0;l.out.append([l.sq,_pk(REL,h+c),0,0]);l.sq+=1
+		if i>=b.size():break
+func rev(a:Array)->void: for l in links.values():if l.ok:_rsend(l,a)
+func _process(dt:float)->void:
+	if role=="":return
+	var n:=now()
+	if lagq.size()>0:
+		for q in lagq:if q[0]<=n:q[4].set_dest_address(q[1],q[2]);q[4].put_packet(q[3])
+		lagq=lagq.filter(func(q):return q[0]>n)
+	var k:=0
+	while sock and sock.get_available_packet_count()>0 and k<400:
+		k+=1;var p:=sock.get_packet();_rx(p,sock.get_packet_ip(),sock.get_packet_port(),sock)
+	for l in links.values():
+		for x in(l.xs if not l.ok else([l.so] if l.so and l.so!=sock else [])):
+			while x.get_available_packet_count()>0 and k<800:k+=1;var p:PackedByteArray=x.get_packet();_rx(p,x.get_packet_ip(),x.get_packet_port(),x)
+	if role=="" or sock==null:return
+	_stun(n);_meet(n)
+	for l in links.values():
+		if l.ok:
+			var w:=0
+			for o in l.out:
+				w+=1;if w>24:break
+				if n-o[2]>maxf(110.,l.rtt*1.7):o[2]=n;o[3]+=1;_to(l,o[1])
+			if n-l.png>400:l.png=n;_to(l,_pk(PING,_u32(n)))
+			if n-l.seen>(8000 if playing else 10000):_gone(l.pid);return
+		else:
+			_brute(l,n)
+			if n-l.png>140:
+				l.png=n;for c in l.cand:_tx(c.get_slice("|",0),int(c.get_slice("|",1)),_pk(PING,_u32(n)))
+			if role=="host" and n-l.born>45000:_xs(l);links.erase(l.pid)
+func _meet(n:int)->void: ## buscarse: servicio publico y, a la vez, red local
+	if role!="cl" or links.values().any(func(l):return l.ok):return
+	if n-lan_t>500:
+		lan_t=n;var A:=["255.255.255.255"]
+		for a in IP.get_local_addresses():if a.count(".")==3 and not a.begins_with("127."):A.append(a.substr(0,a.rfind(".")+1)+"255")
+		if G.arg.has("local"):A.append("127.0.0.1")
+		if not G.arg.has("nolan"):for a in A:for i in 3:_tx(a,PORT+i,_pk(PING,_u32(n)))
+	if n-sg_t>2000 and sig.ready_n()>0 and (stq.size()==0 or pub.size()>0 and n-t_join>900 or n-t_join>2500):sg_t=n;sig.send({t="j",p=pid,c=_cands(),v=VER,s=sym()})
+	if n-t_join>(35000 if not recon else 90000):leave("Se ha perdido la conexión con tu pareja y no he podido volver. La partida está guardada en los dos móviles." if recon else "No encuentro la sala. Comprueba el código y que los dos tengáis internet. Si alguien va con datos móviles, prueba con wifi." if links.is_empty() else "He encontrado la sala, pero vuestras redes no dejan conectar directamente. Probad los dos con wifi, o uno compartiendo internet con el otro.")
+func _stun(n:int)->void: ## preguntar cual es nuestra direccion vista desde fuera
+	if n-st_t<700:return
+	st_t=n
+	for s in stq:
+		if s.ip=="" and s.id>=0 and IP.get_resolve_item_status(s.id)==IP.RESOLVER_STATUS_DONE:s.ip=IP.get_resolve_item_address(s.id)
+		if s.ip!="" and(pub.size()<stq.size() and n-t_join<12000 or n%15000<700):
+			var b:=PackedByteArray([0,1,0,0,0x21,0x12,0xA4,0x42]);sock.set_dest_address(s.ip,s.p);sock.put_packet(b+s.tx)
+func _stun_rx(p:PackedByteArray)->void:
+	if not stq.any(func(s):return s.tx==p.slice(8,20)):return
+	var i:=20
+	while i+4<=p.size():
+		var t:=(p[i]<<8)|p[i+1];var l:=(p[i+2]<<8)|p[i+3]
+		if t==0x20 and l>=8 and i+12<=p.size() and p[i+5]==1:
+			var po:=((p[i+6]<<8)|p[i+7])^0x2112;pub["%d.%d.%d.%d|%d"%[p[i+8]^0x21,p[i+9]^0x12,p[i+10]^0xA4,p[i+11]^0x42,po]]=1;return
+		i+=4+l+(4-l%4)%4
+func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
+	if p.size()>=20 and p[0]==1 and p[1]==1 and p[4]==0x21:_stun_rx(p);return
+	if p.size()<11 or p[0]!=77 or p[1]!=71 or p.decode_u32(3)!=room:return
+	stat.rx+=p.size();var f:=p.decode_u32(7);var t:=p[2];var b:=p.slice(11)
+	if f==pid:return
+	var l:Link=links.get(f)
+	if t==PING:
+		if l==null and role=="host" and b.size()==4:l=_link(f)
+		if l==null:return
+		l.cand[ip+"|"+str(port)]=1
+		if l.ok and(l.ip!=ip or l.port!=port) and now()-l.seen>2500:l.ip=ip;l.port=port;l.so=so ## cambio de wifi a datos
+		if l.ok and l.ip==ip and l.port==port:l.seen=now()
+		_tx(ip,port,_pk(PONG,b),so)
+		if not l.ok and so!=sock:_tx(ip,port,_pk(PING,_u32(now())),so)
+		return
+	if t==PONG and b.size()==4:
+		if l==null and role=="cl":l=_link(f)
+		if l==null:return
+		l.rtt=lerpf(l.rtt,float((now()-b.decode_u32(0))&0xffffff),.2)
+		if not l.ok:
+			l.ok=true;l.ip=ip;l.port=port;l.so=so;_xs(l);l.seen=now()
+			if role=="cl":status="Conectado";_rsend(l,["hi",VER,firma,yo()]);changed.emit()
+		elif l.ip==ip and l.port==port:l.seen=now()
+		return
+	if l==null or not l.ok and role=="cl":return
+	if not l.ok:l.ok=true;l.ip=ip;l.port=port;l.so=so;_xs(l)
+	if l.ip!=ip or l.port!=port:return
+	l.seen=now()
+	match t:
+		REL:
+			if b.size()<6:return
+			var s:=b.decode_u32(0)
+			if s>=l.rq and s<l.rq+400:l.oo[s]=b.slice(4)
+			var got:=[]
+			while l.oo.has(l.rq):
+				var c:PackedByteArray=l.oo[l.rq];l.oo.erase(l.rq);l.rq+=1;l.buf.append_array(c.slice(1))
+				if c[0]==0:got.append(l.buf);l.buf=PackedByteArray()
+				elif l.buf.size()>60000:l.buf=PackedByteArray()
+			_to(l,_pk(ACK,_u32(l.rq)))
+			for g in got:
+				var a=bytes_to_var(g);if a is Array and a.size()>0 and a[0] is String:
+					if role=="host":_h_msg(l,a)
+					elif role=="cl":_c_msg(a)
+				if role=="":return
+		ACK:if b.size()==4:var s:=b.decode_u32(0);while l.out.size()>0 and l.out[0][0]<s:l.out.pop_front()
+		FOT:if b.size()>8 and playing and M:_foto_rx(b)
+		VOZ:_voz_in(l,b)
+		BYE:
+			_gone(l.pid,true)
+func _gone(p:int,adios:=false)->void: ## la pareja se va o se pierde
+	if links.has(p) and links[p].so and links[p].so!=sock:links[p].so.close()
+	links.erase(p);mics.erase(p);Voz.drop(p);var jug:bool=P.size()==2 and P[1-soy()].pid==p
+	if role=="cl":
+		if adios or not playing:leave("Tu pareja ha cerrado la sala. La partida queda guardada en los dos móviles." if playing else "Tu pareja ha cerrado la sala.");return
+		recon=true;links={};t_join=now();sg_t=0;pid=(randi()&0x7fffffff)|1;status="Reconectando…";aviso.emit(["corte"]);changed.emit() ## vuelve a llamar a la misma sala
+	elif jug:P=[P[0]];P[0].ok=false;aviso.emit(["fuera",adios]);changed.emit()
+# ================================================================ mensajes
+func _lob()->void:if role=="host":rev(["sala",P,sala,mics])
+static func limpia(d:Dictionary)->Dictionary: ## nunca fiarse de lo que llega de fuera
+	var n:="";for c in str(d.get("name","")).to_upper().left(12):if "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789 ".contains(c):n+=c
+	var h:=str(d.get("h","jose"));return{pid=int(d.get("pid",0)),name=n if n!="" else "PAREJA",h=h if h in Dat.HE else "jose",ses=str(d.get("ses","")).left(16),ok=false}
+func _h_msg(l:Link,a:Array)->void:
+	match a[0]:
+		"hi":
+			if a.size()<4 or a[1]!=VER or a[2]!=firma or not a[3] is Dictionary:_rsend(l,["no","Tenéis versiones distintas del juego. Instalad los dos la misma."]);return
+			var q:=limpia(a[3]);q.pid=l.pid
+			if P.size()>1 and P[1].pid!=l.pid:
+				if P[1].ses!=q.ses:_rsend(l,["no","En esta sala ya hay dos personas."]);return
+				links.erase(P[1].pid);P=[P[0]]
+			if P.size()<2:
+				if q.h==P[0].h:q.h=Dat.HE[(Dat.HE.find(q.h)+1)%5]
+				P.append(q);aviso.emit(["llega"])
+			_lob();changed.emit()
+			if playing:aviso.emit(["reentra"]) ## vuelve a mitad de partida
+		_:_msg(1,a)
+func _c_msg(a:Array)->void:
+	match a[0]:
+		"sala":
+			if a.size()<4 or not a[1] is Array or not a[2] is Dictionary:return
+			var n:=P.size();P=[];for q in a[1]:var ok:=bool(q.get("ok",false));var z:=limpia(q);z.ok=ok;P.append(z)
+			var mio=sala.get("mio","jose");sala=a[2];sala.mio=P[1].h if P.size()>1 else mio;mics=a[3]
+			if n<2:aviso.emit(["llega"])
+			changed.emit()
+		"no":leave(str(a[1]))
+		"go":if a.size()>1 and a[1] is Dictionary and a[1].get("est") is Dictionary:playing=true;recon=false;fr_=-1;mue={};go.emit(a[1])
+		_:_msg(0,a)
+func _msg(q:int,a:Array)->void: ## q: quien lo manda
+	match a[0]:
+		"g":if M and playing and a.size()>1 and a[1] is Array and a[1].size()>0:M.rec(a[1]);return
+		"pick":if a.size()>1 and q<P.size() and not playing and str(a[1]) in Dat.HE and(P.size()<2 or P[1-q].h!=str(a[1])):P[q].h=str(a[1]);P[q].ok=false
+		"ok":if q<P.size() and not playing:P[q].ok=bool(a[1])
+		"mic":if q<P.size():mics[P[q].pid]=bool(a[1])
+	if role=="host":
+		if a[0] in["pick","ok","mic"]:_lob()
+		if a[0]=="ok" and P.size()==2 and P[0].ok and P[1].ok and not playing:aviso.emit(["listos"])
+	changed.emit()
+func di(a:Array)->void: ## aplica aqui y avisa al otro
+	rev(a);_msg(soy(),a)
+func lanza(d:Dictionary)->void: ## empieza (o vuelve a entrar) la pareja con esta partida
+	playing=true;fr_=-1;for p in P:p.ok=false
+	rev(["go",d])
+func mic_state()->void:if role!="":di(["mic",Voz.mic])
+# ================================================================ el mundo por la red
+func game(a:Array)->void: ## suceso que tiene que llegar
+	if role!="" and playing and link()!=null:rev(["g",a])
+func lote(a:Array)->void:if role!="" and playing:lot.append(a)
+const FT:=3 ## una foto cada tres pasos: veinte por segundo
+func _i16(b:PackedByteArray,v:float)->void:var i:=b.size();b.resize(i+2);b.encode_s16(i,clampi(roundi(v),-32768,32767))
+func _ang(v:Vector2)->int:return wrapi(roundi(v.angle()/TAU*256.),0,256)
+func foto(m:Mundo)->void:
+	M=m
+	if role=="" or not playing:return
+	var l:=link();mudo_=0 if l and now()-l.seen<700 else mudo_+1
+	if l==null:lot=[];return
+	if lot.size()>0:rev(["g",["bal",lot]]);lot=[]
+	if m.n%FT!=0 or m.trans:return
+	fs=(fs+1)&0xffff;var h:=m.yo;var b:=PackedByteArray();b.resize(2);b.encode_u16(0,fs);b.append(MAP_.find(m.map.id))
+	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),h.fr,h.fila|(4 if h.fl else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),h.combo,maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0])
+	if role=="host" and m.otro:
+		var L:=[];for e in m.E.values():if e.p.distance_to(m.otro.p)<430. or e.jefe:L.append(e)
+		L.sort_custom(func(x,y):return x.p.distance_squared_to(m.otro.p)<y.p.distance_squared_to(m.otro.p) if x.jefe==y.jefe else x.jefe);L=L.slice(0,46);b.append(L.size())
+		for e in L:
+			var i:=b.size();b.resize(i+2);b.encode_u16(i,e.id&0xffff);b.append(Dat.B.keys().find(e.t) if not e.jefe else 100+Dat.J.keys().find(e.t));_i16(b,e.p.x*2);_i16(b,e.p.y*2)
+			b.append_array([int(clampf(e.z*2,0,255)),e.fr,e.st|(16 if e.flash>0 else 0)|(32 if e.hijo else 0)|(64 if e.rem else 0),int(clampf(e.hp/e.mx,0,1)*255) if e.hp<=0. or not e.jefe else maxi(1,int(e.hp/e.mx*255)),int(clampf(e.alfa,0,1)*255),_ang(e.f),mini(e.k,255)])
+			if e.jefe:b.append_array([_ang(e.dir),e.ojo_,e.cop,mini(e.mu,255)])
+	_to(l,_pk(FOT,b))
+const MAP_:=["r","a","casas","d1","d2","d3","d4","d5","d6","d7","d8","s1","s2","s3","s4","des"]
+func _foto_rx(b:PackedByteArray)->void:
+	var s:=b.decode_u16(0)
+	if fr_>=0 and((s-fr_)&0xffff)>32768 or b.size()<19 or M.map==null or M.trans:return
+	fr_=s
+	if b[2]>=MAP_.size() or MAP_[b[2]]!=M.map.id or M.otro==null:return
+	var h:=M.otro;h.gan=Vector2(b.decode_s16(3),b.decode_s16(5))*.5;h.f=Vector2.from_angle(b[7]/256.*TAU);h.est=clampi(b[8],0,Heroe.FUE);h.k=b[9];h.fr=b[10]%21;h.fila=(b[11]&3)%3;h.fl=b[11]&4!=0;h.corre=b[11]&8!=0;h.cont=20 if b[11]&16 else 0;h.eje=h.f if b[11]&32 else Vector2.ZERO;h.aire=1 if b[11]&64 else 0;h.z=b[12]/4.;h.hp=b[13]/4.
+	if b[14]<5 and Dat.HE[b[14]]!=h.h and role=="cl":pass
+	h.inv=b[15];h.combo=b[16]%3;h.ens=Dat.IT.keys()[b[17]%Dat.IT.size()];M.j.otro_ocupado=b[18]!=0
+	if role!="cl" or b.size()<20:return
+	var i:=20;var S:={}
+	for q in b[19]:
+		if i+14>b.size():break
+		var id:=b.decode_u16(i);var K:=b[i+2];var J:=K>=100;S[id]=1
+		if J and i+18>b.size():break
+		if not mue.has(id):
+			var e=M.E.get(id);var P_:=Vector2(b.decode_s16(i+3),b.decode_s16(i+5))*.5
+			if e==null and not J and K<Dat.B.size():e=Bicho.new(Dat.B.keys()[K],P_);e.id=id;e.red=true;M.E[id]=e;M.fx("humo",P_)
+			if e:
+				e.gan=P_;e.z=b[i+7]*.5;e.fr=b[i+8]&3;e.st=b[i+9]&15;e.flash=maxi(e.flash,3) if b[i+9]&16 else e.flash;e.hijo=b[i+9]&32!=0;e.rem=b[i+9]&64!=0;e.hp=e.mx*b[i+10]/255.;e.alfa=b[i+11]/255.;e.f=Vector2.from_angle(b[i+12]/256.*TAU);e.k=b[i+13];e.res=0
+				if J:e.dir=Vector2.from_angle(b[i+14]/256.*TAU);e.ojo_=b[i+15]%5;e.cop=b[i+16]%4;e.mu=b[i+17];e.esp=0
+		i+=18 if J else 14
+	for id in M.E.keys(): ## los que ya no salen en las fotos
+		var e=M.E[id];if not S.has(id) and not e.jefe:e.res+=1;if e.res>12:M.E.erase(id)
+# ================================================================ voz
+func voice_out(b:PackedByteArray)->void: for l in links.values():_to(l,_vz(pid,b))
+func _vz(who:int,b:PackedByteArray)->PackedByteArray: ## quien habla + sonido, cifrado con la clave de la sala
+	var p:=_u32(who)+b;while p.size()%16!=0:p.append(0)
+	var iv:=PackedByteArray();for i in 4:iv.append_array(_u32(randi()))
+	var a:=AESContext.new();a.start(AESContext.MODE_CBC_ENCRYPT,key,iv);var o:=a.update(p);a.finish();return _pk(VOZ,iv+o)
+func _voz_in(l:Link,b:PackedByteArray)->void:
+	if b.size()!=16+256:return
+	var a:=AESContext.new();a.start(AESContext.MODE_CBC_DECRYPT,key,b.slice(0,16));var p:=a.update(b.slice(16));a.finish();var who:=p.decode_u32(0)
+	if not P.any(func(x):return x.pid==who) or who==pid or who!=l.pid:return
+	Voz.voice_in(who,p.slice(4,248))

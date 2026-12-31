@@ -1,0 +1,62 @@
+extends Node
+## Pruebas automaticas: guiones de capturas (--foto=...) y partidas completas jugadas solas (--robot=...)
+var j:Node;var L:=[];var t:=0;var b:=0;var eje:=Vector2.ZERO;var dir:="/opt/q/shots/";var R:Node=null
+class Bot:
+	var b:=0;var eje:=Vector2.ZERO
+var bo:=Bot.new()
+func _ready()->void:
+	process_priority=-100
+	if G.arg.has("foto"):L=Array(String(G.arg.foto).split(";",false));dir=G.arg.get("dir",dir);G.used_touch=G.arg.has("touch")
+	elif ResourceLoader.exists("res://scripts/jugador.gd"):R=load("res://scripts/jugador.gd").new();R.j=j;R.bo=bo;G.bot=bo;add_child(R)
+func _physics_process(_d:float)->void:
+	if L.is_empty():return
+	if t>0:
+		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
+		if t==0:bo.b=0;bo.eje=Vector2.ZERO
+		return
+	var c:String=L.pop_front();var a:=c.substr(c.find(":")+1);var q:=a.split(",");var m:Mundo=j.m
+	match c.get_slice(":",0):
+		"w":t=int(a)
+		"s":_foto(a)
+		"nueva":j.nueva(a,1);t=60
+		"des":j.desafio(a);t=60
+		"menu":j.menu.abre(q[0],q[1] if q.size()>1 else "")
+		"pest":j.menu.pest=int(a);j.menu.sel=""
+		"tab":j.menu.ntab=int(a)
+		"sel":j.menu.sel=a
+		"va":m.va(q[0],Vector2(float(q[1])*16+8,float(q[2])*16+8));t=70
+		"cel":var z:Vector2=Guion.cel(q[0],q[1]);m.va(q[0],z+Vector2(0,float(q[2]) if q.size()>2 else 24.));t=70
+		"maz":var o:Dictionary=Mapa.de(q[0]).js.salas[q[1]];m.va(q[0],Vector2(int(o.x)*16+160,int(o.y)*16+(float(q[2]) if q.size()>2 else 110.)));t=70
+		"pas":_pas(int(a))
+		"hora":m.est.hora=float(a)
+		"inv":for x in q:m.est.inv[x]=1;m.est.obj=x
+		"esp":m.est.eq={esp=int(a),esc=2,ropa=1,anillo=0}
+		"b":G.bot=bo;bo.b=int(q[0]);t=int(q[1])
+		"e":G.bot=bo;bo.eje=Vector2(float(q[0]),float(q[1]));t=int(q[2])
+		"f":m.yo.f=Vector2(float(q[0]),float(q[1]))
+		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
+		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
+		"dios":m.yo.inv=999999
+		"esc":j.escena(a,Callable())
+		"no":j.dlg.salta()
+		"ya":j.dlg.k=999.
+		"rel":m.pide(["act",a])
+		"touch":G.used_touch=a=="1"
+		"cfg":G.cfg[q[0]]=float(q[1])
+		"q":get_tree().quit()
+		"di":print(a," p=",m.yo.p," cel=",Mapa.ce(m.yo.p)," hp=",m.yo.hp," n=",m.n," E=",m.E.size()," N=",m.N.size()," C=",m.C.size())
+	if L.is_empty() and c!="q":get_tree().quit()
+func _pas(n:int)->void:
+	var e:Dictionary=j.m.est
+	for i in n:
+		for x in Guion.H[i][7]:
+			if x.begins_with("cap:"):e.cap=int(x.substr(4))
+			elif x.begins_with("fl:"):e.fl[x.substr(3)]=1
+			elif x.begins_with("-fl:"):e.fl.erase(x.substr(4))
+			elif Dat.IT.has(x):
+				e.inv[x]=1
+				for p in[["espada","esp"],["escudo","esc"]]:if x.begins_with(p[0]):e.eq[p[1]]=int(x.right(1))
+	e.pas=n;e.fl.c0=1;e.hora=11.
+func _foto(n:String)->void:
+	await RenderingServer.frame_post_draw
+	var i:=get_viewport().get_texture().get_image();DirAccess.make_dir_recursive_absolute(dir);i.save_png(dir+n+".png")

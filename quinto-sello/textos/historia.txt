@@ -1,0 +1,459 @@
+# intro
+N: Melilla, una noche de viento. Bar La Última y Nos Vamos. Las tres y diecisiete, según un reloj que lleva años parado.
+fran/r: ¡Weio! ¡Otra ronda, que la noche es joven!
+nacho: La noche sí. Tú tienes las rodillas con denominación de origen.
+joserra: Yo ya me iba. Llevo yéndome desde las diez.
+jose: Este se ha entanao en el taburete. Hay que sacarlo con espátula.
+joaquin: ¡Iwa, qué! ¿Habéis visto las noticias? ¡Han robado una pieza del archivo! ¡Una tablilla con cinco sellos!
+nacho: ¿Y quién roba en un archivo? Si ahí solo hay polvo y funcionarios.
+jose: Y el polvo, por lo menos, se mueve.
+joaquin: Dicen que ha sido uno que trabajaba allí. Un tal Mohamed.
+fran: ¿Mohamed? Hay cuatro mil. Eso es como decir que ha sido uno con bigote.
+N: Se va la luz. Fuera, el Levante se calla de golpe. Y en Melilla el Levante no se calla nunca.
+joserra: Vale. Ahora sí que me iba.
+fran: ¡De eso nada, hermano! Damos un rule y vemos qué pasa.
+jose: «Damos un rule», dice el artista. La última vez acabamos en urgencias con un pavo real.
+fran/r: Coged algo por si acaso. Yo me llevo el palo de la fregona.
+nacho: El primer héroe de la historia armado para limpiar un vómito.
+
+# calle1
+joaquin: ¡Mirad el cielo! ¡Eso no es normal!
+jose: Tampoco es normal que haya aparcamiento, y mira.
+nacho: No fosconeéis tanto y vamos a la Plaza de España. Se ve luz en la fuente.
+joserra: Luz en una fuente, de noche y con tormenta. ¿Qué puede salir mal?
+
+# apagon
+N: El agua de la fuente sube, se queda quieta en el aire y dibuja un círculo con cinco marcas.
+joaquin: ¿Eso lo ha puesto el Ayuntamiento?
+jose: Funciona y ha salido a la primera. No es del Ayuntamiento.
+N: Las sombras de los cinco se alargan, se despegan del suelo y se ponen de pie.
+fran: ¿Qué dises? ¡Que me está pegando mi propia sombra!
+joserra/r: Pues tiene más pelo que tú, Fran.
+
+# apagon2
+fran/r: ¡Está ganso! ¡Les hemos dado la del pulpo!
+nacho: Les hemos dado. Tú has pegado a una farola.
+mohamed: Buenas noches. Os conservo mejor en el recuerdo.
+joaquin: ¿Quién ha dicho eso?
+mohamed: En la fuente. Miradme en el agua. Qué curioso: ni así os suena mi cara.
+jose: Señor, si es por la multa, yo solo las pongo.
+mohamed: Voy a abrir los cinco sellos. Cuando acabe, esta ciudad recordará todo lo que decidió olvidar. Vosotros los primeros.
+fran: ¡Baja aquí y te piso la cabesa!
+mohamed: Siempre fuiste el gracioso, Fran. Siempre os reíais mucho. Los seis.
+N: El agua cae. La luz vuelve. A nadie le apetece volver al bar, y eso sí que da miedo.
+nacho: Ha dicho «los seis».
+joserra: Sabrá de sellos, pero de contar va justito.
+joaquin: ¡Al archivo! ¡En la Vieja! ¡Hay un cronista, don Anselmo, que se lo sabe todo!
+
+# archivo1
+anselmo: Pasen, pasen. Perdonen el desorden. Lo tengo así desde… desde siempre, me parece.
+nacho: Don Anselmo, su reloj está parado. Marca las tres y diecisiete.
+anselmo: Ah, ese. Es una hora como otra cualquiera. ¿Les ofrezco un café? Yo no tomo nada, gracias.
+anselmo: La tablilla robada es la llave del Umbral. Un mecanismo de 1774, del sitio. Cinco vecinos, cinco sellos.
+joaquin: ¿Y qué hace? ¡Resumiendo, que me pongo malo!
+anselmo: Lo que guardaba, lo guardaba muy bien. Y lo que guarda, no conviene que salga. Encuentren los sellos antes que él.
+jose: Nosotros. Cinco señores que no encontramos ni la salida del parking.
+anselmo: El primero es el del aguador. Está en los Aljibes de las Peñuelas, bajando por la calle de la Soledad.
+joserra: ¿Qué calle es esa? Yo llevo aquí toda la vida.
+anselmo: Ya no se llama así. Perdonen. Es que uno se queda con los nombres viejos.
+anselmo: Tengan esta tapa de olla. No es un escudo, pero en el sitio se vieron cosas peores.
+nacho/r: Fran con una fregona y yo con una tapa. Si nos ve alguien, decid que vamos a una despedida.
+
+# d1_entra
+nacho: Un aljibe del siglo dieciséis. Aquí bebía toda la ciudad durante los asedios.
+jose: Y luego se quejan del agua del grifo.
+joserra: Huele a que alguien no ha tirado de la cadena desde Carlos III.
+
+# sello1
+N: El agua se abre. En el fondo hay un sello de piedra, y un cubo con un nombre raspado: «El aguador».
+joaquin/r: ¡Uno! ¡Ya tenemos uno! ¡A este ritmo cenamos en casa!
+nacho: Mirad la pared. Hay cinco figuras talladas. Y una sexta más pequeña, picada con un cincel.
+jose: Sería el becario.
+N: Suena un móvil. Es Fran. Lleva de tono una canción que a nadie le gusta y a todos se les pega.
+anselmo: ¿Oigan? ¿Se habla por aquí? Magnífico invento. El segundo es el de la panadera. Busquen en el Parque Hernández, entre las raíces.
+joserra: ¿Cómo ha conseguido mi número?
+fran: Me ha llamado a mí, chatarra.
+joserra: Peor me lo pones. Tú no tienes cobertura desde el lunes. No has pagado.
+
+# parque
+joaquin: ¡El parque! ¡Aquí aprendí yo a montar en bici!
+jose: Aquí aprendiste a caerte de la bici. Montar, todavía no te he visto.
+nacho: Las raíces han levantado el suelo. Están secas. Con el farol arden seguro.
+fran: Quemar un parque público delante de un policía. Me gusta.
+jose: Estoy fuera de servicio. Desde 2009.
+
+# d2_entra
+joserra: Bajar por el agujero de un árbol. En los cuentos esto acaba con una merienda.
+nacho: En los nuestros, con la vacuna del tétanos.
+
+# sello2
+N: Entre las raíces queda un horno de barro. Todavía está caliente. Dentro, el segundo sello.
+nacho: «Amasó de noche para que nadie contara las bocas. Se quedó para que nadie la contara a ella.»
+joserra: Qué alegres eran en el dieciocho.
+joaquin: ¡Dos de cinco! ¡Vamos, vamos, que hay uno en el templete mirándonos!
+
+# mohamed1
+mohamed: Bonito templete. ¿Os acordáis? Aquí jugabais al ziriguizo. Fran hacía trampas.
+fran: ¡Eso es…! Bueno, eso es verdad. ¿Y tú cómo lo sabes?
+mohamed: Porque la tiza era mía.
+jose: Queda usted detenido por… ahora lo miro. Por la tiza.
+mohamed: José. Te dormías hasta de pie. Espero que hayas mejorado. ¿De verdad creéis que quiero destruir Melilla?
+nacho: Tormentas, monstruos, sombras que pegan. Dan esa impresión, sí.
+mohamed: Eso no lo hago yo. Eso se escapa por las grietas, porque ahí dentro ya no cabe más. ¿Quién os manda a por los sellos?
+joaquin: ¡Don Anselmo!
+mohamed: Preguntadle cuántos años tiene. Y miradle los zapatos cuando llueva.
+joserra: ¿Qué le pasa en los zapatos?
+mohamed: Que no dejan huella. Hasta pronto. Cuidaos la espalda, que ya no tenéis edad.
+N: Se va andando, sin prisa. Al pasar junto al estanque, el agua se aparta para dejarle sitio.
+fran: Me cae fatal. Pero lo de la tiza era verdad.
+
+# brujula
+anselmo: ¿Mis zapatos? Qué cosas tiene ese muchacho. Son italianos. No pesan.
+nacho: ¿Cuántos años tiene usted, don Anselmo?
+anselmo: Los suficientes para que me aburra la pregunta. Tomen: la Brújula Torcida. La usaban los cinco.
+joaquin: ¡No señala al norte! ¡Señala… ahí! ¡Donde no hay nada!
+anselmo: Señala la otra Melilla. Durante el sitio, los cinco apartaron la ciudad un paso a un lado. Las bombas caían en la copia, que estaba vacía.
+jose: ¿Vacía del todo?
+anselmo: …Úsenla en la calle, donde haya sitio. El sello del artillero está en las Cuevas del Conventico.
+joserra: Ha dudado. Ha dudado como duda uno cuando le preguntan si ha fregado.
+
+# otra
+N: La calle es la misma. Las farolas, no. El cielo tiene el color de un moratón de tres días.
+joaquin: ¡Estoy volando en el espacio! ¿Esto es Melilla?
+nacho: Es la copia. Lo que se olvida en la nuestra acaba aquí.
+jose: Entonces el pelo de Fran tiene que andar cerca.
+fran: ¡Te piso la cabesa!
+joserra: Fijaos: hay casas que aquí están caídas y puertas que allí no existen. Lo que no se pueda pasar por un lado, se pasa por el otro.
+nacho: Eso ha sido inteligente, Joserra. ¿Te encuentras bien?
+
+# d3_entra
+jose: Las cuevas del Conventico. Cien días metió aquí a la gente el sitio de 1774.
+joserra: Yo en cien días aquí me quito de fumar.
+joaquin: ¿Tú no has estado aquí antes? A mí me suena. Me suena mucho y no me gusta.
+
+# sello3
+N: Detrás del cañón hay una pared con dibujos de tiza. Niños. Cinco cogidos de la mano y otro, más pequeño, al final.
+fran: Ese de los pelos soy yo.
+nacho: Ese soy yo. Llevo las gafas que rompió José.
+jose: Que se rompieron. Yo solo estaba sentado encima.
+joaquin: ¿Y el sexto? ¿Y el pequeño? ¡Debajo pone un nombre y está borrado!
+joserra: Hay una fecha. Verano del 99. Yo no me acuerdo de haber pintado esto.
+nacho: Ese es el problema. Que no se acuerda ninguno.
+N: El tercer sello huele a pólvora. Desde el fondo de la cueva, muy lejos, un niño se ríe. Y se calla.
+fran: Vámonos. Ya. Sin correr.
+joaquin: ¡Yo no corro! ¡Yo ando a esta velocidad!
+N: Afuera, el viento trae olor a gasoil y a sal. El pescador del puerto sabe algo de barcos que no salieron.
+
+# pescador1
+pescador: ¿El vapor? Mi abuelo lo vio zarpar con la bodega llena. Nunca llegó a Málaga. Nunca llegó a ninguna parte.
+jose: Como el barco de los domingos, pero con excusa.
+pescador: Está ahí mismo, en el puerto. Solo que no en este. En el otro no hay agua. Se la bebieron.
+joserra: ¿Quién se bebe un puerto?
+pescador: Tened este sable, que lo pescó mi padre. Oxidado está, pero pincha. Y de lo que oigáis allí abajo, no contestéis.
+nacho: Buscamos el sello del pescador, señor. ¿Era familia suya?
+pescador: Todo el que se queda en el mar es familia mía.
+
+# d4_entra
+joaquin: ¡Un barco en seco! ¡Está potente!
+nacho: En seco y con agua dentro. Al revés de como se hacen los barcos.
+jose: Camarotes, buffet y monstruos. Sigue siendo mejor que en temporada alta.
+
+# sello4
+N: En la caja fuerte del capitán está el cuarto sello, blanco de sal. Y una zapatilla de niño, del número treinta.
+fran: Una zapatilla de luces. De las que se encendían al pisar. Eso no es de un barco de 1900.
+N: Fran la aprieta con la mano. La zapatilla se enciende.
+joaquin: Yo… yo tenía envidia de esas zapatillas. ¿De quién eran?
+joserra: No sé. Pero me han entrado ganas de pedirle perdón a alguien.
+jose: A mí me pasa cada vez que veo el menú del día. Pero esto es distinto.
+N: El móvil. Tres y diecisiete de la madrugada. Fuera es mediodía.
+anselmo: ¡Cuatro sellos! Extraordinario. Queda saber cómo se cierra el Umbral. El coronel de Victoria Grande lo dejó escrito.
+nacho: ¿Y usted cómo sabe que tenemos cuatro?
+anselmo: Se corta. Hay mucho… Levante.
+
+# legion1
+legion: ¡Alto! Por aquí no se pasa. Bueno, por aquí no se pasaba. Llevo dieciséis años jubilado y nadie me ha relevado.
+jose: Compañero, ese nivel de entrega me emociona y me preocupa.
+legion: La mina tres está tapiada. De noche se oye a uno pasar revista. Sin voz. Como si le faltara por dónde.
+fran: ¿Un tapiado? Tenemos petardos.
+legion: Entonces no he visto nada. Es mi especialidad.
+
+# d5_entra
+nacho: Llamas, pinchos y una galería minada. Quiero que conste que voté por quedarnos en el bar.
+fran: Votamos. Perdiste cuatro a uno.
+nacho: Votasteis con las manos llenas de cerveza. Eso no es levantar la mano, eso es brindar.
+
+# sello5a
+N: Dentro de la casaca del coronel hay un cuaderno. La letra tiembla.
+nacho: «Cada vez que apartamos la ciudad, uno se queda al otro lado para sujetarla. El aguador. La panadera. El pescador. El artillero.»
+nacho: «El relojero no se quedó. Dijo que se le había parado el reloj.» Fecha: tres y diecisiete.
+jose: Tres y diecisiete.
+joserra: Tres y diecisiete.
+joaquin: ¡Tres y…! ¿Qué pasa con las tres y diecisiete?
+nacho: Hay más. «El quinto sello no puede ser de piedra. Tiene que ser alguien. Alguien a quien nadie eche de menos.»
+N: Nadie hace un chiste. Se nota mucho.
+fran: Vamos a ver a doña Remedios. Esa mujer se acuerda de todo. Todavía me debe un balón.
+jose: Toma, Fran. El sable del coronel. A ver si con este das a algo.
+
+# abuela1
+abuela: ¡Mis niños! ¡Qué viejos estáis! Pasad, que tengo té. ¿Habéis comido? Eso que lleváis en la cara no es comer.
+fran: Doña Remedios, ¿cuántos éramos en la pandilla?
+abuela: Seis. Con los dos hermanitos. Mohamed y el chico, Karim. Un amor de criatura. Siempre detrás de vosotros con sus zapatillas de luces.
+joaquin: ¿Mohamed era… nuestro amigo?
+abuela: ¡Vuestro amigo, dice! Si no os despegabais. Tomad la foto. Yo nunca la he quitado. Es raro: cada vez que viene alguien, tapo el hueco con el dedo sin querer.
+N: Verano del 99. Seis niños. Entre Fran y Mohamed hay un sitio vacío del tamaño de un crío. En el suelo, dos lucecitas.
+joserra: Se nos ha olvidado una persona. Entera.
+jose: Se nos han olvidado dos. A Mohamed lo teníamos delante y le he pedido el carné.
+abuela: El chico está abajo, en el Real que se inundó. Yo lo oigo cuando llueve. Id a por él, anda. Y abrigaos.
+
+# d6_entra
+joaquin: ¡El mercado! ¡Debajo del agua! ¡Aquí venía yo a por naranjas!
+nacho: Con hielo se puede cruzar. Que nadie se pare a mirar el escaparate.
+
+# karim1
+N: El agua baja. Flota un patito de goma. Por dentro, con rotulador: «KARIM. SI SE PIERDE, LLAMAR A MI HERMANO».
+karim: ¿Fran? ¿Ya se puede salir? Llevo mucho rato escondido.
+fran: …Karim.
+karim: Os toca pagarla a vosotros. Yo he contado hasta que se me han acabado los números.
+joaquin: ¡Dinos dónde estás! ¡Vamos ahora mismo!
+karim: Hay un señor que me da cuerda para que no me duerma. Dice que si me duermo, se cae la ciudad. ¿Es verdad?
+nacho: ¿Qué señor, Karim?
+karim: El del reloj. Siempre son las…
+N: La voz se corta. El patito sigue flotando.
+jose: Ya sé por qué no dejaba huellas.
+N: Un mensaje en el móvil. «Tengo a Mohamed. Traigan los cuatro sellos a la casa de la Avenida, al otro lado. Anselmo».
+nacho: Es una trampa.
+fran: Pues claro que es una trampa. ¿Damos un rule?
+joserra: Damos un rule.
+
+# d7_entra
+jose: Una casa con más plantas por dentro que por fuera. Aquí hay un agente inmobiliario llorando de alegría.
+nacho: Cuidado con los espejos. Si alguno se ve guapo, no es él.
+fran: Entonces yo no noto diferencia.
+
+# traicion
+anselmo: Han tardado ustedes. Son las tres y diecisiete. Siempre son las tres y diecisiete.
+nacho: Usted es el relojero.
+anselmo: Doscientos cincuenta años dándole cuerda a una ciudad que ni sabe que existo. ¿Ustedes saben lo que cansa ser imprescindible?
+jose: No, señor. En la vida.
+anselmo: Los otros cuatro se quedaron por amor. Yo me escapé por miedo. Alguien tenía que ocupar mi sitio. Y un verano, un niño se quedó solo en una cueva.
+fran: ¡Tenía ocho años, hijo de…!
+anselmo: Y ustedes doce. Y se fueron corriendo. Yo solo recogí lo que dejaron tirado.
+N: Nadie contesta. No hay nada que contestar.
+mohamed: No le deis los sellos. Con los cinco no se cierra nada. Cambia una ciudad por la otra. Para siempre.
+anselmo: Exacto. La copia será la de verdad. Y ustedes, los olvidados. Ya les tocaba. ¡Con permiso!
+N: Los espejos se rompen todos a la vez. Los cuatro sellos salen volando y se clavan en los sitios que más duelen.
+mohamed: No ha podido quedárselos. Los sellos buscan a su dueño. Se han ido a vuestros recuerdos. A lo que cada uno se calló.
+joaquin: ¿Y ahora qué?
+mohamed: Ahora tenéis que ir a buscarlo. Cada uno al suyo. Os espero en la cueva. Si venís. La otra vez no vinisteis.
+
+# g_ladron
+N: En la Avenida se han apagado los escaparates. Un hombre muy alto va guardando la luz en una maleta.
+joserra: Este es el mío. Lo noto en el estómago. O es el pincho de tortilla.
+
+# g_ladron2
+joserra: Yo mentí. La policía preguntó quién había en la cueva y dije que nosotros cinco. Nadie más. Lo dije tan bien que me lo creí.
+jose: Joserra, tenías doce años.
+joserra: Y llevo desde entonces escaqueándome de todo. No es pereza. Es que se me da bien desaparecer.
+fran/r: Un poco de pereza también es.
+joserra/r: Un poco. Mucho. Gracias, chatarra.
+
+# g_perro
+N: En el Barrio del Real, un contenedor se levanta sobre cuatro patas. Gruñe con tres bocas y ninguna se ha lavado los dientes.
+jose: Tranquilos. Yo a los perros se me dan bien. Al menos a los de una cabeza.
+
+# g_perro2
+jose: Me tocaba vigilar la entrada. Me dormí. Si hubiera estado despierto, lo habría visto quedarse atrás.
+nacho: Por eso te hiciste policía.
+jose: Por eso me hice policía. Y por eso no he vuelto a dormir bien. Os reís de que voy despacio. Voy despacio porque cuento cuántos vamos.
+joaquin: ¿Y cuántos vamos?
+jose: Cinco. Falta uno. Venga, que ahora sí voy.
+
+# g_toro
+N: En la explanada de la plaza de toros la arena se levanta sola. Algo enorme respira detrás.
+fran: ¡Weio! ¡Eso no es un toro, eso es un autobús con cuernos!
+
+# g_toro2
+fran: La idea fue mía. «¿A que no hay huevos de entrar?». Eso dije. Siempre soy yo el que lo dice.
+joserra: Nosotros entramos, Fran.
+fran: Él también entró. Tenía ocho años y me miraba como si yo fuera alguien. Desde entonces hablo muy alto, por si acaso me quedo callado y me oigo.
+nacho: Pues hoy has dicho algo bajito y se ha entendido mejor que nunca.
+fran/r: Como lo contéis, os piso la cabesa.
+
+# g_farero
+N: El faro da vueltas, pero no alumbra el mar. Alumbra las ventanas, una por una, como quien busca a alguien.
+nacho: Me está buscando a mí. Poneos detrás. Esta vez no me aparto.
+
+# g_farero2
+nacho: Lo oí. Cuando salíamos, lo oí llamarnos. Pensé: «Vuelve alguno». Y seguí andando.
+joaquin: No lo sabías.
+nacho: Lo sabía. Por eso llevo veintisiete años poniéndome delante de todo el mundo. Es más fácil parar un golpe que acordarse de por qué.
+jose: Pues hoy has parado tú todos los golpes. Mañana te toca descansar.
+nacho/r: Mañana me va a doler hasta el apellido.
+
+# g_prisa
+N: En el Paseo Marítimo algo corre de punta a punta. Tiene la forma de Joaquín. Y le saca ventaja.
+joaquin: ¡Eh! ¡Eh! ¡Esa es mi zancada! ¡Ven aquí, copia barata!
+
+# g_prisa2
+joaquin: Yo iba el último con él. De la mano. Oí un ruido, me solté y corrí. Corrí yo. Fui el primero en salir.
+fran: Joaquín…
+joaquin: No he parado desde entonces. Si paro, me alcanza. Pensaba que lo que me perseguía era un monstruo. Y era un niño pidiéndome que esperara.
+joserra: Pues ya está. Ya has parado. Y mira, no ha pasado nada.
+joaquin/r: Se me ha dormido una pierna, eso sí.
+
+# origen
+mohamed: Habéis venido. No tenía preparada esa posibilidad.
+fran: Mohamed. Hermano. Lo siento.
+mohamed: Veintisiete años ensayando lo que os iba a decir cuando os acordarais. Y ahora no me sale.
+N: En la pared, los dibujos de tiza brillan. Seis niños entran riéndose en la cueva. Una vela. Un ruido. Cinco salen corriendo.
+N: Uno, el mayor, vuelve a entrar. Busca toda la noche. Cuando sale, nadie en Melilla recuerda que tuviera un hermano.
+mohamed: Mi madre me preguntó por qué ponía dos platos. Entonces entendí que iba a tener que acordarme yo solo.
+nacho: ¿Por qué no nos lo dijiste?
+mohamed: Os lo dije. En la fuente. En el parque. Os lo llevo diciendo en todas las grietas. No oíais más que ruido.
+jose: ¿Cómo lo sacamos?
+mohamed: El Umbral está bajo la Plaza de España, al otro lado. Karim lo sujeta. Si sale él, alguien tiene que entrar. Ese voy a ser yo.
+fran: Ni hablar.
+mohamed: No os estoy pidiendo permiso. Os estoy pidiendo que no me lo impidáis. Y como sé cómo sois, os voy a tener que parar.
+
+# d8_entra
+joaquin: Cinco puertas. Una para cada uno.
+joserra: Y al final, un relojero, un amigo y un niño. Ojalá una cuenta y cuatro cervezas.
+fran: Después. Lo prometo. Pago yo.
+jose: Ahora sí que tengo miedo.
+
+# mohamed2
+mohamed: ¿De verdad pensabais que podíais detenerme?
+fran: ¡Pues claro, hombre! ¿Qué dises?
+mohamed: No quiero haceros daño. Pero dentro de esa puerta está mi hermano y vosotros estáis delante.
+
+# mohamed3
+mohamed: Levantáis la guardia igual que a los doce. Mal. Y todos a la vez.
+fran: No vas a entrar tú solo. Ni tú, ni él, ni nadie. Esta vez salimos los que entramos.
+mohamed: No se puede. El Umbral siempre cobra.
+nacho: Pues que cobre a medias. Entre seis tocamos a menos.
+jose: Es la primera vez que propones pagar algo.
+N: Mohamed se ríe. Es una risa oxidada, sin usar desde el 99.
+anselmo: Conmovedor. De verdad. Pero se les ha hecho tardísimo.
+
+# relojero1
+anselmo: Doscientos cincuenta años escondido entre papeles. ¿Saben qué da más miedo que morirse? Que nadie se dé cuenta.
+fran: Pues has montado una que no se va a olvidar en la vida.
+anselmo: Esa era la idea. Son las tres y diecisiete, señores. Y lo van a ser siempre.
+
+# umbral1
+N: El reloj de don Anselmo se pone en marcha. Las tres y dieciocho. El viejo mira la hora como quien mira el mar.
+anselmo: Qué bonito… Sigue. Pues era solo esto.
+N: Se deshace en polvo de archivo. Detrás, la pared respira. Y abre cinco ojos.
+karim: ¡Fran! ¡Ya no puedo más! ¡Pesa mucho!
+mohamed: ¡Es el Umbral! ¡Todo lo que Melilla ha olvidado! ¡A cada ojo solo le duele aquel a quien dejó de mirar! ¡Turnaos!
+joaquin: ¡Que cada uno coja el suyo! ¡Vamos, vamos, vamos!
+
+# final
+N: El último ojo se cierra. Detrás del Umbral hay un hueco del tamaño de un armario. Y un niño de ocho años sentado en el suelo.
+karim: Habéis tardado.
+fran: Un poco. Había cola.
+mohamed: Karim.
+karim: ¿Mohamed? Estás… estás viejísimo.
+N: Hay abrazos que hacen ruido. Este hizo temblar las cinco puertas.
+karim: No puedo irme. Si lo suelto, se cae.
+nacho: No hace falta que lo sujete nadie. Hace falta que alguien se acuerde. Lo escribió el coronel: el Umbral cobra en recuerdos.
+fran: Pues le doy uno. El gol que le metí a los de Cabrerizas en el 98. El mejor de mi vida.
+jose: Yo le doy mi primer sueldo. Me lo gasté entero en una siesta en un hotel.
+joserra: Yo, la única vez que llegué puntual. Era para no ir a la mili.
+nacho: Yo, la cara de aquella chica de la feria. Me ha dado conversación veinte años.
+joaquin: ¡Yo, cuando gané la carrera del cole! Que ganó otro, pero yo lo recuerdo así.
+mohamed: Yo le doy veintisiete años de rabia. Que se atragante.
+N: El Umbral mastica. Traga. Y, por primera vez desde 1774, se cierra desde fuera.
+
+# final2
+N: Bar La Última y Nos Vamos. El reloj de la pared marca las tres y dieciocho. Alguien le ha dado cuerda.
+karim: ¿Y esto qué es?
+joaquin: Un móvil. Es para no hablar con la gente que tienes delante.
+karim: ¿Y quién ha ganado la liga?
+jose: Déjalo, chico. Eso sí que es una tragedia.
+abdel: La cuenta. Son setenta y ocho cañas, dos tapas y una fregona.
+fran: Yo prometí… No me acuerdo de lo que prometí.
+nacho: Eso no se lo has dado al Umbral. Eso te lo acabas de inventar.
+joserra: Bueno, yo ya me iba.
+mohamed/r: Siéntate, Joserra. Que faltaba uno y por fin estamos todos.
+N: Fuera sopla el Levante. Y en la pared del bar, en una foto del 99, hay seis niños. Contadlos otra vez. Siete, con el que hizo la foto.
+anselmo: Sonrían.
+
+# despues
+fran: Pues ya está. Salvada la ciudad. ¿Y ahora?
+nacho: Ahora queda lo difícil: los recados, los sótanos raros y una azotea donde el tiempo se ha quedado a vivir.
+joaquin: ¡Yo quiero batir el récord de la azotea! ¡Vamos, vamos!
+
+# dim_no
+nacho: Aquí la aguja da vueltas. Hay que salir a la calle.
+
+# p_fran1
+karim: Fran… ¿te acuerdas del balón?
+fran: …¿Habéis oído eso?
+jose: Yo solo oigo tus tripas.
+fran: Un balón. Naranja. Lo colamos en casa de doña Remedios. Y alguien más pequeño que yo saltó la tapia a por él.
+
+# p_fran2
+fran: El balón naranja era de Karim. Se lo cambié por la gorra. Todavía tengo la gorra. Me queda pequeña desde siempre y nunca supe por qué la guardaba.
+nacho: Llévala. Se la das tú.
+
+# p_fran3
+fran: Karim, toma. Tu gorra. Te la debo desde el 99.
+karim: ¿Y el balón?
+fran/r: El balón sigue en casa de doña Remedios. Vamos a colarnos. Pero ahora saltas tú delante y yo voy detrás.
+
+# p_jose1
+jose: Anoche volví a soñar que contaba. Cinco, seis… y cuando voy por el siete, me despierto.
+joserra: ¿Contabas ovejas?
+jose: Niños. En una fila. Y siempre falta uno.
+
+# p_jose2
+jose: He mirado los archivos de la comisaría. Agosto del 99. Hay una denuncia por desaparición con el nombre en blanco. La firma un crío de trece años. Mohamed.
+nacho: ¿Y nadie la investigó?
+jose: Alguien escribió encima: «No consta ningún hermano». La archivaron. La he sacado del cajón. Ese caso es mío.
+
+# p_jose3
+jose: Caso cerrado. Veintisiete años, un expediente y dieciocho bocadillos. Nombre del desaparecido: Karim. Estado: sentado aquí al lado, comiéndose mis patatas.
+karim: Están frías.
+jose/r: Como la justicia, chico. Pero al final llegan.
+
+# p_joserra1
+joserra: Oye. ¿Yo he sido siempre así de mentiroso?
+fran: Desde pequeño. ¿Por?
+joserra: No, por nada. Es que me ha venido la voz de un policía preguntándome algo. Y yo contestando muy seguro.
+
+# p_joserra2
+joserra: Dije «íbamos cinco». Hoy he ido a la comisaría a decir que íbamos siete. Me han preguntado si había bebido.
+jose: ¿Y habías bebido?
+joserra: Ese no es el asunto, José.
+
+# p_joserra3
+joserra: Karim, tengo que contarte una verdad. Entera. Sin adornos. Es la primera, así que ten paciencia.
+karim: ¿Me va a doler?
+joserra/r: A ti no. A mí un montón. Por eso la he traído ensayada.
+
+# p_nacho1
+nacho: ¿No os pasa que vais a cerrar una puerta y sentís que se queda alguien fuera?
+joaquin: ¡A mí no, yo ya estoy en la puerta siguiente!
+nacho: A mí todas las noches.
+
+# p_nacho2
+nacho: He vuelto a la boca de la cueva. Yo solo. He gritado su nombre. Ha tardado, pero ha contestado el eco. El eco ha dicho «Nacho». Yo había gritado «Karim».
+
+# p_nacho3
+nacho: Le he puesto una puerta nueva a mi casa. Sin cerrojo.
+karim: ¿Y si entra un ladrón?
+nacho/r: Que entre. Hay seis personas en el sofá que no se van nunca. Que se siente donde pueda.
+
+# p_joaquin1
+joaquin: ¿Os habéis fijado en que siempre voy delante? ¡Es que si voy detrás me pongo malo! ¡Me sudan las manos! ¡Esta mano!
+jose: ¿Solo esa?
+joaquin: Solo esa. La izquierda. Qué raro, ¿no?
+
+# p_joaquin2
+joaquin: La mano izquierda. Era la que llevaba cogida. Se la solté. Me suda desde entonces y yo diciendo que era el café.
+
+# p_joaquin3
+joaquin: Karim, vamos a echar una carrera. Hasta la fuente. Pero de la mano.
+karim: Así no gana nadie.
+joaquin/r: Ya. Mira qué bien.

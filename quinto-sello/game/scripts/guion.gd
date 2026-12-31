@@ -1,0 +1,350 @@
+class_name Guion
+## La historia, las misiones, las tiendas y los premios
+static var TX:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/textos.json"))
+static var LU:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/lugares.json"))
+const CAP:=["","LA NOCHE DEL SELLO","LOS SÍMBOLOS PERDIDOS","LA MELILLA OCULTA","EL PUERTO OLVIDADO","LOS SECRETOS DE LA FORTALEZA","LA CIUDAD AL OTRO LADO","LA TRAICIÓN","LOS CINCO GUARDIANES","EL ORIGEN DEL QUINTO SELLO","EL ÚLTIMO UMBRAL"]
+const NOM:={fran="FRAN",jose="JOSÉ POLISIA",joserra="JOSERRA",nacho="NACHO",joaquin="JOAQUÍN",mohamed="MOHAMED",karim="KARIM",anselmo="DON ANSELMO",abuela="DOÑA REMEDIOS",yamina="YAMINA",abdel="ABDEL",raquel="RAQUEL",vijay="VIJAY",samuel="DON SAMUEL",pescador="EL PESCADOR",legion="EL LEGIONARIO",chaval="CHAVAL",chavala="CHAVALA",senor="UN SEÑOR AL SOL",taxista="TAXISTA",enfermera="ENFERMERA",N="",colono="EL QUE LLEGÓ EN BARCO",panadera="LA PANADERA",nina="LA NIÑA DE LA TIZA",sereno="EL SERENO",torero="EL DE LA TARDE DEL 47",aguador="EL AGUADOR"}
+const SP:={aguador="senor",panadera="abuela",colono="pescador",nina="chavala",sereno="samuel",torero="taxista"}
+## pasos de la historia: capitulo, objetivo, mapa, sitio, tipo, clave, escena al cumplirlo, premios
+const H:=[
+[1,"Una noche tranquila en el bar.","casas","bar","intro","","intro",["espada1"]],
+[1,"Sal del bar y mira qué pasa en la calle.","casas","bar","calle","","calle1",["fl:tormenta"]],
+[1,"Ve a la fuente de la Plaza de España.","r","fuente_","zona","70","apagon",["sombras"]],
+[1,"¡Vuestras propias sombras! Defendeos.","r","fuente_","lucha","","apagon2",[]],
+[1,"Busca a don Anselmo en el Archivo, en Melilla la Vieja.","r","archivo","habla","anselmo","archivo1",["escudo1"]],
+[1,"Entra en los Aljibes de las Peñuelas, en la Vieja.","r","d1","maz","d1","d1_entra",[]],
+[1,"Encuentra el Sello del Agua.","d1","","jefe","anguila","sello1",["sello1","-fl:tormenta","cap:2"]],
+[2,"Ve al Parque Hernández.","r","d2","zona","100","parque",[]],
+[2,"Quema las raíces con el farol y baja.","r","d2","maz","d2","d2_entra",[]],
+[2,"Encuentra el Sello del Pan.","d2","","jefe","ficus","sello2",["sello2"]],
+[2,"Alguien os espera en el templete del parque.","r","kiosco","zona","64","mohamed1",["cap:3"]],
+[3,"Pídele explicaciones a don Anselmo en el Archivo.","r","archivo","habla","anselmo","brujula",["torcida"]],
+[3,"Usa la Brújula Torcida en la calle.","r","","dim","a","otra",[]],
+[3,"Entra en las Cuevas del Conventico.","r","d3","maz","d3","d3_entra",[]],
+[3,"Encuentra el Sello de la Pólvora.","d3","","jefe","canon","sello3",["sello3","cap:4"]],
+[4,"Habla con el pescador del puerto.","r","n:pescador","habla","pescador","pescador1",["espada2"]],
+[4,"Cruza a la otra Melilla y busca el vapor en el puerto seco.","a","d4","maz","d4","d4_entra",[]],
+[4,"Encuentra el Sello de la Sal.","d4","","jefe","percebe","sello4",["sello4","cap:5"]],
+[5,"Habla con el legionario de Victoria Grande.","r","n:legion","habla","legion","legion1",[]],
+[5,"Vuela la entrada tapiada de Victoria Grande.","r","d5","maz","d5","d5_entra",[]],
+[5,"Encuentra el cuaderno del coronel.","d5","","jefe","coronel","sello5a",["espada3"]],
+[5,"Visita a doña Remedios.","r","casa_abuela","habla","abuela","abuela1",["foto","cap:6"]],
+[6,"Busca el mercado hundido del Real, al otro lado.","a","d6","maz","d6","d6_entra",[]],
+[6,"Sigue la voz de Karim.","d6","","jefe","marea","karim1",["flotador","cap:7"]],
+[7,"Ve a la casa de la Avenida, al otro lado.","a","d7","maz","d7","d7_entra",[]],
+[7,"Encuentra a Mohamed y a don Anselmo.","d7","","jefe","reflejo","traicion",["-sellos","plaza","cap:8"]],
+[8,"Cada uno con lo suyo: encuentra a los cinco guardianes.","r","","guard","","",["sellos","cap:9"]],
+[9,"Mohamed espera en el Conventico, al otro lado.","a","d3","zona","60","origen",[]],
+[9,"Baja al Umbral, bajo la Plaza de España, al otro lado.","a","d8","maz","d8","d8_entra",[]],
+[9,"Detén a Mohamed.","d8","","jefe","mohamed","mohamed3",["cap:10"]],
+[10,"Para el reloj de don Anselmo.","d8","","jefe","relojero","umbral1",["umbral"]],
+[10,"Cierra el Umbral. A cada ojo, el amigo de su color.","d8","","jefe","umbral","final",["bar","final2"]],
+[10,"Melilla está a salvo. Quedan recados, sótanos y una azotea.","r","","libre","","",[]]]
+const GU:={ladron="joserra",perro="jose",toro="fran",farero="nacho",prisa="joaquin"}
+const MIS:={
+abdel=["Ratas con estudios","mata","rata",6,"ropa1","Abdel, junto al Mercado del Real. Las ratas salen por el Real, el Rastro y el puerto."],
+yamina=["El pan no espera","pan","",2,"caja","Lleva el pan al legionario de Victoria Grande y al pescador del puerto."],
+taxista=["Ocho paradas del COA","par","",8,"botas","Acércate a las paradas del COA para apuntarlas."],
+raquel=["Bandera morada","mata","medusa",5,"anillo6","Las medusas pasean por el Paseo Marítimo."],
+samuel=["El tercer azulejo","piez","",6,"escudo2","Los trozos brillan en el suelo: Vieja, parque, Real, Rastro, fuertes y Paseo."],
+chavala=["La ruta entera","zon","",11,"duros100","Pisa las once zonas de la ciudad."],
+chaval=["Patinetes sin dueño","mata","patinete",4,"guantes","Van sueltos por el centro y por el Real."],
+enfermera=["Urgencias con alas","mata","murcielago",5,"nervio1","Murciélagos: en la Vieja y en los fuertes."],
+vijay=["Recibos voladores","mata","recibo",5,"anillo4","Los recibos vuelan por el centro."],
+senor=["Examen de melillense","quiz","",1,"duros80","Tres preguntas junto al templete del parque."],
+abuela=["Un gato llamado Interventor","gato","",1,"anillo2","El gato mira palomas en el Parque Hernández."],
+olvidados=["Los olvidados","olv","",6,"nervio1","Seis vecinos de la otra Melilla quieren que alguien se acuerde de ellos."]}
+const QUIZ:=[["¿Cómo le decimos aquí al quiosco?",["Carrillo","Puestecillo","Kioskón"],0],["¿Cuántos días duró el sitio de 1774 a 1775?",["Treinta","Cien","Un fin de semana"],1],["¿Qué arquitecto llenó el centro de casas modernistas?",["Gaudí","Mi cuñado","Enrique Nieto"],2]]
+const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"]}
+const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220]}
+static func nueva(h:String)->Dictionary:
+	return{v=1,hero=h,act=h,act2="jose" if h!="jose" else "fran",grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0}
+static func M()->Mundo:return Ent.M
+static func e()->Dictionary:return Ent.M.est
+static func paso()->Array:return H[mini(int(e().pas),H.size()-1)]
+static func cel(m:String,k:String)->Vector2: ## sitio con nombre -> pixeles
+	if k=="":return Vector2.ZERO
+	if k=="fuente_":var a:Array=LU.are.fuente;return Vector2(a[0]*16+8,a[1]*16+8)
+	if k.begins_with("n:"):var a:Array=LU.npc[k.substr(2)];return Vector2(a[0]*16+8,a[1]*16+12)
+	if LU.casas.has(k):var a:Array=LU.casas[k];return Vector2(a[0]*16+16,a[1]*16+28)
+	var s:Dictionary=Mapa.de(m).js.sitios if m in["r","a"] else {}
+	if s.has(k):return Vector2(s[k][0]*16,s[k][1]*16+12)
+	return Vector2.ZERO
+static func meta()->Array: ## [mapa, punto] adonde hay que ir
+	var p:=paso()
+	if p[4]=="guard":
+		var L:=1e12;var o=null
+		for g in GU:
+			if not e().fl.has("g_"+g):var a:Array=LU.are[g];var q:=Vector2(a[0]*16+8,a[1]*16+8);if q.distance_to(M().yo.p)<L:L=q.distance_to(M().yo.p);o=q
+		return ["r",o] if o!=null else []
+	if p[2] in["r","a"] and p[3]!="":return [p[2],cel(p[2],p[3])]
+	return []
+## =========================================================== poblar mapas
+static func puebla(m:Mundo)->void:
+	var es:=m.est
+	if m.map.id=="casas":
+		var S:Dictionary=m.map.js.salas;var P:=func(s:String,i:String,x:float,y:float,sp:=""):
+			var o:Dictionary=S[s];var g:=Gente.new(i,sp if sp!="" else i,Vector2((int(o.x)+2+x)*16+8,(int(o.y)+2+y)*16+12));m.N.append(g)
+		P.call("bar","abdel",2,1)
+		if es.cap<7:P.call("archivo","anselmo",8,3)
+		P.call("casa_abuela","abuela",8,3);P.call("yamina","yamina",6,2);P.call("hospital","enfermera",3,3);P.call("mercado","vijay",8,3);P.call("pena","pescador",8,1);P.call("taller","samuel",6,3)
+		if es.fl.has("fin"):P.call("bar","mohamed",9,5);P.call("bar","karim",10,5)
+	if m.map.id=="r":
+		for i in LU.npc:
+			var a:Array=LU.npc[i];m.N.append(Gente.new(i,i,Vector2(a[0]*16+8,a[1]*16+12)))
+		if es.mis.has("abuela") and int(es.mis.abuela.s)==1 and int(es.mis.abuela.n)==0:var b:=cel("r","kiosco")+Vector2(-70,50);var g:=Gente.new("gato","gato",b);m.N.append(g)
+	if m.map.id=="a":
+		for i in LU.npa:
+			var a:Array=LU.npa[i];var g:=Gente.new(i,SP[i],Vector2(a[0]*16+8,a[1]*16+12));g.alf=.72;m.N.append(g)
+	if m.map.id=="r" and int(es.pas)==10:var g:=Gente.new("mohamed","mohamed",cel("r","kiosco")+Vector2(0,26));g.habla="";m.N.append(g)
+	if m.map.id=="a" and int(es.pas)==27:var g:=Gente.new("mohamed","mohamed",cel("a","d3")+Vector2(0,20));g.habla="";m.N.append(g)
+	marcas(m)
+static func ciudad(m:Mundo)->void:
+	var id:=m.map.id;var S:Dictionary=m.map.js.sitios
+	if id=="r":
+		for i in LU.casas:var a:Array=LU.casas[i];m._pon(Cosa.new("casa",Vector2i(a[0],a[1]),2,1,{to=i,col=a[2]}))
+	for i in["d1","d2","d3","d4","d5","d6","d7","d8","s1","s2","toros","faro"]:
+		if not S.has(i) or(id=="a" and i in["d1","d2","d5","s1","s2","toros","faro"]):continue
+		var to:String={toros="s3",faro="s4"}.get(i,i);var c:=Cosa.new("entrada",Vector2i(int(S[i][0])-1,int(S[i][1])-2),2,2,{to=to,g={d2="y",s1="y",d5="g",s2="g"}.get(i,"")})
+		m._pon(c);var fis:bool=c.d.g=="" or m.ab("%s:%s"%[id,c.clave]);c.s=1 if fis and abierta(to) else 0
+	for i in S:
+		if i.begins_with("coa"):m._pon(Cosa.new("parada",Vector2i(int(S[i][0]),int(S[i][1])-1),1,1,{k=i}))
+		if i.begins_with("carrillo"):m._pon(Cosa.new("tienda",Vector2i(int(S[i][0])-1,int(S[i][1])-2),3,2,{k=i}))
+	for a in LU["ban" if id=="r" else "bana"]:m._pon(Cosa.new("banco",Vector2i(a[0],a[1]),1,1,{}))
+	for a in LU.cof[id]:var c:=Cosa.new("cofre",Vector2i(a[0],a[1]),1,1,{k="c",q=a[2]});m._pon(c);m._estado(c)
+static func abierta(d:String)->bool:
+	var es:=e()
+	if d in["s1","s2"]:return true
+	if d=="s3":return es.fl.has("g_toro")
+	if d=="s4":return es.fl.has("g_farero")
+	for i in H.size():if H[i][4]=="maz" and H[i][5]==d:return int(es.pas)>=i
+	return true
+static func marcas(m:Mundo)->void: ## a quien le brilla la exclamacion
+	var p:=paso()
+	for g in m.N:
+		g.marca=p[4]=="habla" and p[5]==g.id_
+		if not g.marca and MIS.has(g.id_) and int(e().pas)>4 and mis_lista(g.id_)!=0:g.marca=true
+static func mis_lista(i:String)->int: ## 0 nada, 1 se puede empezar, 2 lista para cobrar
+	if i=="abuela" and int(e().cap)<6 or i=="olvidados":return 0
+	if not e().mis.has(i):return 1
+	var q:Dictionary=e().mis[i];return 2 if int(q.s)==1 and int(q.n)>=cuanto(i) else 0
+static func cuanto(i:String)->int:return int(MIS[i][3])
+## =========================================================== avance de la historia
+static func evento(t:String,k:String)->void:
+	var p:=paso()
+	if p[4]==t and p[5]==k and M().manda():cumple()
+static func cumple()->void:
+	var m:=M();var p:=paso();var i:=int(e().pas);if e().fl.has("c%d"%i):return
+	e().fl["c%d"%i]=1;var L:Array=p[7]
+	if p[6]!="":m.j.escena(p[6],func():_premia(L,i))
+	else:_premia(L,i)
+static func _premia(L:Array,i:int)->void:
+	var m:=M();var es:=e();es.pas=i+1;var cola:=[];var c2:=0
+	for x in L:
+		if x.begins_with("cap:"):c2=int(x.substr(4))
+		elif x.begins_with("fl:"):es.fl[x.substr(3)]=1
+		elif x.begins_with("-fl:"):es.fl.erase(x.substr(4));es.hora=8.
+		elif x=="-sellos":for s in["sello1","sello2","sello3","sello4"]:es.inv.erase(s)
+		elif x=="sellos":for s in["sello1","sello2","sello3","sello4"]:es.inv[s]=1
+		elif x=="sombras":
+			for a in 3:var b:=m.cria("sombra",m.yo.p+Vector2.from_angle(a*2.1+.5)*64);b.mision="sombras";b.con="lanza";b.par={r=70,v=110};b.hp=5.;b.mx=5.
+		elif x=="plaza":cola.append(func():m.va("r",cel("r","fuente_")+Vector2(0,30)))
+		elif x=="umbral":
+			m.act={};var o:Dictionary=m.map.js.salas["H"];m._pon_jefe("umbral",Vector2(int(o.x)*16+160,int(o.y)*16+104),"H")
+		elif x=="bar":cola.append(func():es.fl.fin=1;es.hora=22.;es.vuelta=["r",0,0];m.va("casas",Vector2(9*16+8.,9*16.)))
+		elif x=="final2":cola.append(func():m.get_tree().create_timer(2.4).timeout.connect(func():m.j.escena("final2",func():es.inv.sello5=1;m.toca_est();m.j.guarda(true);Net.game(["cre"]);m.j.creditos())))
+		else:da(x,m.yo,true)
+	m.toca_est();m.map.refresca();marcas(m);refresca(m)
+	for f in cola:f.call()
+	if c2>0 and c2!=int(es.cap):es.cap=c2;Net.game(["cap",c2]);m.j.capitulo(c2);m.j.musica()
+	m.j.guarda(true);m.hud.obj()
+static func refresca(m:Mundo)->void: ## puertas que se abren al avanzar
+	for c in m.C:
+		if c.t=="entrada" and c.s==0 and c.d.g=="" and abierta(c.d.to):c.s=1;m.fx("aro",c.p+Vector2(0,-16));Net.game(["cos",m.CK.find_key(c),1,c.c.x,c.c.y,0])
+static func antes(k:String)->bool: ## escena previa a un jefe. true = espera
+	var id:String={mohamed="mohamed2",relojero="relojero1"}.get(k,"")
+	if id=="" or e().fl.has("v_"+id):return false
+	e().fl["v_"+id]=1;M().j.escena(id,Callable());return true
+static func jefe(b:Jefe)->void:
+	var m:=M();var es:=e()
+	if m.map.id=="des":return
+	if b.t in GU and m.map.ciudad:
+		es.fl["g_"+b.t]=1;m.j.escena("g_%s2"%b.t,func():da("caja",m.yo,true);_guard())
+		return
+	es.vmax=mini(40,int(es.vmax)+2);m.toca_est();m.yo.hp=float(es.vmax);var p:=paso()
+	if p[4]=="jefe" and p[5]==b.t:cumple()
+	else:
+		var pr:String={toro="anillo5",farero="ropa3"}.get(b.t,"")
+		if pr!="":da(pr,m.yo)
+static func _guard()->void:
+	var es:=e();es.ab.erase("J:r:x");for g in GU:
+		if not es.fl.has("g_"+g):M().hud.obj();return
+	cumple()
+static func mata(b:Bicho)->void:
+	var es:=e();if b.mision=="sombras":
+		var q:=0;for x in M().E.values():if x.mision=="sombras" and x!=b:q+=1
+		if q==0 and paso()[4]=="lucha":cumple()
+	for i in es.mis:
+		var d:Array=MIS.get(i,[]);if d.is_empty() or d[1]!="mata" or d[2]!=b.t or int(es.mis[i].s)!=1:continue
+		es.mis[i].n=int(es.mis[i].n)+1;M().toca_est()
+		if int(es.mis[i].n)<=int(d[3]):avisa("%s: %d de %d"%[d[0],es.mis[i].n,d[3]])
+		if int(es.mis[i].n)==int(d[3]):Snd.sfx("secreto");marcas(M())
+static func avisa(t:String)->void:M().hud.aviso(t);Net.game(["avi",t])
+## =========================================================== conversaciones y misiones
+static func habla(i:String,h:Heroe)->void:
+	var m:=M();var es:=e();var p:=paso()
+	if p[4]=="habla" and p[5]==i:cumple();return
+	if i in["aguador","panadera","colono","nina","sereno","torero"]:
+		if not es.mis.has("olvidados"):es.mis.olvidados={s=1,n=0}
+		var k:="o_"+i
+		if not es.fl.has(k):
+			es.fl[k]=1;es.mis.olvidados.n=int(es.mis.olvidados.n)+1;m.j.escena(k,func():if int(es.mis.olvidados.n)==6:es.mis.olvidados.s=2;m.j.escena("olvidados_fin",func():da("nervio1",h);duros_(150)))
+		else:m.j.escena(k,Callable())
+		m.toca_est();return
+	if i=="gato":
+		es.mis.abuela.n=1;m.toca_est();m.j.escena("gato",func():m.N=m.N.filter(func(g):return g.id_!="gato"));return
+	if int(es.pas)>4:
+		if es.mis.has("yamina") and int(es.mis.yamina.s)==1 and i in["legion","pescador"] and not es.fl.has("pan_"+i):
+			es.fl["pan_"+i]=1;es.mis.yamina.n=int(es.mis.yamina.n)+1;m.toca_est();m.j.escena("pan_"+i,func():marcas(m));return
+		if MIS.has(i):
+			var s:=mis_lista(i)
+			if i=="senor" and s==1 or i=="senor" and es.mis.has(i) and int(es.mis[i].s)==1:
+				es.mis[i]={s=1,n=0};m.j.escena("q_senor_a",func():m.j.quiz(QUIZ,func(ok:bool):
+					if ok:es.mis[i].s=2;m.j.escena("q_senor_c",func():duros_(80))
+					else:m.j.escena("q_senor_x",Callable())));return
+			if s==1:
+				es.mis[i]={s=1,n=0};_cuenta(i);m.toca_est();m.j.escena("q_%s_a"%i,func():Snd.sfx("mision");avisa("Recado nuevo: "+MIS[i][0]);marcas(m));return
+			if s==2:es.mis[i].s=2;m.toca_est();m.j.escena("q_%s_c"%i,func():da(MIS[i][4],h);marcas(m));return
+			if es.mis.has(i) and int(es.mis[i].s)==1:m.j.escena("q_%s_b"%i,Callable());return
+			if i=="senor":m.j.escena("q_senor_d",Callable());return
+	Net.game(["fra",i]);frase(i)
+static func frase(i:String)->void:for g in M().N:if g.id_==i:g.frase()
+static func _cuenta(i:String)->void: ## misiones que miran lo que ya llevas hecho
+	var es:=e();if not es.mis.has(i) or int(es.mis[i].s)!=1:return
+	var a:=int(es.mis[i].n)
+	match MIS[i][1]:
+		"par":es.mis[i].n=es.par.size()
+		"zon":es.mis[i].n=es.zon.filter(func(z):return z!="mar").size()
+	if int(es.mis[i].n)!=a:avisa("%s: %d de %d"%[MIS[i][0],mini(cuanto(i),int(es.mis[i].n)),cuanto(i)]);marcas(M());M().toca_est()
+static func duros_(q:int)->void:M().duros(q);Snd.sfx("duro")
+## =========================================================== premios
+static func da(q:String,h:Heroe,callado:=false)->void:
+	var m:=M();var es:=e();var id:=m.map.id;var n:="";var x:="";var ic:=q
+	if q.begins_with("duros"):
+		var c:=int(q.substr(5));m.duros(c*(2 if int(es.eq.anillo)==4 else 1));n="%d duros"%c;ic="billete"
+	elif q=="llave":es.llaves[id]=int(es.llaves.get(id,0))+1;n="Una llave";x="Abre una puerta de esta mazmorra."
+	elif q=="llavon":es.llavon[id]=1;n="El llavón";x="La puerta grande. Detrás hay alguien esperando."
+	elif q=="plano":es.plano[id]=1;n="Plano de "+str(Dat.MA[id]);x="Lo ha dibujado alguien con prisa."
+	elif q=="brujula":es.bruj[id]=1;n="Brújula de mazmorra";x="Marca los cofres y al que manda aquí."
+	elif q=="caja":es.vmax=mini(40,int(es.vmax)+1);n="Caja de cañas";x="Media caña más de aguante.";ic="barril"
+	elif q=="nervio1":es.nmax=mini(20,int(es.nmax)+2);n="Chute de nervio";x="Más nervio para los dones.";ic="nervio"
+	elif q=="petmax":es.petmax=int(es.petmax)+5;es.pet=es.petmax;n="Bolsa para petardos";x="Caben cinco más.";ic="petardos"
+	elif q=="pet":
+		if not es.inv.has("petardos"):da("duros50",h);return
+		es.pet=mini(int(es.petmax),int(es.pet)+5);n="Cinco petardos";ic="petardos"
+	else:
+		n=Dat.IT[q][0];x=Dat.IT[q][1]
+		for p in[["espada","esp"],["escudo","esc"],["ropa","ropa"],["anillo","anillo"]]:
+			if q.begins_with(p[0]):
+				var v:=int(q.right(1))
+				if es.inv.has(q):da("duros100",h);return
+				if v>int(es.eq[p[1]]) or p[1]=="anillo" and int(es.eq.anillo)==0:es.eq[p[1]]=v
+		es.inv[q]=int(es.inv.get(q,0))+1
+		if q=="petardos":es.pet=es.petmax
+		if es.obj=="" and q in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida"] or q in["farol","chancla","petardos","tirachinas","cana_p","poniente","levante","torcida"]:es.obj=q
+	m.toca_est();var quien:=0 if h==m.yo else 1;Net.game(["con",ic,n,x,quien,callado]);m.j.consigue(ic,n,x,h,callado)
+static func precio(k:String)->int:return TI[k][0] if TI.has(k) else(TU[k][1] if TU.has(k) else 9999)
+static func compra(k:String,h:Heroe)->void:
+	var es:=e();var c:=precio(k)
+	if int(es.duros)<c or TU.has(k) and es.fl.has("u_"+k):return
+	M().duros(-c);Snd.sfx("compra")
+	if TU.has(k):es.fl["u_"+k]=1;da(TU[k][0],h)
+	elif k=="pet":es.pet=mini(int(es.petmax),int(es.pet)+5)
+	else:es.inv[k]=mini(9,int(es.inv.get(k,0))+1)
+	M().toca_est()
+## =========================================================== entrar y salir
+static func entra(to:String,h:Heroe)->void:
+	var m:=M();var es:=e()
+	if LU.casas.has(to):
+		var o:Dictionary=Mapa.de("casas").js.salas[to];es.vuelta=[m.map.id,LU.casas[to][0]*16+16,LU.casas[to][1]*16+30];Snd.sfx("puerta");m.va("casas",Vector2(int(o.x)*16+160,int(o.y)*16+154));return
+	var c=null;for x in m.C:if x.t=="entrada" and x.d.to==to:c=x
+	if c==null:return
+	if c.s==0:
+		avisa({y="Raíces secas. Con fuego se quitan.",g="Tapiada. Con un petardo, no."}.get(c.d.g,"Está sellada. Todavía no toca.") if abierta(to) else "Está sellada. Todavía no toca.");Snd.sfx("no");return
+	es.entr[to]=[m.map.id,c.p.x,c.p.y+14];var d:Mapa=Mapa.de(to);Snd.sfx("puerta");m.va(to,Vector2(int(d.js.ini[0])*16,int(d.js.ini[1])*16+8))
+static func sale(_h:Heroe,_a:String)->void:
+	var m:=M();var es:=e();if m.trans:return
+	if m.map.id=="casas":
+		var a:Array=LU.casas[m.sala if m.sala!="" else "bar"];m.va("r",Vector2(a[0]*16+16,a[1]*16+30))
+	elif m.map.id=="des":return
+	elif es.entr.has(m.map.id):var a:Array=es.entr[m.map.id];m.va(a[0],Vector2(a[1],a[2]))
+	else:m.va("r",cel("r","fuente_"))
+static func coa(k:String)->void:
+	var m:=M();if not k in e().par or not m.map.ciudad:return
+	var S:Dictionary=Mapa.de("r").js.sitios;m.va("r",Vector2(S[k][0]*16+8,S[k][1]*16+24))
+static func nom_coa(k:String)->String:
+	var S:Dictionary=Mapa.de("r").js.sitios;var a:Array=S[k];var mm:=Mapa.de("r");var c:=""
+	for r in 8:
+		for d in[Vector2i(r,0),Vector2i(-r,0),Vector2i(0,r),Vector2i(0,-r)]:if c=="":c=mm.calle(int(a[0])+d.x,int(a[1])+d.y)
+	return "%s (%s)"%[c if c!="" else "Parada",Dat.RN[Dat.REG[mm.re(int(a[0]),int(a[1]))]]]
+## =========================================================== cada tick
+static func tick(m:Mundo)->void:
+	var es:=m.est;var id:=m.map.id
+	if id=="des":m.j.des_tick();return
+	if m.map.ciudad:_pasean(m)
+	if m.n%15!=0 or m.quieto() or m.yo.caido():return
+	if m.map.ciudad:
+		for c in m.C:
+			if c.t=="parada" and c.p.distance_to(m.yo.p)<60. and not c.d.k in es.par:m.pide(["parada",c.d.k]);m.hud.aviso("Parada del COA apuntada: "+nom_coa(c.d.k));Snd.sfx("mision")
+	if not m.manda():return
+	var p:=paso();var H2:=[m.yo.p]+([m.otro.p] if m.otro else [])
+	match p[4]:
+		"intro":if id=="casas":cumple()
+		"calle":if id=="r":cumple()
+		"zona":if id==p[2]:for q in H2:if q.distance_to(cel(p[2],p[3]))<float(p[5]) and m.arena.is_empty():cumple();break
+		"maz":if id==p[5]:cumple()
+		"lucha":
+			if not m.E.values().any(func(b):return b.mision=="sombras") and id=="r" and m.n>60:_premia(["sombras"],int(es.pas)-1) if m.yo.p.distance_to(cel("r","fuente_"))<260 else null
+		"jefe":
+			if p[5]=="umbral" and id=="d8" and m.sala=="H" and m.jefe==null and not m.trans and m.n%60==0:var o:Dictionary=m.map.js.salas["H"];m._pon_jefe("umbral",Vector2(int(o.x)*16+160,int(o.y)*16+104),"H")
+		"guard":
+			if id=="r" and m.jefe==null and m.arena.is_empty():
+				for g in GU:
+					if es.fl.has("g_"+g):continue
+					var a:Array=LU.are[g];var q:=Vector2(a[0]*16+8,a[1]*16+8)
+					for w in H2:
+						if w.distance_to(q)<52. and m.arena.is_empty():
+							m.arena=[q,112.];Net.game(["are",q.x,q.y,112.])
+							for h in[m.yo,m.otro]:if h and h.p.distance_to(q)>96.:h.p=q+Vector2(0,40)
+							Net.game(["tel",q.x,q.y+40]);m.j.escena("g_"+g,func():var b:=m._pon_jefe(g,q+Vector2(0,-40),"");b.cen=q)
+	if m.n%60==0:
+		for i in["taxista","chavala"]:_cuenta(i)
+		if es.mis.has("samuel") and int(es.mis.samuel.s)==1 and id=="r":
+			for i in LU.piez.size():
+				var a:Array=LU.piez[i];var q:=Vector2(a[0]*16+8,a[1]*16+10)
+				for w in H2:if w.distance_to(q)<20. and not es.fl.has("z%d"%i):es.fl["z%d"%i]=1;es.mis.samuel.n=int(es.mis.samuel.n)+1;Snd.sfx("secreto");avisa("Trozo de azulejo: %d de 6"%es.mis.samuel.n);m.toca_est();marcas(m)
+		if id in["s1","s2","s3","s4"] and not es.fl.has("se_"+id):es.fl["se_"+id]=1;m.j.charla.pon("secreto",true);m.hud.zona(Dat.MA[id],false);Snd.sfx("secreto")
+		var h:String=es.hero;var f:=1 if es.cap>=3 and not es.fl.has("p1") else(2 if es.cap>=6 and not es.fl.has("p2") else(3 if es.fl.has("fin") and not es.fl.has("p3") else 0))
+		if f>0 and m.map.ciudad and m.jefe==null and m.arena.is_empty() and m.cerca(m.yo.p,150.)==null and p[4]!="zona" and randf()<.12:
+			es.fl["p%d"%f]=1;m.j.escena("p_%s%d"%[h,f],func():da(["","caja","nervio1","duros200"][f],m.yo))
+		if es.fl.has("fin") and not es.fl.has("desp") and id=="r":es.fl.desp=1;m.j.escena("despues",Callable())
+static func _pasean(m:Mundo)->void: ## gente de paso, solo en este movil
+	if m.map.id!="r" or m.n%50!=0:return
+	m.N=m.N.filter(func(g):return g.fijo or g.p.distance_to(m.yo.p)<340.)
+	var L:=m.N.filter(func(g):return not g.fijo);if L.size()>=(5 if not m.noche() else 2) or m.arena.size()>0 or es_noche1(m):return
+	var a:=randf()*TAU;var q:=m.yo.p+Vector2(cos(a)*(m.vista().x*.5+24),sin(a)*(m.vista().y*.5+34));var c:=Mapa.ce(q)
+	if m.map.c(c.x,c.y)==0 and m.map.te(c.x,c.y)in[6,7,14,17,18,2] and m.pasa(c.x,c.y,1,m.yo) :
+		var g:=Gente.new("",["chaval","chavala","senor","enfermera","yamina","abdel","vijay","samuel","raquel","taxista"][randi()%10],Mapa.px(c),false);g.habla="x";m.N.append(g)
+static func es_noche1(m:Mundo)->bool:return m.est.fl.has("tormenta")
+## =========================================================== flecha del objetivo
+static func flecha(m:Mundo,c:CanvasItem)->void:
+	if m.quieto() or not m.map.ciudad:return
+	for i in LU.piez.size():
+		if m.map.id=="r" and m.est.mis.has("samuel") and int(m.est.mis.samuel.s)==1 and not m.est.fl.has("z%d"%i):var a:Array=LU.piez[i];Ent.cosa(c,"pieza",Vector2(a[0]*16+8,a[1]*16+6+sin(m.n*.1)*2))
+	if m.arena.size()>0:return
+	var t:=meta();if t.is_empty() or t[1]==null:return
+	var q:Vector2=t[1];var d:Vector2=q-m.yo.p
+	if t[0]==m.map.id and d.length()<120.:Ent.cosa(c,"flecha",q+Vector2(0,-46+sin(m.n*.12)*3));return
+	var u:=d.normalized();var o:=m.yo.p+Vector2(0,-14)+u*(40.+sin(m.n*.1)*2);var A:=u.angle();var P:=PackedVector2Array([o+u*8,o+Vector2.from_angle(A+2.4)*7,o+Vector2.from_angle(A-2.4)*7]);var B:=PackedVector2Array([o+u*10,o+Vector2.from_angle(A+2.4)*10,o+Vector2.from_angle(A-2.4)*10])
+	var co:=Color("f8d048") if t[0]==m.map.id else Color("60f0d8")
+	c.draw_colored_polygon(B,Color(.05,.02,.12,.8));c.draw_colored_polygon(P,co)
