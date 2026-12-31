@@ -187,7 +187,178 @@ def suelo(s,T,x0,y0,x1,y1):
     if r.any():
         b=r&~np.roll(r,1,0);im[b,:3]=np.clip(im[b,:3]*1.3+10,0,255).astype(np.uint8);m=~r&~agua&np.roll(r,1,0);oscurece(m,.6);m=~r&~agua&np.roll(r,2,0);oscurece(m,.75)
     return im[M*16:-M*16,M*16:-M*16],cl[M*16:-M*16,M*16:-M*16]
+# ==================================================================== mobiliario, colisiones y guardado
+import pickle
+COCHES=['coche%d'%i for i in range(7)]+['furgo0','furgo1'];CH=512
+def hueco(s,x,y,w=1,h=1,m=1): # sitio para una huella w x h con la base en (x,y)
+    if x-m<4 or y-h-m<4 or x+w+m>s.W-4 or y+m>s.H-5:return False
+    return not s.solid[y-h+1-m:y+1+m,x-m:x+w+m].any() and not s.occ[y-h+1:y+1,x:x+w].any()
+def pieza(s,n,x,y,w=1,h=1,sol=True,dx=0,dy=0,orden=0,marg=1):
+    """n en la huella w x h con esquina inferior izquierda (x,y)"""
+    X=x*16+w*8+dx;Y=(y+1)*16-h*8+dy;s.props.append((n,X,Y,(y+1)*16-3+orden-Y))
+    if sol:s.solid[y-h+1:y+1,x:x+w]=True
+    s.occ[max(0,y-h+1-marg):y+1+marg,max(0,x-marg):x+w+marg]=True
+def amuebla(s):
+    H,W,al,t,rg=s.H,s.W,s.al,s.t,s.reg;s.solid=(s.oc>0)|np.isin(t,(MAR,VAC,ROC));s.occ=np.zeros((H,W),bool)
+    for x,y,w,h,n in s.mon:
+        k='carrillo' if n.startswith('carrillo') else n;pieza(s,k,x,y,w,h,orden=-15 if n[0] in 'ds' and n[1:].isdigit() else 0,marg=2)
+        if n in('santiago','marina'):s.solid[y-h+1:y+1,x+1:x+3]=False
+        if n[0] in 'ds' and n[1:].isdigit():s.solid[y,x:x+w]=False
+    s.puerta={n:(x+w//2,y+1) for x,y,w,h,n in s.mon}
+    # paradas de la COA antes que nada, para que siempre tengan sitio
+    if not al:
+        for k,(x,y) in enumerate(((262,612),(288,640),(180,640),(208,560),(192,745),(120,858),(188,470),(290,470),(246,330),(140,268),(112,585),(316,596))):
+            q=[(abs(i)+abs(j)+(3 if t[y+j,x+i]==CAR else 0),x+i,y+j) for i in range(-9,10) for j in range(-9,10) if hueco(s,x+i,y+j,3,1,1) and not s.solid[y+j-2:y+j+4,x+i-2:x+i+5].any()]
+            if q:_,a,b=min(q);pieza(s,'parada',a,b,3,1);s.occ[b-1:b+4,a-2:a+5]=True;s.puerta[f'coa{k}']=(a+1,b+1);(pieza(s,'farola1',a-1,b,marg=0),s.luces.append(((a-1)*16+8,b*16-34,2))) if hueco(s,a-1,b,1,1,0) else 0
+            else:print('sin parada',x,y)
+    F=lambda n,x,y,**k:(pieza(s,n,x,y,**k),s.luces.append((x*16+8,y*16-(34 if n!='farola2' else 28),2)))
+    fx,fy=266,594
+    PARQ=REG.index('parque');PAL=('palmera','palmera2','palmeron')
+    # jardin de la plaza: anillo de parterres con palmeras y bancos
+    for a in range(16):
+        for R_,n in((7.2,'palmera' if a%2 else 'flores'),(5.2,'seto' if a%4 in(1,2) else None)):
+            if n is None:continue
+            x=int(round(fx+np.cos(a*np.pi/8+.2)*R_*1.1));y=int(round(fy+np.sin(a*np.pi/8+.2)*R_*.95))
+            if hueco(s,x,y,1,1,0):pieza(s,n,x,y,marg=0)
+    for x,y in((262,599),(269,599),(258,594),(274,594)):
+        if hueco(s,x,y,1,1,1):F('farola3',x,y)
+    for a,b in s.J['arboles']:
+        x,y=int(a),int(b)
+        if 0<=x<W and 0<=y<H and hueco(s,x,y):h=hsh(x,y,2);pieza(s,PAL[int(h*3)] if rg[y,x] in(2,5) else ('platano','jacaranda','ficus','naranjo')[int(h*4)] if rg[y,x] in(3,6,10) else('platano','pino')[int(h*2)],x,y)
+    cal=lambda y,x:t[y,x]==CAR
+    # coches aparcados: junto al bordillo, en calles anchas
+    for y in range(5,H-6):
+        for x in range(5,W-8):
+            if t[y,x]!=CAR or rg[y,x]==1:continue
+            a=hsh(x,y,31)
+            for ej in(0,1):
+                if ej==0 and (x%5 or not(t[y,x:x+4]==CAR).all()) or ej==1 and(y%5 or not(t[y-3:y+1,x]==CAR).all()):continue
+                if ej==0:
+                    arr=not cal(y-1,x) and not cal(y-1,x+2);aba=not cal(y+1,x) and not cal(y+1,x+2)
+                    if not(arr or aba):continue
+                    d=1 if arr else -1;n=0
+                    while n<8 and t[y+d*n,x+1]==CAR:n+=1
+                    if n<4 or a>.46 or not hueco(s,x,y,3,1,0) or s.solid[y-2:y+3,x:x+3].any():continue
+                    c=COCHES[int(a*977)%9];pieza(s,c+'l',x,y,3,1,dy=-1 if arr else 2,marg=1)
+                else:
+                    izq=not cal(y,x-1) and not cal(y-2,x-1);der=not cal(y,x+1) and not cal(y-2,x+1)
+                    if not(izq or der):continue
+                    d=1 if izq else -1;n=0
+                    while n<8 and t[y-1,x+d*n]==CAR:n+=1
+                    if n<4 or a>.46 or not hueco(s,x,y,1,3,0) or s.solid[y-3:y+2,x-1:x+2].any():continue
+                    c=COCHES[int(a*977)%9];pieza(s,c+('f' if izq else 't'),x,y,1,3,dx=2 if izq else -2,marg=1)
+    # aceras: arbolado, farolas y mobiliario con ritmo
+    for y in range(5,H-6):
+        for x in range(5,W-6):
+            c=t[y,x];g=rg[y,x]
+            if s.solid[y,x] or s.occ[y,x] or g==0:continue
+            h=hsh(x,y,1)
+            if c in(ACE,ADO,PIS,EST):
+                hz=cal(y+1,x) or cal(y-1,x);vt=cal(y,x+1) or cal(y,x-1)
+                if (hz or vt) and hueco(s,x,y):
+                    k=(x if hz else y)%12;arb={2:'naranjo',3:'jacaranda',5:'palmera',6:'platano',10:'platano',4:None,1:None}.get(int(g),'naranjo' if h<.6 else 'platano')
+                    if k==0 and arb and h<.86:pieza(s,arb,x,y);continue
+                    if k==6:F('farolav' if g in(4,6,10,8,11) else 'farola2' if g in(2,3,5) else 'farola1',x,y);continue
+                    if k==3 and h<.5:pieza(s,('papelera','bolardo','senal','macetero','moto','patinete_p')[int(h*12)],x,y);continue
+                    if k==9 and h<.4:pieza(s,('banco','macetero','flores','contenedor_b')[int(h*10)],x,y,2 if h>=.3 else 1,1);continue
+                if c==ADO and g==1:
+                    if h<.022 and hueco(s,x,y):F('farola1',x,y)
+                    elif h<.05 and s.oc[y-1,x]>0 and hueco(s,x,y,1,1,0):pieza(s,('macetero','flores','cajas')[int(h*999)%3],x,y,marg=0)
+                    elif h>.993 and hueco(s,x,y,2,1):pieza(s,'canon_p',x,y,2,1)
+                elif c in(ACE,ADO) and g in(2,3,5) and h<.03 and hueco(s,x,y,2,2,1) and (s.oc[y-3:y-1,x:x+2]>0).any() and not(t[y-1:y+3,x-1:x+3]==CAR).any():pieza(s,'terraza%d'%int(h*100),x,y,2,1)
+                elif c in(ACE,EST,ADO) and g==7 and h<.045 and hueco(s,x,y,2,1,1):pieza(s,'puesto%d'%(int(h*999)%4),x,y,2,1)
+                elif c==ACE and h<.006 and g in(2,3,5,6,10) and hueco(s,x,y,2,2,1):pieza(s,'quiosco_p',x,y,2,2)
+                elif h>.985 and hueco(s,x,y,2,1):pieza(s,('banco','fuente_p' if g in(2,3) else 'banco','flores')[int(h*3000)%3],x,y,2,1)
+                elif c==ACE and h<.012 and hueco(s,x,y):F('farola1' if g!=2 else 'farola3',x,y)
+            elif c==SEN and hueco(s,x,y):
+                if h<.03:pieza(s,'banco',x,y,2,1)
+                elif h<.05:F('farola2' if g==PARQ else 'farola1',x,y)
+                elif h>.996 and g==PARQ and hueco(s,x,y,2,1):pieza(s,'estatua',x,y,2,1)
+            elif c in(HIE,JAR):
+                if (x*2+y*3)%7==0 and h<.62 and hueco(s,x,y):
+                    q=hsh(x,y,3)
+                    if g==PARQ:n=('ficus','jacaranda','palmeron','platano','cipres','naranjo','palmera','adelfa')[int(q*8)]
+                    else:n=('platano','palmera','pino','adelfa','naranjo','arbusto')[int(q*6)]
+                    pieza(s,n,x,y)
+                elif h<.02 and hueco(s,x,y,1,1,0):pieza(s,('arbusto','flores','buganvilla','adelfa')[int(h*200)],x,y,marg=0)
+            elif c==MAT and h<.042 and hueco(s,x,y):pieza(s,('pino2','chumbera_p','pita','arbusto','roca0')[int(h*119)],x,y)
+            elif c==TIE and h<.026 and hueco(s,x,y):pieza(s,('chumbera_p','pita','pino2','roca0','palmera2')[int(h*192)],x,y)
+            elif c==ESC and h<.05 and hueco(s,x,y):pieza(s,('roca0','cajas','valla')[int(h*60)],x,y)
+            elif c==BOS and not s.monte[y,x] and (x+(y//2%2)*2)%4==0 and y%2==0 and h<.8 and hueco(s,x,y,1,1,0):pieza(s,('pino','pino2','pino')[int(h*3.7)],x,y,marg=0)
+            elif c==MUE and hueco(s,x,y,1,1,0):
+                orilla=np.isin(t[y-1:y+2,x-1:x+2],AGUA).any()
+                if orilla and (x+y)%4==0:pieza(s,'bolardo',x,y,marg=0)
+                elif h<.012 and hueco(s,x,y,4,2):pieza(s,'contm%d'%(int(h*1e4)%2),x,y,4,2)
+                elif h<.0145 and hueco(s,x,y,3,2):pieza(s,'grua',x,y,3,2)
+                elif h<.03 and hueco(s,x,y):pieza(s,'cajas',x,y)
+            elif c==ARE and not al and g in(5,9):
+                if x%4==0 and y%3==0 and h<.34 and hueco(s,x,y,2,1,0):pieza(s,'sombrilla%d'%int(h*11.7),x,y,1,1,marg=1)
+                elif h<.018 and hueco(s,x,y,2,1,0):pieza(s,'hamaca',x,y,2,1)
+                elif h>.9985 and hueco(s,x,y,2,1):pieza(s,'socorrista',x,y,2,1)
+                elif h>.99 and np.isin(t[y,x-3:x+4],AGUA).any() and hueco(s,x,y,2,1):pieza(s,'barca%d'%(int(h*1e4)%3),x,y,2,1)
+            elif c==ARE and h<.012 and hueco(s,x,y):pieza(s,('roca0','roca1','pita')[int(h*249)%3],x,y,marg=1)
+    # barcos amarrados
+    for y in range(6,H-6):
+        for x in range(6,W-10):
+            if t[y,x] in(ORI,MAR) and rg[y,x] in(4,1,5,9) and hsh(x,y,41)<.010 and np.isin(t[y-5:y+1,x-1:x+6],(ORI,MAR)).all() and not s.occ[y-3:y+2,x-2:x+7].any() and np.isin(t[y-9:y+8,x-7:x+9],(MUE,ADO,ACE)).any():
+                h=hsh(x,y,42);n=('velero','pesquero','barca0','barca1','barca2','velero')[int(h*6)];w=5 if n=='pesquero' else 2;pieza(s,n,x,y,w,1,marg=3)
+    # limites: arbolado cerrado y vallas de obra
+    s.fondo=[]
+    for y in range(2,H-2):
+        for x in range(1,W-2):
+            if s.monte[y,x] and t[y,x]==BOS:
+                s.solid[y,x]=True
+                if (x+y%2)%2==0:s.fondo.append((('pino','pino2','pino')[int(hsh(x,y,5)*3)],x*16+8,y*16+12))
+    s.solid[:3]=s.solid[-3:]=True;s.solid[:,:3]=s.solid[:,-3:]=True
+    for x in range(3,W-3,2):
+        if not s.solid[H-4,x]:pieza(s,'valla',x,H-4,2,1)
+    for y in range(3,H-3,2):
+        if not s.solid[y,3]:pieza(s,'valla',3,y,1,1)
+    agua=np.isin(t,(ORI,RIO,SOM));col=np.zeros((H,W),np.uint8);col[agua]=2;col[s.solid]=1;col[t==MAR]=np.where(s.oc[t==MAR]>0,1,3);col[t==VAC]=4
+    lab,n=nd.label(col==0);c0=lab[606,266];big=lab==c0;s.col=col
+    print('libres',int((col==0).sum()),'unidas',int(big.sum()),'piezas',len(s.props),'sueltos',[k for k,(x,y) in s.puerta.items() if lab[y,x]!=c0])
+def alturas(s): # R edificios, G piezas, a 4 px
+    H,W=s.H*4,s.W*4;A_=np.zeros((H,W),np.uint8);B_=np.zeros((H,W),np.uint8);SO=pickle.load(open('/tmp/sombras.pkl','rb'))
+    for x,y,w,h,st,sb in s.ed:A_[y*4:(y+h)*4,x*4:(x+w)*4]=s.alt.get((x,y),30)
+    yy,xx=np.mgrid[-14:15,-14:15]
+    for n,X,Y,_ in [*s.props,*((a,b,c,0) for a,b,c in s.fondo)]:
+        for x,z,h,r in SO[n]:
+            cx,cy=(X+x)/4,(Y+z*.8)/4;ix,iy=int(round(cx)),int(round(cy))
+            if not(14<=ix<W-15 and 14<=iy<H-15):continue
+            m=(xx+ix-cx)**2+(yy+iy-cy)**2<=(r/4+.2)**2;q=B_[iy-14:iy+15,ix-14:ix+15];q[m]=np.maximum(q[m],min(255,max(1,int(h+r*.6))))
+    return A_,B_
+_S=None
+def _trozo(a):
+    cx,cy=a;s=_S;N=CH//16;x0,y0=cx*N,cy*N;m=2;X0,Y0,X1,Y1=x0-m,y0-m,x0+N+m,y0+N+m;g,_=suelo(s,s.T,X0,Y0,X1,Y1);s.g=g;s.o=np.zeros_like(g)
+    # sombra de contacto al pie de los edificios
+    oc=(s.oc>0)[np.ix_(np.clip(np.arange(Y0-4,Y1+4),0,s.H-1),np.clip(np.arange(X0-4,X1+4),0,s.W-1))];ao=nd.gaussian_filter(np.kron(oc.astype(np.float32),np.ones((16,16),np.float32)),5.)[64:-64,64:-64];k=1-.42*np.clip(ao*1.7,0,1);q=g[...,3]==255;g[q,:3]=(g[q,:3]*k[q][:,None]+np.array([10,4,24])*(1-k[q][:,None])).astype(np.uint8)
+    s.pinta_casas(Y0,Y1,X0,X1)
+    for n,X,Y in s.fondo:
+        if X0*16-60<X<X1*16+60 and Y0*16-10<Y<Y1*16+100:im,ox,oy=s.pr[n];pega(s.g,np.where(im[...,3:]==250,255,im).astype(np.uint8),X-ox-X0*16,Y-oy-Y0*16)
+    c=slice(m*16,-m*16);import io
+    def web(im):
+        b=io.BytesIO();Image.fromarray(im).save(b,'WEBP',lossless=True,exact=True,quality=90,method=4);return b.getvalue()
+    o=s.o[c,c];gg=s.g[c,c].copy();return cx,cy,web(gg),(web(o) if o[...,3].any() else b'')
+def guarda(s):
+    global _S;from multiprocessing import Pool;import time;t0=time.time();k='a' if s.al else 'r';s.T=tex(s.al);amuebla(s)
+    P=json.load(open(OUT+'../gfx/props.json'));at=np.array(Image.open(OUT+('../gfx/props_a.png' if s.al else '../gfx/props.png')));s.pr={n:(at[y:y+h,x:x+w],ox,oy) for n,(x,y,w,h,ox,oy,_) in P.items()}
+    s.alt={(x,y):int(edificio(w,h,sb,st,int(hsh(x,y,5)*1e6),s.al)[1]) for x,y,w,h,st,sb in s.ed};A_,B_=alturas(s);print('alturas',time.time()-t0)
+    # ventanas encendidas: un resplandor al pie de algunas fachadas
+    for x,y,w,h,st,sb in s.ed:
+        if hsh(x,y,9)<(.62 if st in 'MPV' else .4) and st!='S':s.luces.append(((x+int(hsh(x,y,8)*w))*16+8,(y+h)*16-6,1))
+    _S=s;nx,ny=-(-s.W*16//CH),-(-s.H*16//CH)
+    with Pool(int(os.environ.get('NP','2'))) as p:R_=p.map(_trozo,[(x,y) for y in range(ny) for x in range(nx)],4)
+    D={(a,b):(c,d) for a,b,c,d in R_};ix=[];bl=b'';q=8+nx*ny*16
+    for y in range(ny):
+        for x in range(nx):
+            c,d=D[x,y];ix+=[q+len(bl),len(c)];bl+=c;ix+=[q+len(bl) if d else 0,len(d)];bl+=d
+    open(OUT+k+'_t.dat','wb').write(struct.pack('<II',nx,ny)+struct.pack('<%dI'%len(ix),*ix)+bl);print('trozos',len(bl)//1024,'KB',time.time()-t0)
+    z=lambda a:zlib.compress(a.tobytes(),9);N=sorted(P);I={n:i for i,n in enumerate(N)};pp=np.array([(I[n],X,Y,o) for n,X,Y,o in s.props],'<i2')
+    B=[z(np.stack([A_,B_],-1)),z(pp),z(s.col),z(s.t.astype(np.uint8)),z(s.reg.astype(np.uint8)),z(s.cal.astype('<u2'))];open(f'{OUT}{k}.dat','wb').write(struct.pack('<IIIIIIII',s.W,s.H,*map(len,B))+b''.join(B))
+    json.dump(dict(w=s.W,h=s.H,np=len(pp),piezas=N,sitios={a:[int(c) for c in b] for a,b in s.puerta.items()},luces=[[int(a),int(b),int(c)] for a,b,c in s.luces],calles=s.J['calles'] if not s.al else []),open(f'{OUT}{k}.json','w'),ensure_ascii=False,separators=(',',':'))
+    print(k,'listo',time.time()-t0)
 if __name__=='__main__':
     al=int((sys.argv[1:] or ['r'])[0]=='a');s=Ciudad(al)
     if len(sys.argv)>3:
         x0,y0,x1,y1=map(int,sys.argv[2:6]);T=tex(al);s.g,_=suelo(s,T,x0,y0,x1,y1);s.o=np.zeros_like(s.g);s.pinta_casas(y0,y1,x0,x1);a=s.g.copy();w=a[...,3]==128;a[w,:3]=np.where((a[w,:1]>150),(200,240,240),np.where(a[w,:1]>80,(80,170,196),np.where(a[w,:1]>40,(48,130,176),(28,92,148))));a[a[...,3]==64,:3]=(24,10,44);pega(a,s.o,0,0);a[...,3]=255;Image.fromarray(a[...,:3]).save(sys.argv[6])
+    else:guarda(s)

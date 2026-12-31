@@ -44,6 +44,20 @@ func sfx(n:String,vol:=0.,pit:=1.,pv:=.05)->void:
 	last[n]=t;var s:=st(n)
 	if s==null:return
 	ix=(ix+1)%pool.size();var a:=pool[ix];a.stream=s;a.volume_db=vol;a.pitch_scale=pit*(1.+randf_range(-pv,pv));a.play()
+const PIS:={2:"arena",4:"tierra",5:"hierba",10:"madera",11:"hierba",13:"tierra",15:"hierba",16:"hierba",3:"piedra",18:"piedra",7:"losa",17:"losa",6:"asfalto"}
+func paso(h:Heroe)->void:
+	if h.agua:sfx("agua",-14.);return
+	var M:=Ent.M;var c:=Mapa.ce(h.p-Vector2(0,3));var k:String=PIS.get(M.map.te(c.x,c.y),"losa") if M.map.ciudad else "piedra"
+	if M.moja>.5 and k in["asfalto","losa","piedra"]:k="charco"
+	sfx("paso_"+k if st("paso_"+k) else "paso",-13. if h.corre else -16.,1.,.12)
+var llu:AudioStreamPlayer=null
+func lluvia(k:float)->void: ## fondo de lluvia
+	if mudo:return
+	if llu==null:llu=AudioStreamPlayer.new();llu.bus="Efectos";add_child(llu);llu.stream=st("lluvia")
+	if llu.stream==null:return
+	if k>.05 and not llu.playing:llu.play()
+	elif k<=.05 and llu.playing:llu.stop()
+	llu.volume_db=linear_to_db(maxf(k*.42,.001))
 func dice(quien:String,t:String)->void: ## la voz de una frase, si esta grabada
 	if mudo:return
 	var k=V.get(quien+"|"+t)

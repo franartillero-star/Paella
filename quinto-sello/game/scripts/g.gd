@@ -1,7 +1,7 @@
 extends Node
 ## Ajustes, partidas guardadas y mandos (tactil, teclado y mando Bluetooth)
-const VER:="1.0.1"
-const DEF:={music=.8,sfx=.9,voice=1.,vib=true,op=.6,bs=1.,pos={},shake=true,flash=true,auto=true,dif=1,name="",sub=true,ses="",ult=""}
+const VER:="2.0.0"
+const DEF:={music=.8,sfx=.9,voice=1.,vib=true,op=.6,bs=1.,pos={},shake=true,flash=true,auto=true,dif=1,zoom=1,cal=2,cor=true,calle=1,mini=true,name="",sub=true,ses="",ult=""}
 enum{ARR=1,ABA=2,IZQ=4,DER=8,ATQ=16,OBJ=32,DON=64,ESQ=128,REL=256,SIG=512,MEN=1024,MAP=2048,ANT=4096}
 var cfg:=DEF.duplicate(true);var arg:={};var touch:=0;var teje:=Vector2.ZERO;var used_touch:=false;var pad_seen:=false;var bot=null;var best:={}
 var img:={} ## texturas compartidas

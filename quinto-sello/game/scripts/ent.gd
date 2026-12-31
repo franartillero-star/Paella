@@ -30,7 +30,20 @@ func mueve(d:Vector2,mo:=AND,ayuda:=false)->Vector2:
 					for e in[-1.,1.]:
 						if cabe(p+Vector2(e*7.,s.y),mo) and cabe(p+Vector2(e*1.,0),mo):p.x+=e*minf(1.,absf(s.y));break
 	return ch
+static var SOM:=false;static var SV:=Vector2.ZERO ## pasada de sombras tumbadas
+const OF:=[2,1,0,1,2,3,4,3];const OX:=[true,true,false,false,false,false,false,true]
+var oc:=2;var umb:=0. ## octante de cara y cuanto le tapa la sombra
+func octa(f:Vector2)->void: ## cambia de octante con un poco de resistencia para que no tiemble
+	if f.length()<.05:return
+	var a:=f.angle();if absf(angle_difference(oc*PI/4,a))>PI/8+.14:oc=wrapi(roundi(a/(PI/4)),0,8)
+## una figura de una hoja: src recorte, o origen dentro del recorte
+static func lam(c:CanvasItem,tx:Texture2D,src:Rect2,q:Vector2,o:Vector2,flip:=false,m:=Color.WHITE)->void:
+	if SOM:
+		c.draw_set_transform_matrix(Transform2D(Vector2(1,0),Vector2(-SV.x,-SV.y),q));c.draw_texture_rect_region(tx,Rect2(Vector2(o.x-src.size.x if flip else -o.x,-o.y),Vector2(-src.size.x if flip else src.size.x,src.size.y)),src,Color(1,1,1,m.a*Vista.SK));c.draw_set_transform_matrix(Transform2D.IDENTITY);return
+	c.draw_texture_rect_region(tx,Rect2((q-Vector2(src.size.x-o.x if flip else o.x,o.y)).round(),Vector2(-src.size.x if flip else src.size.x,src.size.y)),src,m)
+func tono(m:Color)->Color:return m if umb<.01 or m.r+m.g+m.b<.01 else Color(m.r*(1.-.36*umb),m.g*(1.-.34*umb),m.b*(1.-.18*umb),m.a)
 static func cosa(c:CanvasItem,k:String,q:Vector2,flip:=false,m:=Color.WHITE,cen:=true)->void: ## dibuja una pieza de cosas.png centrada en q
+	if SOM:return
 	var r=Mundo.CO.get(k)
 	if r==null:return
 	var s:=Vector2(r[2],r[3]);var o:=(q-s*.5 if cen else q).round();c.draw_texture_rect_region(Mundo.TC,Rect2(o,Vector2(-s.x if flip else s.x,s.y)),Rect2(r[0],r[1],r[2],r[3]),m)

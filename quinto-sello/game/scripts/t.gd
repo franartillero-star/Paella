@@ -8,6 +8,7 @@ static func w(t:String,z:=1)->float:
 	ini();return F.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,10*z).x
 ## al: -1 izquierda, 0 centro, 1 derecha. p.y = linea base
 static func s(c:CanvasItem,t:String,p:Vector2,col:=Color.WHITE,al:=-1,borde:=true,z:=1)->float:
+	if Ent.SOM:return 0.
 	ini();var W:=0. if al<0 else w(t,z)
 	c.draw_string(O if borde else F,Vector2(roundf(p.x-(0. if al<0 else(W*.5 if al==0 else W))),roundf(p.y)),t,HORIZONTAL_ALIGNMENT_LEFT,-1,10*z,col);return W
 static func lines(t:String,W:float)->Array:

@@ -234,10 +234,10 @@ def _(e):
 def _(e):
     for s_ in(1,-1):
         e.grupo();e.cil((s_*26,32,0),11.5,10.4,32,'pie',0,np.diag([1.,1.,1/.8]),.6);e.grupo();e.cil((s_*26,65,0),12.4,12.4,2,'pid',0,np.diag([1.,1.,1/.8]),.4);[(e.grupo(),e.caja((s_*26+C(a)*10.4,70,S(a)*8.4),(2.6,3.4,2.2),'pie',.4)) for a in np.arange(.3,2*PI,PI/3)];[(e.grupo(),e.caja((s_*26,y,9.),(1.,3.4,.9),'neg',.3)) for y in(22,44)];[(e.grupo(),e.toro((s_*26,y,0),11.6-(y*.017),.8,'pid',0,np.diag([1.,1.,1/.8]))) for y in(8,30,54)]
-    e.grupo();e.caja((0,48,-1),(17,14,6.4),'pie',.5);e.grupo();e.caja((0,18,-4),(16,18,2),'neg',.3);[(e.grupo(),e.caja((x,66,-1),(2.6,3.2,5),'pie',.4)) for x in(-13,-4.4,4.4,13)];arco_h(e,(0,26,5.6),11,0,('pid','pie'),1.6,2.4,.1);[(e.grupo(),e.caja((s_*13.4,12,5),(2.6,13,2.2),'pid',.4)) for s_ in(1,-1)];e.grupo();e.caja((0,50,6),(7,7.4,1),'pid',.6);e.grupo();e.caja((0,51,7),(4.6,4.6,.8),'roj',.8);e.grupo();e.caja((0,51,7.8),(1.,4,.4),'oro',.2);e.caja((0,52,7.8),(3.6,1.,.4),'oro',.2)
+    e.grupo();e.caja((0,48,-1),(17,14,6.4),'pie',.5);[(e.grupo(),e.caja((x,66,-1),(2.6,3.2,5),'pie',.4)) for x in(-13,-4.4,4.4,13)];arco_h(e,(0,26,5.6),11,0,('pid','pie'),1.6,2.4,.1);[(e.grupo(),e.caja((s_*13.4,12,5),(2.6,13,2.2),'pid',.4)) for s_ in(1,-1)];e.grupo();e.caja((0,50,6),(7,7.4,1),'pid',.6);e.grupo();e.caja((0,51,7),(4.6,4.6,.8),'roj',.8);e.grupo();e.caja((0,51,7.8),(1.,4,.4),'oro',.2);e.caja((0,52,7.8),(3.6,1.,.4),'oro',.2)
 @pr('marina',84,88,42,76,0,(4,2))
 def _(e):
-    e.grupo();e.caja((0,30,0),(36,30,8),'cre',.8);e.grupo();e.caja((0,61,0),(38,2,9.6),'pie',.5);e.grupo();e.caja((0,16,7),(12.6,18,2.4),'neg',.3);arco_h(e,(0,24,8.6),13,0,('pie','pid'),1.4,2.6,.05);[(e.grupo(),e.caja((s_*15.4,12,8.6),(2.8,12.6,1.6),'pie',.4)) for s_ in(1,-1)];[(e.grupo(),e.caja((s_*28,30,8.4),(3.4,28,1.4),'pie',.5)) for s_ in(1,-1)];[(e.grupo(),e.caja((x,66,0),(3.4,3.6,6),'cre',.5)) for x in(-31,-19,-7,7,19,31)];e.grupo();e.caja((0,50,8.4),(9,5.4,1),'pid',.5);e.grupo();e.esf((0,50,9.4),(4.4,4.4,1.),'azu');e.grupo();e.cap((0,46.6,10.2),(0,53.4,10.2),.6,.6,'oro');e.cap((-2.6,51.6,10.2),(2.6,51.6,10.2),.6,.6,'oro')
+    [(e.grupo(),e.caja((k*25,30,0),(11,30,8),'cre',.8)) for k in(1,-1)];e.grupo();e.caja((0,49,0),(36,11,8),'cre',.8);e.grupo();e.caja((0,61,0),(38,2,9.6),'pie',.5);arco_h(e,(0,24,8.6),13,0,('pie','pid'),1.4,2.6,.05);[(e.grupo(),e.caja((s_*15.4,12,8.6),(2.8,12.6,1.6),'pie',.4)) for s_ in(1,-1)];[(e.grupo(),e.caja((s_*28,30,8.4),(3.4,28,1.4),'pie',.5)) for s_ in(1,-1)];[(e.grupo(),e.caja((x,66,0),(3.4,3.6,6),'cre',.5)) for x in(-31,-19,-7,7,19,31)];e.grupo();e.caja((0,50,8.4),(9,5.4,1),'pid',.5);e.grupo();e.esf((0,50,9.4),(4.4,4.4,1.),'azu');e.grupo();e.cap((0,46.6,10.2),(0,53.4,10.2),.6,.6,'oro');e.cap((-2.6,51.6,10.2),(2.6,51.6,10.2),.6,.6,'oro')
 def portal(e,m1,m2,fondo='neg',alto=30,anc=11.4):
     e.grupo();e.caja((0,alto*.62,-1),(17,alto*.62+3,5),m1,.8);e.grupo();e.caja((0,alto*.42,4.4),(anc,alto*.42,1),fondo,.3);e.grupo();e.cil((0,alto*.84,4.4),anc,anc,1.,fondo,0,rx(PI/2),.2);arco_h(e,(0,alto*.80,5.4),anc,0,(m1,m2),1.6,2.4,.12);[(e.grupo(),e.caja((s_*(anc+2.),alto*.36,5.2),(2.2,alto*.36,1.8),m2,.4)) for s_ in(1,-1)];e.grupo();e.caja((0,alto*1.24+4,0),(19,1.8,6.6),m2,.5);[(e.grupo(),e.caja((0,.8+k*1.4,9.6-k*2),(anc+2-k,1.,1.6),m2,.2)) for k in range(2)]
 @pr('d1',56,66,28,54,0,(2,2))
@@ -333,7 +333,7 @@ fauna.RA.update();K_.update(ama2=ramp('ecc890',7,.85),hor2=ramp('6c9484',7,1.),a
 SP=dict(luz=2.,glo=2.,oro=1.4,bla=1.1)
 RH['estatua']=RH.get('estatua',{})
 def haz(n,S_=4,al=False):
-    f,w,h,ox,oy,v,s_=Q[n];e=Esc();f(e);a,_,_=pixela(e,{**K_,**RH.get('estatua',{})},w,h,ox,oy,0,.45,S_,peso=SP,ruido=RUI,dz=2.6);return(otra(a) if al else a),e
+    f,w,h,ox,oy,v,s_=Q[n];e=Esc();f(e);a,mk,_=pixela(e,{**K_,**RH.get('estatua',{})},w,h,ox,oy,0,.45,S_,peso=SP,ruido=RUI,dz=2.6);idx=[e.M.index(m)+1 for m in('glo','luz') if m in e.M];lum=np.isin(mk,idx) if idx else None;a=otra(a) if al else a;(a.__setitem__((lum&(a[...,3]>0),3),250) if idx else 0);return a,e
 def sombra_de(e): # discos (x,z,alto,radio) en px de suelo
     o=[]
     for l in e.L:
@@ -355,8 +355,16 @@ def empaca(D,W_=1024): # estantes por altura
     im=np.zeros((y+hh+1,W_,4),np.uint8)
     for n,(x,y) in pos.items():h,w=D[n].shape[:2];im[y:y+h,x:x+w]=D[n]
     return im,pos
+def guarda():
+    """props.png/props_a.png + props.json; ademas devuelve los discos de sombra para la ciudad"""
+    import json,pickle,os;G=os.path.dirname(os.path.abspath(__file__))+'/../game/gfx/';J={};S={}
+    for al in(0,1):
+        D={n:v for n,v in todo(al).items()};im,pos=empaca({n:v[0] for n,v in D.items()},1024);Image.fromarray(im).save(G+('props_a.png' if al else 'props.png'),optimize=True)
+        for n,(x,y) in pos.items():h,w=D[n][0].shape[:2];J[n]=[x,y,w,h,Q[n][3],Q[n][4],Q[n][5]];S[n]=D[n][1]
+    json.dump(J,open(G+'props.json','w'),separators=(',',':'));pickle.dump(S,open('/tmp/sombras.pkl','wb'));print(im.shape,len(J))
 if __name__=='__main__':
     import sys,json,time
     t=time.time()
-    if len(sys.argv)>1 and sys.argv[1]=='ver':
+    if len(sys.argv)==1:guarda()
+    elif sys.argv[1]=='ver':
         N=sys.argv[2].split(',') if len(sys.argv)>2 else None;D={n:v[0] for n,v in todo().items() if N is None or n in N};im,_=empaca(D,900 if N is None else 600);print(im.shape,time.time()-t);ver(im,'/opt/q/ver.png',2)

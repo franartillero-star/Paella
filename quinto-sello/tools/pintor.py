@@ -118,6 +118,8 @@ def t_madera(P,seed,alto=8):
     return im
 def otra(im,seed=0): # paleta de la otra dimension: violeta profundo con luz turquesa
     a=im[...,:3].astype(float);l=(a@np.array([.3,.59,.11]))/255;K=np.array([[14,8,34],[38,22,74],[70,44,118],[106,76,158],[146,124,196],[196,186,228],[240,240,252]],float);t=np.clip(l*1.02,0,1)*6;i=np.minimum(t.astype(int),5);f=(t-i)[...,None];b=K[i]*(1-f)+K[i+1]*f
-    mx,mn=a.max(-1),a.min(-1);s=((mx-mn)/np.maximum(mx,1))[...,None];o=b*(1-.30*s)+a*np.array([.75,.8,1.12])*.30*s;q=im.copy();q[...,:3]=np.clip(o,0,255);return q
+    mx,mn=a.max(-1),a.min(-1);c=mx-mn;s=(c/np.maximum(mx,1))[...,None];d=np.maximum(c,1);h=np.where(mx==a[...,0],((a[...,1]-a[...,2])/d)%6,np.where(mx==a[...,1],(a[...,2]-a[...,0])/d+2,(a[...,0]-a[...,1])/d+4))/6
+    # los calidos se van a magenta, los verdes y azules a turquesa; el resto queda en violeta
+    ca=((h<.13)|(h>.86))[...,None];am=((h>=.13)&(h<.22))[...,None];lz=l[...,None];ac=np.where(ca,np.array([1.18,.34,.86]),np.where(am,np.array([1.10,.62,.98]),np.array([.26,1.02,1.06])));ac=ac*(38+230*lz);k=np.clip((s-.30)*1.5,0,.72);o=b*(1-k)+ac*k;q=im.copy();q[...,:3]=np.clip(o,0,255);return q
 def ver(a,n,k=3,f=(90,110,90)):
     a=np.asarray(a);a=np.dstack([a,np.full(a.shape[:2],255,np.uint8)]) if a.shape[2]==3 else a;i=Image.fromarray(a);o=Image.new('RGBA',i.size,(*f,255));o.alpha_composite(i);o.convert('RGB').resize((i.width*k,i.height*k),0).save(n)

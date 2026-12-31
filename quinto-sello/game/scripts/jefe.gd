@@ -157,7 +157,7 @@ func _debil()->void:
 func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if hp<=0. or red or intocable() or esp>0:return false
 	if tipo==c.deb and hp>0.:_debil()
-	if c.deb=="espalda" and tipo in["tajo","giro"] and f.dot(emp.normalized())>.5:_debil()
+	if c.deb=="espalda" and tipo in["tajo","giro","remate"] and f.dot(emp.normalized())>.5:_debil()
 	var m:=1.5 if st==ATUR else .62
 	if t=="umbral":
 		var bien:bool=M.golpeador==Dat.HE[ojo_];m=1.15 if bien else .3
@@ -167,25 +167,28 @@ func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	hp=maxf(0.,hp-q*m);flash=5;Snd.sfx("golpe2",-3.)
 	if hp<=0.:st=RECUP;mu=0;alfa=1.;M.jefe_cae(self)
 	return true
-func cuadro()->int:return int(n/(7. if st==ACTUA else 11.))%4
+func cuadro()->int:
+	if hp<=0. or st==ATUR:return 12+int(n/10.)%2
+	if st==AVISO:return 6+int(k/8.)%2
+	if st==ACTUA:return 8+int(k/6.)%4
+	return int(n/8.)%6
+const JF:=[2,1,0,1,2,2,1,2]
 func dib(ci:CanvasItem)->void:
 	if not red:fr=cuadro()
-	var i:=0 if t!="prisa" else -1;i=int(Bicho.IX.get("J"+t,i));var x:=sin(n*1.3)*2. if st==AVISO or(hp<=0. and n%2==0) else 0.
-	var m:=Color(0,0,0) if flash>2 else Color(1,1,1,alfa)
+	octa(f);var tx:Texture2D=G.tex("j_"+t);var x:=sin(n*1.3)*2. if st==AVISO or(hp<=0. and n%2==0) else 0.;var fi:int=JF[oc];var fl_:bool=oc in[7,0,1]
+	var m:=Color(0,0,0) if flash>2 else tono(Color(1,1,1,alfa))
 	if flash<=2:
 		if st==ATUR:m=Color(.75,.75,1.05)
-		elif st==AVISO and n%8<4:m=Color(1.35,1.1,.9)
+		elif st==AVISO and n%8<4:m=Color(1.4,1.05,.85)
 		elif dorado:m=Color(1.3,1.1,.6)
-		elif hp<=0. and n%6<3:m=Color(1.5,1.5,1.5)
-	if t=="prisa": ## la sombra de Joaquin, en grande
-		sombra(ci,true);var fl_:=f.x<0;var fi:=2 if absf(f.x)>absf(f.y) else(0 if f.y>0 else 1)
-		for a in(4 if st==ACTUA else 1):ci.draw_texture_rect_region(G.tex("p_joaquin"),Rect2((p-dir*a*12+Vector2(-32+x,-76-z)).round(),Vector2(-64 if fl_ else 64,80)),Rect2((2+(n/3)%4)*32,fi*40,32,40),Color(0,0,0) if flash>2 else Color(.35,.15,.6,.95-a*.22))
-		_est(ci);return
-	if cop>0 and st!=ATUR:
-		for a in cop:var q:=cen*2-p+Vector2((a*2-1)*70,sin(n*.05+a)*10);ci.draw_texture_rect_region(G.tex("jefes"),Rect2((q+Vector2(-40,-72-z)).round(),Vector2(80,80)),Rect2(i*80,fr*80,80,80),Color(1,1,1,.55))
-	sombra(ci,true);ci.draw_texture_rect_region(G.tex("jefes"),Rect2((p+Vector2(-40+x,-74-z)).round(),Vector2(80,80)),Rect2(i*80,fr*80,80,80),m)
+		elif hp<=0. and n%6<3:m=Color(1.6,1.6,1.6)
+	var src:=Rect2(fr*144,fi*136,144,136);var o:=Vector2(72,116);sombra(ci,true)
+	if SOM:lam(ci,tx,src,p+Vector2(x,-z),o,fl_,m);return
+	if t=="prisa" and st==ACTUA:for a in range(1,5):lam(ci,tx,src,p-dir*a*15+Vector2(x,-z),o,fl_,Color(.8,.5,1.,.42-a*.09))
+	if cop>0 and st!=ATUR:for a in cop:lam(ci,tx,src,cen*2-p+Vector2((a*2-1)*70,sin(n*.05+a)*10-z),o,fl_,Color(1,1,1,.55))
+	lam(ci,tx,src,p+Vector2(x,-z),o,fl_,m)
 	if t=="umbral" and hp>0.:
-		var a:=-PI/2+ojo_*PI*.4+fr*.1;var o:=(p+Vector2(cos(a)*15,-34-z+sin(a)*15)).round();ci.draw_arc(o,7.+sin(n*.2),0,TAU,14,Dat.H[Dat.HE[ojo_]].col.lightened(.3),2.)
+		var a:=-PI/2+ojo_*PI*.4+fr*.1;var w:=(p+Vector2(cos(a)*24,-52-z+sin(a)*24)).round();ci.draw_arc(w,10.+sin(n*.2),0,TAU,20,Dat.H[Dat.HE[ojo_]].col.lightened(.3),2.5)
 	_est(ci)
 func _est(ci:CanvasItem)->void:
-	if st==ATUR:for a in 5:ci.draw_rect(Rect2((p+Vector2(cos(n*.12+a*1.26)*26,-72-z+sin(n*.12+a*1.26)*6)).round(),Vector2(3,3)),Color("ffe060"))
+	if st==ATUR:for a in 5:ci.draw_rect(Rect2((p+Vector2(cos(n*.12+a*1.26)*32,-96-z+sin(n*.12+a*1.26)*8)).round(),Vector2(3,3)),Color("ffe060"))

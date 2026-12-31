@@ -1,6 +1,6 @@
 class_name Gente extends Ent
 ## Vecinos: los fijos (con historia o misiones) y los que pasean
-var id_:="";var sp:="";var nom:="";var fijo:=true;var habla:="";var f:=Vector2.DOWN;var d:=Vector2.ZERO;var k:=0;var fr:=0;var boc:="";var bt:=0;var qi:="";var marca:=false;var ini:=Vector2.ZERO;var alf:=1.;var ult:=-1
+var id_:="";var sp:="";var nom:="";var fijo:=true;var habla:="";var f:=Vector2.DOWN;var d:=Vector2.ZERO;var k:=0;var fr:=0;var boc:="";var bt:=0;var qi:="";var marca:=false;var ini:=Vector2.ZERO;var alf:=1.;var ult:=-1;var pd:=0.;var ulp_:=Vector2.ZERO;var mie:=0
 func _init(i:="",s:="",q:=Vector2.ZERO,fij:=true)->void:id_=i;sp=s;p=q;ini=q;fijo=fij;habla=i;hw=4;hh=5;t="gente";k=randi()%100
 func upd()->void:
 	n+=1;if bt>0:bt-=1
@@ -20,13 +20,19 @@ func mira(q:Vector2)->void:f=q-p
 func frase()->void:
 	var L:Array=Guion.TX.vec.get(sp,[]);if L.is_empty():return
 	ult=(ult+1+randi()%maxi(1,L.size()-1))%L.size();boc=L[ult];bt=210;Snd.dice(sp,boc)
+const AN:={"idl":[0,4],"and":[4,8],"hab":[12,4],"bra":[16,2],"sus":[18,2],"cor":[20,8],"ens":[28,3],"dol":[31,2],"cai":[33,3]}
+func _an(a:String,i:int)->int:return AN[a][0]+posmod(i,AN[a][1])
 func dib(c:CanvasItem)->void:
-	var fila:=2 if absf(f.x)>=absf(f.y) else(0 if f.y>0 else 1);var fl:=fila==2 and f.x<0;fr=(2+int(n/8.)%4) if d.length()>.1 and bt<=0 else(0 if n%64<34 else 1);sombra(c,false,alf)
-	if sp=="gato":c.draw_texture_rect_region(G.tex("bichos"),Rect2((p-Vector2(12,22)).round(),Vector2(24,24)),Rect2(int(Bicho.IX.gato)*24,(int(n/20.)%2)*24,24,24))
-	else:c.draw_texture_rect_region(G.tex("p_"+sp),Rect2((p-Vector2(16,36)).round(),Vector2(-32 if fl else 32,40)),Rect2(fr*32,fila*40,32,40),Color(1,1,1,alf) if alf==1. else Color(.7,.95,1,alf))
-	if marca:cosa(c,"marca",p+Vector2(0,-44+sin(n*.12)*2))
+	octa(f);var mo:=p.distance_to(ulp_)>.05 if not SOM else false
+	if not SOM:
+		pd+=p.distance_to(ulp_);ulp_=p;fr=_an("sus",int(n/8.)) if mie>0 and not mo else(_an("cor",int(pd/7.4)) if mo and mie>0 else(_an("and",int(pd/4.9)) if mo else(_an("hab",int(n/9.)) if bt>0 else(_an("bra",int(n/20.)) if fijo and n%700>560 else _an("idl",int(n/16.))))))
+	sombra(c,false,alf)
+	if sp=="gato":var ce:Array=Bicho.IX.gato;lam(c,G.tex("bichos"),Rect2(ce[0]+(int(n/24.)%2)*56,ce[1]+OF[oc]*56,56,56),p,Vector2(28,48),OX[oc],tono(Color.WHITE))
+	else:lam(c,G.tex("p_"+sp),Rect2(fr*48,OF[oc]*54,48,54),p,Vector2(24,48),OX[oc],tono(Color.WHITE) if alf==1. else Color(.7,.95,1,alf))
+	if SOM:return
+	if marca:cosa(c,"marca",p+Vector2(0,-54+sin(n*.12)*2))
 	if bt>0 and boc!="":
 		var L:=T.lines(boc,130.);var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		var r:=Rect2((p+Vector2(-w*.5-5,-44-L.size()*10-5)).round(),Vector2(w+10,L.size()*10+7));c.draw_rect(r.grow(1),Color("180c28"));c.draw_rect(r,Color("fff4dc"));c.draw_colored_polygon(PackedVector2Array([Vector2(p.x-4,r.end.y),Vector2(p.x+4,r.end.y),Vector2(p.x,r.end.y+6)]),Color("fff4dc"))
+		var r:=Rect2((p+Vector2(-w*.5-5,-52-L.size()*10-5)).round(),Vector2(w+10,L.size()*10+7));c.draw_rect(r.grow(1),Color("180c28"));c.draw_rect(r,Color("fff4dc"));c.draw_colored_polygon(PackedVector2Array([Vector2(p.x-4,r.end.y),Vector2(p.x+4,r.end.y),Vector2(p.x,r.end.y+6)]),Color("fff4dc"))
 		for i in L.size():T.s(c,L[i],r.position+Vector2(5,10+i*10),Color("302040"),-1,false)

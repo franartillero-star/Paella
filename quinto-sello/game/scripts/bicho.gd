@@ -1,13 +1,13 @@
 class_name Bicho extends Ent
 ## Los cuarenta enemigos. La cabeza la pone quien manda (jugador 1); el otro movil solo los ve moverse
 enum{VAGA,AVISO,ACTUA,RECUP,ATUR,OCULTO}
-var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:=""
+var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:="";var ale:=0;var pie_:=0;var despi:=false;var tur:=0;var lad:=1.
 static var IX:={}
 func _init(kind:="",q:=Vector2.ZERO)->void:
 	if kind=="":return
 	t=kind;p=q;ini=q;gan=q
 	if Dat.B.has(kind):
-		d=Dat.B[kind];par=d[5];con=d[4];mx=d[1]*M.dureza();hp=mx;nv=M.fiereza();hw=6.;hh=8.;k=randi()%60
+		d=Dat.B[kind];par=d[5];con=d[4];mx=d[1]*M.dureza();hp=mx;nv=M.fiereza();hw=6.;hh=8.;k=randi()%60;f=Vector2.from_angle(randf()*TAU)
 		if con in["estatua","entierra"]:st=OCULTO
 func modo()->int:
 	if con in["pica","bombardea","vuela","ladron","gira"]:return AND|VUELA|NADA
@@ -41,8 +41,41 @@ func _upd()->void:
 	var h:=M.obj(p)
 	if h==null:_vaga(.5);return
 	var D:Vector2=h.p-p;var L:=D.length();var u:=D/maxf(L,.01)
+	if ale>0:ale-=1;f=u;return
+	if pie_>0:pie_-=1
+	if not despi: ## a lo suyo hasta que te ve
+		if mision!="" or hijo or L<_oido() and _ve(h):
+			despi=true;ale=30 if not hijo else 8;f=u;cd=maxi(cd,24);Snd.sfx("alerta",-9.);M.avisa_grupo(self);return
+		_a_su_aire();return
+	if M.map.ciudad and mision=="" and not hijo and(p.distance_to(ini)>230. or L>250.) and st==VAGA: ## se cansa y vuelve
+		despi=false;pie_=40;M.suelta_turno(self);return
+	if st==VAGA and not con in["torreta","estatua","entierra","aplasta","electrica","mirame","timido"] and robado==0:
+		if tur>0:
+			tur-=1;if tur==0:M.suelta_turno(self);cd=maxi(cd,70)
+		elif L<112.:
+			if cd<=0 and M.coge_turno(self):tur=210
+			else: ## sin turno: ronda a distancia y amenaza
+				if n%96==0:lad=-lad
+				var q:=u.rotated(1.45*lad) if L>62. else(-u).rotated(.5*lad);if anda(q,d[3]*.62)!=Vector2.ZERO:lad=-lad
+				f=u;if con in["pica","vuela","bombardea","gira","ladron"]:z=lerpf(z,16.+sin(n*.1)*3,.1)
+				z=maxf(z,0.);return
 	_cabeza(h,D,L,u)
+	if tur>0 and st==RECUP:tur=0;M.suelta_turno(self)
 	z=maxf(z,0.)
+func _oido()->float:return (112. if M.map.ciudad else 190.)*(.8 if M.yo and not M.yo.corre else 1.05)*[.8,1.,1.2][int(G.cfg.dif)]
+func _ve(h:Heroe)->bool: ## no ve a traves de los edificios
+	if modo()&FANT or not M.map.ciudad:return true
+	for i in range(1,7):var q:=Mapa.ce(p.lerp(h.p,i/7.));if M.map.c(q.x,q.y)==1 and M.map.hg(q.x*4+2,q.y*4+2,0)>0:return false
+	return true
+func _a_su_aire()->void:
+	if con in["torreta","estatua","entierra","aplasta"]:
+		if st==ACTUA or st==AVISO:_pasa(VAGA if con!="entierra" else OCULTO)
+		return
+	if con in["pica","vuela","bombardea","gira","ladron","electrica","dispara"] and not t in["pulpo"]:z=lerpf(z,10.+sin(n*.08)*3,.08)
+	if k%150==1:dir=Vector2.from_angle(randf()*TAU) if randf()<.5 else Vector2.ZERO
+	if p.distance_to(ini)>46.:dir=(ini-p).normalized()
+	if dir!=Vector2.ZERO and anda(dir,maxf(20.,d[3]*.42))!=Vector2.ZERO:dir=-dir
+	st=VAGA if st!=OCULTO else st
 func _vaga(s:=.6)->void:
 	if k%70==1:dir=Vector2.from_angle(randf()*TAU) if randf()<.7 else Vector2.ZERO
 	if p.distance_to(ini)>90.:dir=(ini-p).normalized()
@@ -234,35 +267,46 @@ func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if intocable():
 		if con=="estatua" and st==OCULTO and tipo in["mazazo","bomba"]:_pasa(VAGA)
 		else:Snd.sfx("tin",-6.);return false
-	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla"] and f.dot(-emp.normalized())>.35:v=emp*.4;Snd.sfx("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
-	if con=="electrica" and st==ACTUA and tipo=="tajo":M.nota_golpe(self);M.tira("chispazo",p+Vector2(0,-9),Vector2.ZERO,d[2]*nv,14);return false
-	hp-=q;flash=6;v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);z=maxf(z,0.);ult=tipo
+	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla","remate"] and f.dot(-emp.normalized())>.35:v=emp*.4;Snd.sfx("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
+	if con=="electrica" and st==ACTUA and tipo in["tajo","remate"]:M.nota_golpe(self);M.tira("chispazo",p+Vector2(0,-9),Vector2.ZERO,d[2]*nv,14);return false
+	hp-=q;flash=7;if not despi:despi=true;M.avisa_grupo(self)
+	v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);z=maxf(z,0.);ult=tipo
 	if con=="concha":_pasa(RECUP)
-	if tipo in["mazazo","empujon","chancla","cana","viento"] and con!="aplasta":_pasa(ATUR)
+	if tipo in["mazazo","empujon","chancla","cana","viento","remate"] and con!="aplasta":_pasa(ATUR)
 	elif st==AVISO:_pasa(RECUP if con in["lanza","salta","rebota","escudo"] else VAGA)
 	if hp<=0.:M.muere(self,true)
 	return true
 func foto()->Array:return [id,p.x,p.y,z,cuadro(),flash,alfa,st]
-func cuadro()->int:
-	if con=="electrica" and st==ACTUA:return 3 if n%6<3 else 1
+func cuadro()->int: ## 0-5 andar, 6-7 aviso, 8-10 accion, 11 dolor
+	if flash>3 or st==ATUR:return 11
+	if con=="electrica" and st==ACTUA:return 8+int(n/3.)%3
+	if st==AVISO:return 6+int(k/7.)%2
+	if st==ACTUA:return 8+mini(2,int(k/6.))
+	if con=="concha" and st==RECUP:return 8
 	if con in["mirame"] and v==Vector2.ZERO:return 0
-	return int(n/(9. if d[3]<50 else 6.))%4
+	return int(n/(9. if d[3]<50 else 6.))%6
 func dib(c:CanvasItem)->void:
-	if st==OCULTO and con=="entierra":cosa(c,"humo%d"%(int(n/8.)%2),p,false,Color(1,1,1,.5));return
-	var i:int=IX.get(t,0);var x:=0.
+	if st==OCULTO and con=="entierra":
+		if not SOM:c.draw_circle(p,7.+sin(n*.2),Color(.25,.16,.12,.5))
+		return
+	var ce:Array=IX.get(t,[0,0]);var x:=0.
 	if not red:fr=cuadro()
-	if st==AVISO:x=sin(n*1.6)*1.4
-	if z<30.:sombra(c,false,alfa)
-	var m:=Color(0,0,0) if flash>2 else Color(1,1,1,alfa)
+	octa(f)
+	if st==AVISO:x=sin(n*1.6)*1.2
+	if z<34.:sombra(c,false,alfa*(1.-z/60.))
+	var m:=Color(0,0,0) if flash>2 else tono(Color(1,1,1,alfa))
 	if st==ATUR and flash<=2:m=Color(.75,.75,1.)
 	if con=="estatua" and st==OCULTO:m=Color(.6,.6,.62)
-	if con=="electrica" and st==ACTUA and n%8<4:m=Color(1.4,1.4,.7)
-	if con=="explota" and st==AVISO and n%10<5:m=Color(1.5,.6,.5)
-	var q:=(p+Vector2(x-12,-22-z)).round();var g:=f.x<-.05 and not t in["maniqui"]
-	if st==AVISO and con=="entierra":cosa(c,"humo0",p)
-	c.draw_texture_rect_region(G.tex("bichos"),Rect2(q,Vector2(-24 if g else 24,24)),Rect2(i*24,fr*24,24,24),m)
-	if con=="concha" and st==RECUP:cosa(c,"aro1",p+Vector2(0,-10))
+	if con=="electrica" and st==ACTUA and n%8<4:m=Color(1.5,1.5,.8)
+	if con=="explota" and st==AVISO and n%10<5:m=Color(1.6,.6,.5)
+	lam(c,G.tex("bichos"),Rect2(ce[0]+fr*56,ce[1]+OF[oc]*56,56,56),p+Vector2(x,-z),Vector2(28,48),OX[oc],m)
+	if SOM:return
+	if con=="concha" and st==RECUP:c.draw_arc(p+Vector2(0,-10),15.,0,TAU,22,Color(.8,.95,1.,.6),1.5)
 	if st==ATUR:
-		for a in 3:c.draw_rect(Rect2((p+Vector2(cos(n*.15+a*2.1)*9,-25-z+sin(n*.15+a*2.1)*3)).round(),Vector2(2,2)),Color("ffe060"))
-	if st==AVISO and con!="entierra" and n%8<5:T.s(c,"!",p+Vector2(-1,-26-z),Color("ff6050"))
-	if mision!="":cosa(c,"marca",p+Vector2(0,-36-z))
+		for a in 3:c.draw_rect(Rect2((p+Vector2(cos(n*.15+a*2.1)*11,-30-z+sin(n*.15+a*2.1)*4)).round(),Vector2(2,2)),Color("ffe060"))
+	if st==AVISO and con!="entierra":_globo(c,"!",Color("ff5a48"),mini(k,6))
+	elif ale>0:_globo(c,"!",Color("ffc040"),mini(30-ale,6))
+	elif pie_>0:_globo(c,"?",Color("a8c0e0"),mini(40-pie_,6))
+	if mx>9. and hp<mx and hp>0. and not jefe:var w:=22.;c.draw_rect(Rect2((p+Vector2(-w*.5-1,-38-z)).round(),Vector2(w+2,4)),Color(.06,.03,.12,.85));c.draw_rect(Rect2((p+Vector2(-w*.5,-37-z)).round(),Vector2(roundf(w*hp/mx),2)),Color("e85048"))
+	if mision!="":cosa(c,"marca",p+Vector2(0,-46-z))
+func _globo(c:CanvasItem,s:String,co:Color,i:int)->void:var q:=p+Vector2(0,-36-z-i);c.draw_circle(q+Vector2(0,-3),6.,Color(.08,.04,.14,.9));c.draw_circle(q+Vector2(0,-3),5.,co);T.s(c,s,q+Vector2(.5,1),Color(.1,.04,.12),0,false)

@@ -37,7 +37,7 @@ func _lanza(e:Dictionary,s:String)->void:
 	if id=="r" and est.cap==0:pass
 	if not M_.ciudad and id!="casas":q=Vector2(int(M_.js.ini[0])*16,int(M_.js.ini[1])*16+8)
 	if q==Vector2.ZERO:q=Guion.cel("r","fuente_");id="r"
-	menu.cierra();m.empieza();jugando=true;m.trans=false;await cortina(1,true,Vector2.ZERO,.01);m.monta(id,q);hud.obj();await cortina(1,false,m.yo.p-m.cam)
+	menu.cierra();m.empieza();jugando=true;m.trans=false;await cortina(1,true,Vector2.ZERO,.01);m.monta(id,q);hud.obj();await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)))
 	if int(est.pas)==0 and not est.fl.has("c0"):capitulo(1)
 func desafio(h:String)->void:
 	var e:Dictionary=Guion.nueva(h);_kit(e);_lanza_des(e)
@@ -45,7 +45,7 @@ func _kit(e:Dictionary)->void:
 	e.cap=4;e.pas=Guion.H.size()-1;e.mapa="des";e.vmax=16;e.nmax=12;e.pet=10;e.fl={paz=1};for k in["espada1","espada2","escudo1","escudo2","ropa1","petardos","chancla","tirachinas","farol","levante","anillo3"]:e.inv[k]=1
 	e.inv.bocata=2;e.inv.termo=1;e.eq={esp=2,esc=2,ropa=1,anillo=3};e.obj="petardos"
 func _lanza_des(e:Dictionary)->void:
-	est=e;slot="";des={ola=0,t=0.,esp=120,fin=false};menu.cierra();m.empieza();jugando=true;hud.con=[];await cortina(1,true,Vector2.ZERO,.01);m.monta("des",Vector2(160,140));await cortina(1,false,m.yo.p-m.cam);hud.zona(Dat.MA.des,true);musica()
+	est=e;slot="";des={ola=0,t=0.,esp=120,fin=false};menu.cierra();m.empieza();jugando=true;hud.con=[];await cortina(1,true,Vector2.ZERO,.01);m.monta("des",Vector2(160,140));await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)));hud.zona(Dat.MA.des,true);musica()
 func al_titulo()->void:
 	guarda(true);jugando=false;charla.calla();dlg.act=false;dlg.L=[];dlg.q={};dlg.cola=[];Snd.calla()
 	if Net.role!="":Net.leave("",true)
@@ -201,7 +201,7 @@ func _entra_red(e:Dictionary,id:String,q:Vector2,ds:Dictionary,jf:=[],C_:=[])->v
 	est=e;slot="" if not ds.is_empty() else "pareja";des=ds;menu.cierra();dlg.act=false;dlg.L=[];dlg.cola=[];otro_ocupado=false;m.empieza();jugando=true;m.trans=false;hud.con=[];await cortina(1,true,Vector2.ZERO,.01);m.monta(id,q)
 	for c in C_:m.rec(["cos"]+c)
 	if jf.size()>0:m.rec(["jef"]+jf)
-	hud.obj();await cortina(1,false,m.yo.p-m.cam)
+	hud.obj();await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)))
 	if int(est.pas)==0 and des.is_empty() and not est.fl.has("c0"):capitulo(1)
 func _fin_red(why:String)->void:
 	if jugando:
