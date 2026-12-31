@@ -19,7 +19,7 @@ relojero={mov="flota",deb="espalda",bala="reloj",v=46,a=[["agujas","abanico"],["
 umbral={mov="fijo",deb="ojo",bala="orbe",v=0,a=[["abanico","lluvia"],["rayos","espiral","lluvia"],["espiral","agujas","rayos","olas","invoca"]],inv="sombra",pista="Cinco ojos. A cada uno solo le duele quien dejó de mirar."}}
 var c:Dictionary;var fas:=1;var at:="";var cen:=Vector2.ZERO;var esp:=0;var ojo_:=0;var cop:=0;var cdb:=0;var tg:=Vector2.ZERO;var ncop:=[];var sola:=false;var mu:=0;var dorado:=false;var pared:=0
 func _init(kind:="",q:=Vector2.ZERO)->void:
-	t=kind;p=q;ini=q;gan=q;cen=q;c=T_[kind];var a:Array=Dat.J[kind];d=[a[0],a[2],a[3],c.v,"jefe",{}];con="jefe";mx=a[2]*M.dureza_j();hp=mx;jefe=true;hw=16.;hh=20.;esp=90;nv=1.
+	t=kind;p=q;ini=q;gan=q;cen=q;c=T_[kind];var a:Array=Dat.J[kind];d=[a[0],a[2],a[3],c.v,"jefe",{}];con="jefe";mx=a[2]*M.dureza_j()*(1.-.07*mini(4,int(M.est.fl.get("cae_"+kind,0))));hp=mx;jefe=true;hw=16.;hh=20.;esp=90;nv=1.
 func modo()->int:return AND|NADA|(VUELA if c.mov in["flota"] or t in["anguila","marea","reflejo"] else 0)
 func intocable()->bool:return alfa<.4
 func toca_dano()->float:return 0. if st==ATUR or hp<=0. or esp>0 or M.quieto() else d[2]

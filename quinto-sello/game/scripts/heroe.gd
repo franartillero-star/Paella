@@ -167,7 +167,7 @@ func dano(d:float,desde:Vector2,tipo:="")->bool:
 		if pa==2:nv=minf(nmax(),nv+1.);M.cong=4;M.texto("¡PERFECTO!",p+Vector2(0,-34),Color("ffe080"))
 		return false
 	d*=dat.def*[1.,.85,.7,.55][eq("ropa")]*(.85 if eq("anillo")==6 else 1.)*[.6,1.,1.35][int(G.cfg.dif)]
-	hp-=maxf(.5,snappedf(d,.5));inv=62;v=(p-desde).normalized()*3.6;_a(DOL);M.cong=4;M.sacude(3.);Snd.sfx("dolor");M.voz(h,"dol",.8);G.vib(45);M.fx("chispa",p+Vector2(0,-9));M.nota("dolor",self);_rev();return true
+	hp-=maxf(.5,snappedf(d,.5));inv=78;v=(p-desde).normalized()*3.6;_a(DOL);M.cong=4;M.sacude(3.);Snd.sfx("dolor");M.voz(h,"dol",.8);G.vib(45);M.fx("chispa",p+Vector2(0,-9));M.nota("dolor",self);_rev();return true
 func cura(q:float)->void:hp=minf(vmax(),hp+q)
 func _caido()->void:
 	if M.solo():

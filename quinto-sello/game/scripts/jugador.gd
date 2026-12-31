@@ -127,7 +127,8 @@ func golpea(b:Bicho)->void:
 		var am:=amenaza()
 		if am.length()>.7 and M.yo.cd<=0 and randf()<.10:bo.eje=am.normalized();bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0;continue
 		if b.st==Bicho.AVISO and L<46. and not b.jefe and randf()<.05:bo.eje=u.orthogonal();await tic();bo.b=G.ESQ;await tic(2);bo.b=0;continue
-		if L<al:
+		if b.st in[Bicho.AVISO,Bicho.ACTUA] and b.con in["lanza","salta"] and L<40.:bo.eje=(u.orthogonal()-u*.3+am).normalized();bo.b=0
+		elif L<al:
 			bo.eje=u if ang(M.yo.f,u)>.5 else Vector2.ZERO;bo.b=G.ATQ if n%5<2 and ang(M.yo.f,u)<.8 else 0
 		else:bo.eje=(u+am*.7).normalized();bo.b=0
 		await tic()
@@ -179,6 +180,10 @@ func jefe()->void: ## pelea con el jefe que haya
 		if b.st==Bicho.ACTUA and b.at=="embiste" and L<90. or am.length()>.75:
 			bo.eje=(am.normalized() if am.length()>.3 else u.orthogonal()*(1. if (n/200)%2 else -1.));if M.yo.cd<=0:bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0
 			await tic(4);continue
+		if b.st in[Bicho.AVISO,Bicho.ACTUA] and L<74. and b.c.mov!="fijo" or b.st==Bicho.VAGA and b.cd<14 and L<56.: ## hay que saber retirarse
+			var w:=-u;var ce:=(b.cen-M.yo.p)
+			if ce.length()>70.:w=(w*.6+ce.normalized()*.5+u.orthogonal()*(.8 if (n/240)%2 else -.8)).normalized()
+			bo.eje=(w+am).normalized();bo.b=0;await tic();continue
 		var des:=b.p
 		if c=="espalda" and b.st!=Bicho.ATUR:des=b.p-b.f*26.
 		var dd:=des-M.yo.p

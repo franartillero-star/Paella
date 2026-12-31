@@ -784,7 +784,7 @@ func rec(a:Array)->void:
 		"dro":X.append(Cogido.new(a[1],Vector2(a[2],a[3]),int(a[4])))
 		"nodro":for x in X:if x is Cogido and x.nid==int(a[1]):x.fin=true
 		"jef":
-			var b:=Jefe.new(str(a[2]),Vector2(a[3],a[4]));b.id=int(a[1]);b.red=true;b.mx=Dat.J[b.t][2]*dureza_j();b.hp=b.mx;b.sala=str(a[5]);E[b.id]=b;jefe=b;cerrada=b.sala;_intro(b)
+			var b:=Jefe.new(str(a[2]),Vector2(a[3],a[4]));b.id=int(a[1]);b.red=true;b.hp=b.mx;b.sala=str(a[5]);E[b.id]=b;jefe=b;cerrada=b.sala;_intro(b)
 		"are":arena=[Vector2(a[1],a[2]),float(a[3])] if a.size()>2 else []
 		"jca":var b=E.get(int(a[1]));if b:_jcae(b)
 		"jmu":Net.mue[int(a[1])]=1;E.erase(int(a[1]));_jmu()

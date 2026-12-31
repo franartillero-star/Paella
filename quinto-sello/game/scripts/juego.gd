@@ -127,7 +127,8 @@ func derrota()->void:
 		if not des.fin:_fin_des()
 		return
 	if menu.pag=="derrota":return
-	est.muertes=int(est.muertes)+1;var t:String=DER[int(est.muertes)%DER.size()];Net.game(["der",t]);menu.abre("derrota",t);Snd.music("derrota")
+	est.muertes=int(est.muertes)+1;if m.jefe:var q:="cae_"+m.jefe.t;est.fl[q]=int(est.fl.get(q,0))+1;if int(est.inv.get("bocata",0))<1 and int(est.fl[q])%2==0:est.inv.bocata=1 ## el bar invita
+	var t:String=DER[int(est.muertes)%DER.size()];Net.game(["der",t]);menu.abre("derrota",t);Snd.music("derrota")
 func reintenta()->void:
 	var id:=m.map.id;var q:=m.yo.p
 	if m.map.ciudad:
@@ -137,7 +138,7 @@ func reintenta()->void:
 	else:q=m.ult_ent.get(id,Vector2(int(m.map.js.ini[0])*16,int(m.map.js.ini[1])*16+8))
 	menu.cierra();Net.game(["ret"]);_revive();Snd.para();m.va(id,q)
 func _revive()->void:
-	for h in[m.yo]:h.hp=ceilf(float(est.vmax)*.8);h.nv=h.nmax();h._a(Heroe.LIB);h.rev=0.;h.inv=90
+	for h in[m.yo]:h.hp=float(est.vmax);h.nv=h.nmax();h._a(Heroe.LIB);h.rev=0.;h.inv=90
 ## ---------------------------------------------------------------- la azotea
 func des_tick()->void:
 	if des.is_empty() or m.trans or ocupado():return
