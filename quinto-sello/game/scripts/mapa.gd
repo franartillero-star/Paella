@@ -39,7 +39,7 @@ static var PD:={}
 func _lee_mapa(n:String)->void:
 	var b:=FileAccess.get_file_as_bytes("res://mapa/%s.dat"%n);w=b.decode_u32(0);h=b.decode_u32(4);js=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/%s.json"%n));var B:=[];var p:=32;var T_:=[w*h*32,int(js.np)*8,w*h,w*h,w*h,w*h*2]
 	for i in 6:
-		var k:=b.decode_u32(8+i*4);B.append(b.slice(p,p+k).decompress(T_[i],FileAccess.COMPRESSION_DEFLATE));p+=k
+		var k:=b.decode_u32(8+i*4);B.append(b.slice(p,p+k).decompress(T_[i],FileAccess.COMPRESSION_DEFLATE) if T_[i]>0 else PackedByteArray());p+=k
 	altb=B[0];col=B[2];ter=B[3];reg=B[4];cal=B[5];alt=ImageTexture.create_from_image(Image.create_from_data(w*4,h*4,false,Image.FORMAT_RG8,altb))
 	if PD.is_empty():PD=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/props.json"))
 	for i in int(js.np): ## piezas repartidas en cuadros de 128 px

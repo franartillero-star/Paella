@@ -201,6 +201,7 @@ func _sombras(c:CanvasItem)->void:
 			Ent.SV=S;c.self_modulate=Color.WHITE;SK=k;x.dib(c)
 	Ent.SOM=false
 static var SK:=.4
+static func PD_(k:String)->Array:return Mapa.PD.get(k,[0,0,1,1,0,0,0])
 func _dibuja(c:CanvasItem)->void:
 	if M.map==null or M.yo==null:return
 	var g:=Rect2(cf-Vector2(60,60),V+Vector2(120,170));var D:=[];var yo:=M.yo
@@ -210,6 +211,7 @@ func _dibuja(c:CanvasItem)->void:
 	var i:=0;var tv:=M.n*.028;var am_:=.010+.022*viento;var tx:Texture2D=G.tex("props_a" if M.map.id=="a" else "props");var ca:=yo.p+Vector2(0,-17)
 	if true:
 		for a in vis:
+			if a.size()<4:continue
 			if qv.z>0. and not Rect2(qv.x-4,qv.y,qv.z+8,qv.w+24).has_point(a[1]):continue
 			while i<D.size() and D[i].p.y+D[i].y0<a[2]:D[i].dib(c);i+=1
 			var p:Array=a[3];var q:Vector2=a[1];var e:=Vector2(p[4],p[5]);var w:=Vector2(p[2],p[3]);var ta:=1.

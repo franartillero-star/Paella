@@ -262,8 +262,8 @@ func _celda(id:String,q:Vector2,ic:String,on:bool,m:bool,cb:Callable)->void:
 	if on:T.ico(self,ic,r.get_center(),18.)
 	else:T.s(self,"·",r.get_center()+Vector2(0,3),Color(1,1,1,.25),0)
 func _p_moch(e:Dictionary)->void:
-	var h:Heroe=j.m.yo;T.s(self,"OBJETOS",Vector2(8,30),T.ORO);var I:=["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","bocata","termo"]
-	for i in 10:var k:String=I[i];_celda(k,Vector2(8+(i%5)*25,34+(i/5)*25),k,e.inv.has(k),e.obj==k,func():if e.inv.has(k):j.m.pide(["obj",k]);Snd.sfx("mision",-6.));if e.inv.has(k) and k in["bocata","termo","petardos"]:T.s(self,str(int(e.pet) if k=="petardos" else int(e.inv[k])),Vector2(8+(i%5)*25+21,34+(i/5)*25+21),Color.WHITE,1)
+	var h:Heroe=j.m.yo;T.s(self,"OBJETOS",Vector2(8,30),T.ORO);var I:=["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","bocata","termo","patinete"]
+	for i in 11:var k:String=I[i];_celda(k,Vector2(8+(i%5)*25,34+(i/5)*25) if i<10 else Vector2(133,34),k,e.inv.has(k),e.obj==k,func():if e.inv.has(k):j.m.pide(["obj",k]);Snd.sfx("mision",-6.));if e.inv.has(k) and k in["bocata","termo","petardos"]:T.s(self,str(int(e.pet) if k=="petardos" else int(e.inv[k])),Vector2(8+(i%5)*25+21,34+(i/5)*25+21),Color.WHITE,1)
 	T.s(self,"EQUIPO",Vector2(8,96),T.ORO)
 	for q in[["espada","esp",4,0,0],["escudo","esc",3,4,0],["ropa","ropa",3,0,1],["anillo","anillo",6,0,2]]:
 		for i in q[2]:
@@ -366,10 +366,10 @@ func _p_sist(_e:Dictionary)->void:
 ## ================================================================ tienda, COA, cartel, derrota, creditos
 func p_tienda()->void:
 	fondo(.6);var k:String=str(j.m.ctx_o.d.k) if j.m.ctx_o is Cosa and j.m.ctx_o.t=="tienda" else arg_;arg_=k;var e:Dictionary=j.m.est;titulo("CARRILLO");T.s(self,"● %d duros"%int(e.duros),Vector2(size.x-8,13),T.CRE,1)
-	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,34),size.x-40,T.CRE,0);var I:=["bocata","termo","pet"]+([k] if Guion.TU.has(k) else [])
+	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,34),size.x-40,T.CRE,0);var I:=["bocata","termo","pet"]+([k] if Guion.TU.has(k) else [])+["patinete"]
 	for i in I.size():
 		var q:String=I[i];var it:String=Guion.TI[q][1] if Guion.TI.has(q) else Guion.TU[k][0];var c:=Guion.precio(q);var ag:bool=Guion.TU.has(q) and e.fl.has("u_"+q);var nom:={caja="Caja de cañas",nervio1="Chute de nervio",petmax="Bolsa para petardos",pet="x"}.get(it,Dat.IT[it][0] if Dat.IT.has(it) else it) as String;var ok:bool=int(e.duros)>=c and not ag and(q!="pet" or e.inv.has("petardos"))
-		var r:=Rect2(size.x*.5-135,50+i*28,270,25);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("3a2c70"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)
+		var r:=Rect2(size.x*.5-135,46+i*26,270,24);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("3a2c70"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)
 	if sel=="":sel="tbocata"
 func p_coa()->void:
 	fondo(.7);titulo("PARADA DEL COA");var e:Dictionary=j.m.est;T.ml(self,"El 3 viene en dos minutos. El panel lleva diciéndolo desde el martes.",Vector2(size.x*.5,32),size.x-40,T.CRE,0);var i:=0;var aq:String=str(j.m.ctx_o.d.k) if j.m.ctx_o is Cosa and j.m.ctx_o.t=="parada" else ""

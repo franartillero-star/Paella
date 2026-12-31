@@ -73,4 +73,4 @@ func _draw()->void:
 		if q_<=0:break
 		T.s(self,l.substr(0,q_),Vector2(x0,y),T.CRE if not N_ else Color("c0f0e8"),-1,false);q_-=l.length()+1;y+=hh
 	if k>=t.length() and n%30<18:T.ico(self,"flecha",Vector2(r.end.x-10,r.end.y-7+sin(n*.2)),13.)
-	if n>40:T.s(self,"SALTAR ▶▶" if G.used_touch else "SALTAR: MENÚ",Vector2(V.x-5,13),Color(1,1,1,.6),1);if sal>0:draw_rect(Rect2(V.x-60,16,55*sal/30.,2),T.ORO)
+	if n>40:T.s(self,"SALTAR ▶▶" if G.used_touch else "SALTAR: MENÚ",Vector2(V.x-6,13),Color(1,1,1,.7),1,false);if sal>0:draw_rect(Rect2(V.x-60,16,55*sal/30.,2),T.ORO)

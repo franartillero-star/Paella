@@ -383,6 +383,8 @@ func contexto()->void: ## que haria el boton de atacar aqui delante
 	for g in N if not pelea else []:
 		var d:float=g.p.distance_to(yo.p+yo.f*8.);if g.habla!="" and d<L:L=d;ctx="HABLAR";ctx_o=g
 	if ctx!="":return
+	if map.id=="r" and not pelea and yo.est==Heroe.LIB and yo.vel_.length()<.3:
+		var a:=Vida.mimo(yo.p+yo.f*8.);if a:ctx="ACARICIAR";ctx_o=a;return
 	for c in C:
 		if absf(c.p.x-q.x)<c.a*8.+8. and absf(c.p.y-c.b*8.-q.y)<c.b*8.+9.:
 			if c.t=="cofre" and c.s==0:ctx="ABRIR"
@@ -396,6 +398,7 @@ func accion(_h:Heroe)->bool:
 	contexto()
 	if ctx_o==null:return false
 	if ctx=="LEVANTAR":return true
+	if ctx=="ACARICIAR":ctx_o.acaricia();return true
 	if ctx=="HABLAR":ctx_o.mira(yo.p);if ctx_o.fijo:pide(["habla",ctx_o.id_])
 	if ctx=="HABLAR" and not ctx_o.fijo:ctx_o.frase()
 	if ctx=="ABRIR":
@@ -427,6 +430,10 @@ func usa(h:Heroe)->bool:
 		"farol":pr=Proy.new("llamita",q,h.f.normalized()*4.2,0.,16);Snd.sfx("fuego",-4.)
 		"levante":pr=Proy.new("viento",q,h.f.normalized()*4.4,0.,36);Snd.sfx("viento")
 		"poniente":pr=Proy.new("escarcha",q,_cuatro(h.f)*3.6,0.,18);Snd.sfx("hielo")
+		"patinete":
+			if not map.ciudad:Snd.sfx("no");hud.aviso("El patinete, en la calle. Aquí dentro resbala.");return true
+			if h.agua:return true
+			h.pat=not h.pat;h.vel_*=.5;Snd.sfx("salto" if not h.pat else "esprint",-6.);fx("polvo",h.p);return true
 		"torcida":
 			if not map.ciudad:Snd.sfx("no");hud.aviso("La Brújula Torcida solo gira en la calle.");return true
 			pide(["dim"]);h._a(Heroe.OBJ);return true
@@ -439,7 +446,7 @@ func usa(h:Heroe)->bool:
 func _cuatro(f:Vector2)->Vector2:return Vector2(signf(f.x),0) if absf(f.x)>absf(f.y) else Vector2(0,signf(f.y))
 func objs()->Array:
 	var o:=[]
-	for k in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","bocata","termo"]:if est.inv.has(k):o.append(k)
+	for k in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","patinete","bocata","termo"]:if est.inv.has(k):o.append(k)
 	return o
 func sig_obj()->void:
 	var o:=objs();if o.size()>0:pide(["obj",o[(o.find(est.obj)+1)%o.size()]]);Snd.sfx("menu",-6.)
@@ -486,6 +493,7 @@ func _physics_process(dt:float)->void:
 	if otro:otro.upd()
 	for c in com:c.upd()
 	for g in N:g.upd()
+	Vida.tick()
 	for c in C:c.upd()
 	for x in X:x.upd()
 	X=X.filter(func(x):return not x.fin)

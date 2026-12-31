@@ -8,7 +8,9 @@ func _ready()->void:
 	process_priority=-100
 	if G.arg.has("foto"):L=Array(String(G.arg.foto).split(";",false));dir=G.arg.get("dir",dir);G.used_touch=G.arg.has("touch")
 	elif ResourceLoader.exists("res://scripts/jugador.gd"):R=load("res://scripts/jugador.gd").new();R.j=j;R.bo=bo;G.bot=bo;add_child(R)
+var mudo:=false
 func _physics_process(_d:float)->void:
+	if mudo and j.dlg and j.dlg.act:j.dlg.salta()
 	if L.is_empty():return
 	if t>0:
 		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") or G.arg.has("pinta") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
@@ -36,6 +38,7 @@ func _physics_process(_d:float)->void:
 		"f":m.yo.f=Vector2(float(q[0]),float(q[1]))
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
+		"fila":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2(((i-1)%7-3)*40,-44+((i-1)/7)*40+float(q[0])))
 		"dios":m.yo.inv=999999
 		"tap":_toca(int(q[0]),Vector2(float(q[1]),float(q[2])),true) ## dedo de verdad: numero, x, y (negativos: desde el otro borde)
 		"mov":
@@ -48,6 +51,11 @@ func _physics_process(_d:float)->void:
 		"est":print(a," p=",m.yo.p.round() if m and m.yo else 0," est=",m.yo.est if m and m.yo else 0," menu=",j.menu.pag," heroe=",m.yo.h if m and m.yo else "-"," musica=",Snd.estado()," sala=",Net.code," P=",Net.P.size()," jug=",Net.playing)
 		"esc":j.escena(a,Callable())
 		"no":j.dlg.salta()
+		"limpia":j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
+		"quietos":for x in m.E.values():x.est=0;x.cong=9999
+		"mudo":mudo=a=="1"
+		"zoom":G.cfg.zoom=int(a)
+		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"ya":j.dlg.k=999.
 		"rel":m.pide(["act",a])
 		"touch":G.used_touch=a=="1"

@@ -58,7 +58,7 @@ const QUIZ:=[["¿Cómo le decimos aquí al quiosco?",["Carrillo","Puestecillo","
 ## solo en pareja: losas gemelas. "dos": los dos a la vez encima. "guarda": uno aguanta en una losa y el otro despeja
 const PAR:={g1=["r",215,596,"dos","caja"],g2=["r",200,733,"guarda","nervio1"],g3=["r",338,609,"guarda","petmax"],g4=["r",152,837,"dos","caja"],g5=["a",263,613,"guarda","duros200"]}
 const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"]}
-const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220]}
+const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220],patinete=["patinete",90]}
 static func nueva(h:String)->Dictionary:
 	return{v=1,hero=h,act=h,act2="jose" if h!="jose" else "fran",grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={}}
 static func M()->Mundo:return Ent.M

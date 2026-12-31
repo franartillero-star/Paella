@@ -22,7 +22,7 @@ farol=["Farol de aguador","Enciende antorchas y quema raíces. No sirve para asa
 levante=["Bastón de Levante","Sopla. Mueve molinos, empuja bichos y vuelve locos a los peinados."],
 poniente=["Bastón de Poniente","Hiela el agua delante de ti. Cruza ligero, que esto no es Groenlandia."],
 torcida=["Brújula Torcida","No señala el norte. Señala la otra Melilla. Úsala en la calle."],
-bocata=["Bocata de calamares","Recupera cuatro cañas. El pan es de ayer. Los calamares, ni idea."],
+patinete=["Patinete de tercera mano","Púlsalo en la calle y a correr. Frena regular. El timbre no va; grita tú."],bocata=["Bocata de calamares","Recupera cuatro cañas. El pan es de ayer. Los calamares, ni idea."],
 termo=["Termo de té","Recupera todo el nervio. Lleva media bolsa de azúcar."],
 flotador=["Flotador de patito","Para cruzar el agua. La dignidad, en la orilla."],
 botas=["Zapatillas de rebajas","Corres más. La izquierda suena."],

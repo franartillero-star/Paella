@@ -32,7 +32,7 @@ func _draw()->void:
 	var vm:=float(h.vmax());hv_=clampf(h.hp/vm,0.,1.);if hg<hv_:hg=hv_
 	else:hg=lerpf(hg,hv_,.05)
 	nv_=lerpf(nv_,clampf(h.nv/h.nmax(),0,1),.25);var baja:=h.hp<=vm*.25;var gol:=h.inv>0 and n%6<3 and hg>hv_+.02;var o:=Vector2(19,18)
-	T.disco(self,h.h,o,14.5,h.dat.col,1 if hg>hv_+.03 else(2 if n%210<7 else 0),Color(1,.6,.6) if gol else Color.WHITE);var W:=clampf(34.+vm*4.6,60.,minf(140.,V.x*.34));var vc:=Color("f05050") if baja and n%30<18 else Color("58d068") if not baja else Color("c83838")
+	T.disco(self,h.h,o,14.5,h.dat.col,1 if hg>hv_+.03 else(2 if n%210<7 else 0),Color(1,.6,.6) if gol else Color.WHITE);var W:=clampf(34.+vm*4.6,60.,minf(140.,V.x*(.34 if e.mapa!="des" else .24)));var vc:=Color("f05050") if baja and n%30<18 else Color("58d068") if not baja else Color("c83838")
 	T.barra(self,Rect2(38,8,W,6.5),hv_,vc,hg)
 	for i in range(1,int(vm/2.)):draw_rect(Rect2(38+W*i*2./vm-.25,8.5,.5,5.5),Color(0,0,0,.35))
 	ico("cana2",Vector2(36.5,11),Color.WHITE,14.);var sx:=sin(n*2.)*2 if tiembla>0 else 0.;var W2:=minf(W*.8,30.+float(h.nmax())*3.)
@@ -68,7 +68,7 @@ func _draw()->void:
 	# zona y calle
 	if zt<170 and zo!="":
 		var a:=clampf(minf(zt/18.,(170-zt)/24.),0,1);var z:=17.;var k:=1.-pow(1.-minf(1.,zt/32.),3.)
-		while z>9. and T.B.get_string_size(zo,0,-1,int(z)).x>V.x-60:z-=1.
+		while z>9. and T.B.get_string_size(zo,0,-1,int(z)).x>V.x-172.:z-=1.
 		var w:=T.h(self,zo,Vector2(V.x*.5,V.y*.27),Color(1,.92,.70,a),0,z)*.5
 		for s in[-1.,1.]:var x0:float=V.x*.5+s*(w*.15);var x1:float=V.x*.5+s*(w+12)*k;draw_line(Vector2(x0,V.y*.27+7),Vector2(x1,V.y*.27+7),Color(1,.8,.3,a),.8);T.rombo(self,Vector2(x1,V.y*.27+7),2.,Color(1,.8,.3,a))
 		T.rombo(self,Vector2(V.x*.5,V.y*.27+7),3.4,Color(.25,.78,.70,a))
@@ -90,7 +90,7 @@ func _draw()->void:
 		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
 	# objeto conseguido
 	if ct2<190 and con.size()>0:
-		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+22 if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
+		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+(22. if av.is_empty() else -14.) if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
 		for i in L.size():T.s(self,L[i],r.position+Vector2(34,25+i*11),T.CRE,-1,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
@@ -98,7 +98,7 @@ func _draw()->void:
 		var ta:=G.used_touch;var arr:=ta and V.x<380. ## en el movil, entre la cruceta y los botones; si no cabe, arriba
 		var L:=T.lines(c[2],minf(V.x-(228. if ta and not arr else 90.),230.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else V.y-hh-34.
+		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else V.y-hh-(34. if jt>200 else 46.)
 		if av.size()>0:y3-=20.*av.size()
 		if arr:y3=44.
 		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)

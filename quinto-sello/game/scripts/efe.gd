@@ -1,6 +1,6 @@
 class_name Efe extends Ent
 ## Efectos: particulas y estelas dibujadas al momento. bri = se suma a la luz (brillan)
-const D:={chispa=14,humo=26,boom=34,aro=24,gota=26,polvo=20,zeta=40,tajo=16,txt=52,hojas=40,brillo=30,anillo=22,polvo2=30,luz=20}
+const D:={chispa=14,humo=26,boom=34,aro=24,gota=26,polvo=20,zeta=40,tajo=16,txt=52,hojas=40,brillo=30,anillo=22,polvo2=30,luz=20,corazon=54,humito=34}
 var k:=0;var txt:="";var col:=Color.WHITE;var ex:=0;var bri:=false;var lu:=0.;var lc:=Color(1,.8,.5);var B:=[];var giro:=0.;var se:=1.;var ra:=30.;var du:=16;var due:Heroe=null
 func _init(kind:="",q:=Vector2.ZERO,s:="",c:=Color.WHITE)->void:
 	t=kind;p=q;txt=s;col=c;y0=12;du=D.get(kind,20);bri=t in["chispa","boom","aro","tajo","brillo","anillo","luz"]
@@ -8,6 +8,7 @@ func _init(kind:="",q:=Vector2.ZERO,s:="",c:=Color.WHITE)->void:
 		"chispa":lu=44.;for i in 9:B.append([Vector2.ZERO,Vector2.from_angle(randf()*TAU)*randf_range(1.2,3.6),randf_range(.6,1.)])
 		"humo":for i in 7:B.append([Vector2(randf_range(-5,5),randf_range(-4,3)),Vector2.from_angle(randf()*TAU)*randf_range(.15,.6)+Vector2(0,-.25),randf_range(3.,6.)])
 		"polvo":for i in 3:B.append([Vector2(randf_range(-4,4),randf_range(-2,1)),Vector2(randf_range(-.3,.3),-.12),randf_range(1.6,3.)])
+		"humito":B.append([Vector2.ZERO,Vector2(randf_range(-.1,.1),-.22),2.2])
 		"polvo2":for i in 12:var a:=TAU*i/12.;B.append([Vector2(cos(a)*8,sin(a)*5),Vector2(cos(a)*1.5,sin(a)*.95),randf_range(2.5,4.5)])
 		"boom":lu=130.;lc=Color(1,.72,.38);for i in 16:B.append([Vector2.ZERO,Vector2.from_angle(randf()*TAU)*randf_range(1.,4.4)+Vector2(0,-1.2),randf_range(1.,3.)])
 		"aro":lu=60.;lc=Color(.7,.95,1.);for i in 10:B.append([Vector2.from_angle(TAU*i/10.)*8.,Vector2.from_angle(TAU*i/10.)*randf_range(.7,1.4)+Vector2(0,-.4),1.])
@@ -23,7 +24,7 @@ func upd()->void:
 		b[0]+=b[1]
 		match t:
 			"chispa":b[1]*=.84
-			"humo","polvo","polvo2":b[1]*=.92
+			"humo","polvo","polvo2","humito":b[1]*=.92
 			"boom":b[1]=b[1]*.93+Vector2(0,.11)
 			"gota":b[1]+=Vector2(0,.24)
 			"hojas":b[1]=b[1]*.95+Vector2(sin(k*.2+b[2])*.07,.07)
@@ -39,6 +40,9 @@ func dib(c:CanvasItem)->void:
 				var r:float=[15.,19.,12.,6.,3.][k];for i in 4:var w:=Vector2.from_angle(i*PI/2+giro+.4);c.draw_colored_polygon(PackedVector2Array([p+w*r,p+w.orthogonal()*2.4,p-w.orthogonal()*2.4]),col*Color(1,.96,.8))
 				c.draw_circle(p,5.-k*.8,Color.WHITE)
 			for b in B:c.draw_line((p+b[0]).round(),(p+b[0]-b[1]*2.6).round(),Color(col.r,col.g*.86,col.b*.5,a*b[2]),1.)
+		"corazon":
+			var q:=(p+Vector2(sin(k*.13+p.x)*3.,-k*.45)).round();var m:=Color(1,.36,.45,minf(1.,a*2.5));for w in[[Rect2(-4,-3,3,3),m],[Rect2(1,-3,3,3),m],[Rect2(-4,-2,8,2),m],[Rect2(-3,0,6,1),m],[Rect2(-2,1,4,1),m],[Rect2(-1,2,2,1),m],[Rect2(-3,-2,1,1),Color(1,.85,.88,m.a)]]:c.draw_rect(Rect2(q+w[0].position,w[0].size),w[1])
+		"humito":c.draw_circle(p+B[0][0],2.+u*4.,Color(.8,.8,.86,.34*a))
 		"humo","polvo","polvo2":
 			for b in B:
 				var s:float=b[2]*(.6+u*1.1)*(1.-maxf(0.,u-.6)*2.);if s<.6:continue
