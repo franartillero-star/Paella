@@ -13,7 +13,7 @@ Cortometraje de 2:30 con los cinco protagonistas de *Melilla: Las Crónicas del 
 | 5 | `imagen.py`, `rodaje.py` | Tele, fuegos, confeti, desenfoque; dibuja los 3.600 fotogramas |
 | 6 | `banda.py`, `sonido.py` | Música original, efectos y mezcla |
 | 7 | `master.py` | Letreros, montaje a 4K y MP4 |
-| Revisión | `hojas.py`, `tira.py`, `repasa.py`, `labios.py`, `mide.py`, `oye_mezcla.py` | Muestras de imagen, saltos de manos, labios, volumen e inteligibilidad |
+| Revisión | `revisa.py` (el MP4 terminado), `hojas.py`, `tira.py`, `repasa.py`, `labios.py`, `mide.py`, `oye_mezcla.py` | Muestras de imagen, saltos de manos, labios, volumen e inteligibilidad |
 
 `CENA` indica la carpeta de trabajo y `PROC` cuántos procesos a la vez.
 

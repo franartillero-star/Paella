@@ -105,20 +105,23 @@ def gesto(g,sg,u,t,q,ex):
     if g=='senala':
         d=ex;return (s*4.8+d[0]*3.2,17.3-(1.7 if abs(d[0])>.8 else 0)+.4*o+d[1]*4.,5.6+d[2]*4.2),tuple(d+V(0,.06*o,0)),(0,1,0),'senala'
     if g=='abre':return (s*(8.2+.4*o2),19.3+.8*abs(S(u*4.2)),5.2),(s*.75,.55,.65),(s*.15,-.75,-.6),'abierta'
-    if g=='explica':return (s*(5.6+.5*o2),17.5+1.0*o,7.8),(-s*.25,.55,1),(s*.55,.25,-.35),'abierta'
+    if g=='explica':return (s*((8.0 if DIR.COPA[q]==sg and (t<120 or t>138) else 5.6)+.4*o2),17.5+1.0*o,6.4 if DIR.COPA[q]==sg else 7.8),(-s*.25,.55,1),(s*.55,.25,-.35),'abierta'
     if g=='junta':return (s*3.0,18.2+.7*o,7.6),(-s*.1,.85,.55),(s*.9,0,.3),'pinza'
-    if g=='golpe':k=abs(S(u*2*PI*1.75));return (s*4.4,YT+1.1+3.2*k,7.),(-s*.2,.1+.3*k,1),(0,1,-.1),'plana'
-    if g=='cabeza':return (s*2.0,26.9,6.6),(-s*.75,.65,.1),(s*.1,.2,1),'abierta'
+    if g=='golpe':k=abs(S(u*2*PI*1.75));return (s*(7.1 if DIR.COPA[q]==sg else 4.4),YT+1.1+3.2*k,6.6),(-s*.2,.1+.3*k,1),(0,1,-.1),'plana'
+    if g=='cabeza': # la palma sigue a la cabeza, por delante de las gafas
+        c=A_[q];k=min(NF-1,max(0,int(t*FPS)));v=lambda n,d=0.:float(c[n][k]) if n in c else d;from actores import F as FI
+        Rc=ry(v('giro'))@rx(v('incl'))@rz(v('lado'));Rt=Rc@ry(v('tor'))@rx(v('pecho'));Rh=Rc@ry(v('tor')*.35)@ry(v('cy'))@rx(v('cx')-v('incl')*.75)@rz(v('cz'));cz=FI[q].get('cz',1.)
+        P=V(v('x'),10.4+v('bota'),v('z'))+Rt@V(0,9.3*.93+1.2,0)+Rh@V(0,5.6*cz,.5)+Rh@V(s*1.9,1.3+.12*S(u*7),7.7*cz);return P-V(v('x'),v('bota')*.8,v('z')),Rh@V(-s*.62,.78,.06),Rh@V(s*.1,.05,1),'abierta'
     if g=='pecho':return (-s*.2,16.8,5.0),(-s*1,.25,.15),(0,.1,1),'plana'
     if g=='barba':return (s*1.6,20.6+.25*o,6.6),(-s*.5,.85,-.1),(s*.3,-.1,1),'relax'
     if g=='no':return (s*6.6,19.4,7.4),(s*.32*S(u*2*PI*2.2),1,.12),(s*.2,0,-1),'senala'
     if g=='puno':return (s*1.0,21.2+.25*S(u*2*PI*3.),6.9),(-s*.8,.55,.1),(s*.3,.1,1),'puno'
-    if g=='arriba':return (s*(6.4+.6*o2),30.5+1.2*o,2.6),(s*.2,1,.1),(0,.1,-1),'puno' if ex is None else ex
+    if g=='arriba':return (s*(8.3+.6*o2),30.2+1.2*o,4.2),(s*.2,1,.1),(0,.1,-1),'puno' if ex is None else ex
     if g=='hombro':return (s*8.6,20.6,1.2),(s*.8,.1,-.35),(0,1,0),'plana'
     if g=='come':
         c=(u%2.6)/2.6;k=ss_(.18,.42,c)*ss_(.80,.58,c);return (s*(3.4-1.6*k),YT+2.6+6.6*k,8.2-1.4*k),(-s*.75,-.25+.45*k,.55),(s*.25,1,.2),'pinza'
     if g=='para':return (s*4.4,21.6,8.2),(s*.1,1,.15),(0,.1,-1),'abierta'
-    if g=='calla':return (s*(6.4),19.5+1.6*S(u*2*PI*2.4),7.2),(-s*.1,.25,1),(0,1,-.15),'plana'
+    if g=='calla':return (s*(7.6 if DIR.COPA[q]==sg else 6.4),19.5+1.6*S(u*2*PI*2.4),7.2),(-s*.1,.25,1),(0,1,-.15),'plana'
     raise KeyError(g)
 REP={q:{1:'mesa',-1:'mesa'} for q in QUI}
 MAN={q:{} for q in QUI}
