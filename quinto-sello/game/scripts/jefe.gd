@@ -30,7 +30,7 @@ func upd()->void:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<90. else gan;return
 	if hp<=0.:
 		mu+=1
-		if mu%9==1:M.fx("boom",p+Vector2(randf_range(-28,28),randf_range(-50,0)));Snd.sfx("boom",-4.)
+		if mu%9==1:M.fx("boom",p+Vector2(randf_range(-28,28),randf_range(-50,0)));son("boom",-4.)
 		if mu>100:M.jefe_muerto(self)
 		return
 	if esp>0:esp-=1;return
@@ -49,7 +49,7 @@ func upd()->void:
 	if st==VAGA:
 		_mov(u,L)
 		if cd<=0:
-			var A:Array=c.a[fas-1];at=A[randi()%A.size()];st=AVISO;k=0;dir=u;tg=h.p;Snd.sfx("ruge",-7.,randf_range(.85,1.15)) if randf()<.4 else null
+			var A:Array=c.a[fas-1];at=A[randi()%A.size()];st=AVISO;k=0;dir=u;tg=h.p;son("ruge",-7.,randf_range(.85,1.15)) if randf()<.4 else null
 	elif st==AVISO:
 		if k>[34,28,22][fas-1]:st=ACTUA;k=0;dir=u;tg=h.p
 	elif st==ACTUA:_atq(h,u)
@@ -77,33 +77,33 @@ func _atq(h:Heroe,u:Vector2)->void:
 			if k%16==1:
 				var m:=2+fas
 				for i in m:_b(u.rotated((i-(m-1)*.5)*.26),1.8+fas*.15)
-				Snd.sfx("escupe",-3.,.8)
+				son("escupe",-3.,.8)
 			if k>16*fas:_fin()
 		"circulo":
 			if k%26==1:
 				var m:=8+fas*2
 				for i in m:_b(Vector2.from_angle(TAU*i/m+k*.05),1.5)
-				Snd.sfx("magia",-3.)
+				son("magia",-3.)
 			if k>26*maxi(1,fas-1):_fin()
 		"espiral":
 			if k%5==0:
 				_b(Vector2.from_angle(k*.21),1.6)
 				if fas>2:_b(Vector2.from_angle(k*.21+PI),1.6)
-			if k%20==0:Snd.sfx("magia",-6.)
+			if k%20==0:son("magia",-6.)
 			if k>110:_fin()
 		"embiste":
 			var ch:=mueve(dir*(3.1+fas*.35),modo())
 			if k%5==0:M.fx("humo",p)
-			if k==1:Snd.sfx("embiste")
+			if k==1:son("embiste")
 			if ch!=Vector2.ZERO and k>4:
-				M.sacude(5.);Snd.sfx("mazazo",-3.)
+				M.sacude(5.);son("mazazo",-3.)
 				if c.deb=="pared":_debil()
 				else:_fin()
 			elif k>46:_fin()
 		"salta":
 			z=sin(clampf(k/44.,0,1)*PI)*70.;mueve((tg-p).limit_length(3.),modo())
-			if k==1:Snd.sfx("salto")
-			if k>=44:z=0.;M.sacude(6.);Snd.sfx("mazazo");M.tira("onda",p,Vector2.ZERO,d[2]*.7,200);_fin()
+			if k==1:son("salto")
+			if k>=44:z=0.;M.sacude(6.);son("mazazo");M.tira("onda",p,Vector2.ZERO,d[2]*.7,200);_fin()
 		"lluvia":
 			if k%[14,11,8][fas-1]==1:M.tira("aviso",h.p+h.eje*18+Vector2(randf_range(-34,34),randf_range(-26,26))*(1. if k%3 else .2),Vector2.ZERO,d[2]*.75,48)
 			if k>90:_fin()
@@ -111,7 +111,7 @@ func _atq(h:Heroe,u:Vector2)->void:
 			if k%12==1:M.tira("aviso",p+u*(18.+k*2.4),Vector2.ZERO,d[2]*.75,26);M.tira("aviso",p+u.rotated(.5)*(18.+k*2.4),Vector2.ZERO,d[2]*.75,26)
 			if k>84:_fin()
 		"canonazo":
-			if k%34==1:M.tira("bomba",p+Vector2(0,-24),(h.p+h.eje*20-p)/50.,d[2]*.9,50);Snd.sfx("canon")
+			if k%34==1:M.tira("bomba",p+Vector2(0,-24),(h.p+h.eje*20-p)/50.,d[2]*.9,50);son("canon")
 			if k>34*fas:_fin()
 		"rayos":
 			if k==1:
@@ -126,21 +126,21 @@ func _atq(h:Heroe,u:Vector2)->void:
 				if fas>1:M.tira("rayo",p+Vector2(0,-36),Vector2.from_angle(dir.angle()+PI-.6+k*.02)*260.,d[2]*.7,34)
 			if k>80:_fin()
 		"olas":
-			if k%[52,42,32][fas-1]==1:M.tira("onda",p,Vector2.ZERO,d[2]*.7,220);Snd.sfx("chapuzon",-2.,.7)
+			if k%[52,42,32][fas-1]==1:M.tira("onda",p,Vector2.ZERO,d[2]*.7,220);son("chapuzon",-2.,.7)
 			if k>120:_fin()
 		"copias":
-			if k==1:cop=2;Snd.sfx("magia");M.fx("aro",p+Vector2(0,-20))
+			if k==1:cop=2;son("magia");M.fx("aro",p+Vector2(0,-20))
 			if k==20:
 				for i in 3:var q:=cen+Vector2((i-1)*88,-20 if i==1 else 14);M.tira(c.bala,q+Vector2(0,-18),(h.p-q).normalized()*1.7,d[2]*.7,170)
 				p=cen+Vector2((randi()%3-1)*88,0)
 			if k>30:_fin()
 		"apaga":
-			if k==1:M.apagon=300;Snd.sfx("apagon")
+			if k==1:M.apagon=300;son("apagon")
 			if k==26:p=h.p-h.f*46;if not cabe(p,AND):p=cen
 			if k>40:_fin()
 		"para":
 			if k==1:
-				Snd.sfx("tiempo");M.fx("aro",h.p);M.difunde(["lento",80])
+				son("tiempo");M.fx("aro",h.p);M.difunde(["lento",80])
 			if k%14==0:_b(u,2.2)
 			if k>70:_fin()
 		"invoca":
@@ -148,12 +148,12 @@ func _atq(h:Heroe,u:Vector2)->void:
 				var m:=0
 				for e in M.E.values():if not e is Jefe and e is Bicho:m+=1
 				for i in 2 if m<4 else 0:var b:=M.cria(c.inv,cen+Vector2(-60+120*i,30));b.hijo=true
-				Snd.sfx("invoca")
+				son("invoca")
 			if k>30:_fin()
 		_:_fin()
 func _debil()->void:
 	if st==ATUR or cdb>0:return
-	st=ATUR;k=0;cdb=420;cop=0;Snd.sfx("rompe");M.texto("¡VENDIDO!",p+Vector2(0,-70),Color("ffe060"));M.sacude(4.);M.apagon=0
+	st=ATUR;k=0;cdb=420;cop=0;son("rompe");M.texto("¡VENDIDO!",p+Vector2(0,-70),Color("ffe060"));M.sacude(4.);M.apagon=0
 func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if hp<=0. or red or intocable() or esp>0:return false
 	if tipo==c.deb and hp>0.:_debil()
@@ -164,7 +164,7 @@ func golpe(q:float,emp:Vector2,tipo:String)->bool:
 		if bien and randf()<.06:_debil()
 	if tipo in["chancla","viento","hielo","fuego","cana"]:m*=.8
 	if tipo=="bomba":m*=2.
-	hp=maxf(0.,hp-q*m);flash=5;Snd.sfx("golpe2",-3.)
+	hp=maxf(0.,hp-q*m);flash=5;son("golpe2",-3.)
 	if hp<=0.:st=RECUP;mu=0;alfa=1.;M.jefe_cae(self)
 	return true
 func cuadro()->int:

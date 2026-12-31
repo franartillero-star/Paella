@@ -1,0 +1,4 @@
+// filtros recursivos en estereo entrelazado para orquesta.py. gcc -O3 -march=native -shared -fPIC filtros.c -o /tmp/filtros.so
+void bic(double*x,long n,int ch,const double*s,int ns){for(int k=0;k<ns;k++){const double*c=s+6*k;double b0=c[0],b1=c[1],b2=c[2],a1=c[4],a2=c[5];for(int h=0;h<ch;h++){double z1=0,z2=0,*p=x+h;for(long i=0;i<n;i++,p+=ch){double v=*p,y=b0*v+z1;z1=b1*v-a1*y+z2+1e-30;z2=b2*v-a2*y;*p=y;}}}}
+void kw(const double*x,long n,const double*s,long h,double*o){double z[8]={0};long k=0;double e=0;for(long i=0;i<n;i++){for(int c=0;c<2;c++){double v=x[2*i+c],*q=z+4*c,y=s[0]*v+q[0];q[0]=s[1]*v-s[4]*y+q[1]+1e-30;q[1]=s[2]*v-s[5]*y;v=y;y=s[6]*v+q[2];q[2]=s[7]*v-s[10]*y+q[3];q[3]=s[8]*v-s[11]*y;e+=y*y;}if((i+1)%h==0){o[k++]=e;e=0;}}}
+void env(const double*q,long n,double a,double r,double e,double*o){for(long i=0;i<n;i++){double v=q[i];e=v+(e-v)*(v>e?a:r);o[i]=e;}}

@@ -55,6 +55,7 @@ func _physics_process(_d:float)->void:
 		"quietos":for x in m.E.values():x.est=0;x.cong=9999
 		"mudo":mudo=a=="1"
 		"zoom":G.cfg.zoom=int(a)
+		"ot":j.menu.otab=int(a)
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"ya":j.dlg.k=999.
 		"rel":m.pide(["act",a])

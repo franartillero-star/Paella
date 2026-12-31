@@ -45,7 +45,7 @@ func _upd()->void:
 	if pie_>0:pie_-=1
 	if not despi: ## a lo suyo hasta que te ve
 		if mision!="" or hijo or L<_oido() and _ve(h):
-			despi=true;ale=30 if not hijo else 8;f=u;cd=maxi(cd,24);Snd.sfx("alerta",-9.);M.avisa_grupo(self);return
+			despi=true;ale=30 if not hijo else 8;f=u;cd=maxi(cd,24);son("alerta",-9.);M.avisa_grupo(self);return
 		_a_su_aire();return
 	if M.map.ciudad and mision=="" and not hijo and(p.distance_to(ini)>230. or L>250.) and st==VAGA: ## se cansa y vuelve
 		despi=false;pie_=40;M.suelta_turno(self);return
@@ -91,7 +91,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 					else:_vaga()
 					if L<par.r and cd<=0:_pasa(AVISO);dir=u;f=u
 				AVISO:
-					if k>22:_pasa(ACTUA);dir=u;Snd.sfx("salto" if con=="salta" else "embiste",-8.)
+					if k>22:_pasa(ACTUA);dir=u;son("salto" if con=="salta" else "embiste",-8.)
 				ACTUA:
 					var ch:=anda(dir,par.v)
 					if con=="salta":z=sin(k/24.*PI)*float(par.h)
@@ -103,7 +103,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 					z=lerpf(z,22.,.08);anda(u.rotated(.9) if L<90. else u,vel)
 					if L<par.r and cd<=0 and k>50:_pasa(AVISO)
 				AVISO:
-					z=lerpf(z,30.,.1);if k>20:_pasa(ACTUA);dir=u;Snd.sfx("gaviota" if t=="gaviota" else "embiste",-6.)
+					z=lerpf(z,30.,.1);if k>20:_pasa(ACTUA);dir=u;son("gaviota" if t=="gaviota" else "embiste",-6.)
 				ACTUA:anda(dir,par.v);z=maxf(0.,z-1.6);if k>34:_pasa(RECUP)
 				RECUP:z=minf(22.,z+.7);anda(dir,vel);if k>44:_pasa(VAGA);cd=60
 		"bombardea":
@@ -130,7 +130,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 			if cd<=0 and L<110.:
 				if st!=AVISO:_pasa(AVISO)
 				elif k>26:
-					_pasa(VAGA);cd=140;Snd.sfx("puas",-6.)
+					_pasa(VAGA);cd=140;son("puas",-6.)
 					for i in int(par.n):M.tira("pua",p+Vector2(0,-8),Vector2.from_angle(TAU*i/par.n+n*.1)*1.8,d[2]*nv)
 		"dispara","torreta":
 			if con=="dispara":
@@ -142,7 +142,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 			if cd<=0 and L<par.r+50.:
 				if st!=AVISO:_pasa(AVISO)
 				elif k>24:
-					_pasa(VAGA);cd=int(par.c);Snd.sfx("escupe",-6.);var m:=int(par.get("n",1))
+					_pasa(VAGA);cd=int(par.c);son("escupe",-6.);var m:=int(par.get("n",1))
 					for i in m:M.tira(par.k,p+Vector2(0,-9-z),u.rotated((i-(m-1)*.5)*.32)*2.1,d[2]*nv)
 			if t=="planta" and L<24. and cd<60:M.tira("mordisco",p+u*8,u*1.5,d[2]*nv,9);cd=80
 		"concha":
@@ -153,7 +153,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 		"entierra":
 			match st:
 				OCULTO:if L<140. and k>50 and cd<=0:p=h.p+h.eje*14;_pasa(AVISO);if not cabe(p,AND):p=ini
-				AVISO:if k>30:_pasa(ACTUA);Snd.sfx("raiz",-5.)
+				AVISO:if k>30:_pasa(ACTUA);son("raiz",-5.)
 				ACTUA:if k>75:_pasa(OCULTO);cd=30
 				_:_pasa(OCULTO)
 		"timido": ## solo avanza si no lo miras
@@ -163,30 +163,30 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 			if L<150.:
 				if st==VAGA:anda(u,vel);f=u
 				if st==VAGA and L<34. and cd<=0:_pasa(AVISO)
-				elif st==AVISO and k>24:_pasa(ACTUA);dir=u;Snd.sfx("tajo3",-6.)
+				elif st==AVISO and k>24:_pasa(ACTUA);dir=u;son("tajo3",-6.)
 				elif st==ACTUA:
 					anda(dir,130.);if k>12:_pasa(RECUP)
 				elif st==RECUP and k>40:_pasa(VAGA);cd=50
 			else:_vaga()
 		"estatua":
 			if st==OCULTO:
-				if L<58.:_pasa(AVISO);Snd.sfx("piedra")
+				if L<58.:_pasa(AVISO);son("piedra")
 			elif st==AVISO:
 				if k>26:_pasa(VAGA)
 			else:z=10.+sin(n*.12)*4;anda(u if n%110<70 else -u.rotated(.7),vel)
 		"mirame":
-			if h.f.dot(-u)<.35 or L>120.:anda(u,vel);if n%14==0:Snd.sfx("tac",-16.)
+			if h.f.dot(-u)<.35 or L>120.:anda(u,vel);if n%14==0:son("tac",-16.)
 		"imita":
 			var e:=h.eje if h.est==Heroe.LIB else Vector2.ZERO;anda(Vector2(-e.x,-e.y),vel*1.6)
 			if e==Vector2.ZERO:anda(u,vel*.35)
 			if cd<=0 and L<140.:cd=150;M.tira("orbev",p+Vector2(0,-9),u*1.9,d[2]*nv)
 		"explota":
 			if st==AVISO:
-				if k%8==0:Snd.sfx("tac")
+				if k%8==0:son("tac")
 				anda(u,vel*.6)
 				if k>54:M.explota(p,34.,d[2]*nv,"bicho");hp=0;M.muere(self,false)
 			elif L<150.:
-				anda(u,vel);if L<34.:_pasa(AVISO);Snd.sfx("alarma",-3.)
+				anda(u,vel);if L<34.:_pasa(AVISO);son("alarma",-3.)
 			else:_vaga()
 		"rastro":
 			anda(u,vel) if L<160. else _vaga()
@@ -194,28 +194,28 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 		"rebota":
 			if st==VAGA:
 				if L<150.:
-					anda(u,vel);if cd<=0:_pasa(AVISO);dir=u;f=u;Snd.sfx("bocina",-8.)
+					anda(u,vel);if cd<=0:_pasa(AVISO);dir=u;f=u;son("bocina",-8.)
 				else:_vaga()
 			elif st==AVISO and k>26:_pasa(ACTUA);res=3
 			elif st==ACTUA:
 				var ch:=anda(dir,par.v)
 				if ch.x!=0:dir.x=-dir.x
 				if ch.y!=0:dir.y=-dir.y
-				if ch!=Vector2.ZERO:res-=1;Snd.sfx("bote",-8.)
+				if ch!=Vector2.ZERO:res-=1;son("bote",-8.)
 				if res<=0 or k>110:_pasa(RECUP)
 			elif st==RECUP and k>50:_pasa(VAGA);cd=60
 		"bomba":
 			if L<80.:anda(-u,vel)
 			elif L<180.:anda(u,vel*.6)
 			f=u
-			if cd<=0 and L<150.:cd=int(par.c);M.tira("bomba",p+Vector2(0,-10),D/46.,d[2]*nv,46);Snd.sfx("lanza",-5.)
+			if cd<=0 and L<150.:cd=int(par.c);M.tira("bomba",p+Vector2(0,-10),D/46.,d[2]*nv,46);son("lanza",-5.)
 		"escupe":
 			if vel>0. and t!="grieta":
 				if L<160.:anda(u,vel)
 			if cd<=0 and L<170.:
 				cd=170;var c:=0
 				for q in M.E.values():if q is Bicho and q.t==par.k:c+=1
-				if c<int(par.m)+1:var b:=M.cria(par.k,p+u*14);b.v=u*2.4;b.hijo=true;Snd.sfx("escupe")
+				if c<int(par.m)+1:var b:=M.cria(par.k,p+u*14);b.v=u*2.4;b.hijo=true;son("escupe")
 		"ladron":
 			z=10.+sin(n*.1)*4
 			if robado>0:
@@ -232,7 +232,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 					p=q;alfa=.1;_pasa(AVISO)
 			elif st==AVISO:
 				alfa=minf(1.,alfa+.05)
-				if k>30:_pasa(ACTUA);dir=u;Snd.sfx("sombra",-6.)
+				if k>30:_pasa(ACTUA);dir=u;son("sombra",-6.)
 			elif st==ACTUA:
 				anda(dir,150.)
 				if k>22:_pasa(RECUP)
@@ -247,7 +247,7 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 				if cd<=0 and L<170.:_pasa(AVISO)
 			elif st==AVISO and k>30:
 				for i in 3:M.tira("orbe",p+Vector2(0,-14),u.rotated((i-1)*.4)*1.8,d[2]*nv)
-				Snd.sfx("magia",-5.);_pasa(OCULTO)
+				son("magia",-5.);_pasa(OCULTO)
 			elif st==OCULTO:
 				alfa=maxf(0.,1.-k*.05)
 				if k==30:
@@ -257,17 +257,17 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 			match st:
 				VAGA:
 					if absf(D.x)<12. and L<120. or absf(D.y)<12. and L<120.:_pasa(AVISO);dir=Vector2(0,signf(D.y)) if absf(D.x)<absf(D.y) else Vector2(signf(D.x),0)
-				AVISO:if k>16:_pasa(ACTUA);Snd.sfx("piedra",-4.)
+				AVISO:if k>16:_pasa(ACTUA);son("piedra",-4.)
 				ACTUA:
-					var ch:=anda(dir,par.v);if ch!=Vector2.ZERO or k>45:M.sacude(2.);Snd.sfx("mazazo",-8.);_pasa(RECUP)
+					var ch:=anda(dir,par.v);if ch!=Vector2.ZERO or k>45:M.sacude(2.);son("mazazo",-8.);_pasa(RECUP)
 				RECUP:if k>50:_pasa(VAGA)
 ## recibe un golpe (solo donde manda). Devuelve si ha hecho dano
 func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if hp<=0. or red:return false
 	if intocable():
 		if con=="estatua" and st==OCULTO and tipo in["mazazo","bomba"]:_pasa(VAGA)
-		else:Snd.sfx("tin",-6.);return false
-	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla","remate"] and f.dot(-emp.normalized())>.35:v=emp*.4;Snd.sfx("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
+		else:son("tin",-6.);return false
+	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla","remate"] and f.dot(-emp.normalized())>.35:v=emp*.4;son("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
 	if con=="electrica" and st==ACTUA and tipo in["tajo","remate"]:M.nota_golpe(self);M.tira("chispazo",p+Vector2(0,-9),Vector2.ZERO,d[2]*nv,14);return false
 	hp-=q;flash=7;if not despi:despi=true;M.avisa_grupo(self)
 	v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);z=maxf(z,0.);ult=tipo

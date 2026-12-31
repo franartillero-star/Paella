@@ -237,14 +237,23 @@ func p_opciones()->void:
 	titulo("AJUSTES");_opc(26.)
 func _bar(id:String,y:float,t:String,k:String)->void:
 	var x:=size.x*.5;T.s(self,t,Vector2(x-140,y+11),T.CRE);var v:=float(G.cfg[k])
-	b(id+"-",Rect2(x-46,y,18,15),"-",func():G.cfg[k]=clampf(v-.1,0,1.4 if k=="bs" else 1.);Snd.volumes();G.save());b(id+"+",Rect2(x-46+86,y,18,15),"+",func():G.cfg[k]=clampf(v+.1,.3 if k in["op"] else(.7 if k=="bs" else 0.),1.4 if k=="bs" else 1.);Snd.volumes();G.save())
-	draw_rect(Rect2(x-25,y+4,62,7),Color("0c0618"));draw_rect(Rect2(x-24,y+5,60*clampf(v/(1.4 if k=="bs" else 1.),0,1),5),T.ORO)
+	b(id+"-",Rect2(x+2,y,20,15),"-",func():G.cfg[k]=clampf(v-.1,0,1.4 if k=="bs" else 1.);Snd.volumes();G.save());b(id+"+",Rect2(x+120,y,20,15),"+",func():G.cfg[k]=clampf(v+.1,.3 if k in["op"] else(.7 if k=="bs" else 0.),1.4 if k=="bs" else 1.);Snd.volumes();G.save())
+	T.barra(self,Rect2(x+26,y+4,90,7),clampf(v/(1.4 if k=="bs" else 1.),0,1),T.ORO)
 func _sw(id:String,r:Rect2,t:String,k:String)->void:b(id,r,t+(": SÍ" if G.cfg[k] else ": NO"),func():G.cfg[k]=not G.cfg[k];G.save(),true,Color("2c6048") if G.cfg[k] else Color("3c3050"))
+var otab:=0
+const OT:=["SONIDO","IMAGEN","JUEGO","MANDOS"]
+func _eli(id:String,y:float,t:String,k:String,O:Array,ex:Callable=func():pass)->void: ## una fila con opciones que van rotando
+	var x:=size.x*.5;T.s(self,t,Vector2(x-140,y+11),T.CRE);var v:=int(G.cfg[k]);b(id,Rect2(x+2,y,138,15),"‹  "+str(O[clampi(v,0,O.size()-1)])+"  ›",func():
+		var q:=(v+1)%O.size();G.cfg[k]=q if not G.cfg[k] is bool else q==1
+		G.save();ex.call(),true,[Color("3c3050"),Color("2c4a70"),Color("2c6048"),Color("7c4020")][clampi(v+(1 if O.size()==2 and v==1 else 0),0,3)])
 func _opc(y:float)->void:
-	var x:=size.x*.5;_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("op",y+54,"Mandos: brillo","op");_bar("bs",y+72,"Mandos: tamaño","bs")
-	var X:=x+66.;var w:=size.x-X-6. if size.x<360 else 100.;_sw("vi",Rect2(X,y,w,15),"VIBRAR","vib");_sw("sh",Rect2(X,y+18,w,15),"TEMBLOR","shake");_sw("fl",Rect2(X,y+36,w,15),"DESTELLOS","flash");_sw("su",Rect2(X,y+54,w,15),"CHARLAS","sub")
-	b("di",Rect2(X,y+72,w,15),"NIVEL: "+["PASEO","MELILLA","LEVANTE"][int(G.cfg.dif)],func():G.cfg.dif=(int(G.cfg.dif)+1)%3;G.save(),true,Color("7c4020"))
-	b("mb",Rect2(x-140,y+92,136,18),"MOVER LOS BOTONES",func():j.mando.ed=true;abre("mandos"));b("rb",Rect2(x+2,y+92,136,18),"BOTONES DE FÁBRICA",func():G.cfg.pos={};G.cfg.bs=1.;G.cfg.op=.6;G.save();j.avisa("Botones en su sitio."))
+	var x:=size.x*.5;for i in 4:b("ot%d"%i,Rect2(x-140+i*70.5,y-2,68.5,15),OT[i],func():otab=i,true,Color("8a5a1c") if otab==i else Color("2c2460"))
+	y+=20.;var SN:=["NO","SÍ"]
+	match otab:
+		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+74,"Charlas por el camino","sub",SN)
+		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("sh",y+54,"Temblor en los golpes","shake",SN);_eli("fl",y+72,"Destellos","flash",SN)
+		2:_eli("di",y,"Dificultad","dif",["PASEO","MELILLA","LEVANTE"]);_eli("cl",y+18,"Bichos por la calle","calle",["CASI NINGUNO","LOS JUSTOS","MUCHOS"]);_eli("co",y+36,"Correr sin pulsar nada","cor",SN);_eli("au",y+54,"Apuntar solo","auto",SN);T.s(self,["Para disfrutar de la historia.","Como está pensado.","Para quien no se corta con el levante."][int(G.cfg.dif)],Vector2(x,y+86),T.GRI,0)
+		3:_bar("op",y,"Brillo de los botones","op");_bar("bs",y+18,"Tamaño de los botones","bs");_eli("vi",y+36,"Vibración","vib",SN);b("mb",Rect2(x-140,y+58,138,17),"MOVER LOS BOTONES",func():j.mando.ed=true;abre("mandos"));b("rb",Rect2(x+2,y+58,138,17),"BOTONES DE FÁBRICA",func():G.cfg.pos={};G.cfg.bs=1.;G.cfg.op=.6;G.save();j.avisa("Botones en su sitio."))
 func p_mandos()->void:
 	fondo(.55);T.ml(self,"Arrastra cada botón y la palanca adonde te venga bien.",Vector2(size.x*.5,48),size.x*.6,T.CRE,0);b("hecho",Rect2(size.x*.5-40,size.y*.5-10,80,22),"HECHO",func():j.mando.ed=false;G.save();abre("opciones"),true,Color("2c6048"))
 ## ================================================================ mochila
@@ -366,10 +375,10 @@ func _p_sist(_e:Dictionary)->void:
 ## ================================================================ tienda, COA, cartel, derrota, creditos
 func p_tienda()->void:
 	fondo(.6);var k:String=str(j.m.ctx_o.d.k) if j.m.ctx_o is Cosa and j.m.ctx_o.t=="tienda" else arg_;arg_=k;var e:Dictionary=j.m.est;titulo("CARRILLO");T.s(self,"● %d duros"%int(e.duros),Vector2(size.x-8,13),T.CRE,1)
-	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,34),size.x-40,T.CRE,0);var I:=["bocata","termo","pet"]+([k] if Guion.TU.has(k) else [])+["patinete"]
+	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,32),size.x-24,T.CRE,0);var I:=["bocata","termo","pet"]+([k] if Guion.TU.has(k) else [])+["patinete"]
 	for i in I.size():
 		var q:String=I[i];var it:String=Guion.TI[q][1] if Guion.TI.has(q) else Guion.TU[k][0];var c:=Guion.precio(q);var ag:bool=Guion.TU.has(q) and e.fl.has("u_"+q);var nom:={caja="Caja de cañas",nervio1="Chute de nervio",petmax="Bolsa para petardos",pet="x"}.get(it,Dat.IT[it][0] if Dat.IT.has(it) else it) as String;var ok:bool=int(e.duros)>=c and not ag and(q!="pet" or e.inv.has("petardos"))
-		var r:=Rect2(size.x*.5-135,46+i*26,270,24);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("3a2c70"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)
+		var r:=Rect2(size.x*.5-135,50+i*25,270,23);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("3a2c70"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)
 	if sel=="":sel="tbocata"
 func p_coa()->void:
 	fondo(.7);titulo("PARADA DEL COA");var e:Dictionary=j.m.est;T.ml(self,"El 3 viene en dos minutos. El panel lleva diciéndolo desde el martes.",Vector2(size.x*.5,32),size.x-40,T.CRE,0);var i:=0;var aq:String=str(j.m.ctx_o.d.k) if j.m.ctx_o is Cosa and j.m.ctx_o.t=="parada" else ""
@@ -382,12 +391,12 @@ func p_coa()->void:
 func p_cartel()->void:
 	W.append(["atras",Rect2(Vector2.ZERO,size),atras,true]);var L:=T.lines(arg_,220);var h:=L.size()*12+20.;var r:=Rect2(size.x*.5-122,size.y*.5-h*.5,244,h);T.marco(self,r,Color("5c3c20"),Color("d8a860"));for i in L.size():T.s(self,L[i],Vector2(size.x*.5,r.position.y+18+i*12),T.CRE,0)
 func p_derrota()->void:
-	draw_rect(Rect2(Vector2.ZERO,size),Color(.08,.0,.05,minf(.86,n*.02)));T.s(self,"HASTA AQUÍ HEMOS LLEGADO",Vector2(size.x*.5,46),Color("ff6070"),0,true,1);muneco(j.m.yo.h,Vector2(size.x*.5,96),"cai",1.);T.ml(self,arg_,Vector2(size.x*.5,114),size.x-60,T.CRE,0)
+	draw_rect(Rect2(Vector2.ZERO,size),Color(.08,.0,.05,minf(.86,n*.02)));T.h(self,"HASTA AQUÍ HEMOS LLEGADO",Vector2(size.x*.5,48),Color("ff6070"),0,17.);muneco(j.m.yo.h,Vector2(size.x*.5,96),"cai",1.);T.ml(self,arg_,Vector2(size.x*.5,114),size.x-60,T.CRE,0)
 	if n<50:return
 	if Net.role=="cl":T.s(self,"Tu pareja decide…",Vector2(size.x*.5,size.y-20),T.GRI,0);W.append(["x",Rect2(0,0,1,1),func():pass,true]);return
 	b("re",Rect2(size.x*.5-125,size.y-34,120,22),"¡OTRA RONDA!",func():j.reintenta(),true,Color("7c4020"));b("sa",Rect2(size.x*.5+5,size.y-34,120,22),"AL TÍTULO",func():j.al_titulo(),true)
 	if sel=="":sel="re"
-const CRE_:=["LAS CRÓNICAS DEL QUINTO SELLO","","Una aventura original en Melilla","","PROTAGONISTAS","Fran · José Polisia · Joserra","Nacho · Joaquín","","CON","Mohamed, Karim, don Anselmo,","doña Remedios y su gato Interventor","","IDEA","Fran y la pandilla","","HISTORIA, GRÁFICOS, MÚSICA Y CÓDIGO","Hechos a medida para este juego","","MAPA","La planta de la ciudad sale de datos de","Overture Maps Foundation y de los","colaboradores de OpenStreetMap (ODbL).","Lo que pasa dentro es mentira. Casi todo.","","HABLA MELILLENSE","Con las expresiones de la pandilla.","Las voces amazigh y del dariya están","pendientes de revisar con hablantes.","","HERRAMIENTAS","Godot Engine · FluidSynth y FluidR3 GM","Piper (voces sintéticas)","","Los personajes son de broma.","La amistad, no.","","A los que faltan en la foto.","","","¡WEIO!"]
+const CRE_:=["LAS CRÓNICAS DEL QUINTO SELLO","","Una aventura original en Melilla","","PROTAGONISTAS","Fran · José Polisia · Joserra","Nacho · Joaquín","","CON","Mohamed, Karim, don Anselmo,","doña Remedios y su gato Interventor","","IDEA","Fran y la pandilla","","HISTORIA, GRÁFICOS, MÚSICA Y CÓDIGO","Hechos a medida para este juego","","MAPA","La planta de la ciudad sale de datos de","Overture Maps Foundation y de los","colaboradores de OpenStreetMap (ODbL).","Lo que pasa dentro es mentira. Casi todo.","","HABLA MELILLENSE","Con las expresiones de la pandilla.","Las voces amazigh y del dariya están","pendientes de revisar con hablantes.","","HERRAMIENTAS","Godot Engine · FluidSynth","Orquesta: MuseScore General (S. C. Collins,","F. Wen y otros; MIT y CC0, con cuerdas","de Versilian Studios)","Voces sintéticas: Piper y SVOX Pico","Letras: Jersey 20 y Bungee (OFL)","","Los personajes son de broma.","La amistad, no.","","A los que faltan en la foto.","","","¡WEIO!"]
 func p_creditos()->void:
 	_cielo();fondo(.6);W.append(["atras",Rect2(Vector2.ZERO,size),func():if n>90:atras(),true])
 	for i in CRE_.size():

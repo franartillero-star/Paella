@@ -83,10 +83,11 @@ func _draw()->void:
 	if M.prisa_t>0:
 		T.barra(self,Rect2(V.x*.5-40,34,80,4),M.prisa_t/205.,Color("ff9030"))
 	# avisos
-	for i in av.size():
+	var ys:=V.y-19.
+	for i in range(av.size()-1,-1,-1):
 		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(206 if G.used_touch else 60));var w:=0.;var cx:=V.x*.5-(21. if G.used_touch else 0.)
 		for l in L:w=maxf(w,T.w(l))
-		var y3:=V.y-30.-(av.size()-1-i)*17.-(L.size()-1)*11;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(.05,.09,.16,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
+		ys-=L.size()*11.;var y3:=ys;ys-=6.5;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(.05,.09,.16,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
 		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
 	# objeto conseguido
 	if ct2<190 and con.size()>0:

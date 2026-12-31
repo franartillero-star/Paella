@@ -145,17 +145,17 @@ func golpea(b:Bicho,dn:float,emp:Vector2,tipo:String,h:Heroe)->void:
 	if h and h==yo and h.cont>0:h.cont=0
 	if h and h==yo and tipo in["tajo","giro","mazazo","remate"]:h.nv=minf(h.nmax(),h.nv+.16)
 	if not manda():
-		b.flash=5;fx("chispa",b.p+Vector2(0,-10));Snd.sfx("golpe1");cong=2;Net.game(["gol",b.id,dn,emp.x,emp.y,tipo,h.h]);return
+		b.flash=5;fx("chispa",b.p+Vector2(0,-10));Snd.sfx("golpe1",0.,1.,.05,b.p);cong=2;Net.game(["gol",b.id,dn,emp.x,emp.y,tipo,h.h]);return
 	golpeador=h.h if h else "fran"
 	if b.golpe(dn,emp,tipo):
 		if h!=null and h.mod==0:
 			var fu:=tipo in["remate","mazazo","giro"];cong=maxi(cong,(4 if not fu else 8)+(3 if b.hp<=0. else 0));sacude(1.6 if not fu else 4.5);G.vib(12 if not fu else 28)
 			if h.perf>0:h.perf=0
-		fx("chispa",b.p+Vector2(randf_range(-4,4),-10-(18 if b.jefe else 0)));Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2))
+		fx("chispa",b.p+Vector2(randf_range(-4,4),-10-(18 if b.jefe else 0)));Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2),.05,b.p)
 		if dn>=9.:sacude(2.)
-func nota_golpe(b:Bicho)->void:fx("chispa",b.p+Vector2(0,-8));Snd.sfx("chispazo")
+func nota_golpe(b:Bicho)->void:fx("chispa",b.p+Vector2(0,-8));Snd.sfx("chispazo",0.,1.,.05,b.p)
 func explota(q:Vector2,r:float,dn:float,de:String,romper:=true)->void:
-	fx("boom",q+Vector2(0,-6));sacude(5.);Snd.sfx("boom" if r>24. else "piedra",-2.)
+	fx("boom",q+Vector2(0,-6));sacude(5.);Snd.sfx("boom" if r>24. else "piedra",-2.,1.,.05,q)
 	if yo.p.distance_to(q)<r*.85 and de!="jug" or de=="jug" and yo.p.distance_to(q)<r*.5:yo.dano(dn if de=="bicho" else 1.,q,"suelo")
 	if de=="otro" or not manda():return
 	if de!="bicho" or r>24.:
@@ -177,7 +177,7 @@ func rompe(q:Vector2,r:float,tipo:String)->void: ## vasijas, matas, rocas, inter
 	if map.ciudad:
 		for y in range(floori((q.y-r)/16.),floori((q.y+r)/16.)+1):
 			for x in range(floori((q.x-r)/16.),floori((q.x+r)/16.)+1):
-				if mata_en(x,y):usado[Vector2i(x,y)]=n;fx("humo",Vector2(x*16+8,y*16+8),Color(.6,1,.5));Snd.sfx("mata",-6.);Net.game(["mata",x,y]);if randf()<.34:pide(["premio",x*16+8,y*16+12])
+				if mata_en(x,y):usado[Vector2i(x,y)]=n;fx("humo",Vector2(x*16+8,y*16+8),Color(.6,1,.5));Snd.sfx("mata",-6.,1.4,.1,Vector2(x*16+8,y*16+8));Net.game(["mata",x,y]);if randf()<.34:pide(["premio",x*16+8,y*16+12])
 func quema(q:Vector2)->void:
 	for c in C:
 		if (c.p+Vector2(0,-8)).distance_to(q)<15.:
@@ -206,7 +206,9 @@ func junto(c:Cosa,de:Vector2)->Vector2: ## donde se cae al soltarse del poste
 		var q:Vector2i=c.c+dd;if map.c(q.x,q.y)==0 and map.oc.get(q)==null:var w:=Mapa.px(q);if w.distance_to(c.p)+de.distance_to(w)*.01<L:L=w.distance_to(c.p)+de.distance_to(w)*.01;S=w
 	return S if S!=null else o
 func apunta(h:Heroe,f:Vector2)->Vector2: ## punteria ayudada
-	var o:=f.normalized();var m:=.62
+	var o:=f.normalized()
+	if not bool(G.cfg.auto):return o
+	var m:=.62
 	for c in C:if c.t in["cristal","inter"] and c.s==0 and c.sala==sala:
 		var q:Vector2=c.p+Vector2(0,-8)-h.p-Vector2(0,-9);if q.length()<300. and absf(f.angle_to(q))<m:m=absf(f.angle_to(q));o=q.normalized()
 	for b in E.values():
@@ -234,7 +236,7 @@ func cria(k:String,q:Vector2,sl:="")->Bicho:
 	return b
 func quita(b:Bicho)->void:E.erase(b.id)
 func muere(b:Bicho,premio:=true)->void:
-	E.erase(b.id);fx("humo",b.p+Vector2(0,-6));fx("humo",b.p+Vector2(4,-12));Snd.sfx("muere",-3.,clampf(1.3-b.mx*.03,.6,1.3));Net.game(["mue",b.id]);est.vis[b.t]=int(est.vis.get(b.t,0))+1;est.ntot=int(est.ntot)+1
+	E.erase(b.id);fx("humo",b.p+Vector2(0,-6));fx("humo",b.p+Vector2(4,-12));Snd.sfx("muere",-3.,clampf(1.3-b.mx*.03,.6,1.3),.05,b.p);Net.game(["mue",b.id]);est.vis[b.t]=int(est.vis.get(b.t,0))+1;est.ntot=int(est.ntot)+1
 	if b.con=="divide" and not b.hijo and premio:
 		for i in[-1,1]:var h:=cria(b.t,b.p+Vector2(i*7,0),b.sala);h.hijo=true;h.hp=2.;h.mx=2.;h.v=Vector2(i*2.4,0)
 	if b.robado>0:
@@ -308,7 +310,7 @@ func _cosa(c:Cosa,ac:String,a:Array,h:Heroe)->void:
 	match ac:
 		"rompe":
 			if c.s!=0:return
-			c.s=1;c.libera();Snd.sfx("rompe" if c.t!="olla" else "olla",-3.)
+			c.s=1;c.libera();Snd.sfx("rompe" if c.t!="olla" else "olla",-3.,1.,.05,c.p)
 			for i in(1 if c.a==1 else 4):fx("humo",c.p+Vector2(randf_range(-10,10)*(c.a-1),-8-randf()*12*(c.a-1)))
 			if c.t=="olla":azar(c.p,.6)
 			elif c.t=="rocon" or c.t=="roca" and not map.ciudad:marca(k)
@@ -625,7 +627,7 @@ func _todos(s:String,T_:Array)->bool:
 	return m>0
 func resuelve(s:String)->void:marca("S:%s:%s"%[map.id,s]);Net.game(["res",s]);_resuelve(s);j.charla.pon("puzle")
 func _resuelve(s:String)->void:
-	prisa_t=0;Snd.sfx("resuelto");_puente(s);map.refresca()
+	prisa_t=0;Snd.sfx("resuelto");_puente(s);map.sucio=true
 	for c in C:
 		if c.sala!=s and str(c.d.get("s",""))!=s:continue
 		if c.t=="puerta" and c.d.k=="v" and c.s==0:c.s=1;c.libera();fx("humo",c.p+Vector2(0,-14));Snd.sfx("puerta")

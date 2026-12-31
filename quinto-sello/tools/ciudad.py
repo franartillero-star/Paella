@@ -3,7 +3,7 @@ import sys,os,json,struct,zlib;A=os.path.dirname(os.path.abspath(__file__));sys.
 from edificios import *
 import numba as nb
 from skimage.morphology import skeletonize
-from mundo import regiones,altera,dentro,REG,MAR,ORI,ARE,ROC,TIE,HIE,CAR,ACE,EDI,RIO,MUE,BOS,MUR,SEN,PIS,MAT,JAR,EST,ADO,VAC,ESC,SOM
+from terreno import regiones,altera,dentro,REG,MAR,ORI,ARE,ROC,TIE,HIE,CAR,ACE,EDI,RIO,MUE,BOS,MUR,SEN,PIS,MAT,JAR,EST,ADO,VAC,ESC,SOM
 GEO=os.environ.get('GEO',A+'/geo');OUT=A+'/../game/mapa/';AGUA=(MAR,ORI,RIO,SOM)
 def hsh(x,y,k=0):return(((x*73856093)^(y*19349663)^(k*83492791))&0x7fffffff)%1000003/1000003.
 @nb.njit(cache=True)

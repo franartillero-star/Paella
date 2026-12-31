@@ -2,7 +2,7 @@ class_name Vista extends Node2D
 ## Todo lo que se ve del mundo: camara, luz, sombras, clima y orden de dibujo.
 ## El mundo se pinta en pixeles limpios en su propia pantalla y luego se amplia sin perder nitidez.
 var M:Mundo;var vp:SubViewport;var lz:SubViewport;var pan:TextureRect;var V:=Vector2(568,320);var R:=Vector2(320,180);var su:Capa;var pis:Capa;var som:Capa;var lay:Capa;var al:Capa;var bri:Capa;var cli:Capa;var amb:ColorRect;var cl:Capa;var mus:=[];var pm:ShaderMaterial;var am:ShaderMaterial
-var cf:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var sol:=Vector2(.8,.35);var ksol:=0.;var dia:=1.;var amc:=Color.WHITE;var L:=[];var LL:=[];var vis:=[];var visk:=Vector2i(-99,-99);var tr:=[];var pal_:=[];var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var lin:=0;var viento:=.4;var ciu:=true;var aves:=[];var qv:=Vector4.ZERO
+var cf:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var sol:=Vector2(.8,.35);var ksol:=0.;var dia:=1.;var amc:=Color.WHITE;var L:=[];var LL:=[];var vis:=[];var visk:=Vector2i(-99,-99);var usn:=0;var tr:=[];var pal_:=[];var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var lin:=0;var viento:=.4;var ciu:=true;var aves:=[];var qv:=Vector4.ZERO
 class Capa extends Node2D:
 	var f:Callable
 	func _draw()->void:f.call(self)
@@ -82,7 +82,7 @@ func _am(ya:=false)->void:
 		if M.map.id=="a":c=Color(.74,.64,.94).lerp(Color(.60,.70,1.),.5+.5*sin(M.n*.004));sol=Vector2(-.8,.45);ks=.7;di=0.
 		if nu>0.:c=c.lerp(Color(.50,.55,.72)*(.55+.45*di),nu*.72);ks*=1.-nu*.85
 	elif M.map.id=="casas":c=Dat.LUZ.casa;di=.4
-	elif M.map.js.get("osc",0):c=Color(.17,.15,.28);di=0.
+	elif M.map.js.get("osc",0):c=Color(.25,.23,.38);di=0.
 	else:c=Dat.LUZ.get(M.map.js.tema,Color.WHITE)*Color(.80,.80,.84);di=0.
 	if M.rayo>0:c=c.lerp(Color(1.7,1.75,1.95),M.rayo/10.)
 	var k:=1. if ya else .06;if M.rayo>0:k=.7
@@ -115,12 +115,17 @@ func _umbrias()->void: ## quien esta a la sombra de un edificio se oscurece
 			if x is Ent:x.umb=lerpf(x.umb,1. if ciu and ksol>.4 and x.z<20. and M.map.a_la_sombra(x.p,sol) else 0.,.35)*(1. if ciu else 0.)
 func _visibles(r:Rect2)->void:
 	var k:=Vector2i(int(r.position.x)>>5,int(r.position.y)>>5)
-	if k==visk:return
-	visk=k;vis=[];LL=[];var g:=Rect2(r.position-Vector2(64,24),r.size+Vector2(160,190))
+	if k==visk and M.usado.size()==usn:return
+	usn=M.usado.size();visk=k;vis=[];LL=[];var g:=Rect2(r.position-Vector2(64,24),r.size+Vector2(160,190))
 	for y in range(int(g.position.y)>>7,(int(g.end.y)>>7)+1):
 		for x in range(int(g.position.x)>>7,(int(g.end.x)>>7)+1):
 			for a in M.map.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]):vis.append(a+[1.])
 			for a in M.map.LA.get(Vector2i(x,y),[]):LL.append(a)
+	if ciu: ## los matorrales que se siegan (y esconden cosas)
+		var o:Array=(Mundo.CO["mata_a" if M.map.id=="a" else "mata"] as Array)+[1];var a0:=Mapa.ce(r.position)-Vector2i(1,1);var a1:=Mapa.ce(r.end)+Vector2i(1,2)
+		for y in range(a0.y,a1.y+1):
+			for x in range(a0.x,a1.x+1):
+				if M.mata_en(x,y):vis.append([0,Vector2(x*16+8,y*16+15),y*16+14.,o,1.,1])
 	vis.sort_custom(func(a,b):return a[2]<b[2])
 ## ---------------------------------------------------------------- luces: [posicion, radio x, radio y, color, fuerza]
 func _junta(r:Rect2)->void:
@@ -208,13 +213,13 @@ func _dibuja(c:CanvasItem)->void:
 	for x in M.C:if not x.t in PLA and g.has_point(x.p):D.append(x)
 	for A in[M.E.values(),M.P,M.X,M.N,M.com,[M.yo,M.otro],M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]) and not(x is Efe and x.bri):D.append(x)
 	D.sort_custom(func(a,b):return a.p.y+a.y0<b.p.y+b.y0)
-	var i:=0;var tv:=M.n*.028;var am_:=.010+.022*viento;var tx:Texture2D=G.tex("props_a" if M.map.id=="a" else "props");var ca:=yo.p+Vector2(0,-17)
+	var i:=0;var tv:=M.n*.028;var am_:=.010+.022*viento;var tc:Texture2D=Mundo.TC;var tp:Texture2D=G.tex("props_a" if M.map.id=="a" else "props");var ca:=yo.p+Vector2(0,-17)
 	if true:
 		for a in vis:
 			if a.size()<4:continue
 			if qv.z>0. and not Rect2(qv.x-4,qv.y,qv.z+8,qv.w+24).has_point(a[1]):continue
 			while i<D.size() and D[i].p.y+D[i].y0<a[2]:D[i].dib(c);i+=1
-			var p:Array=a[3];var q:Vector2=a[1];var e:=Vector2(p[4],p[5]);var w:=Vector2(p[2],p[3]);var ta:=1.
+			var p:Array=a[3];var q:Vector2=a[1];var tx:Texture2D=tc if a.size()>5 else tp;var e:=Vector2(p[4],p[5]);var w:=Vector2(p[2],p[3]);var ta:=1.
 			if a[2]>yo.p.y and p[3]>34 and Rect2(q-e+w*.12,w*Vector2(.76,.74)).has_point(ca):ta=.42
 			a[4]=lerpf(a[4],ta,.14);var m:=Color(1,1,1,a[4])
 			if p[6]:c.draw_set_transform_matrix(Transform2D(Vector2(1,0),Vector2(-(sin(tv+q.x*.021+q.y*.013)+.4*sin(tv*2.3+q.x*.05))*am_,1),q));c.draw_texture_rect_region(tx,Rect2(-e,w),Rect2(p[0],p[1],p[2],p[3]),m);c.draw_set_transform_matrix(Transform2D.IDENTITY)

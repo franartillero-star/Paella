@@ -4,6 +4,7 @@ static var M:Mundo=null
 var id:=0;var t:="";var p:=Vector2.ZERO;var z:=0.;var vz:=0.;var v:=Vector2.ZERO;var hw:=5.;var hh:=6.;var fin:=false;var n:=0;var y0:=0. ## y0: ajuste del orden de dibujo
 enum{AND=1,NADA=2,VUELA=4,FANT=8,SALTO=16}
 func upd()->void:pass
+func son(n_:String,vol:=0.,pit:=1.,pv:=.05)->void:Snd.sfx(n_,vol,pit,pv,p)
 func dib(_c:CanvasItem)->void:pass
 func cabe(q:Vector2,mo:int)->bool:
 	var x0:=floori((q.x-hw)/16.);var x1:=floori((q.x+hw-.01)/16.);var ya:=floori((q.y-hh)/16.);var yb:=floori((q.y-.01)/16.)

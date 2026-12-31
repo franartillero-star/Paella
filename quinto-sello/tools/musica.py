@@ -1,7 +1,7 @@
 """Banda sonora original de Las Cronicas del Quinto Sello. uso: musica.py [temas...]
 Las melodias se escriben en grados de la escala: 5 = quinto grado, 5' = octava arriba, 5, = octava abajo, #7 y b2 = alterados, r = silencio; ':' duracion en negras; '|' separa compases.
 EL TEMA DE LOS CINCO (1 5 4 3 5 | 4 2 7,) aparece disfrazado en casi todos los temas; el de Mohamed es el mismo motivo al reves."""
-import sys,os,re,numpy as np;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from banda import *
+import sys,os,re,numpy as np;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from orquesta import *;from orquesta import _env
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../game/audio')
 MO=dict(may=[0,2,4,5,7,9,11],men=[0,2,3,5,7,8,10],dor=[0,2,3,5,7,9,10],fri=[0,1,4,5,7,8,10],mix=[0,2,4,5,7,9,10],lid=[0,2,4,6,7,9,11],arm=[0,2,3,5,7,8,11],hij=[0,1,3,5,7,8,10])
 Q={'':[0,4,7],'m':[0,3,7],'m7':[0,3,7,10],'7':[0,4,7,10],'M7':[0,4,7,11],'5':[0,7,12],'s':[0,5,7],'d':[0,3,6,9],'6':[0,4,7,9],'m9':[0,3,7,10,14],'+':[0,4,8]}
@@ -29,71 +29,226 @@ def mel(t,mo,bpb):
             z+=d
         assert abs(z-bpb)<1e-6 or i==0 and z==0,(c,z);q+=bpb
     return o,q
-class T:
-    def __init__(s,bpm,ton,modo,bpb=4,sw=0.,**k):s.bpm=bpm;s.ton=ton;s.mo=modo;s.bpb=bpb;s.sw=sw;s.b=0;s.P={};s.R=np.random.default_rng(int(bpm*7+ton));s.d=dict(comp=(24,'rasg',55,64),bajo=(32,'rumba'),bat='paseo',col=(48,46));s.d.update(k);s.AC=[];s.vol={}
+class T: # apunta las notas de cada parte; el reparto a la orquesta se hace en mezcla()
+    def __init__(s,bpm,ton,modo,bpb=4,sw=0.,**k):s.bpm=bpm;s.ton=ton;s.mo=modo;s.bpb=bpb;s.sw=sw;s.b=0;s.P={};s.R=np.random.default_rng(int(bpm*7+ton));s.d=dict(comp=(24,'rasg',55,64),bajo=(32,'rumba'),bat='paseo',col=(48,46));s.d.update(k);s.AC=[];s.vol={};s.SEC=[];s.LE=[]
     def n(s,tr,t,d,n,v):
         if s.sw and abs(t%1-.5)<.01:t+=s.sw
-        s.P.setdefault(tr,[]).append((max(0,t+s.R.uniform(-.005,.005)),d,n,int(np.clip(v+s.R.integers(-6,7),18,127))))
+        s.P.setdefault(tr,[]).append([t,d,n,v])
     def S(s,acs,voz=None,m=None,oc=0,v=100,voz2=None,ter=0,corte=0,**k): # una seccion
-        d={**s.d,**k};A=acs.split();b0=s.b*s.bpb;nb=len(A);L=4*s.bpb
-        for i,a in enumerate(A):
-            r,q=ac(a);t0=b0+i*s.bpb;s.AC.append((r,q))
-            if d['bat']:
-                for n,g in DR[d['bat']].items():
-                    g=(g*3)[:L]
-                    for j,c in enumerate(g):
-                        if c!='.' and not(corte and i==nb-1 and j>=L-4):s.n('bat',t0+j*.25,.1,n,{'x':62,'X':104}[c]-(14 if n in(HH,SH,TB,CGH) else 0))
-                if corte and i==nb-1:[s.n('bat',t0+s.bpb-1+j*.25,.1,n,88+j*7) for j,n in enumerate((SN,48,45,41))]
-                if i==0 and s.b and d.get('plato',1):s.n('bat',t0,.3,CR,84)
-            if d['bajo']:
-                pr,pt=d['bajo'];lo=28+(s.ton+r-28)%12;q0=0
-                for x in BA[pt].split():
-                    n,_,du=x.partition(':');du=float(du)
-                    if n!='r' and q0<s.bpb:s.n(('i',pr,'b'),t0+q0,min(du,s.bpb-q0)*.92,lo+int(n),98)
-                    q0+=du
-            if d['comp']:
-                pr,pt,lo,ve=d['comp'];N=sorted(lo+(s.ton+r+x-lo)%12 for x in q);g=CO[pt]
-                if pt=='pad':[s.n(('i',pr,'c'),t0,s.bpb*.97,n,ve) for n in N]
-                elif pt=='arp':[s.n(('i',pr,'c'),t0+j*.25,.3,(N+[N[0]+12,N[1]+12])[[0,1,2,3,2,1,4,2][j%8]%(len(N)+2)],ve+(12 if j%4==0 else 0)) for j in range(L)]
-                elif pt=='arp8':[s.n(('i',pr,'c'),t0+j*.5,.6,(N+[N[0]+12,N[1]+12])[[0,2,3,2,4,3,2,1][j%8]%(len(N)+2)],ve+(12 if j%2==0 else 0)) for j in range(L//2)]
-                elif pt=='trem':[s.n(('i',pr,'c'),t0+j*.25,.2,n,ve-(16 if j%4 else 0)) for j in range(L) for n in N]
-                else:
-                    for j,c in enumerate((g*3)[:L]):
-                        if c!='.':[s.n(('i',pr,'c'),t0+j*.25+h*.012,.3 if g!=CO['neg'] else .7,n,ve+(8 if j%4==0 else 0)) for h,n in enumerate(N)]
-            if d['col']:
-                pr,ve=d['col'];N=[52+(s.ton+r+x-52)%12 for x in q[:3]];[s.n(('i',pr,'p'),t0,s.bpb*.98,n,ve) for n in N]
+        d={**s.d,**k};A=acs.split();b0=s.b*s.bpb;s.SEC.append(dict(b=s.b,n=len(A),d=d,voz=voz,voz2=voz2,corte=corte,v=v))
+        for i,a in enumerate(A):s.AC.append(ac(a))
         if m:
             M,_=mel(m,s.mo,s.bpb);esc=[x+12*o for o in range(-3,5) for x in MO[s.mo]]
             for t,du,n in M:
-                s.n(('i',voz,'m'),b0+t,du*.96,60+s.ton+n+12*oc,v)
+                nn=60+s.ton+n+12*oc;s.LE.append((b0+t,du,nn));s.n(('i',voz,'m'),b0+t,du,nn,v)
                 if voz2 is not None:
-                    w=n
-                    if ter:
-                        k_=min(range(len(esc)),key=lambda i:abs(esc[i]-n));w=esc[k_+ter]
-                    s.n(('i',voz2,'m2'),b0+t,du*.96,60+s.ton+w+12*oc,v-20)
-        s.b+=nb;return s
-    def C(s,voz,m,b,oc=0,v=78): # contracanto desde el compas b
-        for t,du,n in mel(m,s.mo,s.bpb)[0]:s.n(('i',voz,'k'),b*s.bpb+t,du*.95,60+s.ton+n+12*oc,v)
+                    w=esc[min(range(len(esc)),key=lambda i:abs(esc[i]-n))+ter] if ter else n;s.n(('i',voz2,'m2'),b0+t,du,60+s.ton+w+12*oc,v-16)
+        s.b+=len(A);return s
+    def C(s,voz,m,b,oc=0,v=78):
+        for t,du,n in mel(m,s.mo,s.bpb)[0]:s.n(('i',voz,'k'),b*s.bpb+t,du,60+s.ton+n+12*oc,v)
         return s
-NV=dict(b=.085,c=.052,p=.040,m=.100,m2=.055,k=.05);PAN=dict(b=0,c=-.45,p=.25,m=.06,m2=.4,k=-.3)
-def monta(x,p):a=(p+1)*np.pi/4;y=x.mean(1);return np.stack([y*np.cos(a),y*np.sin(a)],1)*1.3*.75+x*.25
-def mezcla(s,seco=.30,ms=None):
-    sec=(s.b*s.bpb+5)*60/s.bpm;m=0
-    for tr,N in s.P.items():
-        if tr=='bat':m=m+nivel(eco(consola(render(N,0,s.bpm,sec,9)),90,.25,.12),.078*s.vol.get('bat',1));continue
-        _,p,g=tr;m=m+nivel(eco(monta(consola(render(N,p,s.bpm,sec)),PAN[g]),ms or 30000/s.bpm*.75,.4,0 if g=='b' else(seco if g!='m' else seco*.85)),NV[g]*s.vol.get(g,1))
-    return m
-def peligro(s): # la capa que entra cuando hay enemigos: timbales, cuerdas nerviosas y metal grave
-    N=[];U=[];V=[];L=s.bpb*4
+# ------------------------------------------------------------------ el reparto
+# cada voz: [(banco, programa, octava, peso, expresion)]
+X=17
+LEAD={73:[(X,73,0,1,1)],72:[(X,72,0,1,1)],68:[(X,68,0,1,1)],71:[(X,71,0,1,1)],70:[(X,70,0,1,1)],69:[(X,69,0,1,1)],40:[(X,40,0,1,1),(21,49,0,.4,1)],48:[(21,48,0,1,1),(26,48,0,.7,1),(31,48,-12,.5,1)],49:[(21,49,0,1,1),(31,49,-12,.5,1)],
+56:[(X,56,0,1,1),(X,61,0,.45,1),(X,60,-12,.4,1)],57:[(X,57,0,1,1),(X,60,0,.45,1)],58:[(X,58,0,1,1),(X,57,0,.5,1)],60:[(X,60,0,1,1),(X,60,0,.6,1),(X,57,-12,.3,1)],61:[(18,61,0,1,1),(X,60,0,.5,1)],52:[(X,52,0,1,1),(X,53,0,.5,1),(21,49,0,.35,1)],
+24:[(0,24,0,1,0),(0,25,0,.28,0)],25:[(0,25,0,1,0),(0,24,0,.5,0)],22:[(X,22,0,1,1)],21:[(18,21,0,1,1),(X,23,0,.45,1)],66:[(X,66,0,1,1)],111:[(X,111,0,1,1),(X,68,0,.35,1)],110:[(X,110,0,1,1)],109:[(0,109,0,1,0)],75:[(X,75,0,1,1)],77:[(X,77,0,1,1)],78:[(X,78,0,1,1)],79:[(X,79,0,1,1)],74:[(X,74,0,1,1)],
+11:[(0,11,0,1,0)],12:[(0,12,0,1,0),(0,11,0,.4,0)],13:[(0,13,0,1,0)],9:[(0,9,0,1,0),(0,8,0,.7,0)],10:[(0,10,0,1,0),(0,8,0,.5,0)],107:[(0,107,0,1,0),(0,15,0,.5,0)],15:[(0,15,0,1,0)],6:[(8,6,0,1,0)],14:[(0,14,0,1,0),(8,14,0,.5,0)],19:[(X,19,0,1,1),(18,19,0,.6,1)],47:[(0,47,0,1,0)],
+80:[(21,81,0,1,1),(X,80,0,.5,1)],81:[(21,81,0,1,1)],62:[(X,62,0,1,1),(X,61,0,.6,1)],8:[(0,8,0,1,0),(0,9,0,.4,0)]}
+RITMO={**{p:[(0,p,0,1,0)] for p in range(128)},24:[(0,24,0,1,0),(0,25,0,.45,0)],25:[(0,25,0,1,0),(0,24,0,.7,0)],21:[(8,21,0,1,0)],48:[(20,48,0,.9,0),(30,48,0,.8,0),(40,48,-12,.5,0)],'trem':[(21,44,0,1,1),(31,44,0,.8,1)],46:[(0,46,0,1,0)],61:[(0,61,0,1,0),(0,60,0,.6,0)],8:[(0,8,0,1,0),(0,11,-12,.5,0)],81:[(20,81,0,1,0)],19:[(0,19,0,1,0)],45:[(20,45,0,1,0),(30,45,0,.8,0),(40,45,-12,.6,0)],108:[(0,108,0,1,0),(0,12,0,.4,0)],0:[(8,0,0,1,0)],55:[(20,48,0,1,0)]}
+BAJOS={32:[(0,32,0,1,0)],33:[(0,33,0,1,0)],35:[(0,35,0,1,0)],36:[(0,36,0,1,0)],43:[(50,48,0,1,0),(40,48,12,.8,0),(50,45,0,.5,0)],'larga':[(51,49,0,1,1),(41,49,12,.8,1)],58:[(0,58,0,1,0),(50,45,0,.7,0)],38:[(0,38,0,1,0),(50,48,0,.6,0),(40,48,12,.6,0)],39:[(0,39,0,1,0)]}
+COL={48:[(31,49,0,1,1),(41,49,-12,.6,1),(26,49,12,.45,1)],49:[(31,49,0,1,1),(26,49,12,.6,1)],52:[(X,52,0,1,1),(31,49,0,.7,1)],50:[(X,51,0,1,1),(31,49,0,.6,1)],44:[(31,44,0,1,1),(26,44,12,.6,1)],89:[(X,89,0,1,1),(X,52,0,.35,1)],91:[(X,91,0,1,1),(X,89,0,.6,1)]}
+OTRO={73:71,71:73,68:60,56:60,60:56,57:56,24:40,25:22,22:73,21:22,66:56,11:73,75:40,40:68,48:56,49:48,111:24,107:73,9:11,10:71,62:56,80:62,58:57,70:71,69:60,77:75,47:48,52:60,79:73,12:71,6:40,14:73,19:56,13:68,109:71,78:73,8:79,74:73}
+PLUCK=(24,25,15,107,11,46,9,8,10,13,6,12,45,108,104,105)
+def familia(s):
+    b={x['d']['bat'] for x in s.SEC}
+    if b&{'jefe','final','rapido','heroe','galope','seisj'}:return 'epi'
+    if b&{'rumba','tangos','moro','paseo','bossa','bao','seis'}:return 'ori'
+    return 'fun' if 'funk' in b else 'orq'
+def voces(pc,prev,lo,hi,n): # acorde de n voces con el menor movimiento posible
+    C=[x for x in range(lo,hi+1) if x%12 in pc]
+    if prev is None:
+        c=(lo+hi)//2;C.sort(key=lambda x:abs(x-c));o=[];
+        for x in C:
+            if len(o)<n and all(abs(x-y)>2 for y in o):o.append(x)
+        return sorted(o)
+    o=[]
+    for y in prev:
+        L=sorted((abs(x-y)+(3 if any(x==z for z in o) else 0)+(1.2 if o and any(abs(x-z)<3 for z in o) else 0),x) for x in C);o.append(L[0][1])
+    fal=[p for p in pc if p not in {x%12 for x in o}] # que no falte ninguna nota del acorde
+    for p in fal[:1]:
+        i=min(range(len(o)),key=lambda i:(sum(z%12==o[i]%12 for z in o)<2)*9+min(abs(x-o[i]) for x in C if x%12==p));o[i]=min((x for x in C if x%12==p),key=lambda x:abs(x-o[i]))
+    return sorted(o)
+def reparte(s,dos=0):
+    """devuelve {capa: {pista: notas}} para una vuelta. dos=1: segunda vuelta, con otros solistas y mas adornos"""
+    P={};R=np.random.default_rng(int(s.bpm*13+s.ton+dos*5));B=s.bpb;NS=len(s.SEC);fam=familia(s);S16=60/s.bpm/4
+    def a(tr,t,d,n,v,h=1.):P.setdefault(tr,[]).append((max(0,t+R.normal(0,.0045)*h*s.bpm/60),d,n,float(np.clip(v+R.normal(0,4),12,127))))
+    pv=pc=None
+    for q,z in enumerate(s.SEC):
+        d=z['d'];u=(q+1)/NS;I=.80+.20*u;b0=z['b'];ult=q==NS-1;intimo=dos and q==0;pra=min(1,q)
+        for i in range(z['n']):
+            r,Q_=s.AC[b0+i];t0=(b0+i)*B;pcs=[(s.ton+r+x)%12 for x in Q_];fi=i==z['n']-1;raiz=s.ton+r
+            # percusion
+            if d['bat'] and not intimo:
+                for n,g in DR[d['bat']].items():
+                    g=(g*3)[:4*B]
+                    for j,c in enumerate(g):
+                        if c=='.' or z['corte'] and fi and j>=4*B-4 and n in(K,SN,CL):continue
+                        v={'x':58,'X':100}[c]*I
+                        if n in(HH,SH,TB,RD,OH):v=(74 if j%4==0 else(60 if j%2==0 else 46))*I*(1.1 if c=='X' else 1)
+                        m=n;tr='kit'
+                        if fam=='ori' and n in(K,SN,CL):m={K:200,SN:201,CL:202}[n];tr='mano'
+                        a(tr,t0+j*.25+(.012 if j%2 and n in(HH,SH) else 0),.1,m,v)
+                if fam=='ori' and d['bat']!='bao' and u>.45: # palmas a contratiempo en las vueltas altas
+                    for j in range(4*B):
+                        if j%4==2:a('mano',t0+j*.25,.1,202,72*I)
+                        elif j%4==3 and R.random()<.35:a('mano',t0+j*.25,.1,202,44)
+                if fam=='ori' and i%2 and R.random()<.7:[a('mano',t0+B-1+j*.25,.1,201,40+j*14) for j in range(int(R.integers(2,4)))] # fantasmas
+                if fam in('epi',):
+                    for j in range(4*B):
+                        if (j*3+i)%8==0:a('taiko',t0+j*.25,.3,43 if j%8==0 else 50,(88 if j%8==0 else 64)*I)
+                if fam=='orq' and i%2==0:a('timbal',t0,.9,36+(raiz-36)%12+(0 if (raiz-36)%12<8 else 0),70*I)
+                if z['corte'] and fi:
+                    if fam=='ori':[a('mano',t0+B-1+j*.25/1.,.1,[200,201,201,201][j],70+j*13) for j in range(4)]
+                    else:[a('kit',t0+B-1+j*.25,.1,n,80+j*9) for j,n in enumerate((SN,48,45,41))];[a('timbal',t0+B-1+j*.125,.12,36+(s.ton+7)%12,40+j*8) for j in range(8)]
+            if i==0 and q and not intimo:
+                a('plato',t0,2.,57 if fam=='epi' else CR,(92 if fam!='ori' else 58)*I)
+                if fam=='epi':a('mano',t0,1,203,105)
+            if fi and (q<NS-1 or fam=='epi') and fam!='ori':[a('plato',t0+B-2+j*.125,.2,59 if j<12 else 57,8+j*4.6) for j in range(16)]
+            # bajo
+            if d['bajo']:
+                pr,pt=d['bajo'];k_='larga' if pr==43 and pt in('larga','vlarga') else pr;lo=28+(raiz-28)%12;q0=0
+                for x in BA[pt].split():
+                    n,_,du=x.partition(':');du=float(du)
+                    if n!='r' and q0<B:a(('b',k_),t0+q0,min(du,B-q0)*(.96 if k_=='larga' else .86),lo+int(n),(104 if q0==0 else 92)*(.82 if intimo else I))
+                    q0+=du
+            # acompanamiento con las voces bien llevadas
+            if d['comp']:
+                pr,pt,lo,ve=d['comp'];pcv=voces(pcs,pc,lo-3,lo+14,4 if len(pcs)>3 else 3) if pc is None or len(pc)==(4 if len(pcs)>3 else 3) else voces(pcs,None,lo-3,lo+14,4 if len(pcs)>3 else 3);pc=pcv;N=pcv;g=CO[pt];ve=ve*(.9 if intimo else 1.);kk=('c','trem' if pt=='trem' and pr==48 else pr)
+                E=N+[N[0]+12,N[1]+12,N[-1]+12]
+                if pt=='pad':[a(kk,t0,B*.99,n,ve) for n in N]
+                elif pt=='arp':[a(kk,t0+j*.25,.34,E[[0,1,2,3,2,1,4,2][j%8]%len(E)],ve+(14 if j%4==0 else(4 if j%2==0 else -4))) for j in range(4*B)]
+                elif pt=='arp8':
+                    f=[0,2,1,3,2,4,3,1] if i%2 else [0,1,2,3,4,3,2,1]
+                    for j in range(2*B):a(kk,t0+j*.5,1.1,E[f[j%8]%len(E)],ve+(12 if j%4==0 else 0))
+                    if ult or dos:[a(kk,t0+j*.5+.25,.7,E[(f[j%8]+2)%len(E)],ve-14) for j in range(1,2*B,2)]
+                elif pt=='trem' and pr==48:[a(kk,t0,B*.99,n,ve+16) for n in N]
+                elif pt=='trem':[a(kk,t0+j*.25,.2,n,ve-(16 if j%4 else 0)) for j in range(4*B) for n in N]
+                else:
+                    for j,c in enumerate((g*3)[:4*B]):
+                        if c!='.':
+                            ab=(j//2)%2==0;w=N if ab else N[::-1];ras=.010 if pr in(24,25,27) else .002
+                            for h,n in enumerate(w):a(kk,t0+j*.25+h*ras*s.bpm/60,.34 if pt!='neg' else .8,n,ve+(13 if j%4==0 else(0 if ab else -9))-h*1.5,.5)
+            # colchon
+            ca=d['col'] or ((48,40) if ult or (dos and q>0) else None)
+            if ca:pv=voces(pcs,pv,53,72,3 if len(pcs)<4 else 3);[a(('p',ca[0]),t0,B*1.02,n,(66+ca[1]*.5)*(1. if not intimo else .8),.3) for n in pv]
+            # descante de violines en la vuelta final
+            if ult and fam!='fun' and z['n']>=4:
+                ap=[x for x in range(76,89) if x%12 in pcs];mm=ap[len(ap)//2] if i%2==0 else ap[-1];a(('k',49),t0,B*1.,mm,62)
+        # la melodia, con sus dobles y adornos
+        for rol in('m','m2'):
+            for (tg,vz,g),N in s.P.items():
+                if g!=rol:continue
+                W=[x for x in N if b0*B<=x[0]<(b0+z['n'])*B]
+                if not W or vz!=z['voz' if rol=='m' else 'voz2']:continue
+                vv=OTRO.get(vz,vz) if dos and vz is not None else vz;W.sort()
+                for h,(t,du,n,v) in enumerate(W):
+                    sig=W[h+1] if h+1<len(W) else None;leg=1.03 if vv not in PLUCK and sig and abs(sig[0]-t-du)<.01 and sig[2]!=n else .93
+                    f=1.+.10*np.sin(np.pi*((t/B)%4)/4)+(.05 if t%B==0 else 0);vf=v*f*(.86 if intimo else .9+.1*u)
+                    if rol=='m' and du>=1.5 and (dos or h%3==1) and vv not in(56,60,58,57,52): # mordente
+                        a((rol,vv),t,.12,n,vf-8,.2);up=1 if (n+1-s.ton)%12 in MO[s.mo] else 2;a((rol,vv),t+.12,.12,n+up,vf-14,.2);a((rol,vv),t+.24,(du-.24)*leg,n,vf,.2);continue
+                    if rol=='m' and dos and du==1 and sig and 2<abs(sig[2]-n)<6 and R.random()<.45: # nota de paso
+                        e=[x for x in range(min(n,sig[2])+1,max(n,sig[2])) if (x-s.ton)%12 in MO[s.mo]]
+                        if e:a((rol,vv),t,.5*leg,n,vf,.5);a((rol,vv),t+.5,.5*leg,e[len(e)//2],vf-10,.5);continue
+                    if vv in PLUCK and vv in(24,25) and du>=2 and rol=='m':[a((rol,vv),t+j*.125,.13,n,vf-26+(20 if j==0 else 0)+j*.5,.4) for j in range(int(du*8)-1)];continue # tremolo de guitarra
+                    a((rol,vv),t,du*leg,n,vf,.6)
+                if rol=='m' and ult and fam!='fun':
+                    x2={56:48,60:48,48:73,40:49,73:49,24:73,71:73}.get(vv,49);[a(('m2',x2),t,du*.98,n+(12 if n<79 else 0),v-18) for t,du,n,v in W]
+    # respuestas en los huecos de la melodia
+    L=sorted(s.LE);res={'ori':24,'epi':48,'fun':27}.get(fam,46);F=(s.b*B)
+    for h,(t,du,n) in enumerate(L):
+        f=L[h+1][0] if h+1<len(L) else F
+        if f-t<1.9:continue
+        i0=t+max(1.,np.ceil(du*2)/2-1. if du>=2 else du)
+        if f-i0<.9:continue
+        r,Q_=s.AC[min(len(s.AC)-1,int(i0//B))];C=[x for x in range(n-7 if n>70 else n-3,n+17) if (x-s.ton-r)%12 in Q_];
+        if len(C)<3:continue
+        k=int(min(4,(f-i0)*2)) if fam!='fun' else int(min(6,(f-i0)*4));pa=.5 if fam!='fun' else .25;c=R.integers(0,max(1,len(C)-k));ord_=list(range(k)) if h%2==0 else list(range(k))[::-1]
+        for j,o in enumerate(ord_):a(('r',res),i0+j*pa,pa*1.6,C[min(len(C)-1,c+o)],62+j*3)
+    for (tg,vz,g),N in s.P.items():
+        if g=='k':[a(('k',vz),t,du*.98,n,v) for t,du,n,v in N]
+    # ninguna voz a un semitono de la melodia: baja de octava o calla
+    g=[[] for _ in range(int(F*4)+16)];M=[x for k,N in P.items() if isinstance(k,tuple) and k[0]=='m' for x in N]
+    for t,d,n,v in M:
+        for j in range(int(t*4+.3),min(len(g),max(int(t*4+.3)+1,int(round((t+d)*4))))):g[j].append(n)
+    ch=lambda t,d,n:any(abs(n-x)==1 for j in range(int(t*4+.3),min(len(g),max(int(t*4+.3)+1,int(round((t+d)*4))))) for x in g[j])
+    for k in list(P):
+        if isinstance(k,tuple) and k[0] in('m2','k','c','p','r'):
+            N=[]
+            for t,d,n,v in P[k]:
+                if ch(t,d,n):
+                    n-=12
+                    if n<43 or ch(t,d,n):continue
+                N.append((t,d,n,v))
+            P[k]=N
+    return P
+NIV=dict(m=-19.,m2=-26.5,k=-29.,b=-22.5,c=-26.5,p=-28.,r=-29.5,kit=-24.5,mano=-23.,taiko=-26.,timbal=-28.,plato=-32.) # LUFS de cada familia
+PAN=dict(m=.04,m2=.34,k=-.35,c=-.42,p=.0,r=.46,b=0.)
+def mezcla(s,dos=1,nom=''):
+    """dos capas ya masterizadas: a = acompanamiento, b = melodia y percusion"""
+    fam=familia(s);maz=nom.startswith('d_') or nom in('secreto','alterada');esp='catedral' if maz else('teatro' if fam in('epi','orq') else 'plaza');v1=reparte(s);V=[v1]
+    if dos:V.append(reparte(s,1))
+    LB=s.b*s.bpb;tot=LB*len(V);n=int(round(tot*60/s.bpm*SR));sec=n/SR+(4.5 if maz else 3.2);P={}
+    for i,v in enumerate(V):
+        for k,N in v.items():P.setdefault(k,[]).extend((t+i*LB,d,x,w) for t,d,x,w in N)
+    ca={'a':0,'b':0};es={'a':0,'b':0}
+    for k,N in P.items():
+        if k in('kit','plato'):
+            if k=='kit':x=toca([y for y in N if fam!='orq' or y[2] not in(K,SN,CR)],128,{'epi':16,'orq':8,'fun':8,'ori':0}[fam],s.bpm,sec)+(1.4*toca([(t,d,57 if q==CR else q,w_) for t,d,q,w_ in N if q in(K,SN,CR)],128,48,s.bpm,sec) if fam=='orq' else 0);x=comp(x/max(1e-6,np.abs(x).max())*.8,.22,3.,.006,.10)
+            else:x=toca([(t,d,57 if q==CR else q,w_) for t,d,q,w_ in N],128,48,s.bpm,sec) # en el kit orquestal 41-53 son timbales: los platos son 57 y 59
+            x=ancho(tono(x,2.5,'alta',7000),1.15);ni=NIV[k]+20*np.log10(s.vol.get('bat',1)+1e-6)*.5;g='b';w=.16 if k=='kit' else .3
+        elif k=='mano':x=pega(N,s.bpm,sec);x=comp(x*.6,.25,2.5,.008,.12);ni=NIV[k]+(3 if fam=='epi' else 0);g='b';w=.14
+        elif k=='taiko':x=toca(N,0,116,s.bpm,sec)+.6*toca(N,8,116,s.bpm,sec);x=tono(x,3,'baja',90);ni=NIV[k];g='b';w=.26
+        elif k=='timbal':x=toca(N,0,47,s.bpm,sec);ni=NIV[k];g='b';w=.34
+        else:
+            rol,pr=k;M={'m':LEAD,'m2':LEAD,'k':LEAD,'r':RITMO,'c':RITMO,'b':BAJOS,'p':COL}[rol];cs=M.get(pr) or [(0,pr if isinstance(pr,int) else 48,0,1,0)];x=0;pes=0
+            for j,(ba,pg,oc,pe,ex) in enumerate(cs):
+                y=toca([(t+(.012*j if rol!='b' else 0),d,q+oc,w_) for t,d,q,w_ in N if 12<q+oc<116],ba,pg,s.bpm,sec,ex)
+                y=a_nivel(y,-24+20*np.log10(pe));p0=PAN[rol];y=pan(y,np.clip(p0+(0 if len(cs)==1 or rol=='b' else (j-(len(cs)-1)/2)*.42*(1 if rol in('p','c') else .5)),-.85,.85),.9 if rol!='b' else 0);x=x+y
+            if rol=='b':
+                x=lp(x,5200);su=[(t,min(d,1.5),q if q<41 else q-12,w_) for t,d,q,w_ in N];x=x+a_nivel(toca(su,8,80,s.bpm,sec),-29.5 if fam in('epi','fun') else -33);x=x.mean(1,keepdims=True).repeat(2,1);x=comp(x,.10,3.,.015,.14);w=.05
+            elif rol=='m':x=hp(x,140);x=tono(x,2.2,'peak',3000,.8);x=comp(x,.12,2.,.02,.2);w=.24
+            elif rol=='p':x=hp(x,190);x=tono(x,-2.5,'peak',420,.8);x=ancho(x,1.35);w=.42
+            else:x=hp(x,170);x=tono(x,-1.5,'peak',2800,.7);w=.26
+            ni=NIV[rol]+(1. if rol=='m' and pr in(56,61,60) else 0);g='b' if rol in('m','m2','k') else 'a'
+        x=a_nivel(x,ni);ca[g]=ca[g]+x*(1-w*.35);es[g]=es[g]+x*w
+    for g in ca:
+        if isinstance(ca[g],int):ca[g]=np.zeros((int(sec*SR),2));continue
+        ca[g]=ca[g]+hp(rev(es[g],esp),180)*(1.15 if maz else .85)
+        q=int(60/s.bpm*.75*SR);e=np.zeros_like(ca[g]);e[q:]=es[g][:-q,::-1]*.22;e[2*q:]+=es[g][:-2*q]*.10;ca[g]+=lp(e,4200) # eco a tiempo
+    return ca,n,tot
+def bandas(x):S_=np.abs(np.fft.rfft(x.mean(1)))**2;fr=np.fft.rfftfreq(len(x),1/SR);b=[10*np.log10(S_[(fr>=p)&(fr<q)].sum()+1e-9) for p,q in((30,120),(120,400),(400,1500),(1500,5000),(5000,14000))];return [z-max(b[1:4]) for z in b]
+def ley(T_,fin,b=None): # curva de color comun: graves que caben en el altavoz de un movil, cuerpo y aire
+    b=b or [0,0,0,-5,-14];return tono(tono(tono(tono(T_,float(np.clip(-1.5-b[0],-7,1.5)),'baja',105),-1.4,'peak',310,.7),float(np.clip((-4.5-b[3])*.6,0,3)),'peak',2600,.7),float(np.clip((-12.5-b[4])*.7,0,5)),'alta',7000)
+def master(ca,n,obj,fin=0):
+    a,b=(ca[k] if fin else cierra(ca[k],n) for k in('a','b'));a,b=(hp(np.concatenate([x[-SR:],x]),32)[SR:] for x in(a,b));g_=bandas(a+b);a,b=ley(a,fin,g_),ley(b,fin,g_);x=a+b
+    p=np.sqrt((x**2).mean(1)*2);l=lufs(x);g0=10**((obj-l)/20);e=_env(p*g0,.03,.25);gc=np.minimum(1,(np.maximum(e,1e-6)/.20)**(1/1.7-1))
+    for _ in range(3):y=(a+b)*(g0*gc)[:,None];g0*=10**((obj-lufs(y))/20)
+    G_=g0*gc;G_=G_*limita(x*G_[:,None],.86);return a*G_[:,None],b*G_[:,None]
+def peligro(s): # la capa que entra cuando hay enemigos: tambores grandes, cuerdas nerviosas, metal grave
+    T_=[];U=[];V=[];W=[];H=[];L=s.bpb*4;R=np.random.default_rng(3)
     for i,(r,q) in enumerate(s.AC):
-        t0=i*s.bpb
+        t0=i*s.bpb;rz=s.ton+r
         for n,g in PEL[L].items():
             for j,c in enumerate(g):
-                if c!='.':N.append((t0+j*.25,.1,n,{'x':78,'X':112}[c]))
-        lo=40+(s.ton+r-40)%12
-        for j in range(L):U.append((t0+j*.25,.18,lo+(q[1] if j%8==6 else(12 if j%4==3 else 0)),92 if j%4==0 else 66))
-        if i%2==0:V+=[(t0,s.bpb*.5,lo-12+k,86) for k in(0,7)]
-    sec=(s.b*s.bpb+5)*60/s.bpm;return nivel(eco(consola(render(N,0,s.bpm,sec,9)),90,.25,.15),.085)+nivel(eco(consola(render(U,48,s.bpm,sec)),120,.3,.2),.045)+nivel(consola(render(V,58,s.bpm,sec)),.03)
+                if c!='.':(T_ if n!=SN else H).append((t0+j*.25,.3,{TA:43,BO:50,TT:55,SN:SN}[n],{'x':72,'X':112}[c]+R.normal(0,5)))
+        for j in range(L):H.append((t0+j*.25,.1,SH if j%2 else HH,62 if j%4==0 else 40))
+        lo=40+(rz-40)%12;f=[0,0,q[1],0,0,12,q[2 if len(q)>2 else 1],0]
+        for j in range(L):U.append((t0+j*.25,.2,lo+f[(j+(i%2)*3)%8],104 if j%4==0 else 74))
+        hi=[x for x in range(74,87) if (x-rz)%12 in q];V.append((t0,s.bpb*1.,hi[i%len(hi)],70))
+        if i%2==0:W+=[(t0,s.bpb*.45,lo-12+k,96) for k in(0,7)];W+=[(t0+s.bpb-1,.4,lo-12,84),(t0+s.bpb-.5,.4,lo-12,92)]
+    n=int(round(s.b*s.bpb*60/s.bpm*SR));sec=n/SR+3;b=s.bpm;x=a_nivel(toca(T_,0,116,b,sec)+.7*toca(T_,8,116,b,sec),-23)+a_nivel(toca(H,128,16,b,sec),-31)+a_nivel(pan(toca(U,40,48,b,sec)+.8*toca([(t,d,k+12,v) for t,d,k,v in U],30,48,b,sec),.25),-27)+a_nivel(pan(toca(V,21,44,b,sec,1),-.35),-33)+a_nivel(toca(W,17,57,b,sec,1)+toca(W,17,58,b,sec,1),-29)
+    x=x+hp(rev(x,'teatro'),160)*.24;x=cierra(x,n);x=hp(x,38);x=ley(x,0,bandas(x));x=x*10**((-20.-lufs(x))/20);return x*limita(x,.7)[:,None]
 TE={}
 def tema(n,pel=0,fin=0):
     def w(f):TE[n]=(f,pel,fin);return f
@@ -278,17 +433,19 @@ def f(): # el final: el tema de los cinco contra todo
     s=T(146,2,'men',bat='final',bajo=(38,'jefe'),comp=(48,'trem',50,56),col=(52,62))
     s.S('0m 1 0m 1',58,"1:3 b2:1 | 1:2 7,:2 | 1:3 b2:1 | 4:2 b2:2",voz2=57);s.S('0m 8 1 7',52,"5:2 1':2 | 6:2 3:2 | 4:2 b2:2 | #7,:4",voz2=56,ter=0);s.S(CA,56,A1,voz2=61,ter=-2,v=112);s.S('0m 3 8 7',56,"1:1.5 5:.5 4:.5 3:.5 5:1 | 7:1.5 6:.5 5:2 | 1':1 7:.5 6:.5 5:.5 4:.5 3:1 | #7,:3 r:1",voz2=61,ter=-2,v=112,corte=1)
     s.S('3 10 8 10',60,B1,voz2=48,comp=(46,'arp',55,56));return s.S('8 3 5m 7',56,"6:.5 5:.5 6:1 1':1.5 6:.5 | 7:.5 6:.5 5:1 3:2 | 4:.5 5:.5 6:1 1':.5 2':.5 4':1 | #7:3 r:1",voz2=60,ter=-2,v=114,corte=1)
+CAL=dict(titulo=0,creditos=0,casa=0) # los que no se repiten en segunda vuelta
 def hazlo(n):
-    f,pel,fin=TE[n];s=f();L=s.b*s.bpb*60/s.bpm;x=acaba(mezcla(s),None if fin else L)
-    if fin:x[-SR//2:]*=np.linspace(1,0,SR//2)[:,None]
-    guarda(f'{OUT}/m_{n}.ogg',x)
+    f,pel,fin=TE[n];s=f();dos=0 if fin or n in('titulo','creditos') or n.startswith('j_g_') or s.b*s.bpb*60/s.bpm>58 else 1;ca,N,tot=mezcla(s,dos,n);je=n.startswith('j_') or n in('titulo','desafio','victoria');a,b=master(ca,N,-15.5 if je else -17.5,fin)
+    if fin:a,b=(x[:int(N+2.6*SR)] for x in(a,b));w=np.linspace(1,0,int(1.6*SR))[:,None]**1.5;a[-len(w):]*=w;b[-len(w):]*=w
     if pel:
-        y=acaba(peligro(s),L,.12);assert len(x)==len(y);guarda(f'{OUT}/m_{n}_p.ogg',y,1.)
-    return n,round(L)
+        guarda(f'{OUT}/m_{n}.ogg',a,.6);guarda(f'{OUT}/m_{n}_b.ogg',b,1.4);y=peligro(s);assert abs(len(y)*(1+dos)-len(a))<4,(len(y),len(a));guarda(f'{OUT}/m_{n}_p.ogg',y,-.4)
+    else:guarda(f'{OUT}/m_{n}.ogg',a+b,2.)
+    x=a+b;ba=bandas(x);m=0;co=np.corrcoef(x[:,0],x[:,1])[0,1]
+    return n,round(len(x)/SR),'%-12s %3ds LUFS %.1f pico %.2f cresta %.1f dB  bandas %s  estereo %.2f  a/b %.1f'%(n,len(x)/SR,lufs(x),np.abs(x).max(),20*np.log10(np.abs(x).max()/np.sqrt((x**2).mean())),' '.join('%4.0f'%(q-m) for q in ba),co,lufs(a)-lufs(b))
 if __name__=='__main__':
     from multiprocessing import Pool
     os.makedirs(OUT,exist_ok=True);N=sys.argv[1:] or list(TE)
     with Pool(int(os.environ.get('PROC','2'))) as p:
         t=0
-        for n,l in p.imap_unordered(hazlo,N):t+=l;print(n,l,end='  ',flush=True)
+        for n,l,i in p.imap_unordered(hazlo,N):t+=l;print(i,flush=True)
     print('\ntemas',len(N),'segundos',t)

@@ -12,7 +12,7 @@ func upd()->void:
 			return
 		"petardo":
 			if v.length()>.1:mueve(v,AND);v*=.86
-			if k%12==0:Snd.sfx("tac",-10.)
+			if k%12==0:son("tac",-10.)
 			if k>=84:fin=true;M.explota(p,38.,dan,"jug" if de==1 else "otro")
 			return
 		"aviso": ## sombra que avisa de lo que cae
@@ -27,7 +27,7 @@ func upd()->void:
 			return
 		"rayo": ## linea recta: aviso y descarga
 			if k<vida:return
-			if k==vida:Snd.sfx("rayo");M.sacude(2.)
+			if k==vida:son("rayo");M.sacude(2.)
 			if k>vida+22:fin=true
 			var J:=M.yo
 			if J and Geometry2D.get_closest_point_to_segment(J.p+Vector2(0,-6),p,p+v).distance_to(J.p+Vector2(0,-6))<8.:
@@ -39,10 +39,10 @@ func upd()->void:
 		"chancla":
 			ang_+=1.
 			if fase==0:
-				var ch:=mueve(v,AND|VUELA|NADA|SALTO);if k>vida or ch!=Vector2.ZERO:fase=1;if ch!=Vector2.ZERO:Snd.sfx("tin",-8.)
+				var ch:=mueve(v,AND|VUELA|NADA|SALTO);if k>vida or ch!=Vector2.ZERO:fase=1;if ch!=Vector2.ZERO:son("tin",-8.)
 			else:
 				var o:=due.p+Vector2(0,-6)-p;p+=o.limit_length(5.2);if o.length()<9. or k>200:fin=true
-			if k%8==0:Snd.sfx("fiu",-14.)
+			if k%8==0:son("fiu",-14.)
 			if de==1:
 				for i in M.X:if i is Cogido and i.p.distance_to(p)<14.:i.p=p
 				M.pega_en(self,p,11.,1.6*due.dat.atk+due.eq("esp"),"chancla",2.6)
@@ -52,7 +52,7 @@ func upd()->void:
 				p+=v
 				if de==1:
 					var o=M.gancho(p)
-					if o is Cosa:fase=2;due.gan=M.junto(o,due.p);due._a(Heroe.GAN);Snd.sfx("engancha");M.avisa_gan();fin=true;return
+					if o is Cosa:fase=2;due.gan=M.junto(o,due.p);due._a(Heroe.GAN);son("engancha");M.avisa_gan();fin=true;return
 					if o is Bicho:M.golpea(o,1.5,(due.p-o.p).normalized()*7.,"cana",due);fase=1
 				if k>vida or not cabe(p,AND|VUELA|NADA|SALTO):fase=1
 			else:
@@ -87,7 +87,7 @@ func upd()->void:
 		if M.pega_en(self,p,9.,dan,"reflejo" if ref else "piedra",3.):fin=true
 		if M.cristal(p):fin=true
 func refleja(J:Heroe)->void: ## Nacho devuelve el disparo hacia donde apunta (con algo de ayuda)
-	de=1;ref=true;due=J;k=0;vida=110;dan=maxf(5.,J.ata()*1.8);v=M.apunta(J,J.f)*4.2;Snd.sfx("refleja");M.fx("aro",p);yad={};J.nv=minf(J.nmax(),J.nv+.5);M.avisa_ref(self)
+	de=1;ref=true;due=J;k=0;vida=110;dan=maxf(5.,J.ata()*1.8);v=M.apunta(J,J.f)*4.2;son("refleja");M.fx("aro",p);yad={};J.nv=minf(J.nmax(),J.nv+.5);M.avisa_ref(self)
 func dib(c:CanvasItem)->void:
 	match t:
 		"bomba":sombra(c);cosa(c,"petardos",p+Vector2(0,-6-z));return

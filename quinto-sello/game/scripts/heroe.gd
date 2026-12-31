@@ -48,7 +48,7 @@ func upd()->void:
 		ENS:if k>62:_a(LIB)
 		GAN: ## arrastrado por la cana
 			var d:=gan-p
-			if d.length()<7. or k>90:p=gan;_a(LIB);Snd.sfx("cae")
+			if d.length()<7. or k>90:p=gan;_a(LIB);son("cae")
 			else:p+=d.normalized()*6.5
 		CAI:_caido()
 		FUE:
@@ -76,7 +76,7 @@ func _suelo()->void:
 		if est==ESQ and k<12:return
 		cae(q!=4)
 func cae(ag:bool)->void:
-	_a(FUE);Snd.sfx("chapuzon" if ag else "caida");M.fx("gota" if ag else "aro",p);hp-=1.;M.nota("caida",self);_rev()
+	_a(FUE);son("chapuzon" if ag else "caida");M.fx("gota" if ag else "aro",p);hp-=1.;M.nota("caida",self);_rev()
 func _rev()->void:
 	if hp<=0.:hp=0.;_a(CAI);M.cae_heroe(self)
 func _pisa()->void:pass
@@ -85,7 +85,7 @@ func _libre()->void:
 	if pat and(pul(G.ATQ) or pul(G.ESQ) or pul(G.DON) or pul(G.OBJ)):
 		if not(pul(G.ATQ) and M.accion(self)):baja()
 		return
-	if cd<=0 and(pul(G.ESQ) or bufe>0):bufe=0;_a(ESQ);cd=24;inv=maxi(inv,13);Snd.sfx("esquiva",-5.);return
+	if cd<=0 and(pul(G.ESQ) or bufe>0):bufe=0;_a(ESQ);cd=24;inv=maxi(inv,13);son("esquiva",-5.);return
 	if pul(G.ATQ) or buf>0:
 		buf=0
 		if pul(G.ATQ) and M.accion(self):return
@@ -105,7 +105,7 @@ func _libre()->void:
 		if ch.y!=0.:vel_.y*=.3
 		if ch!=Vector2.ZERO and eje.length()>.3:
 			emp+=1
-			if emp>13:emp=0;M.empuja(self,Vector2i(int(ch.x),0) if absf(eje.x)>absf(eje.y) else Vector2i(0,int(ch.y)))
+			if emp>19:emp=0;M.empuja(self,Vector2i(int(ch.x),0) if absf(eje.x)>absf(eje.y) else Vector2i(0,int(ch.y)))
 		else:emp=0
 	else:emp=0
 func _patin()->void: ## en patinete: rapido, con inercia y sin pegar
@@ -113,14 +113,14 @@ func _patin()->void: ## en patinete: rapido, con inercia y sin pegar
 	if vel_.length()>.2:
 		f=vel_.normalized();var ch:=mueve(vel_,AND,true)
 		if ch!=Vector2.ZERO:
-			if vel_.length()>2.6:M.sacude(3.);Snd.sfx("golpe3",-6.);M.fx("chispa",p+ch*7+Vector2(0,-8));G.vib(30)
+			if vel_.length()>2.6:M.sacude(3.);son("golpe3",-6.);M.fx("chispa",p+ch*7+Vector2(0,-8));G.vib(30)
 			if ch.x!=0.:vel_.x*=-.25
 			if ch.y!=0.:vel_.y*=-.25
 		if n%9==0 and vel_.length()>2.2:M.fx("polvo",p-f*8)
 	if agua or not M.map.ciudad:baja()
 func baja()->void:
-	if pat:pat=false;Snd.sfx("salto",-10.);M.fx("polvo",p)
-func _tajo()->void:Snd.sfx("tajo%d"%(1+combo%3),-4.);M.voz(h,"ata",.28 if combo<2 else .7);gol={};M.tajo(self)
+	if pat:pat=false;son("salto",-10.);M.fx("polvo",p)
+func _tajo()->void:son("tajo%d"%(1+combo%3),-4.);M.voz(h,"ata",.28 if combo<2 else .7);gol={};M.tajo(self)
 func alcance()->float:return 31.+eq("esp")*1.6+(6. if combo==2 else 0.)
 func _ataca()->void: ## amago, golpe y recuperacion; se corta con una esquiva
 	var T:int=dat.t
@@ -139,16 +139,16 @@ func _ataca()->void: ## amago, golpe y recuperacion; se corta con una esquiva
 		else:buf=0;_a(LIB)
 func _carga()->void:
 	mueve(eje*vel()*.55/60.,modo(),true);var L:=26 if eq("anillo")==5 else 40
-	if k==L:Snd.sfx("cargado");M.fx("aro",p+Vector2(0,-13));G.vib(18)
+	if k==L:son("cargado");M.fx("aro",p+Vector2(0,-13));G.vib(18)
 	if not b&G.ATQ:
-		if k>=L and nv>=1.:nv-=1.;_a(DON);aire=1;Snd.sfx("giro");M.voz(h,"car",1.)
+		if k>=L and nv>=1.:nv-=1.;_a(DON);aire=1;son("giro");M.voz(h,"car",1.)
 		else:_a(LIB)
 ## ------------------------------------------------------------ dones
 func _ini_don()->bool:
 	aire=0;var c:=1. if h!="fran" else 1.5
-	if nv<c:Snd.sfx("no");M.hud.tiembla=12;return false
+	if nv<c:son("no");M.hud.tiembla=12;return false
 	if h!="nacho" and h!="joaquin":nv-=c
-	_a(DON);para=0;Snd.sfx({fran="alza",jose="embiste",joserra="esquiva",nacho="escudo",joaquin="esprint"}[h]);M.voz(h,"don",.6)
+	_a(DON);para=0;son({fran="alza",jose="embiste",joserra="esquiva",nacho="escudo",joaquin="esprint"}[h]);M.voz(h,"don",.6)
 	if h=="joserra":inv=maxi(inv,30)
 	return true
 func _don()->void:
@@ -161,14 +161,14 @@ func _don()->void:
 		"fran":
 			z=sin(minf(1.,k/14.)*PI)*13.
 			if k<13:mueve(eje*1.1,modo(),true)
-			if k==14:M.sacude(7.);Snd.sfx("mazazo");M.fx("boom",p+f*17+Vector2(0,-4));M.fx("polvo2",p+f*17);G.vib(40);M.pega(self,p+f*17+Vector2(0,-4),34.,7.,ata()*2.3,"mazazo",8.);M.rompe(p+f*17+Vector2(0,-4),30.,"mazazo")
+			if k==14:M.sacude(7.);son("mazazo");M.fx("boom",p+f*17+Vector2(0,-4));M.fx("polvo2",p+f*17);G.vib(40);M.pega(self,p+f*17+Vector2(0,-4),34.,7.,ata()*2.3,"mazazo",8.);M.rompe(p+f*17+Vector2(0,-4),30.,"mazazo")
 			if k>26:_a(LIB)
 		"jose":
 			inv=maxi(inv,2)
 			if k<26:
 				var ch:=mueve(f*3.4,modo(),true);M.pega(self,p+Vector2(0,-6),20.,7.,ata()*1.3,"empujon",10.)
 				if k%4==0:M.fx("humo",p)
-				if ch!=Vector2.ZERO:M.empuja(self,Vector2i(int(ch.x),0) if absf(f.x)>absf(f.y) else Vector2i(0,int(ch.y)));M.sacude(3.);Snd.sfx("golpe3");k=26
+				if ch!=Vector2.ZERO:M.empuja(self,Vector2i(int(ch.x),0) if absf(f.x)>absf(f.y) else Vector2i(0,int(ch.y)));M.sacude(3.);son("golpe3");k=26
 			if k>34:_a(LIB)
 		"joserra":
 			var ab:=M.hueco(p-Vector2(0,3))
@@ -193,24 +193,24 @@ func parando(desde:Vector2)->int: ## 0 no, 1 bloqueo, 2 parada perfecta
 ## ------------------------------------------------------------ dano
 func dano(d:float,desde:Vector2,tipo:="")->bool:
 	if mod!=0 or M.quieto() or est in[GAN,FUE,CAI,MUE,ENS]:return false
-	if est==DON and h=="joserra" and aire==0 and cont<=0:cont=110;M.fx("aro",p+Vector2(0,-10));Snd.sfx("contra");M.cong=5;M.texto("¡CONTRA!",p+Vector2(0,-42),Color("80ffb0"));return false
+	if est==DON and h=="joserra" and aire==0 and cont<=0:cont=110;M.fx("aro",p+Vector2(0,-10));son("contra");M.cong=5;M.texto("¡CONTRA!",p+Vector2(0,-42),Color("80ffb0"));return false
 	if est==ESQ and k<12 and perf<=0 and tipo!="suelo":
-		perf=110;nv=minf(nmax(),nv+1.);M.texto("¡POR LOS PELOS!",p+Vector2(0,-42),Color("9cf0ff"));Snd.sfx("contra",-4.);M.fx("aro",p+Vector2(0,-13));G.vib(25)
+		perf=110;nv=minf(nmax(),nv+1.);M.texto("¡POR LOS PELOS!",p+Vector2(0,-42),Color("9cf0ff"));son("contra",-4.);M.fx("aro",p+Vector2(0,-13));G.vib(25)
 		if M.solo():M.lento_=42
 		return false
 	if inv>0:return false
 	baja();var pa:=parando(desde) if tipo!="suelo" else 0
 	if pa>0:
-		Snd.sfx("para");M.fx("chispa",p+(desde-p).normalized()*10+Vector2(0,-9));v=(p-desde).normalized()*1.6;inv=10
+		son("para");M.fx("chispa",p+(desde-p).normalized()*10+Vector2(0,-9));v=(p-desde).normalized()*1.6;inv=10
 		if pa==2:nv=minf(nmax(),nv+1.);M.cong=4;M.texto("¡PERFECTO!",p+Vector2(0,-42),Color("ffe080"))
 		return false
 	d*=dat.def*[1.,.85,.7,.55][eq("ropa")]*(.85 if eq("anillo")==6 else 1.)*[.6,1.,1.35][int(G.cfg.dif)]
-	hp-=maxf(.5,snappedf(d,.5));inv=78;v=(p-desde).normalized()*3.6;_a(DOL);M.cong=6;M.sacude(4.);M.vis.rojo=1.;Snd.sfx("dolor");M.voz(h,"dol",.8);G.vib(60);M.fx("chispa",p+Vector2(0,-14),Color(1,.5,.45));M.nota("dolor",self);_rev();return true
+	hp-=maxf(.5,snappedf(d,.5));inv=78;v=(p-desde).normalized()*3.6;_a(DOL);M.cong=6;M.sacude(4.);M.vis.rojo=1.;son("dolor");M.voz(h,"dol",.8);G.vib(60);M.fx("chispa",p+Vector2(0,-14),Color(1,.5,.45));M.nota("dolor",self);_rev();return true
 func cura(q:float)->void:hp=minf(vmax(),hp+q)
 func _caido()->void:
 	if M.solo():
 		if k==70:M.derrota()
-	elif rev>=1.:rev=0.;hp=ceilf(vmax()*.4);_a(LIB);inv=120;Snd.sfx("levanta")
+	elif rev>=1.:rev=0.;hp=ceilf(vmax()*.4);_a(LIB);inv=120;son("levanta")
 ## ------------------------------------------------------------ amigos que siguen
 func _sigue()->void:
 	var J:=M.yo
@@ -226,7 +226,7 @@ func _sigue()->void:
 		if cd>0:cd-=1
 		var d:=pe.p-p
 		if d.length()<22.:
-			if cd<=0:f=d.normalized();est=ATA;k=0;combo=n%3;M.tajo(self);Snd.sfx("tajo1",-12.)
+			if cd<=0:f=d.normalized();est=ATA;k=0;combo=n%3;M.tajo(self);son("tajo1",-12.)
 		else:f=d.normalized();mueve(f*vel()*1.05/60.,AND,true)
 	else:
 		var i:=5+ix*5

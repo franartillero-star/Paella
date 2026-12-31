@@ -3,7 +3,7 @@ uso: voces.py [quien...]   crea audio/v/*.ogg, audio/g_*.ogg y mapa/voces.json""
 import sys,os,subprocess,hashlib,tempfile,json,re,warnings,numpy as np,pyworld as pw
 warnings.filterwarnings('ignore')
 from scipy.io import wavfile
-from scipy.signal import butter,sosfilt,resample_poly
+from scipy.signal import butter,sosfilt,resample_poly,fftconvolve
 A=os.path.dirname(os.path.abspath(__file__));OUT=A+'/../game/audio';MOD=os.environ.get('PIPER','/opt/voz/carlfm-x-low/es-carlfm-x-low.onnx')
 # base, tono, formantes (<1 mas grande), velocidad, entonacion, aspereza, aire
 P=dict(fran=('c',.96,.94,1.06,1.3,.45,0),jose=('c',.76,.84,.93,1.15,.25,0),joserra=('c',1.10,1.05,1.10,1.25,.05,.12),nacho=('c',.86,.92,.98,.95,.12,0),joaquin=('c',1.32,1.08,1.30,1.55,.08,.03),N=('c',.82,.90,.97,1.1,0,.02),
@@ -34,9 +34,20 @@ def voz(q,t,gr=0.):
     if ro:g*=1+ro*.035*np.random.default_rng(len(t)).standard_normal(len(g))
     S=np.maximum(warp(S,fo),1e-16);Ap=np.clip(warp(Ap,fo)+ai*.3,1e-5,1-1e-5);C=np.ascontiguousarray;y=pw.synthesize(C(g),C(S),C(Ap),fs,5./(sp*(1+.06*gr)))
     a=sosfilt(butter(2,3000/8000,'high',output='sos'),np.tanh(y/np.abs(y).max()*3));y=y/np.abs(y).max()+a/np.abs(a).max()*.05;y=sosfilt(butter(2,80/8000,'high',output='sos'),y);d=1.2+ro*1.2+gr;y=np.tanh(y/np.abs(y).max()*d)
-    e=np.sqrt(sosfilt(butter(1,12/8000,output='sos'),y**2).clip(1e-6));y=y*np.minimum(1.6,.3/(e+.02))**.4;y=np.round(y/np.abs(y).max()*512)/512 # grano de consola
-    n=int(.09*fs);z=np.r_[y,np.zeros(n*3)];o=z.copy();o[n:]+=z[:-n]*.10;o[2*n:]+=z[:-2*n]*.04;o[-300:]*=np.linspace(1,0,300);return fs,o/np.abs(o).max()*.9
-def guarda(r,sr,y,q=1):
+    e=np.sqrt(sosfilt(butter(1,12/8000,output='sos'),y**2).clip(1e-6));y=y*np.minimum(1.6,.3/(e+.02))**.4;return pule(y/np.abs(y).max())
+FS=32000
+def pres(y): # sube solo lo que le falta a cada voz para entenderse por el altavoz de un movil
+    S=np.abs(np.fft.rfft(y))**2;f=np.fft.rfftfreq(len(y),1/FS);d=lambda a,b:10*np.log10(S[(f>=a)&(f<b)].sum()+1e-9);m=max(d(80,300),d(300,1000));X=np.fft.rfft(y);g=np.ones(len(f))
+    for a,b,o in((1000,3000,-8.5),(3000,7000,-12.5),(7000,14000,-21.)):k=10**(np.clip(o-(d(a,b)-m),0,11)/20)-1;c=np.sqrt(a*b);g+=k*np.exp(-(np.log(np.maximum(f,1)/c)/(np.log(b/a)*.52))**4)
+    return np.fft.irfft(X*g,len(y))
+def pule(y): # de telefono a estudio: aire por encima de 7 kHz, presencia, cuerpo limpio, un cuarto pequeno y el mismo volumen para todos
+    y=resample_poly(np.r_[y,np.zeros(1600)],2,1);B=lambda a,b,x:sosfilt(butter(2,[a/16000,b/16000],'band',output='sos'),x);H=lambda f,x:sosfilt(butter(4,f/16000,'high',output='sos'),x)
+    m=B(3400,7400,y);a=H(7300,np.abs(m)*np.sign(resample_poly(np.r_[m[1:],0],1,1))+.6*np.maximum(0,m));q=np.sqrt((m**2).mean()/((a**2).mean()+1e-12));y=y+sosfilt(butter(2,13500/16000,output='sos'),a)*q*.34
+    y=y+B(2400,4200,y)*.30-B(260,520,y)*.18+B(110,220,y)*.10;y=pres(y);r=np.random.default_rng(5);n=int(.16*FS);ir=r.standard_normal(n)*np.exp(-np.arange(n)/(.030*FS));ir[:int(.006*FS)]=0;ir=sosfilt(butter(2,[300/16000,5200/16000],'band',output='sos'),ir);ir/=np.sqrt((ir**2).sum());z=np.r_[y,np.zeros(n)];w=fftconvolve(y,ir)[:len(z)];z[:len(w)]+=w*.055
+    k=sosfilt(butter(2,[180/16000,7000/16000],'band',output='sos'),z);e=np.convolve(k**2,np.ones(12800)/12800,'same');g=e[e>e.max()*.06].mean()**.5;z=z*(.125/g);p=np.abs(z).max()
+    if p>.7:z=np.where(np.abs(z)>.5,np.sign(z)*(.5+.42*np.tanh((np.abs(z)-.5)/.42)),z)
+    z[-600:]*=np.linspace(1,0,600);return FS,z
+def guarda(r,sr,y,q=.5):
     p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(sr),'-ac','1','-i','-','-c:a','libvorbis','-q:a',str(q),r],stdin=subprocess.PIPE);p.communicate((y*32767).astype('<i2').tobytes())
 def trabajos():
     J=[];T={};X=json.load(open(A+'/../game/mapa/textos.json'))
@@ -59,7 +70,7 @@ if __name__=='__main__':
     os.environ['OMP_NUM_THREADS']='1';os.makedirs(OUT+'/v',exist_ok=True);J,I=trabajos()
     for f in os.listdir(OUT+'/v'):
         if f.endswith('.ogg') and f[:-4] not in I:os.unlink(OUT+'/v/'+f)
-    J=[j for j in J if (len(sys.argv)<2 and not os.path.exists(j[0])) or j[1] in sys.argv[1:]];print(len(J),flush=True);s=0
+    J=[j for j in J if (len(sys.argv)<2 and not os.path.exists(j[0])) or 'todo' in sys.argv or j[1] in sys.argv[1:]];print(len(J),flush=True);s=0
     with Pool(int(os.environ.get('PROC','2'))) as p:
         for r in p.imap_unordered(hazlo,J,4):
             if isinstance(r,str):print(r,flush=True)

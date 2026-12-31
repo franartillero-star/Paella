@@ -52,7 +52,7 @@ static func mimo(q:Vector2)->Vida:
 	for x in M.vida:if x.t in["gato","perro"] and x.est!=2 and x.p.distance_to(q)<20.:return x
 	return null
 func acaricia()->void:
-	am=130;est=1;f=(M.yo.p-p).normalized();Snd.sfx("miau" if t=="gato" else "guau",-6.);M.yo.nv=minf(M.yo.nmax(),M.yo.nv+1.);var c:int=int(M.est.fl.get("mimos",0))+1;M.est.fl["mimos"]=c
+	am=130;est=1;f=(M.yo.p-p).normalized();son("miau" if t=="gato" else "guau",-6.);M.yo.nv=minf(M.yo.nmax(),M.yo.nv+1.);var c:int=int(M.est.fl.get("mimos",0))+1;M.est.fl["mimos"]=c
 	for i in 3:M.fx("corazon",p+Vector2(randf_range(-7,7),-12-i*4))
 	if c==1:M.hud.aviso("Acariciar recupera nervio. A los dos.")
 ## ------------------------------------------------------------------ cada cual a lo suyo
@@ -65,7 +65,9 @@ func upd()->void:
 		"gaviota":p+=f*vm;f=f.rotated(sin(n*.013+k)*.006);fr=[1,1,1,1,1,1,1,1,0,1,2,1,0,1,2,1][int((n+k)/9.)%16]
 		"barca":
 			var c:=Mapa.ce(p+f*52.)
-			if M.map.te(c.x,c.y)!=0:va=lerpf(va,0.,.02);if va<.02:f=-f
+			if M.map.te(c.x,c.y)!=0:
+				va=lerpf(va,0.,.02)
+				if va<.02:f=-f
 			else:va=lerpf(va,vm,.01)
 			p+=f*va
 func _delante(L:float,an:float)->Ent:
@@ -89,7 +91,7 @@ func _coche()->void:
 	if e!=null and va<.1:
 		esp_+=1
 		if esp_==70 and (e is Heroe) and claxon<=0:
-			claxon=420;Snd.sfx("claxon",-7.);boc=QUEJA[randi()%QUEJA.size()] if sp!="bus" else BUS_[randi()%2];bt=190
+			claxon=420;son("claxon",-7.);boc=QUEJA[randi()%QUEJA.size()] if sp!="bus" else BUS_[randi()%2];bt=190
 		if esp_>400 and not e is Heroe:est=1
 	else:esp_=0
 	if est==1 and va<.05:
@@ -115,11 +117,13 @@ func _paloma()->void:
 	var s:=_susto(30.)
 	if s!=Vector2.INF or M.X.any(func(x):return x is Efe and x.t=="boom" and x.p.distance_to(p)<120.):
 		est=2;f=((p-s) if s!=Vector2.INF else Vector2.from_angle(randf()*TAU)).normalized().rotated(randf_range(-.6,.6))+Vector2(0,-.35);va=0.;n=randi()%9
-		if M.n-ale_>20:ale_=M.n;Snd.sfx("aletea",-8.,randf_range(.9,1.15))
+		if M.n-ale_>20:ale_=M.n;son("aletea",-8.,randf_range(.9,1.15))
 		return
 	k-=1
 	if k<=0:k=40+randi()%120;est=randi()%3 if randf()<.8 else 0;f=Vector2.from_angle(randf()*TAU);est=mini(est,1)
-	if est==1:var a:=p;p+=f*.22;fr=2+int(n/6.)%2;if not cabe(p,AND):p=a;f=-f
+	if est==1:
+		var a:=p;p+=f*.22;fr=2+int(n/6.)%2
+		if not cabe(p,AND):p=a;f=-f
 	else:fr=1 if (n+k*3)%46<14 else 0
 func _bicho()->void:
 	if am>0:
