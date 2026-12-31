@@ -46,6 +46,6 @@ static func cosa(c:CanvasItem,k:String,q:Vector2,flip:=false,m:=Color.WHITE,cen:
 	if SOM:return
 	var r=Mundo.CO.get(k)
 	if r==null:return
-	var s:=Vector2(r[2],r[3]);var o:=(q-s*.5 if cen else q).round();c.draw_texture_rect_region(Mundo.TC,Rect2(o,Vector2(-s.x if flip else s.x,s.y)),Rect2(r[0],r[1],r[2],r[3]),m)
+	var s:=Vector2(r[2],r[3]);var g:=Vector2(s.x-r[4] if flip else r[4],r[5]);var o:=(q-g if cen else q).round();c.draw_texture_rect_region(Mundo.TC,Rect2(o,Vector2(-s.x if flip else s.x,s.y)),Rect2(r[0],r[1],r[2],r[3]),m)
 func sombra(c:CanvasItem,g:=false,k:=1.)->void:cosa(c,"sombrag" if g else "sombra",p+Vector2(0,-1),false,Color(1,1,1,k))
 static func ang(a:Vector2,b:Vector2)->float:return absf(a.angle_to(b))

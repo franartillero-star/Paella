@@ -1,6 +1,6 @@
 class_name Mando extends Control
 ## Mandos tactiles: palanca flotante y botones que se pueden mover y agrandar
-const B:=[["ATACAR",16,"d84848",-34,-36,19],["OBJETO",32,"4878d8",-76,-22,14],["DON",64,"e0a030",-70,-58,14],["ESQUIVA",128,"38a070",-30,-78,14],["RELEVO",256,"a050d0",-106,-44,11],["OTRO",512,"3c5c98",-108,-16,9],["MENÚ",1024,"4c3c78",-13,13,10],["MAPA",2048,"4c3c78",-38,13,10]]
+const B:=[["ATACAR",16,"d84848",-34,-34,20],["OBJETO",32,"4878d8",-78,-22,14.5],["DON",64,"e0a030",-72,-58,14.5],["ESQUIVA",128,"38a070",-30,-78,14.5],["RELEVO",256,"a050d0",-108,-44,11.5],["OTRO",512,"3c5c98",-110,-15,9.5],["MENÚ",1024,"4c3c78",-14,14,10],["MAPA",2048,"4c3c78",-39,14,10]]
 var j:Node;var st:={};var ed:=false;var sel:=-1;var orig:=Vector2.ZERO;var stick:=-1;var cur:=Vector2.ZERO;var home:=Vector2(46,132);var man:=0
 func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILTER_IGNORE;orig=home
 func base()->Vector2:var q=G.cfg.pos.get("X");return Vector2(q[0],size.y-180.+q[1]) if q else Vector2(home.x,size.y-48)
@@ -57,31 +57,44 @@ func _process(_d:float)->void:
 	if stick<0:orig=base()
 	queue_redraw()
 func _draw()->void:
-	var a:=1. if ed else float(G.cfg.op);var o:=orig
-	draw_circle(o,25,Color(.05,.03,.1,a*.4));draw_arc(o,25,0,TAU,32,Color(1,.8,.4,a*.7),1.)
-	for i in 4:var q:=Vector2.from_angle(i*PI/2);var m:=q.orthogonal();draw_colored_polygon(PackedVector2Array([o+q*22,o+q*16+m*5,o+q*16-m*5]),Color(1,1,1,a*.5))
-	draw_circle((o+(cur-o).limit_length(15.)) if stick>=0 else o,9,Color(.95,.6,.2,a*.85))
+	var a:=1. if ed else float(G.cfg.op);var o:=orig;var M:Mundo=j.m;var tq:=stick>=0
+	# palanca
+	draw_circle(o,27,Color(.05,.02,.12,a*(.42 if tq else .28)),true,-1.,true);draw_arc(o,27,0,TAU,48,Color(1,.9,.7,a*.55),.9,true);draw_arc(o,18,0,TAU,40,Color(1,1,1,a*.13),.6,true)
+	for i in 4:var q:=Vector2.from_angle(i*PI/2);var m:=q.orthogonal();var on_:=tq and G.teje.normalized().dot(q)>.6;draw_colored_polygon(PackedVector2Array([o+q*24.5,o+q*20+m*3.6,o+q*20-m*3.6]),Color(1,.85,.4,a) if on_ else Color(1,1,1,a*.45))
+	var k:=(o+(cur-o).limit_length(17.)) if tq else o;draw_circle(k+Vector2(0,1.4),11.6,Color(0,0,.05,a*.45),true,-1.,true);draw_circle(k,11,Color(.96,.90,.78,a*.92),true,-1.,true);draw_circle(k-Vector2(0,1.2),9.4,Color(1,.97,.90,a*.9),true,-1.,true);T.rombo(self,k,4.6,Color(.85,.45,.2,a*.75));T.rombo(self,k,2.8,Color(1,.78,.35,a*.95))
 	for i in B.size():
-		var p:=pos_(i).round();var r:=rad(i);var on_:=bool(G.touch&B[i][1]);var c:=Color(B[i][2]);var k:=c.lightened(.35) if on_ else c;k.a=a*(1. if on_ else .82);draw_circle(p,r+1,Color(.03,.02,.06,a*.8));draw_circle(p,r-(0 if not on_ else 1),k);draw_arc(p,r-2,PI*1.1,PI*1.7,10,Color(1,1,1,a*.5),1.);_ico(i,p,minf(1.,a*1.5))
-		if ed:T.s(self,B[i][0],p+Vector2(0,r+8),Color.WHITE,0)
-func _ico(i:int,p:Vector2,a:float)->void:
-	var C:=Color(1,1,1,a);var M:Mundo=j.m
+		var p:=pos_(i);var r:=rad(i);var on_:=bool(G.touch&B[i][1]);var c:=Color(B[i][2]);var y:=0. if not on_ else 1.2;var gr:=i<6
+		if i==4 and M and M.est and M.est.grupo.size()<2 and not ed or i==5 and M and M.est and M.est.inv.size()<2 and not ed:continue
+		draw_circle(p+Vector2(0,1.8),r+1.1,Color(.02,0,.06,a*.62),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color(c.darkened(.35),a*.95),true,-1.,true);draw_circle(p+Vector2(0,y-.9),r-1.1,Color(c.lightened(.25) if on_ else c,a*.95),true,-1.,true)
+		if gr:draw_circle(p+Vector2(0,y-r*.30),r*.62,Color(1,1,1,a*.13),true,-1.,true)
+		draw_arc(p+Vector2(0,y-.6),r-1.8,PI*1.12,PI*1.88,20,Color(1,1,1,a*.62),.9,true)
+		if i==2 and M and M.yo:var f:=clampf(M.yo.nv/M.yo.nmax(),0.,1.);draw_arc(p+Vector2(0,y),r+1.4,-PI/2,-PI/2+TAU*f,36,Color(1,.85,.3,minf(1.,a*1.5)),1.6,true)
+		_ico(i,p+Vector2(0,y-.4),minf(1.,a*1.6),r)
+		if ed:T.s(self,B[i][0],p+Vector2(0,r+9),Color.WHITE,0)
+func _ico(i:int,p:Vector2,a:float,r:float)->void:
+	var C:=Color(1,1,1,a);var N_:=Color(.08,.02,.14,a*.6);var M:Mundo=j.m
 	match i:
 		0:
-			if M and M.ctx!="":Ent.cosa(self,"bocadillo" if M.ctx in["HABLAR","LEER"] else "marca",p,false,C)
-			else:Ent.cosa(self,"espada%d"%maxi(1,int(M.est.eq.esp) if M and M.est else 1),p,false,C)
+			if M and M.ctx!="":T.ico(self,"bocadillo" if M.ctx in["HABLAR","LEER"] else "marca",p,r*1.25,C)
+			else:T.ico(self,"espada%d"%maxi(1,int(M.est.eq.esp) if M and M.est else 1),p,r*1.45,C)
 		1:if M and M.est and M.est.obj!="":
-				Ent.cosa(self,M.est.obj,p,false,C);if M.est.obj=="petardos" or int(M.est.inv.get(M.est.obj,1))>1:T.s(self,str(int(M.est.pet) if M.est.obj=="petardos" else int(M.est.inv[M.est.obj])),p+Vector2(10,12),C,0)
+				T.ico(self,M.est.obj,p,r*1.45,C);if M.est.obj=="petardos" or int(M.est.inv.get(M.est.obj,1))>1:T.s(self,str(int(M.est.pet) if M.est.obj=="petardos" else int(M.est.inv[M.est.obj])),p+Vector2(r*.62,r*.78),C,0)
 		2:
 			var h:=M.yo.h if M and M.yo else "fran"
-			match h:
-				"fran":draw_rect(Rect2(p+Vector2(-6,-4),Vector2(12,7)),C);for q in 4:draw_rect(Rect2(p+Vector2(-6+q*3,-6),Vector2(2,4)),C)
-				"jose":draw_rect(Rect2(p+Vector2(-7,-6),Vector2(4,12)),C);draw_colored_polygon(PackedVector2Array([p+Vector2(-1,-6),p+Vector2(7,0),p+Vector2(-1,6)]),C)
-				"joserra":draw_arc(p,6,0,PI*1.6,14,C,2.);draw_colored_polygon(PackedVector2Array([p+Vector2(1,-9),p+Vector2(7,-6),p+Vector2(1,-2)]),C)
-				"nacho":Ent.cosa(self,"escudo3",p,false,C)
-				"joaquin":Ent.cosa(self,"nervio",p,false,C)
-		3:for q in 2:draw_polyline(PackedVector2Array([p+Vector2(-5+q*6,-5),p+Vector2(q*6,0),p+Vector2(-5+q*6,5)]),C,2.)
-		4:draw_circle(p+Vector2(-3,-2),2.5,C);draw_circle(p+Vector2(4,-2),2.5,C);draw_rect(Rect2(p+Vector2(-6,1),Vector2(6,4)),C);draw_rect(Rect2(p+Vector2(1,1),Vector2(6,4)),C)
-		5:draw_arc(p,4,-PI*.3,PI*1.2,10,C,1.5);draw_rect(Rect2(p+Vector2(2,-6),Vector2(3,3)),C)
-		6:for q in 3:draw_rect(Rect2(p+Vector2(-5,-4+q*4),Vector2(10,2)),C)
-		7:Ent.cosa(self,"plano",p,false,C)
+			for b in 2:
+				var c:=N_ if b==0 else C;var q:=p+Vector2(0,1.2 if b==0 else 0.)
+				match h:
+					"fran":T.caja(self,Rect2(q+Vector2(-6,-3),Vector2(12,8)),c,Color.TRANSPARENT,2.5,0.);for k in 4:T.caja(self,Rect2(q+Vector2(-6+k*3.05,-6),Vector2(2.7,6)),c,Color.TRANSPARENT,1.2,0.)
+					"jose":T.caja(self,Rect2(q+Vector2(-7.5,-6),Vector2(3.4,12)),c,Color.TRANSPARENT,1.,0.);for k in 2:draw_polyline(PackedVector2Array([q+Vector2(-2+k*4.6,-5.5),q+Vector2(3+k*4.6,0),q+Vector2(-2+k*4.6,5.5)]),c,2.,true)
+					"joserra":draw_arc(q,5.6,PI*.1,PI*1.75,24,c,2.1,true);draw_colored_polygon(PackedVector2Array([q+Vector2(1,-9),q+Vector2(8.4,-5),q+Vector2(2.4,-1)]),c)
+					"nacho":draw_colored_polygon(PackedVector2Array([q+Vector2(-6,-6),q+Vector2(0,-7.6),q+Vector2(6,-6),q+Vector2(6,.6),q+Vector2(3.4,5),q+Vector2(0,7.6),q+Vector2(-3.4,5),q+Vector2(-6,.6)]),c)
+					"joaquin":draw_colored_polygon(PackedVector2Array([q+Vector2(2.4,-8),q+Vector2(-5.4,1.4),q+Vector2(-.6,1.4),q+Vector2(-2.4,8),q+Vector2(5.4,-1.6),q+Vector2(.7,-1.6)]),c)
+		3:for b in 2:for q in 2:draw_polyline(PackedVector2Array([p+Vector2(-5.5+q*5.6,-5+1.2*(1-b)),p+Vector2(-.5+q*5.6,1.2*(1-b)),p+Vector2(-5.5+q*5.6,5+1.2*(1-b))]),N_ if b==0 else C,2.1,true)
+		4:
+			var h:=""
+			if M and M.est and M.yo:
+				var g:Array=M.est.grupo;var k:=g.find(M.yo.h);for q in range(1,g.size()):if M.otro==null or g[(k+q)%g.size()]!=M.otro.h:h=g[(k+q)%g.size()];break
+			if h!="":T.cara(self,h,p-Vector2(r,r)*.92,r*1.84,0,C)
+		5:draw_arc(p,3.8,-PI*.35,PI*1.25,18,C,1.4,true);draw_colored_polygon(PackedVector2Array([p+Vector2(.6,-6.2),p+Vector2(5.4,-3),p+Vector2(.8,-.8)]),C)
+		6:for q in 3:T.caja(self,Rect2(p+Vector2(-5,-4.6+q*3.6),Vector2(10,1.9)),C,Color.TRANSPARENT,1.,0.)
+		7:T.ico(self,"plano",p,r*1.5,C)

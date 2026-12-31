@@ -65,12 +65,12 @@ func _draw()->void:
 		return
 	var e:Array=L[i];var N_:bool=e[0]=="N";var W:=minf(V.x-12,340.);var r:=Rect2(roundf(V.x*.5-W*.5),V.y-61,W,56);T.marco(self,r,Color("1c1440") if not N_ else Color("101820"),T.ORO if not N_ else Color("6c9c98"));var x0:=r.position.x+8;var tw:=W-16
 	if not N_:
-		var iz:=true;var co:Color=Dat.H[e[0]].col if Dat.H.has(e[0]) else Color("3c8c84");var fx_:=r.position.x+5;draw_rect(Rect2(fx_-1,r.position.y+4-1,50,50),Color("0c0618"));draw_rect(Rect2(fx_,r.position.y+4,48,48),co.darkened(.35));for a in 6:draw_rect(Rect2(fx_,r.position.y+4+a*8,48,4),co.darkened(.42))
-		var hab:bool=k<e[2].length() or Snd.hablando();var fi:=2 if e[1]==1 else(1 if hab and n%12<6 else 0);draw_texture_rect_region(G.tex("caras"),Rect2(fx_,r.position.y+4,48,48),Rect2(int(CX.get(e[0],0))*48,fi*48,48,48));x0=fx_+54;tw=W-66
-		var nm:String=Guion.NOM[e[0]];var nw:=T.w(nm)+10;draw_rect(Rect2(x0-3,r.position.y-7,nw,13),Color("0c0618"));draw_rect(Rect2(x0-2,r.position.y-6,nw-2,11),co);T.s(self,nm,Vector2(x0+3,r.position.y+3),Color.WHITE)
+		var co:Color=Dat.H[e[0]].col if Dat.H.has(e[0]) else Color("3c8c84");var hab:bool=k<e[2].length() or Snd.hablando();var fi:=1 if hab and n%12<6 else(2 if n%170<8 else 0);var S:=74.;var sa:=minf(1.,(n if i==0 else 99)/9.);var q0:=Vector2(r.position.x+2.-(1.-sa)*30.,r.end.y-S-1.)
+		draw_circle(q0+Vector2(S*.5,S*.52),S*.40,Color(co.darkened(.35),.55));T.cara(self,e[0],q0,S,fi,Color(1,1,1,sa));x0=r.position.x+S+4.;tw=W-S-14.
+		var nm:String=Guion.NOM[e[0]];var nw:=T.w(nm)+14;T.caja(self,Rect2(x0-3,r.position.y-7.5,nw,14),co.darkened(.25),T.ORO,5.,2.);T.brillo(self,Rect2(x0-2,r.position.y-6.5,nw-2,11),.2);T.s(self,nm,Vector2(x0+4,r.position.y+3),Color.WHITE)
 	var t:String=e[2];var ls:=T.lines(t,tw-4);var q_:=int(k);var y:=r.position.y+17.-(3. if ls.size()>3 else 0.);var hh:=11. if ls.size()<=3 else 10.
 	for l in ls:
 		if q_<=0:break
 		T.s(self,l.substr(0,q_),Vector2(x0,y),T.CRE if not N_ else Color("c0f0e8"),-1,false);q_-=l.length()+1;y+=hh
-	if k>=t.length() and n%30<18:Ent.cosa(self,"flecha",Vector2(r.end.x-9,r.end.y-6))
+	if k>=t.length() and n%30<18:T.ico(self,"flecha",Vector2(r.end.x-10,r.end.y-7+sin(n*.2)),13.)
 	if n>40:T.s(self,"SALTAR ▶▶" if G.used_touch else "SALTAR: MENÚ",Vector2(V.x-5,13),Color(1,1,1,.6),1);if sal>0:draw_rect(Rect2(V.x-60,16,55*sal/30.,2),T.ORO)

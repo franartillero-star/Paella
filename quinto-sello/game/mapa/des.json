@@ -1,1 +1,1 @@
-{"w":20,"h":14,"nombre":"La Azotea del Tiempo","tema":"arena","ini":[10,9],"salas":{"A":{"x":0,"y":0,"desafio":1}},"ent":[{"t":"salida","x":9,"y":11,"w":2}],"e":["rata"],"E":["armadura"],"jefe":null,"osc":0,"premio":"","sitios":{},"luces":[],"calles":[],"puente":20}
+{"w":20,"h":14,"nombre":"La Azotea del Tiempo","tema":"arena","ini":[10,9],"salas":{"A":{"x":0,"y":0,"desafio":1}},"ent":[{"t":"salida","x":9,"y":11,"w":2}],"e":["rata"],"E":["armadura"],"jefe":null,"osc":0,"premio":"","sitios":{},"luces":[[72,19,1],[248,19,1]],"calles":[],"np":0,"piezas":[]}

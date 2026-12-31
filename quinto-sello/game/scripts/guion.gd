@@ -4,7 +4,7 @@ static var TX:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://
 static var LU:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/lugares.json"))
 const CAP:=["","LA NOCHE DEL SELLO","LOS SÍMBOLOS PERDIDOS","LA MELILLA OCULTA","EL PUERTO OLVIDADO","LOS SECRETOS DE LA FORTALEZA","LA CIUDAD AL OTRO LADO","LA TRAICIÓN","LOS CINCO GUARDIANES","EL ORIGEN DEL QUINTO SELLO","EL ÚLTIMO UMBRAL"]
 const NOM:={fran="FRAN",jose="JOSÉ POLISIA",joserra="JOSERRA",nacho="NACHO",joaquin="JOAQUÍN",mohamed="MOHAMED",karim="KARIM",anselmo="DON ANSELMO",abuela="DOÑA REMEDIOS",yamina="YAMINA",abdel="ABDEL",raquel="RAQUEL",vijay="VIJAY",samuel="DON SAMUEL",pescador="EL PESCADOR",legion="EL LEGIONARIO",chaval="CHAVAL",chavala="CHAVALA",senor="UN SEÑOR AL SOL",taxista="TAXISTA",enfermera="ENFERMERA",N="",colono="EL QUE LLEGÓ EN BARCO",panadera="LA PANADERA",nina="LA NIÑA DE LA TIZA",sereno="EL SERENO",torero="EL DE LA TARDE DEL 47",aguador="EL AGUADOR"}
-const SP:={aguador="senor",panadera="abuela",colono="pescador",nina="chavala",sereno="samuel",torero="taxista"}
+const SP:Dictionary={}
 ## pasos de la historia: capitulo, objetivo, mapa, sitio, tipo, clave, escena al cumplirlo, premios
 const H:=[
 [1,"Una noche tranquila en el bar.","casas","bar","intro","","intro",["espada1"]],
@@ -97,7 +97,7 @@ static func puebla(m:Mundo)->void:
 		if es.mis.has("abuela") and int(es.mis.abuela.s)==1 and int(es.mis.abuela.n)==0:var b:=cel("r","kiosco")+Vector2(-70,50);var g:=Gente.new("gato","gato",b);m.N.append(g)
 	if m.map.id=="a":
 		for i in LU.npa:
-			var a:Array=LU.npa[i];var g:=Gente.new(i,SP[i],Vector2(a[0]*16+8,a[1]*16+12));g.alf=.72;m.N.append(g)
+			var a:Array=LU.npa[i];var g:=Gente.new(i,SP.get(i,i),Vector2(a[0]*16+8,a[1]*16+12));g.alf=.72;m.N.append(g)
 	if m.map.id=="r" and int(es.pas)==10:var g:=Gente.new("mohamed","mohamed",cel("r","kiosco")+Vector2(0,26));g.habla="";m.N.append(g)
 	if m.map.id=="a" and int(es.pas)==27:var g:=Gente.new("mohamed","mohamed",cel("a","d3")+Vector2(0,20));g.habla="";m.N.append(g)
 	marcas(m)
@@ -162,7 +162,7 @@ static func _premia(L:Array,i:int)->void:
 		elif x=="final2":cola.append(func():m.get_tree().create_timer(2.4).timeout.connect(func():m.j.escena("final2",func():es.inv.sello5=1;m.toca_est();m.j.guarda(true);Net.game(["cre"]);m.j.creditos())))
 		else:da(x,m.yo,true)
 	if H[i][4]=="jefe" and str(H[i][2]) in["d1","d2","d3","d4","d5","d6"]:cola.append(func():sale(m.yo,"")) ## a la calle sin deshacer el camino
-	m.toca_est();m.map.refresca();marcas(m);refresca(m)
+	m.toca_est();marcas(m);refresca(m)
 	for f in cola:f.call()
 	if c2>0 and c2!=int(es.cap):es.cap=c2;Net.game(["cap",c2]);m.j.capitulo(c2);m.j.musica()
 	m.j.guarda(true);m.hud.obj()

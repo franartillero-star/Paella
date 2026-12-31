@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // Suelo de la ciudad por trozos, con sombras que se alargan segun la hora, nubes, lluvia y agua animada
 #include "res://shaders/comun.gdshaderinc"
-uniform sampler2D alt:filter_linear,repeat_disable,hint_default_black; uniform vec2 tam_m=vec2(1.0); uniform vec2 sol=vec2(.8,.35); uniform float ksol=0.0; uniform vec3 csom=vec3(.50,.53,.80); uniform bool arr=false; uniform int cal=2;
+uniform sampler2D alt:filter_linear,repeat_disable,hint_default_black; uniform vec2 tam_m=vec2(1.0); uniform vec2 sol=vec2(.8,.35); uniform float ksol=0.0; uniform vec3 csom=vec3(.50,.53,.80); uniform bool arr=false; uniform vec4 sala=vec4(0.0); uniform int cal=2;
 varying vec2 wp;
 void vertex(){ wp=VERTEX; }
 void fragment(){
@@ -29,8 +29,8 @@ void fragment(){
 					c*=mix(vec3(1.0),csom,s*ksol);
 				}
 				if(mojado>0.0){
-					float ch=smoothstep(1.02,1.16,texture(nub,p/310.0).r+texture(nub,p/121.0+.4).r); vec3 r=c*mix(1.0,.70,mojado);
-					vec3 re=luces(SCREEN_UV+vec2(sin(p.y*.4+t*3.0)*.0025,.06)); r=mix(r,r*.72+re*vec3(.17,.20,.25)+max(vec3(0.0),re-vec3(.85))*.34,ch*mojado);
+					float ch=smoothstep(1.14,1.20,texture(nub,p/190.0).r+texture(nub,p/67.0+.4).r); vec3 r=c*mix(1.0,.66,mojado);
+					vec3 re=luces(SCREEN_UV+vec2(sin(p.y*.4+t*3.0)*.0025,.06)); r=mix(r,r*.60+re*vec3(.13,.16,.20)+max(vec3(0.0),re-vec3(.95))*.30+vec3(.05)*step(.6,fract((p.x+p.y*3.0)/64.0+t*.05)),ch*mojado*.85);
 					vec2 g=floor(p/7.0); float fa=fract(t*1.4+azar(g)*7.0); float di=distance(p,(g+.3+.4*azar(g+3.1))*7.0); if(azar(g+floor(t*1.4+azar(g)*7.0))>.86&&abs(di-fa*4.0)<.6) r+=vec3(.16)*(1.0-fa)*mojado;
 					c=r;
 				}
@@ -39,4 +39,5 @@ void fragment(){
 			COLOR=vec4(c*l,1.0);
 		}
 	}
+	if(sala.z>1.0){ vec2 q=max(sala.xy-p,p-sala.xy-sala.zw); float d=max(q.x,q.y); COLOR.rgb*=1.0-.86*smoothstep(-6.0,14.0,d); }
 }

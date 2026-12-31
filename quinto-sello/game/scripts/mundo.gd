@@ -47,7 +47,7 @@ func monta(id:String,q:Vector2)->void:
 	_piezas()
 	for i in com.size():
 		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+([Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)] if otro==null else [Vector2(-18,6),Vector2(-30,-8),Vector2(34,-6),Vector2(0,-10)])[i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
-	Guion.puebla(self);_sala();vis.monta();j.musica();map.refresca()
+	Guion.puebla(self);_sala();vis.monta();j.musica()
 	if map.ciudad:est.dim=id
 	elif id!="casas":ult_ent[id]=q
 func _pon(c:Cosa)->Cosa:C.append(c);CK[c.clave+c.t]=c;c.ocupa();return c
@@ -80,11 +80,11 @@ func _puente(s:String)->void:
 	var o:Dictionary=map.js.salas[s]
 	if o.has("puente"):
 		var a:PackedStringArray=str(o.puente).split(",")
-		for k in(int(a[3]) if a.size()>3 else 1):for i in int(a[2]):map.pon(int(o.x)+2+int(a[0])+i,int(o.y)+2+int(a[1])+k,int(map.js.puente),0)
+		for k in(int(a[3]) if a.size()>3 else 1):for i in int(a[2]):map.pon(int(o.x)+2+int(a[0])+i,int(o.y)+2+int(a[1])+k,"puente",0)
 func _vacia(s:String,ruido:=true)->void: ## se va el agua
 	for e in map.js.ent:
 		if e.t=="hondo" and e.s==s:
-			var q:=map.casilla(int(e.x),int(e.y));map.pon(int(e.x),int(e.y),int(map.js.puente) if not ruido or q!=int(e.a) else int(map.js.puente),0)
+			map.pon(int(e.x),int(e.y),"seco",0)
 # ==================================================================== paso y colisiones
 func pasa(x:int,y:int,mo:int,e:Ent)->bool:
 	var q:=map.c(x,y);var K:=Vector2i(x,y)
@@ -334,7 +334,7 @@ func _cosa(c:Cosa,ac:String,a:Array,h:Heroe)->void:
 				"inter","palanca","antorcha","cristal","molino":
 					if c.s==1:return
 					c.s=1;c.fl=6;Snd.sfx({antorcha="fuego",cristal="cristal",molino="viento"}.get(c.t,"clic"))
-					if c.t=="palanca":_vacia(c.sala);map.refresca();Snd.sfx("desagua");Net.game(["vac",c.sala])
+					if c.t=="palanca":_vacia(c.sala);Snd.sfx("desagua");Net.game(["vac",c.sala])
 				"prisa":
 					if c.s==1:return
 					c.s=1;Snd.sfx("clic");if prisa_t<=0:prisa_t=205
@@ -506,7 +506,7 @@ func _physics_process(dt:float)->void:
 	if ctx=="LEVANTAR" and G.bits()&G.ATQ:
 		otro.rev=minf(1.,otro.rev+.011);if otro.rev>=1.:otro.rev=0.;pide(["levanta"])
 	if est_s and n-est_t>12:est_s=false;est_t=n;Net.game(["est",est])
-	Net.foto(self);map.refresca()
+	Net.foto(self)
 	if n%1800==0 and not quieto():j.guarda()
 func _choca(b:Bicho)->void:
 	var d:=b.toca_dano();if d<=0. or yo.mod!=0:return
@@ -745,7 +745,7 @@ func rec(a:Array)->void:
 				if c.t in["roca","rocon","olla","raiz","puerta"] and c.s!=0:c.libera();fx("humo",c.p+Vector2(0,-8));Snd.sfx("rompe" if c.t!="puerta" else "puerta",-4.)
 				elif c.t=="entrada":c.s=1
 				else:Snd.sfx("clic",-6.)
-		"vac":_vacia(str(a[1]));map.refresca();Snd.sfx("desagua")
+		"vac":_vacia(str(a[1]));Snd.sfx("desagua")
 		"res":_resuelve(str(a[1]))
 		"bal":
 			for q in a[1]:var o:=Proy.new(q[0],Vector2(q[1],q[2]),Vector2(q[3],q[4]),q[5],int(q[6]));P.append(o)

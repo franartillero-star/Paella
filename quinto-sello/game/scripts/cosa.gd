@@ -31,10 +31,8 @@ func dib(ci:CanvasItem)->void:
 		"puerta":
 			if s==1:return
 			var l:String=d.l;var kk:String={k="pt_madera",v="pt_verja",j="pt_jefe",g="pt_grieta",s="pt_sellada"}[d.k]
-			if l in["N","S"]:cosa(ci,kk,o+Vector2(16,16))
-			else:
-				if d.k=="g":cosa(ci,kk,o+Vector2(16,16))
-				else:cosa(ci,kk,o+Vector2(16,16))
+			if l in["N","S"]:cosa(ci,kk,o+Vector2(16,18))
+			else:cosa(ci,kk.replace("pt_","pl_"),o+Vector2(16,18))
 		"roca","olla","mata":
 			if s==0:cosa(ci,t if t!="mata" or M.map.id!="a" else "mata_a",m,false,C)
 		"rocon":if s==0:cosa(ci,"rocon",o+Vector2(16,16),false,C)
@@ -45,34 +43,31 @@ func dib(ci:CanvasItem)->void:
 			cosa(ci,"placa%d"%mini(s,1),m);var g:=.5+.5*sin(M.n*.08);ci.draw_rect(Rect2(o-Vector2(1,1),Vector2(18,18)),Color(1,.8,.3,.35+.5*g) if s==0 else Color(.4,1,.7,.9),false,1.)
 		"placag":cosa(ci,"placag%d"%mini(s,1),o+Vector2(16,16))
 		"inter":cosa(ci,"inter%d"%mini(s,1),m)
-		"palanca":cosa(ci,"inter%d"%mini(s,1),m);cosa(ci,"gota2" if s==0 else "marca",m+Vector2(0,-14+sin(n*.1)*2))
-		"antorcha":cosa(ci,"antorcha%d"%(4 if s==0 else int(n/6.)%4),m+Vector2(0,-4))
+		"palanca":cosa(ci,"inter%d"%mini(s,1),m);cosa(ci,"gota2" if s==0 else "marca",m+Vector2(0,-20+sin(n*.1)*2))
+		"antorcha":cosa(ci,"antorcha%d"%(4 if s==0 else int(n/6.)%4),m)
 		"cristal":cosa(ci,"cristal%d"%mini(s,1),m)
-		"ojo":ci.draw_texture_rect_region(G.tex("bichos"),Rect2((m+Vector2(-12,-14)).round(),Vector2(24,24)),Rect2(int(Bicho.IX.get("ojo",0))*24,(0 if k>20 else 1)*24,24,24),Color(1.4,.8,.8) if k<18 and M.sala==sala else Color.WHITE)
+		"ojo":ci.draw_texture_rect_region(G.tex("bichos"),Rect2((m+Vector2(-28,-44)).round(),Vector2(56,56)),Rect2(int(Bicho.IX.ojo[0])+(8 if k>20 else int(n/9.)%6)*56,int(Bicho.IX.ojo[1]),56,56),Color(1.4,.8,.8) if k<18 and M.sala==sala else Color.WHITE)
 		"poste":cosa(ci,"poste",m)
-		"molino":cosa(ci,"poste",m);cosa(ci,"molino%d"%(int(n/(3. if s else 40.))%4),m+Vector2(0,-9))
+		"molino":cosa(ci,"poste",m);cosa(ci,"molino%d"%(int(n/(3. if s else 40.))%4),m+Vector2(0,-14))
 		"portal":cosa(ci,"portal%d"%(int(n/6.)%4),m,false,Color(1,1,1,.9) if d.k=="1" else(Color(1,.8,.6,.9) if d.k=="2" else Color(.7,1,.6,.9)))
 		"raiz":
 			if s==0:
-				ci.draw_line(o+Vector2(2,14),o+Vector2(7,3),Color("6c3c20"),3.);ci.draw_line(o+Vector2(8,15),o+Vector2(11,4),Color("8c5830"),3.);ci.draw_line(o+Vector2(1,8),o+Vector2(15,11),Color("a06834"),3.);ci.draw_line(o+Vector2(14,2),o+Vector2(9,13),Color("6c3c20"),2.)
+				cosa(ci,"raiz",m)
 			elif s==2:cosa(ci,"fuego%d"%(int(n/4.)%3),m)
-		"rendija":ci.draw_rect(Rect2(o,Vector2(16,16)),Color("0c0618"));ci.draw_rect(Rect2(o,Vector2(4,16)),Color("7c5c94"));ci.draw_rect(Rect2(o+Vector2(12,0),Vector2(4,16)),Color("5c4070"));cosa(ci,"flecha",m+Vector2(0,sin(n*.1)*2),false,Color(.8,.5,1,.8))
+		"rendija":cosa(ci,"rendija",m);cosa(ci,"flecha",m+Vector2(0,sin(n*.1)*2),false,Color(.8,.5,1,.8))
 		"cofre":
 			if s==2:return
 			var g:bool=d.k in["C","D"]
-			if d.k in["d","D"] and k>0:cosa(ci,"humo%d"%clampi(3-int(k/6.),0,3),m)
-			cosa(ci,("cofron" if g else "cofre")+str(mini(s,1)),m+Vector2(0,-3 if g else 0))
-			if g and s==0 and n%50<5:cosa(ci,"chispa1",m+Vector2(6,-8))
+			if d.k in["d","D"] and k>0:ci.draw_circle(m,10.-k*.2,Color(1,1,1,.3))
+			cosa(ci,("cofron" if g else "cofre")+str(mini(s,1)),m)
+			if g and s==0 and n%50<5:ci.draw_rect(Rect2(m+Vector2(6,-13),Vector2(1,5)),Color.WHITE);ci.draw_rect(Rect2(m+Vector2(4,-11),Vector2(5,1)),Color.WHITE)
 		"cartel":cosa(ci,"cartel",m)
 		"pinchos":cosa(ci,"pinchos%d"%int(M.pin),m)
 		"llama":cosa(ci,"lanzallamas",m)
 		"entrada":
 			if s==0:
-				if d.g=="y":for i in 5:ci.draw_line(o+Vector2(i*7,30),o+Vector2(26-i*4,2+i%2*3),Color("6c3c20") if i%2 else Color("a06834"),3.)
+				if d.g=="y":for i in 2:cosa(ci,"raiz",o+Vector2(8+i*16,20))
 				else:cosa(ci,"rocon" if d.g=="g" else "pt_sellada",o+Vector2(a*8,b*8+2))
 		"casa":
-			ci.draw_rect(Rect2(o+Vector2(1,-8),Vector2(a*16-2,24)),Color("180c20"));ci.draw_rect(Rect2(o+Vector2(3,-6),Vector2(a*16-6,22)),Color("ffd878"));ci.draw_rect(Rect2(o+Vector2(a*8-1,-6),Vector2(2,22)),Color("a86830"));ci.draw_rect(Rect2(o+Vector2(3,8),Vector2(a*16-6,1)),Color("a86830"))
-			var K:=Color(d.get("col","c83c3c"))
-			for i in a*4:ci.draw_rect(Rect2(o+Vector2(i*4-1,-14),Vector2(4,6)),K if i%2 else Color("f8f0e0"))
-			ci.draw_rect(Rect2(o+Vector2(-1,-15),Vector2(a*16+2,2)),K.darkened(.4))
-		"banco":cosa(ci,"hoguera%d"%(int(n/8.)%2),m)
+			var K:=Color(d.get("col","c83c3c"));cosa(ci,"portico%d"%(0 if K.h<.04 or K.h>.93 else(3 if K.h<.2 else(2 if K.h<.46 else(1 if K.h<.68 else 4)))),o+Vector2(a*8,8))
+		"banco":cosa(ci,"hoguera%d"%(int(n/7.)%4),m)

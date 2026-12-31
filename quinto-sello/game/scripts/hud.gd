@@ -15,67 +15,82 @@ func _physics_process(_d:float)->void:
 	if tiembla>0:tiembla-=1
 	for a in av:a[1]+=1
 	av=av.filter(func(a):return a[1]<190);queue_redraw()
-func ico(k:String,q:Vector2,m:=Color.WHITE)->void:Ent.cosa(self,k,q,false,m)
+func ico(k:String,q:Vector2,m:=Color.WHITE,t:=16.)->void:T.ico(self,k,q,t,m)
+func pild(r:Rect2,a:=.72)->void:T.caja(self,r,Color(.06,.03,.14,a),Color(1,.85,.5,.28*a),r.size.y*.5,2.)
+var hv_:=0.;var hg:=0.;var nv_:=0.;var du_:=0.;var pl_:=0.
 func _draw()->void:
 	if M==null or M.yo==null or M.map==null or not j.jugando or j.menu.abierto():return
 	var V:=size;var h:=M.yo;var e:=M.est
 	if capt<230 and cap!="":
-		var a:=clampf(minf(capt/30.,(230-capt)/30.),0,1);draw_rect(Rect2(0,V.y*.5-26,V.x,52),Color(.04,.02,.1,.86*a));draw_rect(Rect2(0,V.y*.5-26,V.x,1),Color(1,.8,.3,a));draw_rect(Rect2(0,V.y*.5+25,V.x,1),Color(1,.8,.3,a));T.s(self,"CAPÍTULO %d"%cap_n,Vector2(V.x*.5,V.y*.5-8),Color(.5,.95,.85,a),0);T.s(self,cap,Vector2(V.x*.5,V.y*.5+14),Color(1,.92,.75,a),0,true,2 if T.w(cap,2)<V.x-10 else 1)
+		var a:=clampf(minf(capt/30.,(230-capt)/30.),0,1);var k:=1.-pow(1.-minf(1.,capt/40.),3.);draw_rect(Rect2(0,0,V.x,26*a),Color(.03,.01,.07,a));draw_rect(Rect2(0,V.y-26*a,V.x,26*a),Color(.03,.01,.07,a));draw_rect(Rect2(0,V.y*.5-30,V.x,60),Color(.04,.02,.1,.72*a))
+		for s in[-1,1]:draw_rect(Rect2(V.x*.5-V.x*.42*k,V.y*.5+s*29.-.5,V.x*.84*k,1),Color(1,.8,.3,a))
+		T.rombo(self,Vector2(V.x*.5,V.y*.5-29.5),4.,Color(1,.8,.3,a));T.rombo(self,Vector2(V.x*.5,V.y*.5+29.),4.,Color(1,.8,.3,a));T.h(self,"CAPÍTULO %d"%cap_n,Vector2(V.x*.5,V.y*.5-10),Color(.45,.95,.85,a),0,10.);var z:=20.
+		while z>9. and T.B.get_string_size(cap,0,-1,int(z)).x>V.x-24:z-=1.
+		T.h(self,cap,Vector2(V.x*.5,V.y*.5+15),Color(1,.92,.70,a),0,z)
 	if j.dlg.act:return
-	# retrato pequeno y canas
-	draw_rect(Rect2(3,3,22,22),Color("0c0618"));draw_rect(Rect2(4,4,20,20),h.dat.col);draw_texture_rect_region(G.tex("caras"),Rect2(4,4,20,20),Rect2(int(Dlg.CX.get(h.h,0))*48+8,4,34,34))
-	var vm:=int(h.vmax());var hv:=ceili(h.hp);var tr:=1 if h.hp<=2. and n%20<10 else 0
-	for i in ceili(vm/2.):
-		var q:=Vector2(34+(i%10)*12,9+(i/10)*13+tr*(i%2));ico("cana%d"%clampi(hv-i*2,0,2),q,Color.WHITE if i*2+1<vm else Color(1,1,1,.75))
-	var y:=17+((ceili(vm/2.)-1)/10)*13;var W:=float(h.nmax())*4.;var sx:=sin(n*2.)*2 if tiembla>0 else 0.
-	draw_rect(Rect2(28+sx,y,W+2,5),Color("0c0618"));draw_rect(Rect2(29+sx,y+1,W,3),Color("3c2c18"));draw_rect(Rect2(29+sx,y+1,W*clampf(h.nv/h.nmax(),0,1),3),Color("f8d048") if tiembla%6<3 else Color("ff5040"));draw_rect(Rect2(29+sx,y+1,W*clampf(h.nv/h.nmax(),0,1),1),Color("fff8c0"))
-	var yy:=y+13.;ico("duro0",Vector2(11,yy));T.s(self,str(int(e.duros)),Vector2(18,yy+4));var xx:=24.+T.w(str(int(e.duros)))
-	if e.inv.has("petardos"):ico("petardo0",Vector2(xx+7,yy-1));T.s(self,str(int(e.pet)),Vector2(xx+13,yy+4));xx+=20.+T.w(str(int(e.pet)))
-	if int(e.llaves.get(M.map.id,0))>0:ico("llave",Vector2(xx+8,yy));T.s(self,str(int(e.llaves[M.map.id])),Vector2(xx+16,yy+4));xx+=24.
-	if e.llavon.has(M.map.id):ico("llavon",Vector2(xx+8,yy))
-	# relevo: quien va en la fila
-	if not G.used_touch or true:
-		var i:=0
-		for q in e.grupo:
-			if q==h.h or M.otro and q==M.otro.h:continue
-			draw_rect(Rect2(3+i*11,yy+9,10,10),Color("0c0618"));draw_texture_rect_region(G.tex("caras"),Rect2(4+i*11,yy+10,8,8),Rect2(int(Dlg.CX.get(q,0))*48+10,6,30,30),Color(1,1,1,.85));i+=1
-	if not G.used_touch:
-		draw_rect(Rect2(V.x-24,4,20,20),Color("0c0618"));draw_rect(Rect2(V.x-23,5,18,18),Color("3c2c68"))
-		if e.obj!="":ico(e.obj,Vector2(V.x-14,14));var c:=int(e.pet) if e.obj=="petardos" else int(e.inv.get(e.obj,1));if c>1 or e.obj=="petardos":T.s(self,str(c),Vector2(V.x-4,25),Color.WHITE,1)
+	# vida y nervio
+	var vm:=float(h.vmax());hv_=clampf(h.hp/vm,0.,1.);if hg<hv_:hg=hv_
+	else:hg=lerpf(hg,hv_,.05)
+	nv_=lerpf(nv_,clampf(h.nv/h.nmax(),0,1),.25);var baja:=h.hp<=vm*.25;var gol:=h.inv>0 and n%6<3 and hg>hv_+.02;var o:=Vector2(19,18)
+	T.disco(self,h.h,o,14.5,h.dat.col,1 if hg>hv_+.03 else(2 if n%210<7 else 0),Color(1,.6,.6) if gol else Color.WHITE);var W:=clampf(34.+vm*4.6,60.,minf(140.,V.x*.34));var vc:=Color("f05050") if baja and n%30<18 else Color("58d068") if not baja else Color("c83838")
+	T.barra(self,Rect2(38,8,W,6.5),hv_,vc,hg)
+	for i in range(1,int(vm/2.)):draw_rect(Rect2(38+W*i*2./vm-.25,8.5,.5,5.5),Color(0,0,0,.35))
+	ico("cana2",Vector2(36.5,11),Color.WHITE,14.);var sx:=sin(n*2.)*2 if tiembla>0 else 0.;var W2:=minf(W*.8,30.+float(h.nmax())*3.)
+	T.barra(self,Rect2(38+sx,19,W2,4),nv_,Color("f8c838") if tiembla%6<3 else Color("ff5040"));ico("nervio",Vector2(37+sx,21),Color.WHITE,11.)
+	# bolsillo
+	var yy:=35.;du_=lerpf(du_,float(e.duros),.2) if absf(du_-float(e.duros))>.6 else float(e.duros);var tx:=str(int(roundf(du_)));var L0:=[["duro0",tx]]
+	if e.inv.has("petardos"):L0.append(["petardos",str(int(e.pet))])
+	if int(e.llaves.get(M.map.id,0))>0:L0.append(["llave",str(int(e.llaves[M.map.id]))])
+	if e.llavon.has(M.map.id):L0.append(["llavon",""])
+	var xx:=5.
+	for q in L0:var w:=T.w(q[1])+15.;pild(Rect2(xx,yy,w+(2. if q[1]!="" else 0.),11));ico(q[0],Vector2(xx+7,yy+5.5),Color.WHITE,12.);T.s(self,q[1],Vector2(xx+14,yy+9),T.CRE,-1,false);xx+=w+5.
+	# la fila de amigos
+	var i0:=0
+	for q in e.grupo:
+		if q==h.h or M.otro and q==M.otro.h:continue
+		T.disco(self,q,Vector2(11+i0*15,56),5.6,Dat.H[q].col,0,Color(1,1,1,.92));i0+=1
+	if not G.used_touch and e.obj!="":
+		pild(Rect2(V.x-28,5,23,23),.8)
+		if e.obj!="":
+			ico(e.obj,Vector2(V.x-16.5,16.5),Color.WHITE,19.);var c:=int(e.pet) if e.obj=="petardos" else int(e.inv.get(e.obj,1));if c>1 or e.obj=="petardos":T.s(self,str(c),Vector2(V.x-5,28),Color.WHITE,1)
+	_plano(V,e)
 	# lo del otro jugador
 	if M.otro:
-		var o:=M.otro;T.s(self,(Net.otro_nombre()),Vector2(V.x-28 if not G.used_touch else V.x-62,11),o.dat.col.lightened(.4),1);var x0:=(V.x-28 if not G.used_touch else V.x-62)-41;draw_rect(Rect2(x0,14,41,4),Color("0c0618"));draw_rect(Rect2(x0+1,15,39*clampf(o.hp/float(e.vmax),0,1),2),Color("60e090") if o.hp>2 else Color("ff5040"))
+		var o2:=M.otro;var q:=Vector2(19,74);T.disco(self,o2.h,q,8.5,o2.dat.col,2 if o2.hp<=0. else 0);T.s(self,Net.otro_nombre(),q+Vector2(13,-1),o2.dat.col.lightened(.45));T.barra(self,Rect2(q.x+13,q.y+2,46,3.4),clampf(o2.hp/float(e.vmax),0,1),Color("58d068") if o2.hp>2 else Color("f05050"))
 		if Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
 	if ot<330 and not M.quieto() and jf==null and M.map.id!="des":
 		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-150));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		var r:=Rect2(V.x*.5-w*.5-6,4,w+12,L.size()*11+5);if V.x<350:r.position.x=V.x-r.size.x-(60 if G.used_touch else 28)
-		if r.position.x<100+vm*3 and vm>14:r.position.y=30
-		draw_rect(r,Color(.06,.03,.14,.8*a));draw_rect(Rect2(r.position,Vector2(2,r.size.y)),Color(1,.8,.3,a))
-		for i in L.size():T.s(self,L[i],r.position+Vector2(6,11+i*11),Color(1,.95,.82,a),-1,false)
+		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11+6);if r.position.x<46+W:r.position.x=46+W
+		T.caja(self,r,Color(.07,.035,.16,.82*a),Color(1,.8,.35,.55*a),5.,3.);T.rombo(self,Vector2(r.position.x,r.get_center().y),5.,Color(.06,.02,.12,a));T.rombo(self,Vector2(r.position.x,r.get_center().y),3.6,Color(1,.8,.3,a))
+		for i in L.size():T.s(self,L[i],r.position+Vector2(11,11.5+i*11),Color(1,.95,.82,a),-1,false)
 	# zona y calle
 	if zt<170 and zo!="":
-		var a:=clampf(minf(zt/18.,(170-zt)/24.),0,1);var z:=2 if T.w(zo,2)<V.x-20 else 1;T.s(self,zo,Vector2(V.x*.5,V.y*.27),Color(1,.92,.7,a),0,true,z)
-		var w:=T.w(zo,z)*.5;draw_rect(Rect2(V.x*.5-w,V.y*.27+4,w*2,1),Color(1,.8,.3,a))
-	if ct<150 and ca!="" and zt>150 and jf==null:T.s(self,ca,Vector2(V.x*.5-(21. if G.used_touch else 0.),V.y-6),Color(1,1,1,clampf((150-ct)/30.,0,.85)),0)
+		var a:=clampf(minf(zt/18.,(170-zt)/24.),0,1);var z:=17.;var k:=1.-pow(1.-minf(1.,zt/32.),3.)
+		while z>9. and T.B.get_string_size(zo,0,-1,int(z)).x>V.x-60:z-=1.
+		var w:=T.h(self,zo,Vector2(V.x*.5,V.y*.27),Color(1,.92,.70,a),0,z)*.5
+		for s in[-1.,1.]:var x0:float=V.x*.5+s*(w*.15);var x1:float=V.x*.5+s*(w+12)*k;draw_line(Vector2(x0,V.y*.27+7),Vector2(x1,V.y*.27+7),Color(1,.8,.3,a),.8);T.rombo(self,Vector2(x1,V.y*.27+7),2.,Color(1,.8,.3,a))
+		T.rombo(self,Vector2(V.x*.5,V.y*.27+7),3.4,Color(.25,.78,.70,a))
+	if ct<150 and ca!="" and zt>150 and jf==null:var a:=clampf(minf(ct/12.,(150-ct)/30.),0,1);var w:=T.w(ca)+16.;var cx:=V.x*.5;T.caja(self,Rect2(cx-w*.5,V.y-16.+(1.-a)*8.,w,12),Color(.10,.22,.42,.9*a),Color(1,1,1,.75*a),2.5,2.);T.s(self,ca,Vector2(cx,V.y-6.7+(1.-a)*8.),Color(1,1,1,a),0,false)
 	# jefe
 	if jf and jf.hp>=0.:
 		jv=lerpf(jv,jf.hp/jf.mx,.12);var w:=minf(180.,V.x-150);var x:=V.x*.5-w*.5;var y2:=V.y-13. if not G.used_touch else 32.
-		var ds:Array=Dat.J[jf.t];T.s(self,ds[0],Vector2(V.x*.5,y2-3),Color("ffe0a0"),0);draw_rect(Rect2(x-1,y2,w+2,7),Color("0c0618"));draw_rect(Rect2(x,y2+1,w,5),Color("3c1020"));draw_rect(Rect2(x,y2+1,w*clampf(jv,0,1),5),Color("fff0c0"));draw_rect(Rect2(x,y2+1,w*clampf(jf.hp/jf.mx,0,1),5),Color("e83848"));draw_rect(Rect2(x,y2+1,w*clampf(jf.hp/jf.mx,0,1),1),Color("ff9080"))
+		var ds:Array=Dat.J[jf.t];var ap:=clampf(jt/50.,0.,1.);T.h(self,ds[0],Vector2(V.x*.5,y2-3),Color("ffdca0"),0,10.);T.barra(self,Rect2(V.x*.5-w*.5*ap,y2+1,w*ap,6),clampf(jf.hp/jf.mx,0,1),Color("e83848"),clampf(jv,0,1))
+		for s in[-1,1]:T.rombo(self,Vector2(V.x*.5+s*(w*.5*ap+3),y2+4),5.,T.NOC);T.rombo(self,Vector2(V.x*.5+s*(w*.5*ap+3),y2+4),3.6,T.ORO)
 		if jt<200:T.s(self,ds[1],Vector2(V.x*.5,y2+18 if G.used_touch else y2-15),Color(1,1,1,clampf((200-jt)/30.,0,1)),0)
 		elif jt>1000 and jt%1100<200:T.s(self,Jefe.T_[jf.t].pista,Vector2(V.x*.5,V.y*.5-52),Color("80ffe0"),0)
 	if M.prisa_t>0:
-		var w:=80.*M.prisa_t/205.;draw_rect(Rect2(V.x*.5-41,28,82,6),Color("0c0618"));draw_rect(Rect2(V.x*.5-40,29,w,4),Color("ff9030"))
+		T.barra(self,Rect2(V.x*.5-40,34,80,4),M.prisa_t/205.,Color("ff9030"))
 	# avisos
 	for i in av.size():
 		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(206 if G.used_touch else 60));var w:=0.;var cx:=V.x*.5-(21. if G.used_touch else 0.)
 		for l in L:w=maxf(w,T.w(l))
-		var y3:=V.y-30.-(av.size()-1-i)*17.-(L.size()-1)*11;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);draw_rect(r,Color(.06,.03,.14,.85*al))
+		var y3:=V.y-30.-(av.size()-1-i)*17.-(L.size()-1)*11;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(.05,.09,.16,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
 		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
 	# objeto conseguido
 	if ct2<190 and con.size()>0:
-		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+22 if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5));T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
+		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,V.y*.5+22 if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
 		for i in L.size():T.s(self,L[i],r.position+Vector2(34,25+i*11),T.CRE,-1,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
@@ -88,9 +103,27 @@ func _draw()->void:
 		if arr:y3=44.
 		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)
 		var co:Color=Dat.H[c[0]].col if Dat.H.has(c[0]) else Color("60c0b0")
-		draw_rect(Rect2(x-1,y3-1,w+36,hh+2),Color("0c0618"));draw_rect(Rect2(x,y3,w+34,hh),Color(.12,.08,.24,.93));draw_rect(Rect2(x,y3,2,hh),co);draw_rect(Rect2(x+4,y3+3,22,22),co);draw_texture_rect_region(G.tex("caras"),Rect2(x+4,y3+3,22,22),Rect2(int(Dlg.CX.get(c[0],0))*48+7,48*(1 if n%12<6 else 0)+3,36,36));T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.35))
+		T.caja(self,Rect2(x-2,y3-1,w+40,hh+2),Color(.10,.06,.20,.90),Color(co.lightened(.2),.75),6.,3.);T.disco(self,c[0],Vector2(x+13,y3+hh*.5),11.,co,1 if n%12<6 else 0);T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.45))
 		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+21+i*11),T.CRE,-1,false)
 	if e.mapa=="des" and j.des.size()>0:
-		T.s(self,"OLEADA %d"%j.des.ola,Vector2(V.x*.5,12),T.ORO,0);T.s(self,j.reloj(j.des.t),Vector2(V.x*.5,24),Color.WHITE,0)
-	if G.used_touch and M.ctx!="" and not M.quieto():T.s(self,M.ctx,j.mando.pos_(0)+Vector2(0,-22),T.ORO,0)
-	elif M.ctx!="" and not M.quieto():T.s(self,M.ctx,Vector2(V.x*.5,V.y-22 if av.is_empty() and c==null else V.y*.5+44),T.ORO,0)
+		T.h(self,"OLEADA %d"%j.des.ola,Vector2(V.x*.5,14),T.ORO,0,12.);T.s(self,j.reloj(j.des.t),Vector2(V.x*.5,25),Color.WHITE,0)
+	if M.ctx!="" and not M.quieto():
+		if G.used_touch:T.s(self,M.ctx,j.mando.pos_(0)+Vector2(0,-j.mando.rad(0)-5),T.ORO,0)
+		else:
+			var w:=T.w(M.ctx)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(.07,.035,.16,.85),T.ORO,7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("d84848"),true,-1.,true);T.s(self,"A" if G.pad_seen else "J",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,M.ctx,q+Vector2(17,10.6),T.CRE,-1,false)
+## plano redondo con el objetivo (arriba a la derecha)
+var pm:PackedVector2Array=[];var pu:PackedVector2Array=[]
+func _plano(V:Vector2,e:Dictionary)->void:
+	if not G.cfg.mini or not M.map.ciudad or jf!=null or V.x<300.:return
+	var r:=21.;var o:=Vector2(V.x-r-8.-(0. if G.used_touch else 30.),r+8.+(21. if G.used_touch else 0.));var t:=M.map.dibuja_mini();var c:=M.yo.p/16.;var R:=42.;var tam:=Vector2(M.map.w,M.map.h);pm.clear();pu.clear()
+	draw_circle(o+Vector2(0,1),r+2.4,Color(.02,0,.06,.45),true,-1.,true);draw_circle(o,r+1.8,T.NOC,true,-1.,true);draw_circle(o,r+1.,T.ORO,true,-1.,true)
+	for a in 32:var u:=Vector2.from_angle(a*TAU/32.);pm.append(o+u*r);pu.append((c+u*R)/tam)
+	draw_colored_polygon(pm,Color.WHITE if M.map.id=="r" else Color(.82,.64,1.),pu,t);draw_arc(o,r-.6,0,TAU,40,Color(0,0,.05,.35),1.4,true)
+	var P:=func(q:Vector2)->Vector2:return o+(q-c)*r/R
+	for k in e.par:var sq=M.map.js.sitios.get(k);if sq!=null:var q:Vector2=P.call(Vector2(sq[0],sq[1]));if q.distance_to(o)<r-3:draw_circle(q,1.8,T.NOC);draw_circle(q,1.2,Color("58b8f0"))
+	if M.otro:var q:Vector2=P.call(M.otro.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,M.otro.dat.col)
+	var g:=Guion.meta()
+	if g.size()>1 and g[1]!=null:
+		var q:Vector2=P.call(g[1]/16.);var f:=(q-o).length()>r-2.;q=o+(q-o).limit_length(r-1.);var b:=1.+.25*sin(n*.12);T.rombo(self,q,4.4*b,T.NOC);T.rombo(self,q,3.2*b,Color("ff5868"));T.rombo(self,q,1.2*b,Color.WHITE)
+		if f:var d:=roundi(g[1].distance_to(M.yo.p)/16.);T.s(self,"%d m"%d,o+Vector2(0,r+10),T.CRE,0)
+	var d2:Vector2=M.yo.f.normalized() if M.yo.f.length()>.1 else Vector2.DOWN;draw_colored_polygon(PackedVector2Array([o+d2*4.4,o+d2.rotated(2.45)*3.8,o+d2.rotated(-2.45)*3.8]),T.NOC);draw_colored_polygon(PackedVector2Array([o+d2*3.2,o+d2.rotated(2.45)*2.6,o+d2.rotated(-2.45)*2.6]),Color.WHITE)

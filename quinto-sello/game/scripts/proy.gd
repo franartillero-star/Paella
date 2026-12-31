@@ -1,6 +1,6 @@
 class_name Proy extends Ent
 ## Proyectiles, bombas y zonas de dano. de=0 enemigo, 1 jugador local, 2 el otro jugador
-const K:={piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["chispa",4],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1]}
+const K:={piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["orbe",2],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1]}
 var de:=0;var dan:=1.;var vida:=150;var k:=0;var ang_:=0.;var due:Heroe=null;var tar:Ent=null;var yad:={};var mo:=0;var ref:=false;var r:=6.;var fase:=0;var arg_:=0.
 func _init(kind:="",q:=Vector2.ZERO,w:=Vector2.ZERO,x:=1.,l:=150)->void:t=kind;p=q;v=w;dan=x;vida=l;hw=3;hh=4;y0=8
 func upd()->void:
@@ -94,7 +94,7 @@ func dib(c:CanvasItem)->void:
 		"petardo":cosa(c,"petardo%d"%(int(k/(8. if k<50 else 4.))%2),p+Vector2(0,-7),false,Color(0,0,0) if k>60 and k%8<4 else Color.WHITE);return
 		"aviso":
 			var q:=float(k)/vida;c.draw_arc(p,14.*(1.4-q*.4),0,TAU,18,Color(1,.3,.25,.4+.4*q),1.);cosa(c,"sombra",p,false,Color(1,1,1,q))
-			if q>.6:cosa(c,"roca",p+Vector2(0,-8-(1.-q)*300.))
+			if q>.6:cosa(c,"roca",p+Vector2(0,-4-(1.-q)*300.))
 			return
 		"onda":
 			for i in 2:c.draw_arc(p,r-i*4,0,TAU,48,Color(1,.9,.6,.9-i*.5),2.)
@@ -106,7 +106,9 @@ func dib(c:CanvasItem)->void:
 			return
 		"chancla":sombra(c);cosa(c,"chanclav%d"%(int(ang_/3.)%4),p+Vector2(0,-4));return
 		"anzuelo":c.draw_line((due.p+Vector2(0,-14)).round(),p.round(),Color(1,1,1,.8),1.);cosa(c,"anzuelo",p);return
-		"viento":cosa(c,"viento%d"%(int(k/3.)%3),p,v.x<0);return
+		"viento":
+			for i in 4:var u:=v.normalized();var q:=p+u.orthogonal()*(i*7-10.)-u*(4+(i*5+k*3)%14);c.draw_arc(q,5.+i%2*2,u.angle()-1.3,u.angle()+1.3,8,Color(.75,1.,.95,.8),1.5);c.draw_line((q-u*14).round(),q.round(),Color(.75,1.,.95,.45),1.)
+			return
 		"escarcha":cosa(c,"cristal1",p,false,Color(1,1,1,.8));return
 		"llamita":cosa(c,"fuego%d"%(int(k/3.)%3),p+Vector2(0,-4));return
 		"mordisco":return

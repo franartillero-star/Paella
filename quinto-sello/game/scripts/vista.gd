@@ -1,8 +1,8 @@
 class_name Vista extends Node2D
 ## Todo lo que se ve del mundo: camara, luz, sombras, clima y orden de dibujo.
 ## El mundo se pinta en pixeles limpios en su propia pantalla y luego se amplia sin perder nitidez.
-var M:Mundo;var vp:SubViewport;var lz:SubViewport;var pan:TextureRect;var V:=Vector2(568,320);var R:=Vector2(320,180);var su:Capa;var rs:ColorRect;var pis:Capa;var som:Capa;var lay:Capa;var al:Capa;var ra:ColorRect;var bri:Capa;var cli:Capa;var amb:ColorRect;var cl:Capa;var mus:=[];var pm:ShaderMaterial;var am:ShaderMaterial
-var cf:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var sol:=Vector2(.8,.35);var ksol:=0.;var dia:=1.;var amc:=Color.WHITE;var L:=[];var LL:=[];var vis:=[];var visk:=Vector2i(-99,-99);var tr:=[];var pal_:=[];var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var lin:=0;var viento:=.4;var ciu:=true;var aves:=[]
+var M:Mundo;var vp:SubViewport;var lz:SubViewport;var pan:TextureRect;var V:=Vector2(568,320);var R:=Vector2(320,180);var su:Capa;var pis:Capa;var som:Capa;var lay:Capa;var al:Capa;var bri:Capa;var cli:Capa;var amb:ColorRect;var cl:Capa;var mus:=[];var pm:ShaderMaterial;var am:ShaderMaterial
+var cf:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var sol:=Vector2(.8,.35);var ksol:=0.;var dia:=1.;var amc:=Color.WHITE;var L:=[];var LL:=[];var vis:=[];var visk:=Vector2i(-99,-99);var tr:=[];var pal_:=[];var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var lin:=0;var viento:=.4;var ciu:=true;var aves:=[];var qv:=Vector4.ZERO
 class Capa extends Node2D:
 	var f:Callable
 	func _draw()->void:f.call(self)
@@ -11,8 +11,6 @@ func _capa(f:Callable,pa:Node,sh:="",mez:=-1)->Capa:
 	if sh!="":var m:=ShaderMaterial.new();m.shader=load("res://shaders/%s.gdshader"%sh);c.material=m;mus.append(m)
 	elif mez>=0:var m:=CanvasItemMaterial.new();m.blend_mode=mez;c.material=m
 	pa.add_child(c);return c
-func _rect(fo:bool)->ColorRect:
-	var r:=ColorRect.new();r.mouse_filter=Control.MOUSE_FILTER_IGNORE;var m:=ShaderMaterial.new();m.shader=load("res://shaders/suelo.gdshader");m.set_shader_parameter("fondo",fo);r.material=m;mus.append(m);vp.add_child(r);return r
 func _sv()->SubViewport:
 	var s:=SubViewport.new();s.disable_3d=true;s.render_target_update_mode=SubViewport.UPDATE_ALWAYS;s.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST;s.snap_2d_transforms_to_pixel=false;s.handle_input_locally=false;s.gui_disable_input=true;add_child(s);return s
 func _init(m:Mundo)->void:M=m
@@ -20,7 +18,7 @@ func _ready()->void:
 	var g:=Gradient.new();g.offsets=PackedFloat32Array([0.,.18,.42,.7,1.]);g.colors=PackedColorArray([Color(1,1,1),Color(.82,.82,.82),Color(.42,.42,.42),Color(.12,.12,.12),Color(0,0,0)]);gra=GradientTexture2D.new();gra.gradient=g;gra.width=128;gra.height=128;gra.fill=GradientTexture2D.FILL_RADIAL;gra.fill_from=Vector2(.5,.5);gra.fill_to=Vector2(1.,.5)
 	lz=_sv();lz.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR;amb=ColorRect.new();lz.add_child(amb);cl=_capa(_luz,lz,"",CanvasItemMaterial.BLEND_MODE_ADD)
 	vp=_sv();vp.render_target_clear_mode=SubViewport.CLEAR_MODE_ALWAYS
-	su=_capa(_suelo,vp,"ciudad");rs=_rect(true);pis=_capa(_piso,vp,"actor");som=_capa(_sombras,vp,"sombra");lay=_capa(_dibuja,vp,"actor");al=_capa(_alto,vp,"ciudad");ra=_rect(false);bri=_capa(_brillo,vp,"",CanvasItemMaterial.BLEND_MODE_ADD);cli=_capa(_clima,vp)
+	su=_capa(_suelo,vp,"ciudad");pis=_capa(_piso,vp,"actor");som=_capa(_sombras,vp,"sombra");lay=_capa(_dibuja,vp,"actor");al=_capa(_alto,vp,"ciudad");bri=_capa(_brillo,vp,"",CanvasItemMaterial.BLEND_MODE_ADD);cli=_capa(_clima,vp)
 	(al.material as ShaderMaterial).set_shader_parameter("arr",true)
 	pan=TextureRect.new();pan.mouse_filter=Control.MOUSE_FILTER_IGNORE;pan.texture=vp.get_texture();pan.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;pan.stretch_mode=TextureRect.STRETCH_SCALE;pm=ShaderMaterial.new();pm.shader=load("res://shaders/pantalla.gdshader");pm.set_shader_parameter("mundo",vp.get_texture());pan.material=pm;add_child(pan);pan.visible=false
 	var nu:Texture2D=G.tex("nubes")
@@ -38,16 +36,13 @@ func mide()->void:
 	pan.size=R;pan.position=Vector2.ZERO
 func a_pan(q:Vector2)->Vector2:return ((q-cf-V*.5)*zo+V*.5)*R.y/V.y ## del mundo a la pantalla
 func monta()->void: ## mapa nuevo
-	ciu=M.map.ciudad;mide();visk=Vector2i(-99,-99);aves=[];su.visible=ciu;al.visible=ciu;rs.visible=not ciu;ra.visible=not ciu;zo=1.;zoq=1.;gris=0.
-	if ciu:
-		for c in[su,al]:c.material.set_shader_parameter("alt",M.map.alt);c.material.set_shader_parameter("tam_m",Vector2(M.map.w,M.map.h)*16.)
-	else:
-		for r in[rs,ra]:var m:ShaderMaterial=r.material;m.set_shader_parameter("idx",M.map.ts if r==rs else M.map.ta);m.set_shader_parameter("atl",M.map.as_ if r==rs else M.map.ao_);m.set_shader_parameter("cols",M.map.cs if r==rs else M.map.ao_.get_width()/16)
+	ciu=M.map.ciudad;mide();visk=Vector2i(-99,-99);aves=[];zo=1.;zoq=1.;gris=0.
+	for c in[su,al]:c.material.set_shader_parameter("alt",M.map.alt);c.material.set_shader_parameter("tam_m",Vector2(M.map.w,M.map.h)*16.)
 	var A:=M.map.id=="a"
 	for x in mus:
 		if x.shader.resource_path.contains("actor") or x.shader.resource_path.contains("sombra"):continue
 		for c in[["a1",Color("123f78") if not A else Color("180c40")],["a2",Color("1c74a6") if not A else Color("3c2080")],["a3",Color("4eb6cc") if not A else Color("8c48c8")],["a4",Color("dcfaf8") if not A else Color("e4b8ff")]]:x.set_shader_parameter(c[0],Vector3(c[1].r,c[1].g,c[1].b))
-	cam(true);_am(true);tr=M.map.trozos(Rect2(cf,V),true) if ciu else [];su.queue_redraw();al.queue_redraw()
+	cam(true);_am(true);tr=M.map.trozos(Rect2(cf,V),true);su.queue_redraw();al.queue_redraw()
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
 	if lineas()!=lin:mide()
@@ -63,6 +58,7 @@ func cam(ya:=false)->void: ## un paso de camara
 	for i in 2:
 		if r.size[i]<=V[i]:m[i]=r.position[i]-(V[i]-r.size[i])*.5
 		else:m[i]=clampf(m[i],r.position[i],r.end[i]-V[i])
+	if M.j and M.j.dlg and M.j.dlg.act and M.j.dlg.L.size()>0:m.y=maxf(m.y,q.y+14.-V.y*.56) ## que el texto no tape a nadie
 	if ya or cf.distance_to(m)>V.x*1.2:cf=m
 	else:cf=cf.lerp(m,.13 if M.map.ciudad else .15)
 	zo=lerpf(zo,zoq,.07) if absf(zo-zoq)>.002 else zoq
@@ -70,7 +66,7 @@ func cam(ya:=false)->void: ## un paso de camara
 	rojo=lerpf(rojo,0.,.06);raro=lerpf(raro,.0016 if M.map.id=="a" else 0.,.05);gris=lerpf(gris,.75 if yo.caido() else(.35 if M.lento_>0 else 0.),.08)
 	if yo.hp<=2. and not yo.caido():rojo=maxf(rojo,.20+.12*sin(M.n*.11))
 ## ---------------------------------------------------------------- la hora y el tiempo
-const HO:=[[0.,Color(.30,.36,.70)],[4.8,Color(.32,.37,.70)],[6.2,Color(.70,.56,.72)],[7.2,Color(1.08,.84,.70)],[8.8,Color(1.05,1.,.93)],[13.,Color(1.05,1.05,1.02)],[16.8,Color(1.08,1.,.88)],[18.8,Color(1.16,.84,.60)],[20.,Color(.92,.58,.60)],[21.2,Color(.44,.43,.76)],[24.,Color(.30,.36,.70)]]
+const HO:=[[0.,Color(.30,.36,.70)],[4.8,Color(.32,.37,.70)],[6.2,Color(.70,.56,.72)],[7.2,Color(1.08,.84,.70)],[8.8,Color(1.05,1.,.93)],[13.,Color(1.05,1.05,1.02)],[16.8,Color(1.08,1.,.88)],[18.8,Color(1.16,.84,.60)],[20.,Color(.96,.66,.66)],[21.2,Color(.44,.43,.76)],[24.,Color(.30,.36,.70)]]
 static func hora_col(h:float)->Color:
 	for i in range(1,HO.size()):
 		if h<=HO[i][0]:return HO[i-1][1].lerp(HO[i][1],smoothstep(0.,1.,(h-HO[i-1][0])/(HO[i][0]-HO[i-1][0])))
@@ -98,18 +94,18 @@ func _process(_dt:float)->void:
 	n+=1;var t:=Time.get_ticks_msec()/1000.;_am()
 	var s:=Vector2(sin(t*71.),cos(t*83.))*tem*.8 if tem>.3 else Vector2.ZERO;var cc:=cf+s;var c:=cc.floor();var fr:=cc-c;var r:=Rect2(c-Vector2.ONE,V+Vector2(2,2))
 	for x in[su,pis,som,lay,al,bri]:x.position=-r.position
-	for x in[rs,ra]:x.size=r.size;x.material.set_shader_parameter("cam",r.position);x.material.set_shader_parameter("tam",r.size)
-	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):
-		var o:Dictionary=M.map.js.salas[M.sala];var qs:=Vector4(int(o.x)*16,int(o.y)*16,320,192);rs.material.set_shader_parameter("sala",qs);ra.material.set_shader_parameter("sala",qs)
-	else:rs.material.set_shader_parameter("sala",Vector4.ZERO);ra.material.set_shader_parameter("sala",Vector4.ZERO)
+	var qs:=Vector4.ZERO
+	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var o:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(o.x)*16,int(o.y)*16,320,192)
+	if qv.z<1. or qs.z<1.:qv=qs
+	else:qv=qv.lerp(qs,.16)
+	for x in[su,al]:x.material.set_shader_parameter("sala",qv)
 	var q:=int(G.cfg.cal);var no:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.)
 	for x in mus:x.set_shader_parameter("t",t);x.set_shader_parameter("dia",dia)
 	for x in[su,al]:var m:ShaderMaterial=x.material;m.set_shader_parameter("sol",sol);m.set_shader_parameter("ksol",ksol);m.set_shader_parameter("mojado",M.moja);m.set_shader_parameter("knub",dia*(1.-no)*.9 if M.map.id=="r" else .5);m.set_shader_parameter("cal",q)
 	pm.set_shader_parameter("tam",r.size);var ver:=V/zo;pm.set_shader_parameter("ver",ver);pm.set_shader_parameter("ini",Vector2.ONE+fr+(V-ver)*.5);pm.set_shader_parameter("cal",q);pm.set_shader_parameter("rojo",clampf(rojo,0,1));pm.set_shader_parameter("raro",raro if q>0 else 0.);pm.set_shader_parameter("gris",gris);pm.set_shader_parameter("bri",1.-dia)
-	if ciu:
-		var t2:=M.map.trozos(r)
-		if t2!=tr:tr=t2;su.queue_redraw();al.queue_redraw()
-		_visibles(r)
+	var t2:=M.map.trozos(r)
+	if t2!=tr or M.map.sucio:tr=t2;M.map.sucio=false;su.queue_redraw();al.queue_redraw()
+	_visibles(r)
 	amb.size=lz.size;amb.color=Color(amc.r*.5,amc.g*.5,amc.b*.5);_junta(r)
 	for x in[cl,pis,som,lay,bri,cli]:x.queue_redraw()
 	if n%3==0:_umbrias()
@@ -167,15 +163,23 @@ func _luz(c:CanvasItem)->void:
 	for l in L:c.draw_texture_rect(gra,Rect2((l[0]+o-Vector2(l[1],l[2]))*.25,Vector2(l[1],l[2])*.5),false,Color(l[3].r*l[4]*.5,l[3].g*l[4]*.5,l[3].b*l[4]*.5))
 ## ---------------------------------------------------------------- capas
 func _suelo(c:CanvasItem)->void:
-	if not ciu or M.map==null:return
+	if M.map==null:return
 	for q in tr:if M.map.tz.has(q) and M.map.tz[q][0]:c.draw_texture(M.map.tz[q][0],q*Mapa.CH)
+	for q in M.map.hondo: ## agua que se puede vaciar
+		var o:=Vector2(q*16);c.draw_texture_rect(_cod(100),Rect2(o,Vector2(16,16)),false)
+		for d in[[Vector2i(0,-1),Rect2(o,Vector2(16,2))],[Vector2i(0,1),Rect2(o+Vector2(0,15),Vector2(16,1))],[Vector2i(-1,0),Rect2(o,Vector2(1,16))],[Vector2i(1,0),Rect2(o+Vector2(15,0),Vector2(1,16))]]:if not M.map.hondo.has(q+d[0]):c.draw_texture_rect(_cod(200),d[1],false)
+var _co:={}
+func _cod(k:int)->Texture2D: ## un punto con la clave del agua
+	if not _co.has(k):var i:=Image.create_empty(1,1,false,Image.FORMAT_RGBA8);i.set_pixel(0,0,Color8(k,0,0,128));_co[k]=ImageTexture.create_from_image(i)
+	return _co[k]
 func _alto(c:CanvasItem)->void:
-	if not ciu or M.map==null:return
+	if M.map==null:return
 	for q in tr:if M.map.tz.has(q) and M.map.tz[q][1]:c.draw_texture(M.map.tz[q][1],q*Mapa.CH)
 const PLA:=["placa","placag","prisa","pinchos","portal","gemela"]
 func _piso(c:CanvasItem)->void:
 	if M.map==null:return
 	var g:=Rect2(cf-Vector2(30,30),V+Vector2(60,60))
+	for q in M.map.par:if M.map.par[q]=="puente":Ent.cosa(c,"puente",Vector2(q.x*16+8,q.y*16+8))
 	for h in M.hielo:Ent.cosa(c,"hielo",Vector2(h.x*16+8,h.y*16+8),false,Color(1,1,1,1. if M.hielo[h]-M.n>90 or M.n%10<6 else .4))
 	for x in M.C:if x.t in PLA and g.has_point(x.p):x.dib(c)
 	for x in M.hue:c.draw_rect(Rect2(x[0].floor(),Vector2(2,1)),Color(.1,.06,.12,.35*x[1]/240.))
@@ -203,9 +207,10 @@ func _dibuja(c:CanvasItem)->void:
 	for x in M.C:if not x.t in PLA and g.has_point(x.p):D.append(x)
 	for A in[M.E.values(),M.P,M.X,M.N,M.com,[M.yo,M.otro],M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]) and not(x is Efe and x.bri):D.append(x)
 	D.sort_custom(func(a,b):return a.p.y+a.y0<b.p.y+b.y0)
-	var i:=0;var tv:=M.n*.028;var am_:=.010+.022*viento;var tx:Texture2D=G.tex("props_a" if M.map.id=="a" else "props") if ciu else null;var ca:=yo.p+Vector2(0,-17)
-	if ciu:
+	var i:=0;var tv:=M.n*.028;var am_:=.010+.022*viento;var tx:Texture2D=G.tex("props_a" if M.map.id=="a" else "props");var ca:=yo.p+Vector2(0,-17)
+	if true:
 		for a in vis:
+			if qv.z>0. and not Rect2(qv.x-4,qv.y,qv.z+8,qv.w+24).has_point(a[1]):continue
 			while i<D.size() and D[i].p.y+D[i].y0<a[2]:D[i].dib(c);i+=1
 			var p:Array=a[3];var q:Vector2=a[1];var e:=Vector2(p[4],p[5]);var w:=Vector2(p[2],p[3]);var ta:=1.
 			if a[2]>yo.p.y and p[3]>34 and Rect2(q-e+w*.12,w*Vector2(.76,.74)).has_point(ca):ta=.42
