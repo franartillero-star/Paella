@@ -325,7 +325,7 @@ func dib(e:Lapiz)->void:
 	if flash>2:de=Vector4(1,.96,.9,.8)
 	elif st==ATUR:m=Color(.72,.74,1.1,alfa)
 	elif st==AVISO and n%8<4:de=Vector4(1,.4,.2,.30)
-	elif dorado:de=Vector4(1,.75,.25,.35)
+	elif dorado:de=Vector4(1,.62,.06,.5)
 	elif hp<=0. and n%6<3:de=Vector4(1,1,1,.7)
 	e.sombra(p,hw*1.5,.5*alfa)
 	if t=="prisa" and st==ACTUA:for a in range(1,5):e.fig(N_,p-dir*a*15+x,z,yaw,fr,fr,1.,Color.WHITE,Vector4(.6,.3,1.,.8),.55-a*.11)

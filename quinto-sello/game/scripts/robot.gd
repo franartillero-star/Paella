@@ -143,6 +143,10 @@ func _physics_process(_d:float)->void:
 		"pul":for w in j.menu.W:if w[0]==a:j.menu.sel=a;j.menu._pulsa(w);break
 		"crom":_crom(int(a))
 		"vuel":m.est.vuel=int(a)
+		"otra":m.est.fl.fin=1;m.est.mej.g1=1;j.guarda(true);j.lee_ranuras();j.otra_vuelta(1);t=60
+		"rop":for h_ in Dat.HE:m.est.rop[h_]=int(a)
+		"motc":m.est.mot=a
+		"sobres":Album.ini();Album.d.sob=int(a)
 		"limpia":m.foto={};j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
 		"cam":m.cine.fija(deg_to_rad(float(q[0])),deg_to_rad(float(q[1])),float(q[2]),float(q[3]),Vector2(float(q[4]),float(q[5])) if q.size()>5 else Vector2.ZERO)
 		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO

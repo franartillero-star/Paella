@@ -560,6 +560,7 @@ func _go()->void:
 	if G.arg.has("cargar"):j.lee_ranuras();j.continua(1)
 	else:j.nueva(he,1)
 	await tic(70);M=j.m
+	if G.arg.has("vuel"):M.est.vuel=int(G.arg.vuel) ## segunda vuelta
 	if G.arg.has("desde"):
 		j.dlg.salta();await tic(4);get_parent()._pas(int(G.arg.desde));var e:Dictionary=M.est;e.duros=300
 		for q in {7:["farol"],11:["farol","chancla"],15:["farol","chancla","petardos"],18:["farol","chancla","petardos","cana_p"],22:["farol","chancla","petardos","cana_p","tirachinas"],25:["farol","chancla","petardos","cana_p","tirachinas","poniente"],26:["farol","chancla","petardos","cana_p","tirachinas","poniente","levante"]}.keys():if int(G.arg.desde)>=q:for x in {7:["farol"],11:["chancla"],15:["petardos"],18:["cana_p"],22:["tirachinas"],25:["poniente"],26:["levante"]}[q]:e.inv[x]=1

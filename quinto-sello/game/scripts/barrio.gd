@@ -18,6 +18,7 @@ static func aforo(m:Mundo)->int: ## cuanta gente hay de paso a esta hora
 	if h>=23.5:q=2
 	if Fiesta.hoy!="" and(h>18. or h<1.5):q+=1
 	if m.lluv>.5:q-=2
+	if int(G.cfg.cal)==0:q=mini(q,3) ## moviles justos: menos gente de paso
 	var z:=animo(m,m.zona_n);return clampi(q+(1 if z>0 else -1),1,7)
 static func animo(m:Mundo,z:String)->int: ## 0 a oscuras, 1 en calma, 2 en calma y con recados hechos
 	if m.map==null or m.map.id!="r" or z=="" or z=="mar":return 0

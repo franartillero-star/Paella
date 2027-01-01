@@ -350,7 +350,7 @@ func _dibuja(c:CanvasItem)->void:
 		for A in[M.C,M.X,M.N.filter(func(x):return not M.cine.D.values().any(func(d):return d.fig=="p_"+x.sp or d.p.distance_to(x.p)<14.)),M.vida.filter(func(x):return x.p.distance_to(M.cine.cen)>90.)]:for x in A:if x and g.has_point(x.p):x.dib(e)
 		M.cine.dib(e)
 	else:
-		for A in[M.C,M.E.values(),M.P,M.X,M.N]+([[M.posa]] if M.posa!=null else [M.com,M.jugs().filter(func(h):return not h.lejos)])+[M.vida]:
+		for A in[M.C,M.E.values(),M.P,M.X,M.N]+([[M.posa],M.vida.filter(func(x):return x.p.distance_to(M.posa.c)>110.)] if M.posa!=null else [M.com,M.jugs().filter(func(h):return not h.lejos),M.vida]): ## para la foto, fuera pajaros y coches de delante
 			for x in A:
 				if x is Fotos:x.dib(e)
 				elif x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
