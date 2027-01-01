@@ -3,7 +3,7 @@ import sys,os,json;from multiprocessing import Pool
 import numpy as np;from PIL import Image
 from scipy.ndimage import gaussian_filter as G_,map_coordinates as MC
 from bustos3 import busto;from escultor import rinde
-N_=['fran','jose','joserra','nacho','joaquin','mohamed','karim','anselmo','abuela','yamina','abdel','raquel','vijay','samuel','pescador','legion','chaval','chavala','senor','taxista','enfermera','sombra','nina','torero','aguador','panadera','colono','sereno']
+N_=['fran','jose','joserra','nacho','joaquin','mohamed','karim','anselmo','abuela','yamina','abdel','raquel','vijay','samuel','pescador','legion','chaval','chavala','senor','taxista','enfermera','sombra','nina','torero','aguador','panadera','colono','sereno','paco','encarni','mimuna','hamed','pepe','toni','marga','salomon','pura','loli','piston','nora','dani','yas','ruben']
 G=os.path.dirname(os.path.abspath(__file__))+'/../game/gfx/';C=160;S=4;Z=C/35.
 def lin(c):return np.asarray(c,float)**2.2
 def ruido(h,w,sy,sx,sd):g=G_(np.random.default_rng(sd).random((h,w)),(sy,sx));g-=g.mean();return g/g.std()
@@ -42,10 +42,15 @@ def pinta(nom,m):
     o=np.zeros((C,C,4),np.uint8);o[...,:3]=np.clip(X*255,0,255);o[...,3]=np.where(a>.45,255,0);return o
 def _r(a):return a,pinta(*a)
 if __name__=='__main__':
+    if sys.argv[1:2]==['mas']: # solo los que aun no estan en la hoja
+        V=json.load(open(G+'caras.json'));im=np.array(Image.open(G+'caras.png'));N=[n for n in N_ if n not in V];W=np.zeros((C*3*-(-len(N_)//14),C*14,4),np.uint8);W[:im.shape[0]]=im
+        with Pool(4) as p:D=dict(p.map(_r,[(n,m) for n in N for m in range(3)],2))
+        for (n,m),a in D.items():i=N_.index(n);y=(i//14*3+m)*C;W[y:y+C,i%14*C:i%14*C+C]=a
+        Image.fromarray(W).save(G+'caras.png',optimize=True);json.dump(N_,open(G+'caras.json','w'));sys.exit()
     N=sys.argv[1:] or N_
     with Pool(4) as p:D=dict(p.map(_r,[(n,m) for n in N for m in range(3 if N==N_ else 2)],2))
     if N==N_:
-        W=np.zeros((C*6,C*14,4),np.uint8)
+        W=np.zeros((C*3*-(-len(N)//14),C*14,4),np.uint8)
         for (n,m),a in D.items():i=N.index(n);y=(i//14*3+m)*C;W[y:y+C,i%14*C:i%14*C+C]=a
         Image.fromarray(W).save(G+'caras.png',optimize=True);json.dump(N,open(G+'caras.json','w'))
     else:

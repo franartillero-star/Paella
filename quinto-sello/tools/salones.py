@@ -129,7 +129,7 @@ CT=dict( # interiores: revoco, zocalo, suelo
  bar=(S_('ecc484',.5),S_('2c8478',.7),lambda:t_hidra(CR,S_('b8543c',.7),S_('2c8478',.7),1,0)),archivo=(S_('d4c8b0',.5),S_('7c4c34',.8),lambda:t_madera(S_('a8703c',.6),21)),
  yamina=(S_('f0b890',.5),S_('d08830',.8),lambda:t_hidra(CR,S_('d8923c',.7),S_('b8543c',.7),2,1)),mercado=(S_('dce4dc',.5),S_('4c9060',.8),lambda:t_baldosa(S_('b8b8b0',.45,.6),22)),
  casa_abuela=(S_('ecb8bc',.5),S_('8c5ca0',.7),lambda:t_hidra(CR,S_('4878a8',.7),S_('c86878',.7),3,2)),pena=(S_('b8d4e4',.5),S_('2c6ca4',.8),lambda:t_madera(S_('8ca0a8',.55,.8),23)),
- hospital=(S_('e8f0f0',.4),S_('5cb0a4',.7),lambda:t_damas(S_('e4ecec',.35,.6),S_('a8ccc8',.5),5)),taller=(S_('d8b888',.55),S_('5c4038',.9),lambda:t_madera(S_('8c5434',.65),24)))
+ hospital=(S_('e8f0f0',.4),S_('5cb0a4',.7),lambda:t_damas(S_('e4ecec',.35,.6),S_('a8ccc8',.5),5)),taller=(S_('d8b888',.55),S_('5c4038',.9),lambda:t_madera(S_('8c5434',.65),24)),**{k:(S_(a_,.5),S_(b_,.75),lambda c_=c_,i_=i_:t_madera(S_(c_,.55,.8),i_)) for i_,(k,a_,b_,c_) in enumerate((('cafe','e8d8b8','3c5068','c8b898'),('churros','f0e0b0','d86838','c8b08c'),('ultra','d8dcc0','507848','b0a890'),('teteria','d8b080','2c6c70','c0a070'),('barbero','e8e8ec','b04048','d8d0c8'),('discos','c8a8d8','5c3c88','7c5438'),('libros','d8c8a0','6c4830','a87848'),('telas','e8d0c0','984860','b08058'),('portal','e0d8c8','5c6c5c','c8c0b4'),('portal_real','d8e0e0','b86848','c0a888'),('motos','c0c4c8','c85830','8c8c8c'),('chiringo','c0e0e8','2c88b0','b0a080')),31)})
 def techo(P,seed): # lo de dentro del muro, visto por arriba
     v=ruido(128,9,seed,3)*.5+.1;return esc(v,(ramp((P[2].astype(int)*.52).astype(int),5,.8)),.2)
 # ==================================================================== pintura
@@ -277,15 +277,37 @@ def compila(i,d):
             if pp[o['y']+1][o['x']+x]=='#' and pp[o['y']+2][o['x']+x]!='#':luces.append([(o['x']+x)*16+8,o['y']*16+19,te['luz']])
     guarda(i,W,HH,X,O,col,ter,props,dict(w=W,h=HH,nombre=d['nombre'],tema=d['tema'],ini=ini,salas=salas,ent=ent,e=d['e'],E=d['E'],jefe=d['jefe'],osc=d['osc'],premio=d.get('premio',''),sitios={},luces=luces,calles=[]));return i,X,O,props,luces
 MU=dict(bar=dict(L='e_botellas',t='mesa',u='maceta_i',k='cocina'),archivo=dict(L='e_libros',t='mesa_reloj',u='planta_i'),yamina=dict(L='e_panes',t='tetera',u='maceta_i',k='horno'),mercado=dict(L='e_fruta',q='puesto',u='planta_i'),casa_abuela=dict(L='e_libros',t='mesa2',u='maceta_i',k='cocina',z='cama'),pena=dict(L='e_cajas',t='mesa',u='tonel'),hospital=dict(L='e_cajas',z='camilla',u='planta_i'),taller=dict(L='e_relojes',t='mesa_reloj',u='maceta_i'))
+# los sitios de la 4.0: que pieza es cada letra, (pieza, ancho, fondo) si ocupa varias casillas; en lista, al azar
+MUS=dict(cafe='bar',churros='bar',ultra='tienda',teteria='bar',barbero='tienda',discos='tienda',libros='tienda',telas='tienda',motos='tienda',chiringo='bar',bar='bar',mercado='tienda',yamina='tienda',pena='bar')
+MU.update(cafe=dict(L='e_botellas*',q='barra*',y='cafetera',v='vitrina',t='mesa',a='silla',u='planta_i'),churros=dict(L='e_panes*',f='freidora',q='barra*',v='vitrina',c='cajareg',t='mesa',a='taburete',u='maceta_i'),
+ ultra=dict(L=['e_latas*','e_fruta*','e_cajas*','e_latas*'],q='barra2',c='cajareg',s=('sacos',3,1),n='nevera',u='tonel'),teteria=dict(L='e_tes*',q='barra2',k='cocina',t='tetera',p='puf',u='planta_i'),
+ barbero=dict(L='e_cajas*',m=('espejob',1,1),i='sillonb',b='palob',q='barra2',c='cajareg',a='silla',t='mesa2',u='planta_i'),discos=dict(L='e_discos*',g=('gramola',2,2),d=('cubetas',3,1),q='barra2',c='cajareg',u='planta_i'),
+ libros=dict(L='e_libros*',q='barra2',c='cajareg',a='silla',t='mesa_reloj',u='planta_i'),telas=dict(L='e_telas*',h='maniqui',m=('mesat',3,1),q='barra2',o='carretes',c='cajareg',u='maceta_i'),
+ portal=dict(x=('escalerap',3,3),b=('buzones',2,2),a='silla',u='planta_i'),portal_real=dict(x=('escalerap',3,3),b=('buzones',2,2),t='mesa2',a='silla',s='cubo_i',u='maceta_i'),
+ motos=dict(L='e_cajas*',m=('bancoh',3,1),v='moto_i',r='ruedas',q='barra2',c='cajareg'),chiringo=dict(L='e_botellas*',n='nevera',f='freidora',q='barra*',v='vitrina',c='cajareg',a='taburete',s='sombrilla_i',u='tonel'))
+NUE=('cafe','churros','ultra','teteria','barbero','discos','libros','telas','portal','portal_real','motos','chiringo')
+def mueble(m,c,x,y,G,r):
+    v=m[c];v=v[int(r*len(v))%len(v)] if isinstance(v,list) else v
+    if isinstance(v,tuple):
+        n,a,b=v;iz=ar=0
+        while G(x-iz-1,y)==c:iz+=1
+        while G(x,y-ar-1)==c:ar+=1
+        if iz%a or ar%b:return None
+        return n,a*8,b*16-4
+    return(v.replace('*',str(int(r*2))) if '*' in v and not v.startswith('barra') else v.replace('*',str(int(r*3)))),8,11
 def interiores():
     n=len(CASAS);W,HH=RW*4,RH*((n+3)//4)+1;salas={};ent=[];g=[['#']*W for _ in range(HH)];props=[];luces=[];hu=[];col=np.ones((HH,W),np.uint8);ter=col*0+8;tm={}
     for k,(i,(nm,te,t)) in enumerate(CASAS.items()):
-        x0,y0=k%4*RW,k//4*RH;salas[i]=dict(x=x0,y=y0,nombre=nm);hu.append((i,'S'));P,Q,f=CT[i];tm[i]=dict(P=P,F=f(),C=techo(P,k+3),W=pared('casa',P,Q,k+5),ce=Q,cen=0,deco=());L_=t.strip('\n').split('\n');G=lambda x,y:L_[y][x] if 0<=x<16 and 0<=y<8 else '#'
+        x0,y0=k%4*RW,k//4*RH;salas[i]=dict(x=x0,y=y0,nombre=nm,mus=MUS.get(i,'casa'));hu.append((i,'S'));P,Q,f=CT[i];tm[i]=dict(P=P,F=f(),C=techo(P,k+3),W=pared('casa',P,Q,k+5),ce=Q,cen=0,deco=());L_=t.strip('\n').split('\n');G=lambda x,y:L_[y][x] if 0<=x<16 and 0<=y<8 else '#'
         for y in range(8):
             for x in range(16):
                 c=G(x,y);X,Y=x0+2+x,y0+2+y;g[Y][X]='.';col[Y,X]=0 if c=='.' else 1;ter[Y,X]=7;m=MU[i]
                 if c=='.':continue
                 r=hsh(x,y,k)
+                if i in NUE:
+                    q_=mueble(m,c,x,y,G,r)
+                    if q_:props.append((q_[0],X*16+q_[1],Y*16+q_[2]))
+                    continue
                 if c=='q':
                     if i=='mercado':
                         if G(x-1,y)!='q':props.append(('puesto',X*16+24,Y*16+12))

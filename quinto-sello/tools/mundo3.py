@@ -225,13 +225,15 @@ def ciudad(k):
     o.guarda(GM+k+'_m.dat',-(-s.W//CH),-(-s.H//CH));return o
 # ------------------------------------------------------------- mazmorras e interiores
 TM=dict(aljibe=('aljibe','sillar','84a49c','b8ccc0',('d_arco','d_tub')),raices=('raices','roca','8c6c4c','b49468',('d_rai','d_rai')),cueva=('cueva','roca','8c6a58','b89878',()),barco=('barco','madera','a87850','d0a070',('d_ojo','d_est')),fuerte=('fuerte','sillar','b08c78','d4b49c',('d_est','s_saet')),inundada=('inundada','azulejo','74acbc','b0d4d8',('d_ojo','azul')),espejo=('espejo','liso','7c5490','c8a050',('d_esp','d_esp')),sello=('sello','sillar','6c58a0','9c88cc',('d_runa','d_runa')),arena=('albero','madera','b04840','e8dcc0',('cartel0','cartel2')),faro=('faro','revoco','d8ccb8','c05048',('d_ojo','d_ojo')),
- bar=('h_bar','revoco','dcb078','a86c40',('cartel0','d_cua0')),archivo=('tarima','revoco','c4b498','8c5c3c',('d_ven','d_cua1')),yamina=('h_yamina','revoco','dca078','b87038',('d_ven','d_cua0')),mercado=('gres','azulejo','c8d8c8','8ca894',('cartel1','cartel2')),casa_abuela=('h_abuela','revoco','d8a0a8','a06c80',('d_ven','d_cua1')),pena=('tarimaz','madera','7ca4bc','d0dce0',('d_ojo','d_cua0')),hospital=('clinica','revoco','d0dcd8','90bcb0',('d_ven','cartel1')),taller=('tarimos','madera','ac7c50','7c4c34',('d_cua1','d_cua0')))
+ bar=('h_bar','revoco','dcb078','a86c40',('cartel0','d_cua0')),archivo=('tarima','revoco','c4b498','8c5c3c',('d_ven','d_cua1')),yamina=('h_yamina','revoco','dca078','b87038',('d_ven','d_cua0')),mercado=('gres','azulejo','c8d8c8','8ca894',('cartel1','cartel2')),casa_abuela=('h_abuela','revoco','d8a0a8','a06c80',('d_ven','d_cua1')),pena=('tarimaz','madera','7ca4bc','d0dce0',('d_ojo','d_cua0')),hospital=('clinica','revoco','d0dcd8','90bcb0',('d_ven','cartel1')),taller=('tarimos','madera','ac7c50','7c4c34',('d_cua1','d_cua0')),
+ cafe=('h_cafe','revoco','dccca8','44586c',('d_ven','d_cua0')),churros=('gres','azulejo','ecd8a4','d07040',('cartel0','cartel2')),ultra=('h_abuela','revoco','ccd0ac','5c7c50',('cartel1','cartel0')),teteria=('h_tet','revoco','c89c68','2c686c',('d_arco','d_cua1')),barbero=('h_barb','revoco','d8d8dc','a04850',('d_ven','cartel2')),discos=('tarimos','madera','8c6ca4','503878',('cartel2','cartel0')),
+ libros=('tarima','madera','b08c5c','6c4830',('d_ven','d_cua0')),telas=('h_yamina','revoco','dcbcac','94485c',('d_cua1','d_ven')),portal=('h_portal','revoco','d4ccbc','647464',('d_ven','d_est')),portal_real=('h_bar','azulejo','c4d0d0','b4684c',('d_ven','d_ven')),motos=('gres','revoco','a8acb0','c05c38',('cartel0','cartel1')),chiringo=('tarimaz','madera','8cc0d0','e8ecec',('d_ojo','cartel2')))
 def mazmorra(k):
     b=open(GM+k+'.dat','rb').read();h=struct.unpack('<8I',b[:32]);p=32;B=[]
     for q in h[2:]:B.append(zlib.decompress(b[p:p+q]) if q else b'');p+=q
     W,H=h[:2];j=json.load(open(GM+k+'.json'));te=np.frombuffer(B[3],np.uint8).reshape(H,W);col=np.frombuffer(B[2],np.uint8).reshape(H,W);o=Obra();capas=[];te_de={}
     for n,s in j['salas'].items():te_de[int(s['x'])//20,int(s['y'])//12]=TM[n if k=='casas' else j['tema']]
-    TS=lambda x,y:te_de.get((min(x,W-1)//20,min(y//12,(H-1)//12 if k!='casas' else 1)),next(iter(te_de.values())));R_=np.full((H,W),5,np.uint8)
+    TS=lambda x,y:te_de.get((min(x,W-1)//20,min(y//12,(H-1)//12)),next(iter(te_de.values())));R_=np.full((H,W),5,np.uint8)
     for y in range(H):
         for x in range(W):
             if te[y,x]==8:continue

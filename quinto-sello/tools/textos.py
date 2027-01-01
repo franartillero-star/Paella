@@ -1,7 +1,7 @@
 """Junta los textos en un solo json para el juego (game/mapa/textos.json) y avisa de lineas que no caben."""
 import os,json,re
 A=os.path.dirname(os.path.abspath(__file__));T=A+'/../textos/'
-Q={'fran','jose','joserra','nacho','joaquin','mohamed','karim','anselmo','abuela','yamina','abdel','raquel','vijay','samuel','pescador','legion','chaval','chavala','senor','taxista','enfermera','N','colono','aguador','panadera','nina','sereno','torero'}
+Q={'fran','jose','joserra','nacho','joaquin','mohamed','karim','anselmo','abuela','yamina','abdel','raquel','vijay','samuel','pescador','legion','chaval','chavala','senor','taxista','enfermera','N','colono','aguador','panadera','nina','sereno','torero','paco','encarni','mimuna','hamed','pepe','toni','marga','salomon','pura','loli','piston','nora','dani','yas','ruben'}
 AM=re.compile(r'\b(aghrum|nagna|leshen|leimon|banan|tjfeh|cúcar|qawit|ttubis|agach|ualo|nichan|batata)\b',re.I)
 def lee():
     E={};C={};V={};D=[];w=0

@@ -664,18 +664,21 @@ func extras()->void:
 	di("mis "+str(M.est.mis))
 func _salta(d:String,c:Vector2i)->void: ## en las pruebas de recados, de un barrio a otro sin andar
 	await espera();M.va(d,Mapa.px(_cerca(c)));await tic(90);await espera()
-func acepta(i:String)->void:
-	if i=="abuela":await puerta("r","casa_abuela")
+const DON_:={abuela="casa_abuela",paco="cafe",encarni="churros",mimuna="ultra",hamed="teteria",pepe="barbero",toni="discos",marga="libros",salomon="telas",pura="portal",nora="portal_real",piston="motos",loli="chiringo",dani="libros",yas="teteria",ruben="churros"}
+func _a_ver(i:String)->void: ## llega hasta alguien, este en la calle o dentro de algun sitio
+	if DON_.has(i):
+		var a:Array=Guion.LU.casas[DON_[i]];await _salta("r",Vector2i(a[0]+1,a[1]+2));await puerta("r",DON_[i])
 	else:await _salta("r",Mapa.ce(Guion.cel("r","n:"+i)))
-	await habla(i);await tic(20);await espera()
-	if i=="abuela":await sal()
+func acepta(i:String)->void:
+	await _a_ver(i);await habla(i);await tic(20);await espera()
+	if M.map.id=="casas":await sal()
 	if not M.est.mis.has(i):falla("no acepta "+i)
 func termina_recados(L:PackedStringArray)->void:
 	await espera()
 	for i in L:
 		if i=="olvidados":
 			for k in Guion.LU.npa:var a:Array=Guion.LU.npa[k];await _salta("a",Vector2i(a[0],a[1]));await habla(k);await espera()
-		elif i=="senor":await acepta(i);await tic(60);await espera()
+		elif i in["senor","pepe"]:await acepta(i);await tic(60);await espera()
 		else:
 			await acepta(i);var d:Array=Guion.MIS[i]
 			match d[1]:
@@ -688,6 +691,11 @@ func termina_recados(L:PackedStringArray)->void:
 							if b.p.distance_to(M.yo.p)<110.:await golpea(b)
 							else:await tic(10)
 						if M.E.has(b.id):b.hp=.1
+				"lleva":
+					for k in d[2]:
+						await _a_ver(k);await habla(k);await tic(20);await espera()
+						if M.map.id=="casas":await sal()
+				"moto":for k in 30:Guion.rueda(100.)
 				"pan":for k in["legion","pescador"]:await _salta("r",Mapa.ce(Guion.cel("r","n:"+k)));await habla(k);await espera()
 				"gato":await _salta("r",Mapa.ce(Guion.cel("r","kiosco")+Vector2(-70,70)));await habla("gato");await espera()
 				"par":for k in Mapa.de("r").js.sitios:if k.begins_with("coa") and M.est.par.size()<Guion.cuanto(i):var a:Array=Mapa.de("r").js.sitios[k];await _salta("r",Vector2i(a[0],a[1]))
@@ -696,8 +704,8 @@ func termina_recados(L:PackedStringArray)->void:
 					for z in range(1,Dat.REG.size()):var q:=_sitio_zona(z);if q!=Vector2i.ZERO:await _salta("r",q)
 					di("zonas %s"%[M.est.zon])
 			await tic(70)
-			if i=="abuela":await puerta("r","casa_abuela");await habla(i);await espera();await sal()
-			else:await _salta("r",Mapa.ce(Guion.cel("r","n:"+i)));await habla(i);await tic(20);await espera()
+			await _a_ver(i);await habla(i);await tic(20);await espera()
+			if M.map.id=="casas":await sal()
 		await tic(30);await espera();di("%s: %s"%[i,M.est.mis.get(i)])
 		if int(M.est.mis.get(i,{s=0}).s)!=2:falla("recado sin acabar "+i)
 func secretos(L:PackedStringArray)->void:

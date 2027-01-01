@@ -387,7 +387,7 @@ func _gesto(h:Heroe,g:String)->void:
 		if c_>=6:break
 	if g in["que","ind"] and manda(): ## a los bichos tambien se les puede llamar la atencion
 		for b in E.values():if b is Bicho and not b.jefe and not b.despi and b.p.distance_to(h.p)<130. and not b.intocable():b.sos=1.;break
-var des_:=[]
+var des_:=[];var mop_:={}
 func despues(k:int,c:Callable)->void:des_.append([n+k,c])
 func _despues()->void:
 	for x in des_:if n>=int(x[0]):x[1].call()
@@ -699,6 +699,11 @@ func _physics_process(dt:float)->void:
 	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else(G.eje() if G.bot!=null else vis.a_paso(G.eje()))
 	if j.pausado():return
 	if des_.size()>0:_despues()
+	if n%60==0:Guion.segundo()
+	if n%15==0 and manda():
+		for h in jugs():
+			if h.mot==1 and mop_.has(h.pid) and h.p.distance_to(mop_[h.pid])<140.:Guion.rueda(h.p.distance_to(mop_[h.pid])/8.)
+			mop_[h.pid]=h.p
 	if not foto.is_empty():
 		foto.n+=1;if foto.n>FT:foto={}
 	vis.cam();if rayo>0:rayo-=1

@@ -4,7 +4,7 @@ static var TX:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://
 static var LU:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/lugares.json"))
 const CAP:=["","LA NOCHE DEL SELLO","LOS SÍMBOLOS PERDIDOS","LA MELILLA OCULTA","EL PUERTO OLVIDADO","LOS SECRETOS DE LA FORTALEZA","LA CIUDAD AL OTRO LADO","LA TRAICIÓN","LOS CINCO GUARDIANES","EL ORIGEN DEL QUINTO SELLO","EL ÚLTIMO UMBRAL"]
 const GS:={sal=["¡Buenas!","¡Hombre, tú por aquí!","¡Feliz año!","¡Adiós, adiós!","¡Ay, qué alegría!","¿Nos conocemos?"],ris=["Jajaja, ¿de qué nos reímos?","¡Calla, que me da!","Ya están los cinco.","¡Ay, qué risa más tonta!"],bai=["¡Olé!","¡Eso es arte, hombre!","¡Que no decaiga!","Ni en la Feria, vamos.","Dale ahí, dale."],que=["A mí no me mires.","Di que sí, hijo.","Eso, en ventanilla.","Pues anda que yo…"],ind=["¿Dónde?","Allí no hay na.","Eso lleva así desde el 97.","¿El qué? ¿Eso?"],chc=["¡Choca!","¡Míralos, qué apañados!"]}
-const NOM:={fran="FRAN",jose="JOSÉ POLISIA",joserra="JOSERRA",nacho="NACHO",joaquin="JOAQUÍN",mohamed="MOHAMED",karim="KARIM",anselmo="DON ANSELMO",abuela="DOÑA REMEDIOS",yamina="YAMINA",abdel="ABDEL",raquel="RAQUEL",vijay="VIJAY",samuel="DON SAMUEL",pescador="EL PESCADOR",legion="EL LEGIONARIO",chaval="CHAVAL",chavala="CHAVALA",senor="UN SEÑOR AL SOL",taxista="TAXISTA",enfermera="ENFERMERA",N="",colono="EL QUE LLEGÓ EN BARCO",panadera="LA PANADERA",nina="LA NIÑA DE LA TIZA",sereno="EL SERENO",torero="EL DE LA TARDE DEL 47",aguador="EL AGUADOR"}
+const NOM:={fran="FRAN",jose="JOSÉ POLISIA",joserra="JOSERRA",nacho="NACHO",joaquin="JOAQUÍN",mohamed="MOHAMED",karim="KARIM",anselmo="DON ANSELMO",abuela="DOÑA REMEDIOS",yamina="YAMINA",abdel="ABDEL",raquel="RAQUEL",vijay="VIJAY",samuel="DON SAMUEL",pescador="EL PESCADOR",legion="EL LEGIONARIO",chaval="CHAVAL",chavala="CHAVALA",senor="UN SEÑOR AL SOL",taxista="TAXISTA",enfermera="ENFERMERA",N="",colono="EL QUE LLEGÓ EN BARCO",panadera="LA PANADERA",nina="LA NIÑA DE LA TIZA",sereno="EL SERENO",torero="EL DE LA TARDE DEL 47",aguador="EL AGUADOR",paco="PACO",encarni="ENCARNI",mimuna="MIMUNA",hamed="HAMED",pepe="PEPE, EL BARBERO",toni="TOÑI",marga="MARGA",salomon="SALOMÓN",pura="DOÑA PURA",loli="LOLI",piston="EL PISTÓN",nora="NORA",dani="DANI",yas="YASMINA",ruben="RUBÉN"}
 const SP:Dictionary={}
 ## pasos de la historia: capitulo, objetivo, mapa, sitio, tipo, clave, escena al cumplirlo, premios
 const H:=[
@@ -54,7 +54,20 @@ enfermera=["Urgencias con alas","mata","murcielago",5,"nervio1","Murciélagos: e
 vijay=["Recibos voladores","mata","recibo",5,"anillo4","Los recibos vuelan por el centro."],
 senor=["Examen de melillense","quiz","",1,"duros80","Tres preguntas junto al templete del parque."],
 abuela=["Un gato llamado Interventor","gato","",1,"anillo2","El gato mira palomas en el Parque Hernández."],
+paco=["Cafés para llevar","lleva",["marga","salomon","pepe"],3,"caja","Un café para Marga (librería), otro para Salomón (tejidos) y otro para Pepe (barbería)."],
+encarni=["Churros contrarreloj","lleva",["taxista","raquel"],2,"duros100","Tres minutos para llevar churros al taxista de la plaza y a Raquel, en el Paseo."],
+mimuna=["Clientela con antenas","mata","cucaracha",5,"petmax","Cucarachas de campeonato: por el Rastro y por el Real."],
+hamed=["Hierbabuena fresca","lleva",["mimuna","yamina"],2,"nervio1","Un manojo de Mimuna (ultramarinos) y otro de Yamina (panadería)."],
+pepe=["Conversación de barbería","quiz","",1,"duros80","Tres preguntas en la barbería."],
+toni=["Vinilos con alas","mata","gaviota",5,"duros100","Las gaviotas chulescas andan por el puerto, el Paseo y Melilla la Vieja."],
+marga=["Devoluciones pendientes","lleva",["abuela","samuel","enfermera"],3,"nervio1","Tres libros: doña Remedios, Samuel el relojero y la enfermera."],
+salomon=["Botones de ancla","mata","cangrejo",5,"caja","Los cangrejos pasean por el puerto y por el Paseo."],
+pura=["Reunión de vecinos","lleva",["pepe","salomon","marga","toni"],4,"duros100","Avisad a Pepe, a Salomón, a Marga y a Toñi."],
+nora=["El escondite más largo","lleva",["dani","yas","ruben"],3,"caja","Uno huele a libro, otra a té y otro a churros."],
+loli=["Peces que no saben volver","mata","pez",4,"duros80","Andan dando saltos por el Paseo Marítimo."],
+piston=["Rodaje","moto","",30,"duros100","Tres kilómetros en moto. Después, correrá más."],
 olvidados=["Los olvidados","olv","",6,"nervio1","Seis vecinos de la otra Melilla quieren que alguien se acuerde de ellos."]}
+const QUIZ2:=[["¿Qué viento te despeina aquí sin pedir permiso?",["La Tramontana","El Levante","El del secador"],1],["Si pides una «sombra» en el café, ¿qué te ponen?",["Un toldo","Un vaso de agua","Más leche que café"],2],["¿Quién fundó la conversación de ascensor?",["El que se quedó encerrado","El tiempo","Las dos son buenas"],2]]
 const QUIZ:=[["¿Cómo le decimos aquí al quiosco?",["Carrillo","Puestecillo","Kioskón"],0],["¿Cuántos días duró el sitio de 1774 a 1775?",["Treinta","Cien","Un fin de semana"],1],["¿Qué arquitecto llenó el centro de casas modernistas?",["Gaudí","Mi cuñado","Enrique Nieto"],2]]
 ## solo en linea: losas gemelas. "dos": los dos a la vez encima. "guarda": uno aguanta en una losa y el otro despeja
 static var PAR:Dictionary=_par() ## losas gemelas: mapa, casilla, tipo y premio
@@ -95,6 +108,12 @@ static func puebla(m:Mundo)->void:
 		P.call("bar","abdel",2,1)
 		if es.cap<7:P.call("archivo","anselmo",8,3)
 		P.call("casa_abuela","abuela",8,3);P.call("yamina","yamina",6,2);P.call("hospital","enfermera",3,3);P.call("mercado","vijay",8,3);P.call("pena","pescador",8,1);P.call("taller","samuel",6,3)
+		for g in[["cafe","paco",3,1],["churros","encarni",4,1],["ultra","mimuna",12,1],["teteria","hamed",2,1],["barbero","pepe",5,3],["discos","toni",13,4],["libros","marga",13,3],["telas","salomon",12,3],["portal","pura",11,3],["portal_real","nora",6,4],["motos","piston",13,3],["chiringo","loli",4,1]]:P.call(g[0],g[1],g[2],g[3])
+		for g in[["cafe","senor",11,5],["cafe","chavala",13,5],["churros","taxista",8,4],["teteria","senor",9,5],["barbero","chaval",4,5],["discos","chaval",7,6],["discos","chavala",3,2],["libros","senor",8,5],["telas","enfermera",8,2],["motos","chaval",6,5],["chiringo","chavala",8,4],["chiringo","pescador",12,5],["ultra","senor",7,3],["portal","senor",3,6]]: ## clientela
+			if (int(es.hora)+g[0].length())%3!=0 or g[0] in["cafe","chiringo"]:P.call(g[0],"c_%s_%s"%[g[0],g[1]],g[2],g[3],g[1])
+		if es.mis.has("nora") and int(es.mis.nora.s)==1:
+			for g in[["libros","dani",15,1],["teteria","yas",15,2],["churros","ruben",15,1]]:if not es.fl.has("ll_nora_"+g[1]):P.call(g[0],g[1],g[2],g[3])
+		if es.mis.has("nora") and int(es.mis.nora.s)==2:P.call("portal_real","dani",8,5);P.call("portal_real","yas",9,4);P.call("portal_real","ruben",5,5)
 		if es.fl.has("fin"):P.call("bar","mohamed",9,5);P.call("bar","karim",10,5)
 	if m.map.id=="r":
 		for i in LU.npc:
@@ -136,11 +155,33 @@ static func marcas(m:Mundo)->void: ## a quien le brilla la exclamacion
 	for g in m.N:
 		g.marca=p[4]=="habla" and p[5]==g.id_
 		if not g.marca and MIS.has(g.id_) and int(e().pas)>4 and mis_lista(g.id_)!=0:g.marca=true
+		if not g.marca and int(e().pas)>4 and espera_(g.id_)!="":g.marca=true
 static func mis_lista(i:String)->int: ## 0 nada, 1 se puede empezar, 2 lista para cobrar
 	if i=="abuela" and int(e().cap)<6 or i=="olvidados":return 0
 	if not e().mis.has(i):return 1
 	var q:Dictionary=e().mis[i];return 2 if int(q.s)==1 and int(q.n)>=cuanto(i) else 0
 static func cuanto(i:String)->int:return int(MIS[i][3])
+static func espera_(i:String)->String: ## alguien le manda algo a este vecino? (que recado)
+	for k in e().mis:
+		var d:Array=MIS.get(k,[]);if d.is_empty() or d[1]!="lleva" or int(e().mis[k].s)!=1:continue
+		if i in d[2] and not e().fl.has("ll_%s_%s"%[k,i]) and(k!="encarni" or int(e().mis[k].get("t",0))>0):return k
+	return ""
+static func segundo()->void: ## una vez por segundo: la cuenta atras de los churros
+	if not e().mis.has("encarni") or int(e().mis.encarni.s)!=1 or int(e().mis.encarni.n)>=2:return
+	var q:Dictionary=e().mis.encarni;var t:=int(q.get("t",0));if t<=0:return
+	q.t=t-1;if t-1 in[120,60,30,10]:Snd.sfx("tac");M().hud.aviso("A los churros les quedan %d segundos."%(t-1))
+	if t==1:
+		if Net.role!="c":q.n=0;for k in MIS.encarni[2]:e().fl.erase("ll_encarni_"+k)
+		M().hud.aviso("Se han quedado fríos. Encarni hará otra tanda.");Snd.sfx("no");marcas(M());M().toca_est()
+static func rueda(m:float)->void: ## metros hechos en moto, para el rodaje
+	if not e().mis.has("piston") or int(e().mis.piston.s)!=1:return
+	rod+=m
+	if rod>=100.:
+		rod-=100.;var q:Dictionary=e().mis.piston;q.n=int(q.n)+1;M().toca_est()
+		if int(q.n)%5==0 and int(q.n)<=30:avisa("Rodaje: %d metros de 3000"%(int(q.n)*100))
+		if int(q.n)==30:Snd.sfx("secreto");marcas(M())
+static var rod:=0.
+
 ## =========================================================== avance de la historia
 static func evento(t:String,k:String)->void:
 	var p:=paso()
@@ -223,17 +264,31 @@ static func habla(i:String,h:Heroe)->void:
 	if int(es.pas)>4:
 		if es.mis.has("yamina") and int(es.mis.yamina.s)==1 and i in["legion","pescador"] and not es.fl.has("pan_"+i):
 			es.fl["pan_"+i]=1;es.mis.yamina.n=int(es.mis.yamina.n)+1;m.toca_est();m.j.escena("pan_"+i,func():marcas(m));return
+		var le:=espera_(i)
+		if le!="":
+			es.fl["ll_%s_%s"%[le,i]]=1;es.mis[le].n=int(es.mis[le].n)+1;m.toca_est();Snd.sfx("coge")
+			m.j.escena("ll_%s_%s"%[le,i],func():
+				avisa("%s: %d de %d"%[MIS[le][0],int(es.mis[le].n),cuanto(le)]);marcas(m)
+				if le=="nora":m.N=m.N.filter(func(g):return g.id_!=i));return
 		if MIS.has(i):
 			var s:=mis_lista(i)
+			if i=="encarni" and es.mis.has(i) and int(es.mis[i].s)==1 and int(es.mis[i].n)<2 and int(es.mis[i].get("t",0))<=0:es.mis[i].t=180;m.toca_est()
+			if i=="pepe" and(s==1 or es.mis.has(i) and int(es.mis[i].s)==1):
+				es.mis[i]={s=1,n=0};m.j.escena("q_pepe_a",func():m.j.quiz(QUIZ2,func(ok:bool):
+					if ok:es.mis[i].s=2;m.j.escena("q_pepe_c",func():duros_(80);marcas(m))
+					else:m.j.escena("q_pepe_x",Callable())));return
 			if i=="senor" and s==1 or i=="senor" and es.mis.has(i) and int(es.mis[i].s)==1:
 				es.mis[i]={s=1,n=0};m.j.escena("q_senor_a",func():m.j.quiz(QUIZ,func(ok:bool):
 					if ok:es.mis[i].s=2;m.j.escena("q_senor_c",func():duros_(80))
 					else:m.j.escena("q_senor_x",Callable())));return
 			if s==1:
-				es.mis[i]={s=1,n=0};_cuenta(i);m.toca_est();m.j.escena("q_%s_a"%i,func():Snd.sfx("mision");avisa("Recado nuevo: "+MIS[i][0]);marcas(m));return
-			if s==2:es.mis[i].s=2;m.toca_est();m.j.escena("q_%s_c"%i,func():da(MIS[i][4],h);marcas(m));return
+				es.mis[i]={s=1,n=0};if i=="encarni":es.mis[i].t=180
+				_cuenta(i);m.toca_est();m.j.escena("q_%s_a"%i,func():Snd.sfx("mision");avisa("Recado nuevo: "+MIS[i][0]);marcas(m));return
+			if s==2:
+				es.mis[i].s=2;if i=="piston":es.fl.moto_r=1
+				m.toca_est();m.j.escena("q_%s_c"%i,func():da(MIS[i][4],h);marcas(m));return
 			if es.mis.has(i) and int(es.mis[i].s)==1:m.j.escena("q_%s_b"%i,Callable());return
-			if i=="senor":m.j.escena("q_senor_d",Callable());return
+			if i=="senor" or i=="pepe":m.j.escena("q_%s_d"%i,Callable());return
 	Net.game(["fra",i]);frase(i)
 static func frase(i:String)->void:for g in M().N:if g.id_==i:g.frase()
 static func _cuenta(i:String)->void: ## misiones que miran lo que ya llevas hecho

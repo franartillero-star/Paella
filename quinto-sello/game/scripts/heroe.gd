@@ -206,7 +206,7 @@ func _moto()->void: ## pesa, resbala y se tumba en las curvas
 	corre=false;var q:=eje
 	if q.length()>.15:
 		var g:=angle_difference(der,atan2(q.x,q.y));var s:=clampf(absf(gas)*.55+.25,0.,1.);var fr:=absf(g)>2.3 and gas>1.2
-		vira=lerpf(vira,clampf(g*1.5,-1.,1.)*s,.16);der+=vira*(.070 if gas<3.4 else .052);gas=move_toward(gas,0. if fr else 5.3*q.length()*(1.-minf(.55,absf(g)*.33)),.13 if fr else .062)
+		vira=lerpf(vira,clampf(g*1.5,-1.,1.)*s,.16);der+=vira*(.070 if gas<3.4 else .052);gas=move_toward(gas,0. if fr else(5.9 if M.est.fl.has("moto_r") else 5.3)*q.length()*(1.-minf(.55,absf(g)*.33)),.13 if fr else .062)
 	else:gas=move_toward(gas,0.,.045);vira=lerpf(vira,0.,.12);der+=vira*.05*minf(1.,gas*.4)
 	var d:=Vector2(sin(der),cos(der));var w:=d*gas;var dl:=(vel_-w).length();vel_=vel_.lerp(w,.15 if dl>.8 else .30);f=d
 	if dl>1.05 and gas>1.6:

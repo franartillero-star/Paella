@@ -125,3 +125,148 @@ torero: Eso sí. Sin miedo no se puede salir, ¿eh? Lo que hay que hacer es sali
 # olvidados_fin
 N: Los seis olvidados se saludan desde seis esquinas distintas. Al recordarlos, algo en vosotros pesa menos.
 nacho: Para esto era la brújula. No para los sellos. Para esto.
+# q_paco_a
+paco: ¡Pasad, pasad! Que se enfríen los cafés es normal. Que se enfríen los clientes, no. Tengo tres para llevar y un camarero que salió a por cambio en octubre.
+fran: ¿Para quién son?
+paco: Uno solo para Marga, la de la librería. Un cortado para Salomón, el de las telas. Y una sombra para Pepe, el barbero. Están todos aquí al lado.
+jose: Sombra doble, mitad, nube… En esta ciudad para pedir un café hace falta un título.
+# q_paco_b
+paco: ¿Y los cafés? Marga, Salomón y Pepe. Librería, tejidos y barbería. Lo tengo apuntado en la mano, que la libreta me la pisaron.
+# ll_paco_marga
+marga: ¡Un café solo! Como a mí me gusta leer. Dejadlo ahí, encima de los clásicos. Nadie los mueve desde el noventa.
+# ll_paco_salomon
+salomon: El cortado. Qué alegría. Me lo bebo de lejos, que una gota en la seda son tres noches sin dormir.
+# ll_paco_pepe
+pepe: ¡La sombra! Con esto ya no me tiembla el pulso. Bueno, no me tiembla tanto.
+joserra: Yo el flequillo me lo dejo como está.
+# q_paco_c
+paco: ¿Los tres, y ninguno derramado? Vosotros habéis sido camareros en otra vida. Tomad, una caja de las buenas. La que guardo para cuando gane algo mi equipo.
+nacho: Entonces está entera.
+# q_encarni_a
+encarni: ¡Churros recién hechos! Mirad, hijos: una rueda para el taxista de la plaza y otra para Raquel, la de la playa. Pero corriendo, que el churro frío es un palo.
+joaquin: ¿Cuánto tenemos?
+encarni: Tres minutos. A partir de ahí ya no respondo. Ni yo ni el churro.
+# q_encarni_b
+encarni: ¿Se han quedado tiesos? Ay, qué lástima de harina. Venga, dos ruedas nuevas, y esta vez sin pararse a saludar.
+# ll_encarni_taxista
+taxista: ¡Calientes! Mira, ya no me muevo de aquí hasta mañana. Que es exactamente lo que iba a hacer.
+# ll_encarni_raquel
+raquel: ¿Churros? ¿En la arena? Pongo la bandera que queráis. ¡Verde churro!
+# q_encarni_c
+encarni: ¡A tiempo! Ni el COA. Bueno, el COA menos. Tomad, hijos, para vosotros, que habéis corrido más que el aceite.
+joserra: ¿Y no ha sobrado ninguno?
+encarni: Uno. Te lo estás comiendo.
+# q_mimuna_a
+mimuna: Bienvenidos. Aquí hay de todo: latas, especias, fregonas y paciencia. Lo que no quería son cucarachas de medio metro paseando por el Rastro. Me espantan a la clientela.
+jose: ¿De medio metro?
+mimuna: La más pequeña. Quitadme cinco y os lleváis una bolsa que no se acaba nunca.
+# q_mimuna_b
+mimuna: Cinco. Por el Real y por el Rastro. Una me pidió ayer fiado.
+# q_mimuna_c
+mimuna: Qué silencio más bonito. Tomad la bolsa. Y unos dátiles, que estáis en los huesos. Bueno, José no.
+# q_hamed_a
+hamed: Sentaos, sentaos. ¿Té? Hoy no puede ser. Un té sin hierbabuena es un señor sin pantalones. Pedidle un manojo a Mimuna, en los ultramarinos. Y otro a Yamina, la del pan, que lo tiene en una maceta.
+nacho: ¿Y el azúcar?
+hamed: Azúcar hay. Azúcar hay para tres generaciones.
+# q_hamed_b
+hamed: Un manojo de Mimuna y otro de Yamina. El agua ya hierve. Lleva hirviendo desde el martes.
+# ll_hamed_mimuna
+mimuna: ¿Hierbabuena para Hamed? Otra vez. Ese hombre no vende té, vende jardín. Tomad. Y que devuelva la tetera.
+# ll_hamed_yamina
+yamina: Coged, hijos, coged de la maceta. De la grande no, que esa es la que me habla.
+# q_hamed_c
+hamed: Ahora sí. Mirad cómo cae: desde arriba, para que haga espuma. Si cae en el vaso, mejor. Bebed, que esto quita el frío, el miedo y los pelos de la lengua.
+fran: Está potente.
+hamed: Está como tiene que estar.
+# q_pepe_a
+pepe: ¿Cortar? Hoy el corte sale gratis a quien me aguante la conversación. Tres preguntas. Como en la barbería de toda la vida: de la ciudad, del tiempo y de nada.
+joserra: Yo vengo solo a mirar.
+# q_pepe_c
+pepe: ¡Así da gusto! El corte no os lo hago, que hoy se me ha ido la mano con un señor y ahora parece otro. Mejor los duros. Ochenta.
+# q_pepe_x
+pepe: Uy, no. Por ahí no es. Anda, dad una vuelta, hablad con la gente y volved. El pelo no se va a ningún sitio. Bueno, el de alguno sí.
+fran: ¿Por qué me miras a mí?
+# q_pepe_d
+pepe: ¿Otra vez aquí? Si queréis os recorto las cejas. A Nacho le hago descuento por cantidad.
+# q_toni_a
+toni: ¡Bienvenidos a La Aguja! Discos, cintas y opiniones. Oye, unas gaviotas me han entrado por la ventana y se han llevado los vinilos para hacerse el nido. ¡Cinco! Y de los raros.
+joaquin: ¿Qué discos eran?
+toni: Uno que solo sonaba en la cara B. Recuperadlos y os doy el mando de la gramola.
+# q_toni_b
+toni: Gaviotas chulescas. Por el puerto, por el paseo y por la Vieja. Si oís una que canta afinado, esa es.
+# q_toni_c
+toni: ¡Están todos! Con una cagadita, pero suenan. Lo prometido: la gramola es vuestra. La tenéis en los Ajustes, en Sonido. Ahí decís qué canciones os gustan y cuáles no queréis ni oír.
+fran: ¿Y se puede poner la mía?
+toni: La tuya se puede quitar.
+# q_marga_a
+marga: Chsss. Más bajo. Los libros duermen. Tres personas tienen que devolverme un libro desde hace… Mejor no lo digo, que se me sube el azúcar. Doña Remedios, Samuel el relojero y la enfermera.
+jose: ¿Y si no lo han terminado?
+marga: Que se lo inventen. Es lo que hace el que escribe.
+# q_marga_b
+marga: Doña Remedios, Samuel y la enfermera. Con educación. Y si no, sin educación, pero con el libro.
+# ll_marga_abuela
+abuela: ¿El libro de Marga? Sí, hijo, aquí está. Calza la mesa divinamente. ¿Y ahora qué pongo? Trae ese zapato.
+# ll_marga_samuel
+samuel: «Cómo llegar puntual a todas partes». Lo devuelvo con cuatro años de retraso. Que no se entere nadie.
+# ll_marga_enfermera
+enfermera: Lo leía en las guardias. Siempre la misma página. Decidle que la doce es buenísima.
+# q_marga_c
+marga: Los tres. Y uno huele a cocido. Qué bonito es prestar. Tomad: esto os despeja la cabeza, que a vuestra edad ya va haciendo falta.
+# q_salomon_a
+salomon: Tocad, tocad, que tocar es gratis. Cortar ya no. Tenía una caja de botones de ancla, de los de verdad, de barco. Y entraron unos cangrejos y se los pusieron. ¡Puestos! Como si fueran a una boda.
+nacho: ¿Cangrejos con botones?
+salomon: Cinco. Con prisa. Andan por el puerto y por el paseo, de lado, para que no les vea la cara.
+# q_salomon_b
+salomon: Cinco cangrejos con botones de ancla. Si llevan corbata no son. Esos son otros, y pagan.
+# q_salomon_c
+salomon: Mis botones… ¡Y abrochan mejor! Algo habrán hecho bien esos bichos. Tomad una caja. Cuarenta años llevo midiendo gente, y a vosotros os queda bien la aventura.
+# q_pura_a
+pura: ¿Vosotros sois de la comunidad? Pues como si lo fuerais. Hay reunión: el ascensor baja, pero no sube. Avisadme a Pepe, a Salomón, a Marga y a Toñi, que tienen local y no contestan al telefonillo.
+fran: ¿Y por qué no los llama usted?
+pura: Porque si los llamo yo, vienen con abogado.
+# q_pura_b
+pura: Pepe, Salomón, Marga y Toñi. Que es obligatorio. Y que traigan silla.
+# ll_pura_pepe
+pepe: ¿Reunión? ¿De Pura? Mira, decidle que voy. Y que llevo las tijeras. Por si se alarga.
+# ll_pura_salomon
+salomon: La última reunión duró dos días y votamos el color del felpudo. Iré. Yo vendo felpudos.
+# ll_pura_marga
+marga: Apunto: reunión. En la sección de terror.
+# ll_pura_toni
+toni: ¿Lo del ascensor? Si le pones una cinta dentro, sube. Es lo que necesita, un poco de marcha. Vale, voy.
+# q_pura_c
+pura: ¿Vienen los cuatro? No me lo puedo creer. En treinta años solo ha venido el del gas, y se había equivocado. Tomad, del fondo de la comunidad. Era para el ascensor, pero total.
+# q_nora_a
+nora: Estamos jugando al escondite. Yo la ligo. He contado hasta cien, y luego hasta mil, y no salen. ¡Son tres! Y se esconden superlejos, en sitios con puerta.
+joaquin: ¡Eso es jugar bien! ¿Alguna pista?
+nora: Dani huele a libro. Yasmina siempre tiene sed de té. Y Rubén… Rubén estará donde haya churros.
+# q_nora_b
+nora: Dani, Yasmina y Rubén. ¡No vale decirles dónde estoy yo!
+# ll_nora_dani
+dani: ¡Jope! Si estaba detrás de la enciclopedia. Ahí no mira nunca nadie. Vale, voy. Pero me he leído hasta la jota.
+# ll_nora_yas
+yas: ¡Chsss! Que soy un cojín. ¿No parezco un cojín? Hamed ya me ha puesto dos tés encima.
+# ll_nora_ruben
+ruben: Me rindo. Llevo nueve churros. No me puedo levantar. ¿Me lleváis?
+# q_nora_c
+nora: ¡Por mí y por todos mis compañeros! Es la partida más larga del mundo. Tomad, es mi caja de los tesoros. No la abráis delante de mí, que me arrepiento.
+joserra: Yo con siete años me escondí tan bien que mi madre tardó dos días.
+jose: Joserra, estabas en la cama.
+# q_loli_a
+loli: ¡Bienvenidos a La Marea Alta! Hoy la marea está donde debe, que ya es novedad. El problema es la arena: está llena de peces que han salido del agua y no saben volver. Me saltan en las mesas.
+fran: ¿Y no los pones en la carta?
+loli: Son ellos los que piden. Quitadme cuatro y os invito yo.
+# q_loli_b
+loli: Cuatro peces fuera del agua. Están por el Paseo. Uno me ha pedido la cuenta y se ha ido sin pagar.
+# q_loli_c
+loli: Ahora sí se oye el mar. Tomad, invita la casa. Y el año que viene volvéis, que os guardo la mesa que no cojea.
+# q_piston_a
+piston: Esa Vespino vuestra suena a cafetera. Le hace falta rodaje. Hacedme tres kilómetros con ella sin dejarla en una cuneta y os la pongo fina.
+nacho: ¿Y cuánto cuesta?
+piston: Nada. Me debéis una. Como todo el mundo en esta ciudad.
+# q_piston_b
+piston: Tres kilómetros. En moto. Empujándola no cuenta, que os conozco.
+# q_piston_c
+piston: Trae… Escucha. ¿Oyes? Ahora ronronea. Le he quitado un tornillo que sobraba. Corre más. Frena igual, así que ojito en la cuesta de la Florentina.
+fran: ¿Seguro que sobraba?
+piston: Ahora sí.

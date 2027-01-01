@@ -38,7 +38,8 @@ for i,b in enumerate(S.ed):
     for q,n,L in cs.aristas(b['g']):
         if n[1]>.86 and L>3.2:AR.append((q[0]+n[1]*L/2,q[1]-n[0]*L/2,n[0],n[1],L,i))
 AR=np.array(AR);print('fachadas al sur',len(AR));D={}
-casas=dict(bar=((-70,-40),'c83c3c'),archivo=((400,-190),'3c6ca8'),yamina=((-130,1560),'e0a030'),mercado=((-90,1735),'38905c'),casa_abuela=((-540,-330),'b858a0'),pena=((30,480),'2c88a8'),hospital=((-540,330),'e8e8f0'),taller=((-240,-270),'8c6c3c'))
+casas=dict(bar=((-70,-40),'c83c3c'),archivo=((400,-190),'3c6ca8'),yamina=((-130,1560),'e0a030'),mercado=((-90,1735),'38905c'),casa_abuela=((-540,-330),'b858a0'),pena=((30,480),'2c88a8'),hospital=((-540,330),'e8e8f0'),taller=((-240,-270),'8c6c3c'),
+ cafe=((-98,-32),'44586c'),libros=((-138,-72),'6c4830'),telas=((-168,-112),'94485c'),discos=((-188,-152),'503878'),portal=((-218,-192),'5c6c5c'),barbero=((-268,-112),'b04048'),churros=((-48,168),'d86838'),ultra=((-448,-232),'507848'),teteria=((-528,-232),'2c6c70'),portal_real=((-78,1650),'b86848'),motos=((-348,1494),'c85830'),chiringo=((32,1056),'2c88b0'))
 for n,(q,c) in casas.items():
     x,y=cas(*q);d=np.hypot(AR[:,0]-x,AR[:,1]-y)
     for k in np.argsort(d)[:400]:

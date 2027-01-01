@@ -90,6 +90,8 @@ func _draw()->void:
 		for s in[-1,1]:T.rombo(self,Vector2(V.x*.5+s*(w*.5*ap+3),y2+4),5.,T.NOC);T.rombo(self,Vector2(V.x*.5+s*(w*.5*ap+3),y2+4),3.6,T.ORO)
 		if jt<200:T.s(self,ds[1],Vector2(V.x*.5,y2+18 if G.used_touch else y2-15),Color(1,1,1,clampf((200-jt)/30.,0,1)),0)
 		elif jt>1000 and jt%1100<200:T.s(self,Jefe.T_[jf.t].pista,Vector2(V.x*.5,V.y*.5-52),Color("80ffe0"),0)
+	if int(M.est.mis.get("encarni",{s=0}).s)==1 and int(M.est.mis.encarni.get("t",0))>0 and int(M.est.mis.encarni.n)<2:
+		var t_:=int(M.est.mis.encarni.t);T.s(self,"CHURROS  %d:%02d"%[t_/60,t_%60],Vector2(V.x*.5,V.y-6.),Color("ff9040") if t_<60 and n%30<15 else T.ORO,0)
 	if M.prisa_t>0:
 		T.barra(self,Rect2(V.x*.5-40,34,80,4),M.prisa_t/205.,Color("ff9030"))
 	# avisos
