@@ -64,7 +64,7 @@ def prepara(al):
         HB[i+1]=b['H']
     for i,b in enumerate(S.ed): # el plano trae trozos de edificio dentro de otros: se dibuja solo el de fuera
         b['den']=not(b['k'] and b['k']!='S') and not b.get('mon') and any(j!=i and ed_[j].area>b['g'].area*1.2 and ed_[j].intersection(b['g']).area>.5*b['g'].area for j in ar_.query(b['g']))
-    S.HB=HB
+    S.HB=HB;import centro3;centro3.reparte(S)
     if al:altera(S)
     return S
 def altera(S): # la otra Melilla: el puerto seco, el Real anegado, grietas y casas caidas

@@ -167,12 +167,18 @@ def _(o,S): # iglesia del Sagrado Corazon: dos torres con chapitel, roseton y tr
         G.h('sag_p',0,0,1.7,3.,r+.04,160);piramide(G,0,0,r*1.35,11.2,16.6,tinte(S,'98705c'),'teja',8);G.caja(-.05,16.4,-.05,.05,17.6,.05,'e0c060','metal');G.caja(-.3,17.,-.05,.3,17.12,.05,'e0c060','metal')
 @de('mezquita')
 def _(o,S): # Mezquita Central: torres en las esquinas, arcos de herradura y almenas escalonadas
-    g=S.hito['mezquita'][0];c=tinte(S,'f4eedc');v=tinte(S,'3c8c64');b=tinte(S,'fffaf0');H=7.6;caras(o,g,H,c,pisos=(('mez_v',.8,2.5,1.5),('mez_v',4.1,2.7,1.5)),corn=(3.8,),paso=2.3,bl=b,pre='');cs.tapas(o,g,H+.02,tinte(S,'d8ccb8'),'azotea')
+    g=S.hito['mezquita'][0];c=tinte(S,'f4eedc');v=tinte(S,'3c8c64');b=tinte(S,'fffaf0');H=7.6;caras(o,g,H,c,pisos=(('mez_v',.8,2.5,1.5),('mez_v',4.1,2.7,1.5)),corn=(3.8,),paso=2.3,bl=b,pre='');cs.tapas(o,g,H+.02,tinte(S,'b8a890'),'azotea')
     for q,n,L in cs.aristas(g):
         F=Marco(o,q[0],q[1],n);k=max(1,int(L/.95));[(F.caja((i+.5)*L/k-.3,H+.1,-.2,(i+.5)*L/k+.3,H+.55,.05,b),F.caja((i+.5)*L/k-.14,H+.55,-.2,(i+.5)*L/k+.14,H+.95,.05,b)) for i in range(k)]
     q,n,L=cara_a(g,(-.45,.89),8);F=Marco(o,q[0],q[1],n).sub(L/2);F.caja(-2.6,-.4,-1.5,2.6,H+1.7,.5,c,'revoco');F.h('mez_p',0,0,3.3,4.9,.54,220);F.h('mez_c',0,5.3,4.4,1.1,.54);F.h('mez_v',0,6.5,1.4,2.2,.54,180);[F.caja(u-.3,H+1.7,-.1,u+.3,H+2.3,.5,b) for u in np.arange(-2.3,2.4,.92)]
     for s in(-1,1):
         G=F.sub(s*(L/2-1.2),0,-.9);G.cil(0,0,1.75,-.4,H+2.4,c,'revoco',8);G.cil(0,0,1.95,H+2.2,H+2.5,b,'liso',8);G.cil(0,0,1.3,H+2.5,H+4.7,c,'revoco',8);[G.sub(0,0,0,a+22.5).h('mez_v',0,H+2.7,.85,1.8,1.22,160) for a in range(0,360,45)];[G.sub(0,0,0,a+22.5).h('mez_v',0,4.3,1.1,2.4,1.64,160) for a in range(0,360,90)];G.cil(0,0,1.45,H+4.7,H+4.95,b,'liso',8);G.cupula(0,0,1.25,H+4.95,v,1.1,8,4);G.cil(0,0,.06,H+6.2,H+7.3,'e0c060','metal',4)
+    for s in(-1,0,1): # lucernarios y patio de las abluciones
+        for w in(4.6,8.4):
+            C=F.sub(s*3.3,0,-w)
+            if not g.buffer(-1.3).contains(Point(C.x,C.z)):continue
+            if s==0 and w>5:C.cil(0,0,1.5,H,H+.9,c,'revoco',8);[C.sub(0,0,0,a_).h('mez_v',0,H+.1,.7,.8,1.42,170) for a_ in range(0,360,45)];C.cupula(0,0,1.5,H+.9,v,.9,8,4,'teja');C.cil(0,0,.05,H+2.2,H+2.9,'e0c060','metal',4)
+            else:C.caja(-.95,H,-.95,.95,H+.45,.95,b,'revoco');C.caja(-.8,H+.45,-.8,.8,H+.62,.8,tinte(S,'88b8c8'),'metal');C.caja(-.95,H+.45,-.04,.95,H+.7,.04,v);C.caja(-.04,H+.45,-.95,.04,H+.7,.95,v)
     G=F.sub(L/2-3.,0,-min(9.,ejes(g)[3]*.6));G.caja(-1.5,H,-1.5,1.5,14.6,1.5,c,'revoco');[(G.sub(0,0,0,a).h('mez_c',0,13.1,2.7,1.,1.53),G.sub(0,0,0,a).h('mez_v',0,9.6,1.4,2.8,1.53,170)) for a in(0,90,180,270)];[G.caja(x-.25,14.6,z-.25,x+.25,15.3,z+.25,b) for x in(-1.25,0,1.25) for z in(-1.25,0,1.25) if x or z];G.caja(-.8,14.6,-.8,.8,16.6,.8,c,'revoco');G.cupula(0,0,.85,16.6,v,1.1,8,3);G.cil(0,0,.05,17.4,18.4,'e0c060','metal',4)
 # ------------------------------------------------------------- puerto
 @de('torres')

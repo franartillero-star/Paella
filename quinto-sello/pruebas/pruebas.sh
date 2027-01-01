@@ -1,5 +1,5 @@
 #!/bin/bash
-# pruebas.sh [revisa|historia|extras|pareja|todo]: el robot (game/scripts/jugador.gd) juega solo y avisa de lo que falla.
+# pruebas.sh [revisa|historia|extras|pareja|cinco|todo]: el robot (game/scripts/jugador.gd) juega solo y avisa de lo que falla.
 # Usa hasta 4 copias a la vez, sin pantalla. Salidas en build/pruebas/. "todo" tarda unos 6 minutos.
 cd "$(dirname "$0")/../game" || exit 1; O=../build/pruebas; mkdir -p $O; [ -d .godot ] || godot --headless --path . --import >/dev/null 2>&1; M=0
 revisa(){ python3 ../pruebas/revisa_else.py | tail -1; local e; e=$(godot --headless --path . --import 2>&1 | grep -A1 "SCRIPT ERROR"); [ -z "$e" ] && echo "código: bien" || { echo "$e"; M=1; }; }
@@ -13,4 +13,9 @@ dos(){ local n=$1 c=$2; local S="--limpio --local --robot=historia --rapido --si
  timeout ${T:-55} godot --headless --path . -- $S --red=host --yo=A$n $3 > $O/$n.1.txt 2>&1 & sleep .5; timeout ${T:-55} godot --headless --path . -- $S --red=join --yo=B$n --heroe=jose $4 > $O/$n.2.txt 2>&1 & wait
  echo "$n: entra $(grep -c 'jugando con' $O/$n.1.txt)$(grep -c 'jugando con' $O/$n.2.txt) vuelve $(grep -c reentra $O/$n.1.txt) errores $(cat $O/$n.?.txt | grep -c 'SCRIPT ERROR')  $(grep -h 'LEVANTADO\|FIN GEMELAS' $O/$n.1.txt | tail -1)"; }
 pareja(){ dos corte QAZWSX "--desde=9 --hasta=10 --dios=1" "--corte=8,14 --hasta=10" & dos caida PKMWJN "--desde=9 --hasta=10 --cae=5" "--hasta=10 --lag=60 --loss=0.05" & wait; T=110 dos losas HGFDSA "--desde=16 --gem=g1,g2,g4" "--gem=1" & dos voz ZXCVBN "--desde=5 --hasta=7 --voz=1" "--hasta=7 --voz=1 --lag=60 --loss=0.05" & wait; }
-case ${1:-todo} in revisa)revisa;; historia)historia;; extras)extras;; pareja)pareja;; todo)revisa;historia;extras;pareja;; esac; exit $M
+grupo(){ local n=$1 c=$2 N=$3 i e; local S="--limpio --local --robot=historia --rapido --sig=ws://127.0.0.1:9/ --ntfy=http://127.0.0.1:9/ --code=$c --sois=$N"; local H=(x x jose joserra nacho joaquin); rm -f $O/$n.?.txt
+ timeout ${T:-60} godot --headless --path . -- $S --red=host --yo=A$n $4 > $O/$n.1.txt 2>&1 &
+ for i in $(seq 2 $N); do sleep .4; e="$5"; [ $i = $N ] && e="$5 $6"; timeout ${T:-60} godot --headless --path . -- $S --red=join --yo=B$i$n --heroe=${H[$i]} $e > $O/$n.$i.txt 2>&1 & done; wait
+ local q=$(cat $O/$n.?.txt | grep -c 'jugando con') f=$(cat $O/$n.?.txt | grep -c 'SCRIPT ERROR'); echo "$n: entran $q de $N, vuelve $(grep -c reentra $O/$n.1.txt), errores $f"; [ $q -ge $N ] && [ $f = 0 ] || M=1; }
+cinco(){ grupo cinco5 TRWQPL 5 "--desde=9 --hasta=10 --dios=1" "--hasta=10"; grupo corte3 MNHJKL 3 "--desde=9 --hasta=10 --dios=1" "--hasta=10" "--corte=8,14"; }
+case ${1:-todo} in revisa)revisa;; historia)historia;; extras)extras;; pareja)pareja;; cinco)cinco;; todo)revisa;historia;extras;pareja;cinco;; esac; exit $M

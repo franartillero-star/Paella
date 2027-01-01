@@ -429,11 +429,20 @@ func dim(d:String)->bool: ## cambia de dimension
 		var c:=celda();for q in 30:
 			var w:=c+Vector2i(randi()%17-8,randi()%17-8);if not _solida(w.x,w.y,Vector2i(-1,-1)) and ruta(c,w).size()>0:await ve(w);break
 	return false
+func _firme(x:int,y:int)->bool: ## tierra con sitio alrededor, no un rincon entre el agua y una valla
+	if M.map.c(x,y)!=0:return false
+	var k:=0
+	for b in range(-2,3):for a in range(-2,3):if M.map.c(x+a,y+b)==0:k+=1
+	return k>=13
+func _junto_agua(c:Vector2i)->bool: ## metido en un rincon de una o dos casillas pegado al agua
+	var k:=0
+	for d in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:if M.map.c(c.x+d.x,c.y+d.y)==0:k+=1
+	return k<=1 and not _firme(c.x,c.y)
 func orilla()->void: ## con el flotador se puede acabar en el agua: volver a tierra
 	var n:=0
-	while M.map.ciudad and M.map.c(celda().x,celda().y)!=0 and n<300:
+	while M.map.ciudad and (M.map.c(celda().x,celda().y)!=0 or n>0 and not _firme(celda().x,celda().y) or n==0 and _junto_agua(celda())) and n<300:
 		n+=1;var c:=celda();var L:=99.;var q:=Vector2.ZERO
-		for y in range(-12,13):for x in range(-12,13):if M.map.c(c.x+x,c.y+y)==0 and Vector2(x,y).length()<L:L=Vector2(x,y).length();q=Vector2(x,y)
+		for y in range(-12,13):for x in range(-12,13):if Vector2(x,y).length()<L and _firme(c.x+x,c.y+y):L=Vector2(x,y).length();q=Vector2(x,y)
 		bo.eje=q.normalized();await tic()
 	apaga()
 func ve2(d:String,b:Vector2i)->bool: ## a un punto de una de las dos ciudades, cruzando si hace falta

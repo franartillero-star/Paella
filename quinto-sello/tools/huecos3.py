@@ -283,6 +283,59 @@ def _(p):p.r(12,10,24,60,c_('b07c30'));p.el((12,2,35,22),c_('b07c30'));p.r(15,14
 n('d_tub')(lambda p:(p.r(21,0,6,80,c_('6c7c84')),p.r(21,0,2,80,c_('a0b0b4')),p.r(18,24,12,5,c_('4c5860')),p.r(18,60,12,5,c_('4c5860'))))
 n('d_rai')(lambda p:[p.ln([(x+4*np.sin(y*.12+x),y) for y in range(0,int(h),3)],c_('7c5c3c'),w) for x,h,w in((8,70,3),(18,52,2),(30,78,3),(40,44,2))])
 n('d_bar')(lambda p:(p.r(0,20,48,3,BL),p.r(0,40,48,3,BL)))
+# ---- 4.0: el Ensanche casa por casa. Balconeras con persiana mallorquina y cuatro dinteles copiados del natural
+def bpers(c,l):
+    def f(p):
+        p.r(5,12,38,68,BC);p.r(5,12,2,68,k(BC,.80));p.r(41,12,2,68,k(BC,.74));p.r(10,17,28,63,k(c,.55));p.g(13,18,22,11,(92,112,124));p.ln((13,23,35,23),k(c,.8))
+        for x in(10,25):
+            p.r(x,30,13,49,k(c,1.05));p.r(x,30,13,2,k(c,1.3));p.r(x,54,13,2,k(c,1.25))
+            for y in list(range(33,53,3))+list(range(57,78,3)):p.ln((x+2,y,x+10,y),k(c,.66))
+        p.ln((24,17,24,79),k(c,.4))
+        if l==0: # recto, con mensulas y cornisa
+            p.r(2,6,44,4,BC);p.r(2,10,44,1,k(BC,.66));p.r(4,2,40,4,k(BC,.94));[(p.r(x,11,4,8,BC),p.r(x,18,4,2,k(BC,.7)),p.r(x+3,11,1,8,k(BC,.78))) for x in(3,41)];[p.r(x,7,2,2,k(BC,.72)) for x in range(8,40,5)]
+        elif l==1: # fronton curvo con flor
+            p.el((3,0,44,26),BC);p.r(10,17,28,2,k(BC,.7));p.el((8,4,39,24),k(BC,.90));[p.el((x,y,x+5,y+5),q) for x,y,q in((21,6,BC),(17,9,BC),(25,9,BC),(21,12,BC))];p.el((22,9,26,13),k(BC,.72));[p.ln((24+s*3,13,24+s*12,15),k(BC,.7)) for s in(-1,1)];[p.el((24+s*13-2,11,24+s*13+2,16),BC) for s in(-1,1)]
+        elif l==2: # guirnalda y cabeza de mujer
+            p.r(3,8,42,4,BC);p.r(3,12,42,1,k(BC,.64));[p.ln((24+s*(5+i*2.8),9+4*np.sin(i/6*3.14)+4,24+s*(7.8+i*2.8),9+4*np.sin((i+1)/6*3.14)+4),k(BC,.66),2) for s in(-1,1) for i in range(6)];p.el((17,0,31,17),k(BC,.82));p.el((20,3,28,15),BC);p.r(22,8,1,1,k(BC,.5));p.r(26,8,1,1,k(BC,.5));p.r(23,12,3,1,k(BC,.6))
+        else: # escalonado, de los anos treinta
+            p.r(4,8,40,8,BC);p.r(9,4,30,4,BC);p.r(15,0,18,4,BC);[p.ln((x,2,x,15),k(BC,.72)) for x in(18,22,26,30)];p.r(4,15,40,1,k(BC,.66));p.r(4,8,5,1,k(BC,.8));p.r(39,8,5,1,k(BC,.8))
+    return f
+for l_ in range(4):
+    for q_,c__ in enumerate(('3f7458','7c4a30','cfd2cc','3f6c92')):n(f'bp{l_}{q_}')(bpers(c_(c__),l_))
+@n('fris') # cinco cenefas de 48x16: guirnalda, grecas, azulejo, medallones y denticulos
+def _(p):
+    for j in range(5):p.r(0,j*16,48,16,BC if j!=2 else c_('e8e4d4'));p.r(0,j*16,48,1,k(BC,1.05));p.r(0,j*16+15,48,1,k(BC,.66))
+    for i in range(3):
+        x=i*16;[p.r(int(x+a),int(4+5*np.sin(a/16*np.pi)),2,2,k(BC,.66)) for a in range(16)];p.el((x-2,2,x+3,7),k(BC,.74));p.el((x+6,9,x+10,13),k(BC,.80));p.r(x,8,1,5,k(BC,.72))
+    for i in range(6):x=i*8;p.pol([(x,29),(x+4,19),(x+8,29)],k(BC,.72));p.pol([(x+2,29),(x+4,24),(x+6,29)],BC)
+    for i in range(6):x=i*8;p.r(x,32,8,16,c_('d8ac3c') if i%2 else c_('3a74a0'));p.pol([(x+4,34),(x+7,40),(x+4,46),(x+1,40)],c_('f4ecd4'));p.r(x+3,39,2,2,c_('b04838'))
+    for i in range(2):x=i*24;p.el((x+6,49,x+18,62),k(BC,.70));p.el((x+8,51,x+16,60),BC);p.r(x+11,54,2,4,k(BC,.6));[p.ln((x+a,56,x+a+4,56),k(BC,.7)) for a in(0,19)]
+    for i in range(8):p.r(i*6,66,4,9,k(BC,1.02));p.r(i*6+4,66,2,9,k(BC,.55));p.r(i*6,74,4,1,k(BC,.6))
+@n('capi') # capitel con voluta y placa floral para lo alto de las pilastras
+def _(p):
+    p.r(6,4,36,8,BC);p.r(6,11,36,1,k(BC,.6));p.r(10,12,28,60,k(BC,.97));[p.el((x,13,x+10,23),k(BC,.78)) for x in(8,30)];[p.el((x+3,16,x+7,20),BC) for x in(8,30)]
+    for i in range(7):y=26+i*6;p.el((20-(i%2)*3,y,28+(i%2)*3,y+7),k(BC,.80 if i%2 else .88))
+    p.pol([(16,70),(32,70),(24,79)],k(BC,.84))
+@n('conc') # concha de remate
+def _(p):
+    for a in np.arange(.25,2.95,.34):p.pol([(24,46),(24+20*np.cos(a-.17),40-36*np.sin(a-.17)),(24+22*np.cos(a),40-39*np.sin(a)),(24+20*np.cos(a+.17),40-36*np.sin(a+.17))],BC);p.ln((24,46,24+19*np.cos(a+.17),40-34*np.sin(a+.17)),k(BC,.62))
+    p.r(14,44,20,10,BC);p.r(14,53,20,1,k(BC,.6));p.r(17,54,14,26,k(BC,.94))
+@n('meda') # medallon con fecha para los frontones
+def _(p):
+    p.el((6,20,41,60),k(BC,.76));p.el((9,23,38,57),BC);[p.el((24+15*np.cos(a)-2,40+17*np.sin(a)-2,24+15*np.cos(a)+2,40+17*np.sin(a)+2),k(BC,.82)) for a in np.arange(0,6.2,.52)]
+    for i,g in enumerate((((1,0),(1,1),(1,2),(1,3),(1,4)),((0,0),(1,0),(2,0),(0,1),(2,1),(0,2),(1,2),(2,2),(2,3),(2,4)),((1,0),(1,1),(1,2),(1,3),(1,4)),((0,0),(1,0),(2,0),(0,1),(0,2),(1,2),(2,2),(2,3),(0,4),(1,4),(2,4)))):[p.r(15+i*5+a,36+b*2,1,2,k(BC,.42)) for a,b in g]
+# ---- rotulos de tienda: cinco por casilla, de 48x16. Nombres inventados
+ROT=('LA PERLA:20344c:f4e8c8','CALZADOS PASO:7c2c34:f8ecd0','MODAS LOLA:f4ecdc:84305c','TIC TAC:2c2c34:e8c060','SU FAROL:e0b040:5c2c20','ÓPTICA VEO:f0f4f4:2c6c94','FARMACIA:f4f8f4:2c8c50','TABACOS:6c3424:f0d070','HELADOS FRÍO:e8f4f4:c85078','FOTO SOL:d8502c:fcecc8','PASTELERÍA:f4dce0:8c3c50','MERCERÍA:4c6c5c:f4ecd0','LA BUENA VISTA:3c4c74:f0e4c4','DROGUERÍA:d8c078:3c3c34','CAFÉ DEL PARQUE:2c4c3c:ecd890','SASTRE:2c2430:d8d0c4',
+ 'JUGUETES BOM:d83c3c:fcf0c8','TODO A CIEN:f0d040:b82c2c','ULTRAMARINOS:3c6c4c:f8ecc8','BAZAR LA LUNA:443c7c:f0d078','PELUQUERÍA:f0ece8:484450','MUEBLES TECA:7c5434:f4e4c0','RADIO ONDA:34707c:f8f0d4','VINOS EL CORCHO:6c2438:ecd4a0','LA FLOR:ecd4dc:4c7c44','PAPELERÍA:e8e0c8:345c8c','GANGAS:c84c2c:f8f0c8','DEPORTES GOL:2c6cac:f8f4e4','JOYERÍA ORO:1c2c2c:e0c060','CINE BAR:a02c40:f8e8b0',
+ 'BAR LA ÚLTIMA:902c30:f8e4a8','ARCHIVO:345c8c:f0ece0','PAN YAMINA:d89830:5c2c18','MERCADO:2c7c50:f4f0d8','PEÑA PESCADOR:246c88:f4f0e0','AMBULATORIO:f0f4f4:3c8c84','RELOJERO:6c4c2c:f0d890','LA PAUSA LARGA:3c5060:f0dca8','LIBRERÍA:5c3c24:f0e4c0','TEJIDOS SALOMÓN:84405a:f4e4d4','DISCOS LA AGUJA:44306c:f0c850','PORTAL 12:505c50:f0ece0','BARBERÍA:f4f0ec:a83840','CHURROS:d06030:fcf0c8','LA ESQUINA:44703c:f4ecc8','TETERÍA:24605c:f0d898','PORTAL DEL REAL:a86044:f8ecdc','EL PISTÓN:b84c28:f4f0ec','LA MAREA ALTA:2480a8:f8f4e0','DOÑA REMEDIOS:a04c8c:f8ecf0')
+def rotulos(Q):
+    def f(p):
+        from PIL import ImageFont;F_=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22)
+        for j,q in enumerate(Q):
+            t_,a,b=q.split(':');p.r(0,j*16,48,16,c_(a));p.r(0,j*16,48,1,k(c_(a),1.3));p.r(0,j*16+15,48,1,k(c_(a),.6));w_=p.d.textbbox((0,0),t_,font=F_);z=Image.new('RGBA',(w_[2]-w_[0]+4,w_[3]-w_[1]+4));ImageDraw.Draw(z).text((2-w_[0],2-w_[1]),t_,font=F_,fill=(*c_(b),255))
+            e=min(44/z.width,11/z.height*1.);e_=min(11/z.height,e*1.9);z=z.resize((max(1,int(z.width*e)),max(1,int(z.height*e_))),Image.LANCZOS);p.i.alpha_composite(z,((48-z.width)//2,j*16+(16-z.height)//2));p.e.rectangle((0,j*16+1,47,j*16+14),fill=110)
+    return f
+for i in range(0,len(ROT),5):n(f'rs{i//5}')(rotulos(ROT[i:i+5]))
 if __name__=='__main__':
     R_=-(-len(L)//NC);im=Image.new('RGBA',(W*NC,Z*R_));lu=Image.new('L',im.size);J={}
     for i,(m,p) in enumerate(L):x,y=(i%NC)*W,(i//NC)*Z;im.paste(p.i,(x,y));lu.paste(p.l,(x,y));J[m]=[i%NC,i//NC]

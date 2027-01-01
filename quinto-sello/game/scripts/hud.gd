@@ -65,7 +65,7 @@ func _draw()->void:
 		for i in M.ots.size():
 			var o2:=M.ots[i];var q:=Vector2(13+(i%2)*64,y0+(i/2)*19) if M.ots.size()>1 else Vector2(19,y0);var R:=7. if M.ots.size()>1 else 8.5;var an:=36. if M.ots.size()>1 else 46.
 			var l:Net.Link=Net.links.get(o2.pid);var mu:=l!=null and l.mudo>90
-			T.disco(self,o2.h,q,R,o2.dat.col,2 if o2.hp<=0. else 0,Color(.5,.5,.55) if mu or o2.lejos else Color.WHITE);T.s(self,Net.nombre_de(o2.pid).left(8 if M.ots.size()>1 else 12),q+Vector2(R+3,-1),o2.dat.col.lightened(.45));T.barra(self,Rect2(q.x+R+3,q.y+2,an,3.2),clampf(o2.hp/float(e.vmax),0,1),Color("58d068") if o2.hp>2 else Color("f05050"))
+			T.disco(self,o2.h,q,R,o2.dat.col,2 if o2.hp<=0. else 0,Color(.5,.5,.55) if mu or o2.lejos else Color.WHITE);T.s(self,_corto(Net.nombre_de(o2.pid)) if M.ots.size()>1 else Net.nombre_de(o2.pid).left(12),q+Vector2(R+3,-1),o2.dat.col.lightened(.45));T.barra(self,Rect2(q.x+R+3,q.y+2,an,3.2),clampf(o2.hp/float(e.vmax),0,1),Color("58d068") if o2.hp>2 else Color("f05050"))
 			if Voz.talking(o2.pid):draw_arc(q,R+1.6,0,TAU,20,Color("60ffd0"),1.2,true)
 		if Net.role=="cl" and Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
@@ -155,3 +155,4 @@ func _quien(k:String): ## el personaje que habla, si esta a la vista
 		if h!=null and h.h==k:
 			var o:Vector2=M.vis.a_pan(h.p);var V:=size;return h if o.x>8. and o.x<V.x-8. and o.y>34. and o.y<V.y-4. else null
 	return null
+static func _corto(s:String)->String:return s if s.length()<=8 else s.get_slice(" ",0).left(8)

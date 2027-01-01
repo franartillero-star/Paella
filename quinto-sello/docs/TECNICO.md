@@ -9,6 +9,7 @@
 | `heroe.gd`, `bicho.gd`, `jefe.gd`, `gente.gd`, `cosa.gd`, `proy.gd` | Protagonistas, enemigos, jefes, vecinos, piezas y proyectiles |
 | `dat.gd` | Tablas: personajes, 40 enemigos, 15 jefes, objetos, regiones. **Aquí se ajusta la dificultad** |
 | `charla.gd`, `dlg.gd` | Conversaciones que surgen solas y escenas |
+| `estudio.gd` | Grabar las voces de los cinco con el micro, limpiarlas y pasarlas de un móvil a otro |
 | `snd.gd`, `voz.gd` | Música en tres capas, efectos con posición, ambiente, ecos, voces grabadas; micrófono |
 | `vista.gd` | La escena en pantalla: cámara, hora del día, luces, lluvia, portada viva y ajuste automático de calidad |
 | `mundo3.gd`, `m3.gd` | Ciudad y mazmorras en volumen: trozos que se cargan según andas, suelo, hierba, mobiliario. Lectura de modelos |
@@ -16,13 +17,13 @@
 | `figurin.gd` | Los cinco en volumen para los menús |
 | `shaders/` | Suelo, muros, figuras, hojas, hierba, chispas y el paso final de pantalla |
 | `vida.gd` | La calle: tráfico, autobús, animales, patinetes. Es cosa de cada móvil: no viaja por la red |
-| `net.gd`, `sig.gd` | Conexión en pareja (ver `ONLINE.md`) |
+| `net.gd`, `sig.gd` | Conexión de dos a cinco (ver `ONLINE.md`) |
 | `hud.gd`, `menu.gd`, `mando.gd`, `t.gd` | Marcadores, menús, controles táctiles y letra propia |
 | `robot.gd`, `jugador.gd` | Solo pruebas. No van en el APK |
 
 La lógica sigue siendo plana, en píxeles de juego (16 por casilla): solo la vista es en volumen. Un punto (x, y) del juego está en (x/16, altura/16, y/16) de la escena. En la ciudad una casilla son 2 m en el centro. La cámara mira girada 27° en la calle (más lo que gire) y 16° en interiores, y `vis.a_mundo()` gira la palanca para que «arriba» sea arriba en pantalla; lo que viaja por la red va ya en coordenadas del mundo.
 
-Los edificios no se tocan nunca: ni se bajan ni se abren. Para que no tapen al protagonista, `vista.gd` consulta el plano de alturas (`Mundo3.pende`) y primero sube la cámara (solo de 54° a 63° y despacio, `PIB` y `PIM`: si cambiara más, las fachadas se verían más cortas y parecería que se encogen); si no basta, la gira hacia el lado más despejado, mirando también un poco por delante (`_asoma`). Mientras la palanca está echada se guarda el giro con el que se empezó a andar (`a_paso`), para que el camino no se tuerza. Si giras tú, deja de girar sola dos segundos y medio; en Ajustes se puede apagar. Lo que aun así queda detrás de una casa se pinta como silueta (`silueta.gdshader`): los tuyos en turquesa, los bichos en rojo. En las mazmorras, donde las paredes son altas y cercanas, se mantiene el hueco alrededor del jugador.
+Los edificios no se tocan nunca: ni se bajan ni se abren. Para que no tapen al protagonista, `vista.gd` consulta el plano de alturas (`Mundo3.pende`) y primero sube la cámara (solo de 54° a 63° y despacio, `PIB` y `PIM`: si cambiara más, las fachadas se verían más cortas y parecería que se encogen); si no basta, mira la calle que viene y planea el giro entero antes de empezarlo (`_planea`): por cada paso del camino y cada uno de 24 rumbos, lo que cuesta no ver al protagonista y lo que cuesta marear a quien mira. Solo si está encajonado sube algo más. Mientras la palanca está echada se guarda el giro con el que se empezó a andar (`a_paso`), para que el camino no se tuerza. Si giras tú, deja de girar sola dos segundos y medio; en Ajustes se puede apagar. Lo que aun así queda detrás de una casa se pinta como silueta (`silueta.gdshader`): los tuyos en turquesa, los bichos en rojo. En las mazmorras, donde las paredes son altas y cercanas, se mantiene el hueco alrededor del jugador.
 
 La escena se dibuja a unas 280, 350 o 400 líneas según la calidad y se amplía en píxeles enteros. Las luces de farolas, hogueras y dones van en un plano de luz de 256×256 que consultan todos los materiales: así no cuestan más por haber muchas. Solo el sol da sombra de verdad. Los menús usan una base de 320×180. 60 pasos por segundo.
 
@@ -30,7 +31,7 @@ Los enemigos de la calle viven en manchas (`_brota`, `hay_mancha` en `mundo.gd`)
 
 ## De dónde sale cada cosa
 Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
-- **Ciudad**: `plano0.py` reúne el plano real (calles, edificios, costa, árboles) en `tools/geo/plano.json.gz`, que ya va hecho. `plano.py` lo pasa a casillas (1234×1761); `casas3.py` levanta las fachadas sobre cada solar; `monum3.py` lleva los monumentos y las casas con nombre, modelados a partir de fotos; `ciudad3.py todo` escribe las dos ciudades y las postales, y `lugares3.py` (después) coloca vecinos, cofres y puertas comprobando que se llega. Después van `alturas.py` (la altura de los tejados casilla a casilla, `*_h.dat`) y `postales.py` (elige el lado despejado de cada sitio conocido); el orden es `ciudad3.py todo`, `alturas.py`, `postales.py`, `lugares3.py`. `geo.py`, `mapa.py`, `ciudad.py` y `lugares.py` son los de las versiones anteriores.
+- **Ciudad**: `plano0.py` reúne el plano real (calles, edificios, costa, árboles) en `tools/geo/plano.json.gz`, que ya va hecho. `plano.py` lo pasa a casillas (1234×1761); `casas3.py` levanta las fachadas sobre cada solar; `centro3.py` tiene la ficha de cada modelo de casa (colores, balcones, pilastras, miradores, cenefa, remate, esquina), dice cuál lleva cada edificio con nombre y reparte los demás para que dos vecinas no repitan; `monum3.py` lleva los monumentos y las casas con nombre, modelados a partir de fotos; `ciudad3.py todo` escribe las dos ciudades y las postales, y `lugares3.py` (después) coloca vecinos, cofres y puertas comprobando que se llega. Después van `alturas.py` (la altura de los tejados casilla a casilla, `*_h.dat`) y `postales.py` (elige el lado despejado de cada sitio conocido); el orden es `ciudad3.py todo`, `alturas.py`, `postales.py`, `lugares3.py`. `geo.py`, `mapa.py`, `ciudad.py` y `lugares.py` son los de las versiones anteriores.
 - **Mazmorras**: `salas.py` (dibujo de cada sala y su solución) y `salones.py` (muebles y adornos). Después, `pruebas/saca_sol.py`.
 - **Volumen**: las figuras se describen con formas suaves en `figuras.py`, `poses.py`, `fichas.py` y `gente2.py` (personas), `fauna.py` (40 enemigos), `jefes2.py` (15 jefes) y `animales.py`; `malla.py todo` las convierte en modelos con todos sus movimientos (`game/m3/`). `piezas3.py`: árboles, coches, muebles, piezas y objetos (con `props.py`, `enseres.py`, `objetos.py`, `patin.py`). `mundo3.py todo`: la ciudad, la otra ciudad, las mazmorras y las casas.
 - **Pintura**: `texturas3.py` (suelos y muros a brochazos), `huecos3.py` (ventanas, puertas y rótulos), `bustos3.py` y `retratos3.py` (los 28 retratos), `logo3.py` (logotipo e iconos), `letra.py`. Todo dibujado por estos programas: no hay fotos ni imágenes de fuera.
@@ -41,7 +42,7 @@ Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
 `bash tools/export.sh` (Godot 4.7.2 con plantillas de Android, `keytool`, `zipalign`, `apksigner`). La clave de firma se crea en `build/` la primera vez. **Guárdala**: sin ella no se puede actualizar el juego en un móvil que ya lo tenga. No se sube al repositorio.
 
 ## Pruebas
-`bash pruebas/pruebas.sh todo`. El robot juega la historia, los recados, los sitios secretos y el modo en pareja con dos copias, cortes de cobertura y mala conexión. Para una prueba suelta:
+`bash pruebas/pruebas.sh todo`. El robot juega la historia, los recados, los sitios secretos y el modo con dos, tres y cinco copias, cortes de cobertura y mala conexión. Para una prueba suelta:
 `godot --headless --path game --fixed-fps 60 -- --limpio --robot=historia --rapido --desde=9 --hasta=10 --heroe=nacho`
 
 ## Habla melillense

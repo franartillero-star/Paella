@@ -76,5 +76,6 @@ func dib(e:Lapiz)->void:
 				else:e.obj("o_rocon" if d.g=="g" else "o_pt_sellada",o+Vector2(a*8,b*8+2),0.,0.,Color.WHITE,1. if d.g=="g" else 1.22)
 		"casa":
 			var K:=Color(d.get("col","c83c3c"));e.obj("o_portico%d"%(0 if K.h<.04 or K.h>.93 else(3 if K.h<.2 else(2 if K.h<.46 else(1 if K.h<.68 else 4)))),o+Vector2(a*8,2)+d.get("off",Vector2.ZERO),0.,float(d.get("gi",0.)))
+			var gi:=float(d.get("gi",0.));e.obj("rot_"+str(d.get("to","")),o+Vector2(a*8,2)+d.get("off",Vector2.ZERO)+Vector2(sin(gi),cos(gi))*11.,38.,gi)
 		"banco":e.obj("o_hoguera%d"%(int(n/7.)%4),m);e.halo(m,12.,54.,Color(1,.5,.2,.45+.08*sin(n*.2)));_chispas(e,m)
 func _chispas(e:Lapiz,m:Vector2)->void:for i in 6:var h:=fposmod(n*.014+i*.167,1.);e.mota(Lapiz.v3(m+Vector2(sin(i*2.4+n*.04),cos(i*3.1))*5.*(1.-h*.4),12.+h*30.),1.7*(1.-h),Color(1,.6+.3*(1.-h),.2,1.-h),0,true)

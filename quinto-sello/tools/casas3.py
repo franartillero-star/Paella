@@ -200,17 +200,25 @@ def casa(o,b,i,S,al=0):
     if st in 'RC' and hh(5)<.16 or st=='P' and hh(5)<.24:m='ladrillo';c=T(('c0684a','b86044','cc8c60')[int(hh(6)*3)]) if not al else T('6c4468')
     if st=='S':m='sillar' if not b.get('c') else 'revoco'
     if rui:H=1.4+hh(7)*1.2;n=1
+    if b.get('fa') and not rui:m='ladrillo' if b['fa'].get('lad') else 'revoco';(c:=T(b['fa']['c']) if not al else c)
     det=z in(1,2,3,4,5) or hh(9)<.5;ca=aristas(g);zoc=T(c,.72) if st!='V' else T(('a8b8b4','c8a078','b0a890')[int(hh(8)*3)],.62 if al else 1.);ar=g.area
+    fa=b.get('fa') if not rui else None;nc=len(ca);gi=lambda a,d:abs(np.degrees(np.arctan2(crz(ca[a][1],ca[d][1]),np.dot(ca[a][1],ca[d][1]))))
     for j,(q,nn,L) in enumerate(ca):
         F=Marco(o,q[0],q[1],nn);ns=max(1,int(L/1.1));v=[] # vecinos a lo largo de la cara
         for a in range(ns):
             u=(a+.5)*L/ns;P=F(u,0,.5);X,Y=int(P[0]*Q),int(P[2]*Q);k=ido[Y,X] if 0<=X<Ww and 0<=Y<Hh else 0;v.append(HB[k] if k and k!=i+1 else(99. if k==i+1 and 0 else 0.))
         mi=min(v);li=sum(a<1 for a in v)/ns
+        if b.get('fa') and li>.5: # las caras que dan a un patio no llevan gala
+            z=0
+            for a in range(ns):P=F((a+.5)*L/ns,0,3.);X,Y=int(P[0]*Q),int(P[2]*Q);z+=0<=X<Ww and 0<=Y<Hh and ido[Y,X]==0
+            if z<ns*.55:li=.5
         y0=-.4 # entera aunque la tape el vecino: si el vecino se agacha, se ve la medianera
         if y0<H+.4:F.cara([(0,y0,0),(L,y0,0),(L,H,0),(0,H,0)],c,m)
         if rui:continue
+        chaf=fa and 1.9<=L<4.9 and li>.7 and n>=2 and nc>4 and 18<gi(j-1,j)<72 and 18<gi(j,(j+1)%nc)<72
         # pretil
-        pr=.55 if st!='S' else .2;cp=bl if st in 'MVR' else T(c,1.1);F.cara([(0,H,0),(L,H,0),(L,H+pr,0),(0,H+pr,0)],T(c,1.05),m);F.cara([(0,H+pr,0),(L,H+pr,0),(L,H+pr,-.2),(0,H+pr,-.2)],cp,'liso');F.cara([(L,H,-.2),(0,H,-.2),(0,H+pr,-.2),(L,H+pr,-.2)],T(c,.95),m)
+        if fa and li>(.5 if 't' in fa else .55) and L>=1.3 and not chaf:pass
+        else:pr=.55 if st!='S' else .2;cp=bl if st in 'MVR' else T(c,1.1);F.cara([(0,H,0),(L,H,0),(L,H+pr,0),(0,H+pr,0)],T(c,1.05),m);F.cara([(0,H+pr,0),(L,H+pr,0),(L,H+pr,-.2),(0,H+pr,-.2)],cp,'liso');F.cara([(L,H,-.2),(0,H,-.2),(0,H+pr,-.2),(L,H+pr,-.2)],T(c,.95),m)
         if st=='S':
             k=max(1,int(L/1.15))
             if L>1. and mi<H-.5:
@@ -220,6 +228,8 @@ def casa(o,b,i,S,al=0):
                     if hh(20+a+j)<.5 and li>.5:F.h('s_saet',(a+.5)*3.4,1.7)
             continue
         if li<.2 and mi>H-2.2:continue
+        if fa and L>=1.15:
+            import centro3 as ce;ce.fachada(F,L,n,H,H1,hf,fa,c,bl,al,hh,j,li,lambda u:v[max(0,min(ns-1,int(u/L*ns)))],int(hh(11+j)*max(1,round(L/1.98))),chaf);continue
         # molduras
         if li>.3 and det:
             F.caja(0,-.3,0,L,.62 if st!='I' else .35,.05,zoc,'revoco',sin='BN')
@@ -275,7 +285,7 @@ def casa(o,b,i,S,al=0):
             if 1.9<=L<4.6 and hh(48)<.34 and mira_u and ar>24:G=F.sub(L/2,H+.5,-1.15);cu=T(('c87850','5c8c84','e8e0cc','b85c44')[int(hh(49)*4)],.7 if al else 1.);G.cil(0,0,1.05,0,1.5,c,'revoco',8);G.cil(0,0,1.2,1.5,1.7,bl,'liso',8);[G.sub(0,0,0,a).h('m_ven3',0,-.42,1.,1.8,.99) for a in(-90,0,90)];G.cupula(0,0,1.08,1.7,cu,1.15,8,4,'teja');G.cil(0,0,.07,2.9,3.7,bl,'liso',4)
     # cubierta
     if rui:tapas(o,g,.06,T('887c84'),'grava');return
-    teh=('c89878','bc8c70','c8bcb0','b8b0a8','d0a888','c4b8a8','d8d0c4')[int(hh(33)*7)%7];rf,rm={'M':(teh,'azotea'),'V':('dcccb0','azotea'),'R':(teh,'azotea') if hh(32)<.7 else('bcb8b0','grava'),'C':(teh,'azotea'),'P':('c0bcb4','grava') if hh(32)<.5 else(teh,'azotea'),'I':('c0c0bc','grava'),'S':('c8ac80','sillar')}[st];rc=T(rf)
+    teh=('c89878','bc8c70','c8bcb0','b8b0a8','d0a888','c4b8a8','d8d0c4')[int(hh(33)*7)%7];rf,rm={'M':(teh,'azotea'),'V':('dcccb0','azotea'),'R':(teh,'azotea') if hh(32)<.7 else('bcb8b0','grava'),'C':(teh,'azotea'),'P':('c0bcb4','grava') if hh(32)<.5 else(teh,'azotea'),'I':('c0c0bc','grava'),'S':('c8ac80','sillar')}[st];rc=T(rf,.88)
     if al:rc=T((int(rc[0]*.5+14),int(rc[1]*.45+14),int(rc[2]*.66+46)))
     cubierta(o,g,H,ca,hh,rc,rm,c,m,bl) if st!='S' else tapas(o,g,H+.02,rc,rm)
     if 0 and len(pt)>1: # tabiques entre partes: si una se agacha y la de al lado no, se ve pared y no un hueco

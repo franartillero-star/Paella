@@ -7,12 +7,14 @@ var bo:=Bot.new();var ir:=[];var irn:=0
 func _ready()->void:
 	process_priority=-100
 	if G.arg.has("aj"):var k_:=0;for x in String(G.arg.aj).split(","):Vista.AJ[k_]=float(x);Vista.PIM=Vista.AJ[7];Vista.PIB=Vista.AJ[8];k_+=1
+	dir=G.arg.get("dir",dir)
 	if G.arg.has("foto"):L=Array(String(G.arg.foto).split(";",false));dir=G.arg.get("dir",dir);G.used_touch=G.arg.has("touch")
 	elif ResourceLoader.exists("res://scripts/jugador.gd"):R=load("res://scripts/jugador.gd").new();R.j=j;R.bo=bo;G.bot=bo;add_child(R)
 var mudo:=false
 func _physics_process(_d:float)->void:
 	if mudo and j.dlg and j.dlg.act:j.dlg.salta()
 	if G.arg.has("ojo") and Engine.get_physics_frames()%10==0 and j.m and j.m.yo and j.jugando:print("OJO %d %.1f %.1f %d %d %d %d"%[Engine.get_physics_frames(),rad_to_deg(j.m.vis.giro),rad_to_deg(j.m.vis.pica),int(j.m.vis.w3.oculto(j.m.yo.p)),j.m.yo.p.x/16.,j.m.yo.p.y/16.,_faltan()])
+	if G.arg.has("cada") and Engine.get_physics_frames()%int(G.arg.cada)==0:_foto(str(Engine.get_physics_frames()/int(G.arg.cada)))
 	if L.is_empty():return
 	if ir.size()>0: ## camino por puntos, para grabar paseos
 		var h:Heroe=j.m.yo;var d:Vector2=ir[0]-h.p
@@ -38,6 +40,7 @@ func _physics_process(_d:float)->void:
 		"sel":j.menu.sel=a
 		"post":m.ve_foto(int(q[0]));m.foto.n=int(q[1]) if q.size()>1 else 0
 		"gira":m.vis.gira(deg_to_rad(float(q[0])))
+		"rumbo":m.vis.gira(wrapf(deg_to_rad(float(q[0])+27.)-m.vis.gm,-PI,PI))
 		"va":m.va(q[0],Vector2(float(q[1])*16+8,float(q[2])*16+8));t=70
 		"cel":var z:Vector2=Guion.cel(q[0],q[1]);m.va(q[0],z+Vector2(0,float(q[2]) if q.size()>2 else 24.));t=70
 		"maz":var o:Dictionary=Mapa.de(q[0]).js.salas[q[1]];m.va(q[0],Vector2(int(o.x)*16+160,int(o.y)*16+(float(q[2]) if q.size()>2 else 110.)));t=70
@@ -76,12 +79,14 @@ func _physics_process(_d:float)->void:
 		"sol_":m.est.fl.erase("tormenta");m.lluv=0.;m.lluq=0.;m.moja=0.
 		"paz":m.gua={};m.limp={};m.E.clear();j.hud.av=[];for yy in 400:for xx in 400:m.limp["%s%d,%d"%[m.map.id,xx,yy]]=1e9
 		"ges":m.gesto(a)
+		"voztest":_voz()
+		"prim":print("PRIM ",q[0]," ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)," llamadas ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		"micro":j.estu.fake=Snd.st(a);j.estu.q="graba";j.estu.empieza()
 		"micro?":print("estudio grabando=%s muestras=%d msg=%s hay=%s"%[j.estu.rec,j.estu.S.size(),j.estu.msg,Estudio.HAY.keys()])
 		"zipa":j.estu._paquete("user://p.zip");Estudio.HAY={};print("trae ",j.estu.mete("user://p.zip")," ",j.estu.msg)
 		"cal":G.cfg.cal=int(a);G.cfg.cala=false;if m:m.vis.mide()
 		"pose":for h_ in[m.yo]+m.com:h_.fija=q[0] if q[0]!="0" else "";h_.fijaq=float(q[1]) if q.size()>1 else 0.
-		"limpia":j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
+		"limpia":m.foto={};j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
 		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO
 		"mudo":mudo=a=="1"
 		"zoom":G.cfg.zoom=int(a)
@@ -143,3 +148,16 @@ func _faltan()->int: ## trozos de ciudad que entran en el cuadro y aun no estan 
 			if p.is_point_over(v):ok=false;break
 		if ok and(not w.tro.has(q) or w.tro[q]!=null and w.reb.any(func(r):return r[0]==w.tro[q])):n+=1
 	return n
+
+func _voz()->void: ## graba una frase fingida con ruido de sala, la guarda, la empaqueta, la borra y la trae de vuelta
+	var E_:Estudio=j.estu;var S:=PackedFloat32Array();var sr:=44100.;var z:=RandomNumberGenerator.new();z.seed=3
+	for a in int(sr*3.):
+		var t_:=a/sr;var v:=z.randf_range(-.004,.004)
+		if t_>.8 and t_<2.1:v+=.09*sin(TAU*(140.+30.*sin(t_*9.))*t_)*(.6+.4*sin(t_*26.))+.03*sin(TAU*900.*t_)
+		S.append(v)
+	var x:=Estudio.limpia(S,sr);var w:=Estudio.a_wav(x);var f:Array=Estudio.frases("fran");var id:String=f[0][0];var id2:String=f[40][0];DirAccess.make_dir_recursive_absolute(Estudio.DIR)
+	for k in [id,id2]:var o:=FileAccess.open("%s/%s.wav"%[Estudio.DIR,k],FileAccess.WRITE);o.store_buffer(w);o.close()
+	Estudio.lee_hay();var s:=Estudio.mia(id) as AudioStreamWAV;var mx:=0.;for a in x:mx=maxf(mx,absf(a))
+	print("VOZ dura ",snappedf(x.size()/24000.,.01)," pico ",snappedf(mx,.01)," suena ",s!=null and absf(s.get_length()-x.size()/24000.)<.01," hay ",Estudio.cuantas("fran"))
+	E_.h="fran";var ok:bool=E_._paquete("user://p.zip");E_._borra();print("VOZ paquete ",ok," borradas ",Estudio.cuantas("fran"));var n:=E_.mete("user://p.zip");Estudio.lee_hay()
+	print("VOZ traidas ",n," hay ",Estudio.cuantas("fran")," igual ",FileAccess.get_file_as_bytes("%s/%s.wav"%[Estudio.DIR,id2])==w," mensaje ",E_.msg);print("VOZ al hablar usa la mia: ",Snd.has_method("dice") and Estudio.mia(id)!=null);E_._borra();DirAccess.remove_absolute("user://p.zip")

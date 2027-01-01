@@ -53,5 +53,6 @@ void fragment(){
 			em+=vec3(1.0,.86,.60)*step(.86,o2*.55+rui(q.xz*9.0+t*.7)*.45)*(1.0-m_amb.w)*.34+lin(ag3)*.03;
 		}
 	}
+	col=col/(1.0+max(max(col.r,col.g),col.b)*.34);
 	float fu=fuera(wp); ALBEDO=sal(col*sol*fu); EMISSION=sal((col*(m_amb.rgb+lucecitas(wp,vec3(0.0,1.0,0.0)))*amb+em)*fu);
 }

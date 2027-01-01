@@ -40,11 +40,28 @@ static func mat(n:String)->ShaderMaterial: ## un material por uso, compartido
 	MT[n]=m;return m
 ## ---------------------------------------------------------------- piezas
 static func hay(n:String)->bool:
+	if n.begins_with("rot_"):return n.substr(4) in ROT
 	if IX.is_empty():
 		var b:=FileAccess.get_file_as_bytes("res://m3/piezas.dat");var lj:=b.decode_u32(0);IX=JSON.parse_string(b.slice(12,12+lj).get_string_from_utf8());DP=b.slice(12+lj).decompress(b.decode_u32(8),FileAccess.COMPRESSION_DEFLATE)
 	return IX.has(n)
+const ROT:=["bar","archivo","yamina","mercado","pena","hospital","taller","cafe","libros","telas","discos","portal","barbero","churros","ultra","teteria","portal_real","motos","chiringo","casa_abuela"] ## letreros de las puertas, por orden en huecos3.py
+static func rotulo(n:String)->ArrayMesh: ## tablilla con el nombre del sitio, encima de la puerta
+	var k:=ROT.find(n.substr(4));if k<0:return null
+	var J:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://gfx3/huecos.json"));var c:Array=J.c["rs%d"%(6+k/5)];var nc:=float(J.nc);var nf:=float(J.nf);var u0:float=(float(c[0])+.02)/nc;var u1:float=(float(c[0])+.98)/nc;var v0:float=(float(c[1])+((k%5)*16.+.6)/80.)/nf;var v1:float=(float(c[1])+((k%5)*16.+15.4)/80.)/nf
+	var m:=ArrayMesh.new();var A:=[];A.resize(Mesh.ARRAY_MAX);var P:=PackedVector3Array();var N:=PackedVector3Array();var U:=PackedVector2Array();var C:=PackedFloat32Array();var w:=1.42;var q:=func(p:Array,r:Array,g:float)->void:
+		var no:Vector3=(p[1]-p[0]).cross(p[3]-p[0]).normalized()
+		for i in [0,2,1,0,3,2]:P.append(p[i]);N.append(no);U.append(r[i]);C.append_array([g,g,g,128.])
+	var R:=[Vector2(u0,v1),Vector2(u1,v1),Vector2(u1,v0),Vector2(u0,v0)];var o:=Vector2(lerpf(u0,u1,.01),lerpf(v0,v1,.5));var O:=[o,o,o,o]
+	q.call([Vector3(-w,0,.12),Vector3(w,0,.12),Vector3(w,.84,.0),Vector3(-w,.84,.0)],R,255.)
+	q.call([Vector3(-w,.84,.0),Vector3(w,.84,.0),Vector3(w,.84,-.16),Vector3(-w,.84,-.16)],O,235.)
+	for s in [-1.,1.]:
+		var a:=[Vector3(s*w,0,.12),Vector3(s*w,0,-.16),Vector3(s*w,.84,-.16),Vector3(s*w,.84,0.)]
+		if s<0:a=[a[1],a[0],a[3],a[2]]
+		q.call(a,O,150.)
+	A[Mesh.ARRAY_VERTEX]=P;A[Mesh.ARRAY_NORMAL]=N;A[Mesh.ARRAY_TEX_UV]=U;A[Mesh.ARRAY_CUSTOM0]=C;m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT);m.surface_set_material(0,mat("hueco"));return m
 static func pieza(n:String)->ArrayMesh:
 	if PI_.has(n):return PI_[n]
+	if n.begins_with("rot_"):PI_[n]=rotulo(n);return PI_[n]
 	if not hay(n):PI_[n]=null;return null
 	var q:Array=IX[n];var o:=int(q[0]);var m:=ArrayMesh.new()
 	for s in 2:
