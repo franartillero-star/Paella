@@ -439,7 +439,8 @@ func _busca_ia(h:Heroe)->void: ## un amigo busca: mira rincones y, si te ve corr
 				ries=0;vis_[ob]=1;var da:=randf()<(.62 if ob!=99 else .50+.12*float(G.cfg.dif))
 				if da:
 					h._a(Heroe.ATA);h.combo=0;h.son("tajo1",-8.)
-					if ob==99:if es_cosa(V) and V.p.distance_to(h.p)<32.:di(["pi",V.h])
+					if ob==99:
+						if es_cosa(V) and V.p.distance_to(h.p)<32.:di(["pi",V.h])
 					elif pz[ob].q!="":di(["pi",pz[ob].q])
 					else:di(["ro",ob]);t-=240
 				elif ob==99:vis_.erase(99);vis_[99]=1;M.hud.aviso("Te ha mirado… y ha pasado de largo.")

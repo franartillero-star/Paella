@@ -25,7 +25,7 @@ func paso()->void:
 		A.ca=A.ca.lerp({1:Vector4(.5,0,0,1.),2:Vector4(.8,.7,0,1.),3:Vector4(.2,0,0,1.),4:Vector4(.3,0,0,1.),6:Vector4(.3,0,.8,-.6),9:Vector4(.5,0,1.,0.),10:Vector4(.7,0,1.,0.),11:Vector4(0,0,.9,0.),16:Vector4(.1,1.,-.4,0.)}.get(f.g,Vector4(0,1. if fmod(n*.013+f.q,3.7)<.08 else 0.,0,.45)),.15)
 	if dispara>0:
 		dispara-=1
-		if dispara==0:_guarda()
+		if dispara==0:dispara=-1;_guarda() ## sigue sin botones hasta que este hecha
 func dib(e:Lapiz)->void:
 	for f in L:
 		if not f.on:continue
@@ -61,8 +61,8 @@ func mueve(i:int,r:Vector2)->void:
 ## ---------------------------------------------------------------- el disparo
 func clic()->void:dispara=3;Snd.sfx("clic")
 func _guarda()->void:
-	await RenderingServer.frame_post_draw
-	var i:=j.get_viewport().get_texture().get_image();var ro:Rect2=Rect2(j.ui.position,j.ui.size);var k:=Vector2(i.get_size())/j.get_viewport().get_visible_rect().size;i=i.get_region(Rect2i(Rect2(ro.position*k,ro.size*k)));j.destello(.8)
+	for i_ in 2:await RenderingServer.frame_post_draw
+	var i:=j.get_viewport().get_texture().get_image();var ro:Rect2=Rect2(j.ui.position,j.ui.size);var k:=Vector2(i.get_size())/j.get_viewport().get_visible_rect().size;i=i.get_region(Rect2i(Rect2(ro.position*k,ro.size*k)));dispara=0;j.destello(.8)
 	var t:=Time.get_datetime_string_from_system().replace(":","").replace("-","").replace("T","_");DirAccess.make_dir_recursive_absolute("user://fotos");ult="user://fotos/melilla_%s.jpg"%t
 	if i.save_jpg(ult,.93)!=OK:ult="";j.avisa("No hay sitio para guardar la foto.");return
 	tx=ImageTexture.create_from_image(i);Album.ini();Album.d.fot+=1;Album.graba();j.menu.sel=""

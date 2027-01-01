@@ -57,7 +57,8 @@ static func huye(b:Bicho)->void:
 	if i_>=R.size():
 		M.est.fl.jam=1;M.fx("gota",b.p);M.fx("gota",b.p+Vector2(6,-6));Snd.sfx("chapuzon");M.difunde(["son","chapuzon"]) if M.ots.size()>0 else null;M.E.erase(b.id);Net.game(["mue",b.id,1]);M.toca_est();return
 	a=(R[i_]-b.p).normalized()
-	if s>0.:b.p+=a*s;b.f=b.f.slerp(a,.2).normalized() if absf(b.f.angle_to(a))<3. else a;b.z=absf(sin(b.n*.22))*3.;if b.n%9==0:M.fx("polvo",b.p)
+	if s>0.:
+		b.p+=a*s;b.f=b.f.slerp(a,.2).normalized() if absf(b.f.angle_to(a))<3. else a;b.z=absf(sin(b.n*.22))*3.;if b.n%9==0:M.fx("polvo",b.p)
 	else: ## si te quedas atras, te espera y se rie
 		b.f=-D.normalized();b.z=absf(sin(b.n*.12))*8.;if b.n%70==0:M.texto("¡Ji, ji!",b.p+Vector2(0,-46),Color("c8a8ff"));b.son("magia",-9.,1.7)
 	tir-=1

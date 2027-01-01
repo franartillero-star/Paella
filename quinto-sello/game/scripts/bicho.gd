@@ -307,7 +307,7 @@ func golpe(q:float,emp:Vector2,tipo:String)->bool:
 		else:son("tin",-6.);return false
 	if con=="escudo" and st in[VAGA,AVISO] and tipo in["tajo","amigo","piedra","chancla","remate"] and f.dot(-emp.normalized())>.35:v=emp*.4;son("para",-4.);M.fx("chispa",p+f*9+Vector2(0,-9));return false
 	if con=="electrica" and st==ACTUA and tipo in["tajo","remate"]:M.nota_golpe(self);M.tira("chispazo",p+Vector2(0,-9),Vector2.ZERO,d[2]*nv,14);return false
-	if not despi and not jefe and M.map.ciudad and tipo in["tajo","remate","escopeta","mazazo"]:q*=1.8;M.texto("¡POR SORPRESA!",p+Vector2(0,-36),Color("ffe080")) ## no te esperaba
+	if not despi and not jefe and M.map.ciudad and tipo in["tajo","remate","escopeta","mazazo"]:q*=1.8;M.texto("¡POR SORPRESA!",p+Vector2(0,-66),Color("ffe080")) ## no te esperaba
 	hp-=q;flash=7;harto=0;sos=1.;golpea_cuerpo(emp.limit_length(10.)*.030);va_*=.2;if not despi:despi=true;M.avisa_grupo(self)
 	v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);if emp.length()>6. and con!="torreta" and not jefe:z=maxf(z,1.);vz=1.6;z=maxf(z,0.);ult=tipo
 	if tipo=="lanza" and not con in["torreta","entierra"] and mx<30.:lan=26 if not(M.de_nombre("jose") and M.de_nombre("jose").mej("j1")) else 40;lay={}

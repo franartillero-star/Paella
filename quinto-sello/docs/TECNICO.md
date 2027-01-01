@@ -22,6 +22,13 @@
 | `fiesta.gd` | Fechas señaladas: qué toca hoy, luces, puestos, procesión y cabalgata |
 | `juegos.gd` | Carreras, futbito y escondite |
 | `mini.gd` | Los juegos cortos de los locales y de los puestos |
+| `arranque.gd` | Los primeros diez minutos: lo que se enseña, en qué orden y cuándo se da por sabido |
+| `duo.gd` | Los diez ataques de dos en dos |
+| `barrio.gd` | Horario de los vecinos y las tiendas, y cómo revive un barrio en calma |
+| `mas.gd` | Pestaña MÁS: mejoras, reto del día (`RET`, `reto()`), armario, informe |
+| `album.gd` | Cromos, sobres, repetidos y lo que se gana (`PRE`). Se guarda aparte, en `album.json` |
+| `fotos.gd` | Modo foto: gestos, luces, marcos, captura y compartir |
+| `informe.gd` | Informe de prueba. Solo escribe en el móvil |
 | `net.gd`, `sig.gd` | Conexión de dos a cinco (ver `ONLINE.md`) |
 | `hud.gd`, `menu.gd`, `mando.gd`, `t.gd` | Marcadores, menús, controles táctiles y letra propia |
 | `robot.gd`, `jugador.gd` | Solo pruebas. No van en el APK |
@@ -31,6 +38,8 @@ La lógica sigue siendo plana, en píxeles de juego (16 por casilla): solo la vi
 Los edificios no se tocan nunca: ni se bajan ni se abren. Para que no tapen al protagonista, `vista.gd` consulta el plano de alturas (`Mundo3.pende`) y primero sube la cámara (solo de 54° a 63° y despacio, `PIB` y `PIM`: si cambiara más, las fachadas se verían más cortas y parecería que se encogen); si no basta, mira la calle que viene y planea el giro entero antes de empezarlo (`_planea`): por cada paso del camino y cada uno de 24 rumbos, lo que cuesta no ver al protagonista y lo que cuesta marear a quien mira. Solo si está encajonado sube algo más. Mientras la palanca está echada se guarda el giro con el que se empezó a andar (`a_paso`), para que el camino no se tuerza. Si giras tú, deja de girar sola dos segundos y medio; en Ajustes se puede apagar. Lo que aun así queda detrás de una casa se pinta como silueta (`silueta.gdshader`): los tuyos en turquesa, los bichos en rojo. En las mazmorras, donde las paredes son altas y cercanas, se mantiene el hueco alrededor del jugador.
 
 La escena se dibuja a unas 280, 350 o 400 líneas según la calidad y se amplía en píxeles enteros. Las luces de farolas, hogueras y dones van en un plano de luz de 256×256 que consultan todos los materiales: así no cuestan más por haber muchas. Solo el sol da sombra de verdad. Los menús usan una base de 320×180. 60 pasos por segundo.
+
+La segunda vuelta (`est.vuel`) usa, si existe, la escena `<nombre>_v` de `historia.txt` en vez de la normal.
 
 Los enemigos de la calle viven en manchas (`_brota`, `hay_mancha` en `mundo.gd`): como mucho una por cada 40 casillas, nunca en la calzada. Duermen hasta que te acercas, atacan por turnos (`max_turnos`) y se cansan si te alejas. Solo hace daño el que ataca.
 
@@ -59,4 +68,4 @@ Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
 - Planta de la ciudad: datos de Overture Maps Foundation y colaboradores de OpenStreetMap, licencia ODbL. Si se publica el juego hay que mantener esta mención (está en los créditos).
 - Instrumentos: banco MuseScore General HQ (MIT, con partes CC0; ver `LICENCIA-MuseScore_General.txt`). La música es original.
 - Letras: Jersey 20 y Bungee (SIL Open Font License; los textos van en `game/fonts/`).
-- Voces sintéticas: Piper con la voz «carlfm» (dominio público) y SVOX Pico (Apache 2.0), transformadas con WORLD.
+- Voces sintéticas: modelo Kokoro 82M (Apache 2.0, hexgrad) y el analizador de pronunciación eSpeak NG solo como herramienta al generarlas. El timbre, el tono y la ronquera de cada personaje los pone `voces.py`. El tono de los cinco está ajustado con las medidas de una grabación de quien encargó el juego, hecha para esto; la grabación no está en el repositorio.

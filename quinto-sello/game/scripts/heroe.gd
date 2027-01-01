@@ -26,6 +26,7 @@ func upd()->void:
 	if sor>0:sor-=1
 	if bufd>0:bufd-=1
 	if bufe>0:bufe-=1
+	if bufo>0:bufo-=1
 	if cd>0:cd-=1
 	if cont>0:cont-=1
 	if susto>0:susto-=1
@@ -113,7 +114,8 @@ func _libre()->void:
 		buf=0
 		if pul(G.ATQ) and M.accion(self):return
 		if eq("esp")>0:_a(ATA);combo=0;_tajo();return
-	if pul(G.DON) and _ini_don():return
+	if (pul(G.DON) or bufo>0) and _ini_don():bufo=0;return
+	bufo=0
 	if _dispara():return
 	if pul(G.REL):M.relevo(1);return
 	if pul(G.ANT):M.relevo(-1);return
@@ -300,6 +302,7 @@ func _ataca()->void: ## amago, golpe y recuperacion; se corta con una esquiva
 	if k==int(g_[3]) and sor>0 and gol.size()>1:sor=0
 	if pul(G.ATQ) and k>3:buf=1
 	if pul(G.ESQ):bufe=8
+	if pul(G.DON) and not b&G.ATQ:bufo=20 ## pedido a media estocada: sale en cuanto acabe
 	if pul(G.DUO):bufd=12
 	if bufe>0 and k>T*.45 and cd<=0:
 		if eje.length()>.2:f=eje.normalized()
@@ -311,7 +314,7 @@ func _ataca()->void: ## amago, golpe y recuperacion; se corta con una esquiva
 			k=0;_tajo()
 		elif b&G.ATQ and combo==0:_a(CAR)
 		else:buf=0;_a(LIB)
-var sor:=0;var bufd:=0 ## sor: golpe por sorpresa despues de esquivar
+var bufo:=0;var sor:=0;var bufd:=0 ## sor: golpe por sorpresa despues de esquivar
 func lcar()->int:return 24 if eq("anillo")==5 else(30 if mej("g3") else 40)
 func _carga()->void:
 	des=230;lar_="esp";vel_=vel_.move_toward(eje*vel()*.62/60.,.14);mueve(vel_,modo(),true);if eje.length()>.3 and M.cerca(p,90.)==null:f=eje.normalized()

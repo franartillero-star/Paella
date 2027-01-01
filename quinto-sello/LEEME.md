@@ -1,6 +1,6 @@
 # MELILLA: LAS CRÓNICAS DEL QUINTO SELLO
 
-Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. Desde la 3.1 las calles, manzanas y edificios salen del plano real de Melilla (más de 8.600 edificios en su sitio) y los monumentos están modelados mirando fotos. Desde la 3.2 los edificios están siempre enteros y quietos: no se encogen, no se bajan y no se abren cuando te acercas; es la cámara la que se asoma o busca el hueco, y si aun así te tapa una pared se ve tu silueta. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa. Desde la 4.0 cada casa del Ensanche tiene su propio modelo (miradores, torreones, balaustradas, cenefas y remates distintos, mirando fotos de las de verdad), los demás barrios también, y podéis jugar los cinco a la vez. La 5.0 trae escenas de cine, juegos para los cinco, jefes de equipo, las fiestas de Melilla en sus fechas, el triple de conversación, veinte locales distintos con algo que hacer en cada uno y diseño para las casas que aún no lo tenían.
+Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. Desde la 3.1 las calles, manzanas y edificios salen del plano real de Melilla (más de 8.600 edificios en su sitio) y los monumentos están modelados mirando fotos. Desde la 3.2 los edificios están siempre enteros y quietos: no se encogen, no se bajan y no se abren cuando te acercas; es la cámara la que se asoma o busca el hueco, y si aun así te tapa una pared se ve tu silueta. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa. Desde la 4.0 cada casa del Ensanche tiene su propio modelo (miradores, torreones, balaustradas, cenefas y remates distintos, mirando fotos de las de verdad), los demás barrios también, y podéis jugar los cinco a la vez. La 5.0 trae escenas de cine, juegos para los cinco, jefes de equipo, las fiestas de Melilla en sus fechas, el triple de conversación, veinte locales distintos con algo que hacer en cada uno y diseño para las casas que aún no lo tenían. La 6.0 cambia lo que se hace, no solo lo que se ve: se aprende jugando, cada uno pelea a su manera, los barrios viven solos, y hay reto del día, álbum de cromos, ropa, motos, segunda vuelta y modo foto.
 
 ## Instalar en el móvil
 1. Pasa `MelillaQuintoSello.apk` al móvil y ábrelo.
@@ -25,6 +25,10 @@ No lleva anuncios, compras ni registro. Se guarda solo en el móvil: tres partid
 En Ajustes puedes alejar o acercar la cámara, decidir si gira sola, elegir la calidad de los gráficos, la dificultad y cuántos bichos quieres por la calle, mover los botones, cambiar su tamaño y brillo y quitar temblores y destellos. También vale un mando Bluetooth o un teclado (WASD, J, K, L, Mayús, U, I, M, Esc).
 
 - **Los cinco**: Fran rompe, José empuja, Joserra se escaquea, Nacho para los golpes, Joaquín corre. Cada mazmorra pide mezclarlos.
+- **El principio**: no hay carteles que leer. Lo que hace falta se aprende en los primeros diez minutos, haciéndolo.
+- **Cada uno a su manera**: los cinco tienen sus propios golpes, también el golpe cargado (mantén el rojo) y el último de la serie.
+- **De dos en dos**: cuando se llena la barra rosa aparece un botón con dos caras. Púlsalo y se lanza un ataque entre los dos. Cada pareja tiene el suyo.
+- **Lo que se aprende**: con cada sello y cada jefe eliges una mejora de entre tres. Están en Menú → MÁS → LO APRENDIDO.
 - **Apuntar andando**: con la escopeta de feria (y la garbancera), mantén pulsado el azul grande, mueve ese mismo dedo para apuntar y suelta para disparar (un toque corto apunta solo); con la palanca sigues andando hacia donde quieras.
 - **Sin ruido**: los bichos te oyen si corres, disparas o vas en moto. Andando despacio y por detrás no se enteran. De noche, a veces, cruza la calle una horda: se puede dejar pasar.
 - **Postales**: la primera vez que llegas a un sitio conocido, la cámara te lo enseña con su nombre. Toca la pantalla para saltarlo. En el mapa salen todos.
@@ -49,6 +53,25 @@ Uno abre la sala y les pasa el código a los demás, que entran con él. Cada un
 - Por la ciudad hay cinco pares de losas doradas que solo aparecen cuando sois dos o más (salen en el mapa).
 - La partida se guarda en todos los móviles. Manda el de quien abre la sala: mejor que sea el que tenga mejor wifi.
 
+## Motivos para volver
+Todo está en el menú, en la pestaña MÁS (el reto, también en la pantalla de inicio).
+- **Reto del día**: cada día uno distinto, el mismo para todos los móviles, con medalla de bronce, plata y oro. Los domingos lleva dos reglas a la vez.
+- **Álbum de Melilla**: 144 cromos de sitios, vecinos, bichos, jefes y los cinco. Se consiguen paseando, hablando y peleando. Los sobres se ganan con misiones, barrios en calma y retos; cuatro repetidos se cambian por uno que falte.
+- **Armario y garaje**: cuatro conjuntos para cada uno y cinco Vespinos de colores. Cada uno dice cómo se gana.
+- **Segunda vuelta**: al acabar la historia se puede empezar otra con lo aprendido. Los jefes vienen de oro y con un sobre, los bichos cambian de barrio y más de uno se acuerda de vosotros.
+
+## Modo foto
+Menú → MÁS → MODO FOTO. Se para el mundo, colocas a los cinco con el dedo, les pones gesto, eliges luz y marco, y a WhatsApp.
+
+## Una Melilla con su horario
+Los vecinos salen, trabajan, comen y se recogen a su hora, y las tiendas abren y cierran. Cuando dejas un barrio en calma vuelve la gente, las luces y los puestos.
+
+## Informe de prueba
+Menú → MÁS → INFORME. Apunta dónde os quedáis atascados, quién os tumba y si va a tirones. Se queda en el móvil: solo sale si pulsas MANDARLO. Se puede apagar y borrar.
+
+## Ver bien
+Ajustes → VER BIEN: tamaño de la letra, colores para daltónicos, frases pequeñas y abajo mientras se pelea, y quitar temblores y destellos.
+
 ## Los cinco, a jugar
 Por la calle hay carteles. Púlsalo una vez para ver qué es y otra para empezar. Vale igual solo (los demás los lleva el juego) que con amigos.
 - **Carrera de Vespinos**: tres circuitos por calles de verdad, con salida en la Plaza de España y alrededores. Se guarda vuestro récord.
@@ -62,7 +85,7 @@ Para dejar un juego a medias: Menú → DEJAR ESTE JUEGO.
 El juego mira el calendario del móvil: Navidad, Nochevieja con sus uvas, cabalgata de Reyes, Semana Santa, Feria de septiembre, Ramadán y Aid, cada una con sus luces, sus puestos, su gente y su música. En Ajustes → Juego → «Fiesta en la calle» puedes poner la que quieras cualquier día, o ninguna. Las fechas del Ramadán y del Aid son las calculadas y pueden bailar un día. También hay días de levante.
 
 ## Poned vuestras voces
-Ajustes → Sonido → GRABAR VUESTRAS VOCES. Cada uno elige su personaje, lee la frase que sale y se para sola al callarse. Se puede hacer a ratos: lo que no esté grabado lo sigue diciendo la máquina.
+Ajustes → Sonido → GRABAR VUESTRAS VOCES. Cada uno elige su personaje, lee la frase que sale y se para sola al callarse. Se puede hacer a ratos: lo que no esté grabado lo sigue diciendo la máquina. Si no queréis grabarlas todas, LAS QUE MÁS SUENAN son unas cincuenta por cabeza y es lo que se oye a todas horas.
 - PASAR A OTRO MÓVIL hace un fichero con las grabaciones de ese personaje; mándalo como documento por WhatsApp.
 - En el otro móvil, TRAER LAS DE OTRO. Las grabaciones no salen de vuestros móviles si no las mandáis vosotros.
 
@@ -73,10 +96,10 @@ Ajustes → Sonido → LA GRAMOLA. Están los 45 temas con el sitio donde suenan
 Oleadas sin fin, con un jefe cada cinco. Cuenta la oleada y el reloj; en solitario o en pareja. Las marcas se guardan en tu móvil: no hay clasificación mundial.
 
 ## Si vienes de una versión anterior
-Instala la 5.0 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar juntos, que todos tengáis la 5.0.
+Instala la 6.0 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar juntos, que todos tengáis la 6.0.
 
 ## Si va a tirones
-El juego baja solo un escalón de gráficos si ve que el móvil no llega. También puedes fijarlo tú en Ajustes → Imagen → Gráficos (Ligeros, Buenos o A tope).
+El juego baja solo un escalón de gráficos si ve que el móvil no llega. También puedes fijarlo tú en Ajustes → Imagen → Gráficos (Ligeros, Buenos, A tope o Máxima; esta última es para móviles potentes y nunca se pone sola).
 
 ## Carpetas
 - `game/`: proyecto de Godot 4.7 (código, gráficos, música, voces, mapas).

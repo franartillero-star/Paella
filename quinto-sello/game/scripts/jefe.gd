@@ -140,7 +140,8 @@ func _dib_cierre(e:Lapiz)->void:
 		for h in _equipo():if h.h==ceb:e.aro(h.p,1.,13.+2.*g,2.2,Color(1.,.25,.2,.9),true);e.obj("o_susto",h.p,46.+3.*g,n*.05,Color(1.6,.5,.4))
 		var b_:=p-f.normalized()*hw*1.7;e.aro(b_,1.,11.+2.*g,2.,Color(.4,1.,.7,.9),true);e.obj("o_marca",b_,26.+3.*g,n*.05,Color(.6,1.6,1.))
 	for x in los:
-		if co=="losas":var cc:Color=Dat.H[x.h].col.lightened(.25);e.aro(x.p,1.,13.,2.6,Color(cc,1. if x.t>0 else .55+.4*g),true);e.disco(x.p,.8,11.,Color(cc,.75 if x.t>0 else .22),true);if x.t<=0:e.obj("o_marca",x.p,30.+3.*g,n*.04,Color(cc.r*1.5,cc.g*1.5,cc.b*1.5))
+		if co=="losas":
+			var cc:Color=Dat.H[x.h].col.lightened(.25);e.aro(x.p,1.,13.,2.6,Color(cc,1. if x.t>0 else .55+.4*g),true);e.disco(x.p,.8,11.,Color(cc,.75 if x.t>0 else .22),true);if x.t<=0:e.obj("o_marca",x.p,30.+3.*g,n*.04,Color(cc.r*1.5,cc.g*1.5,cc.b*1.5))
 		else:e.obj("o_inter%d"%int(x.t>0),x.p);e.aro(x.p,1.,13.,2.,Color(.4,1.,.7,.9) if x.t>0 else Color(1.,.8,.3,.5+.4*g),true);if x.t>0:e.aro(x.p,1.4,17.,2.4,Color(.4,1.,.7,.9),true,0.,TAU*minf(1.,x.t/(400. if M.ots.is_empty() else 150.)))
 		if co!="losas" and x.t<=0:e.obj("o_marca",x.p,32.+3.*g,n*.04,Color(1.5,1.2,.5))
 var c:Dictionary;var fas:=1;var at:="";var cen:=Vector2.ZERO;var esp:=0;var ojo_:=0;var cop:=0;var cdb:=0;var tg:=Vector2.ZERO;var ncop:=[];var sola:=false;var mu:=0;var dorado:=false;var pared:=0

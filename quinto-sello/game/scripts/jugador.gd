@@ -258,6 +258,9 @@ func resuelve(s:String)->void:
 			"i":M.pide(["obj",a[1]]);await tic(2);var sg:=String(S[M.map.id][s]).replace("i:cana","i:cana_p");if not(sg.contains("i:"+a[1]+" T:") or sg.contains("i:"+a[1]+" Q:") or sg.contains("i:"+a[1]+" W:")):await pulsa(G.OBJ);await tic(10)
 			"H":
 				var ho:=M.yo.h in["nacho","joaquin"];while M.yo.nv<2.:await tic(20)
+				for w_ in 60:
+					if M.yo.est==Heroe.LIB and M.yo.k>2:break
+					await tic()
 				bo.b=G.DON;await tic(26 if ho else 3);bo.b=0;await tic(34);await espera()
 			"Q","T","W":
 				var q:=abs_(s,a[1]);var o=M.map.oc.get(q)
@@ -601,6 +604,10 @@ func _red()->void:
 	await tic(80);M=j.m;di("jugando con "+Net.otros());_corte();_cae()
 	if G.arg.has("voz"):
 		var o:=load("res://audio/v/"+DirAccess.get_files_at("res://audio/v")[40 if G.arg.red=="host" else 400].get_basename().trim_suffix(".ogg")+".ogg") as AudioStreamOggVorbis;o.loop=true;Voz.fake=o;await Voz.turn_on();_oye()
+	if G.arg.has("viste"): ## el invitado se cambia de ropa y de moto: lo tienen que ver los dos
+		await tic(90)
+		if G.arg.red!="host":M.pide(["rop","jose",2]);M.pide(["mot",3])
+		await tic(120);di("VISTE %s %s"%[M.ropa("jose"),M.vespino()])
 	if G.arg.has("gem"):await _gem2();return
 	if G.arg.has("jue"):await _juegos2();return
 	if G.arg.has("jefe"):await _jefe2();return

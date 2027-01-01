@@ -127,7 +127,7 @@ func _physics_process(_d:float)->void:
 		"eje":var ev:=InputEventJoypadMotion.new();ev.axis=int(q[0]);ev.axis_value=float(q[1]);Input.parse_input_event(ev)
 		"suelta":G.bot=null
 		"rinde":print("rinde ",a," paso %.2f ms dibujo %.2f ms llamadas %d objetos %d memoria %d MB"%[Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,Performance.get_monitor(Performance.TIME_PROCESS)*1000,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576])
-		"est":print(a," p=",m.yo.p.round() if m and m.yo else 0," est=",m.yo.est if m and m.yo else 0," menu=",j.menu.pag," heroe=",m.yo.h if m and m.yo else "-"," musica=",Snd.estado()," sala=",Net.code," P=",Net.P.size()," jug=",Net.playing)
+		"est":print(a," p=",m.yo.p.round() if m and m.yo else 0," est=",m.yo.est if m and m.yo else 0," menu=",j.menu.pag," dlg=",j.dlg.ids," heroe=",m.yo.h if m and m.yo else "-"," musica=",Snd.estado()," sala=",Net.code," P=",Net.P.size()," jug=",Net.playing)
 		"esc":j.escena(a,Callable())
 		"no":j.dlg.salta()
 		"sol_":m.est.fl.erase("tormenta");m.lluv=0.;m.lluq=0.;m.moja=0.
@@ -142,6 +142,7 @@ func _physics_process(_d:float)->void:
 		"pose":for h_ in[m.yo]+m.com:h_.fija=q[0] if q[0]!="0" else "";h_.fijaq=float(q[1]) if q.size()>1 else 0.
 		"pul":for w in j.menu.W:if w[0]==a:j.menu.sel=a;j.menu._pulsa(w);break
 		"crom":_crom(int(a))
+		"vuel":m.est.vuel=int(a)
 		"limpia":m.foto={};j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
 		"cam":m.cine.fija(deg_to_rad(float(q[0])),deg_to_rad(float(q[1])),float(q[2]),float(q[3]),Vector2(float(q[4]),float(q[5])) if q.size()>5 else Vector2.ZERO)
 		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO

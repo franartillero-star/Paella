@@ -83,7 +83,8 @@ func _physics_process(_d:float)->void:
 				else:_zona()
 		"llena":
 			var i:int=o.i
-			if bt:o.v[i]=minf(1.08,o.v[i]+.0042+.0075*o.v[i]);o.w=true;if n%7==0:Snd.sfx("agua",-14.,1.3)
+			if bt:
+				o.v[i]=minf(1.08,o.v[i]+.0042+.0075*o.v[i]);o.w=true;if n%7==0:Snd.sfx("agua",-14.,1.3)
 			elif o.get("w",false):
 				o.w=false;if o.v[i]>.2:var d:=absf(o.v[i]-o.m[i]);o.ok[i]=1 if d<.055 else 2;pts+=int(d<.055);Snd.sfx("tin" if d<.055 else "no");o.i+=1
 			if i<3 and o.v[i]>1.05:o.ok[i]=2;o.w=false;o.i+=1;Snd.sfx("chapuzon",-8.)

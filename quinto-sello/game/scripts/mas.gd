@@ -76,7 +76,8 @@ func _pinta_sobre(m:Menu)->void: ## tres cromos que se dan la vuelta uno detras 
 	so_n+=1;var V:=m.size;m.W=[];m.draw_rect(Rect2(Vector2.ZERO,V),Color(.02,.03,.06,.82));T.h(m,"¡SOBRE!",Vector2(V.x*.5,24),T.ORO,0,14.)
 	for i in so_.size():
 		var k:=clampf((so_n-14.-i*22.)/16.,0.,1.);var s:=absf(cos(k*PI));var w:=78.;var h:=92. if Album.de(so_[i][0])[1]!=0 else 74.;var q:=Vector2(V.x*.5+(i-1)*94.,84.);var r:=Rect2(q.x-w*.5*maxf(.03,s),q.y-h*.5,w*maxf(.03,s),h)
-		if k<.5:T.caja(m,r,Color("7c2c3c"),T.ORO,4.,2.);if s>.5:T.ico(m,"sello5",q,30.)
+		if k<.5:
+			T.caja(m,r,Color("7c2c3c"),T.ORO,4.,2.);if s>.5:T.ico(m,"sello5",q,30.)
 		else:
 			Album.cromo(m,so_[i][0],r,true,so_[i][1])
 			if k>=1.:T.s(m,"¡NUEVO!" if so_[i][1] else "Repe",Vector2(q.x,q.y-h*.5-4),T.TUR if so_[i][1] else T.GRI,0);T.ml(m,Album.de(so_[i][0])[2],Vector2(q.x,142),92,T.CRE,0)
@@ -142,7 +143,7 @@ func p_foto(m:Menu)->void:
 		if m.sel=="":m.sel="wa"
 		return
 	f.pinta(m)
-	if f.dispara>0:return
+	if f.dispara!=0:return
 	var s:Dictionary=f.L[f.sel];var B:=[["ges","GESTO",func():s.g=(s.g+1)%Fotos.GE.size();s.q=0.],["gir","GIRAR",func():s.yaw+=PI/4.],["qui","QUITAR" if s.on else "PONER",func():s.on=not s.on],["sig","OTRO",func():f.sel=(f.sel+1)%5]]
 	for i in 4:_bt(m,B[i][0],Rect2(5,V.y-84+i*20,54,17),B[i][1],B[i][2])
 	T.caja(m,Rect2(5,V.y-108,86,21),Color(.06,.08,.13,.78),Color(1,1,1,.14),4.,0.);T.disco(m,s.h,Vector2(16,V.y-97.5),8.,Dat.H[s.h].col);T.s(m,Dat.H[s.h].n,Vector2(28,V.y-99),T.ORO);T.s(m,Fotos.GE[s.g][0],Vector2(28,V.y-90),T.CRE)

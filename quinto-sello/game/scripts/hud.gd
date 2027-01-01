@@ -112,7 +112,8 @@ func _draw()->void:
 	if M.prisa_t>0:
 		T.barra(self,Rect2(V.x*.5-40,34,80,4),M.prisa_t/205.,Color("ff9030"))
 	# avisos
-	var ys:=V.y-19.;var K:=T.gr()
+	var bj:=0. if jf==null or G.used_touch else(40. if jt<200 else 24.) ## con mando, la barra del jefe va abajo: lo demas, por encima
+	var ys:=V.y-19.-bj;var K:=T.gr()
 	for i in range(av.size()-1,-1,-1):
 		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(206 if G.used_touch else 60));var w:=0.;var cx:=V.x*.5-(21. if G.used_touch else 0.)
 		for l in L:w=maxf(w,T.w(l))
@@ -125,7 +126,7 @@ func _draw()->void:
 	if c!=null and jt>0 and G.cfg.sub and pel and not(G.used_touch and V.x<380.): ## con faena entre manos, la frase va abajo, pequena y sin marco: la accion se ve entera
 		var co:Color=Dat.H[c[0]].col.lightened(.5) if Dat.H.has(c[0]) else Color("a0e8dc");var a:=clampf(minf(j.charla.k/7.,(c[3]-j.charla.k)/12.),0.,1.);var hu:=V.x-(196. if G.used_touch else 120.);var L:=T.lines(c[2],minf(hu-22.,250.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		var cx:=(76.+hu*.5+11.) if G.used_touch else V.x*.5+9.;var y3:=V.y-3.-L.size()*10.5*K if av.is_empty() else ys-L.size()*10.5*K-2.;ys=minf(ys,y3)
+		var cx:=(76.+hu*.5+11.) if G.used_touch else V.x*.5+9.;var y3:=V.y-3.-bj-L.size()*10.5*K if av.is_empty() else ys-L.size()*10.5*K-2.;ys=minf(ys,y3)
 		T.caja(self,Rect2(cx-w*.5-20.,y3-2.,w+25.,L.size()*10.5*K+4.),Color(.03,.04,.08,.46*a),Color.TRANSPARENT,5.,0.);T.disco(self,c[0],Vector2(cx-w*.5-11.,y3+L.size()*5.25*K),6.5,co,1 if n%12<6 else 0,Color(1,1,1,a))
 		for i in L.size():T.s(self,L[i],Vector2(cx,y3+(1.+i)*10.5*K-2.5),Color(co,a),0)
 	elif qh!=null: ## la frase, encima de quien la dice
