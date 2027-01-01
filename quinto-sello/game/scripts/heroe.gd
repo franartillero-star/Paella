@@ -555,7 +555,7 @@ func dib(e:Lapiz)->void:
 	if est==FUE:
 		if k<18:var s:=1.-k/18.;e.cuerpo("p_"+h,p,-k*.9,yaw+k*.12,A,Color(s,s,s),Vector4.ZERO,1.,maxf(.05,s))
 		return
-	if inv>14 and est!=DON and est!=ESQ and n%6<3 and mod!=1 and not sen:return
+	var al:=.5 if inv>14 and inv<9999 and est!=DON and est!=ESQ and n%10<5 and mod!=1 and not sen else 1. ## recien golpeado: se transparenta a pulsos, pero no se deja de ver
 	var de:=Vector4.ZERO;var H:=e.alto("p_"+h)+z;var zz:=z
 	if est==DOL and k<6:de=Vector4(1,.25,.2,.75)
 	if est==CAR and k>38 and n%8<4:de=Vector4(1,.85,.4,.45)
@@ -573,14 +573,14 @@ func dib(e:Lapiz)->void:
 		if M.est.inv.has("flotador") and est!=GAN:e.obj("i_flotador",p,4.+sin(n*.09)*1.2,yaw)
 	var ic:=inc if est!=ESQ and est!=CAI else Vector2.ZERO
 	if mot>0:var r_:=Vector2(cos(der),-sin(der));ic=r_*vira*.42;zz+=0.
-	e.cuerpo("p_"+h,p,zz,yaw,A,Color.WHITE,de,1.,1.,ic)
+	e.cuerpo("p_"+h,p,zz,yaw,A,Color.WHITE,de,al,1.,ic)
 	# armas: en la mano si hay pelea, a la espalda si no
 	var gun:String=M.est.obj if M.est.obj in["escopeta","garbancera"] and mod!=1 else "";var ve:=eq("esp");var ma:bool=(est in[ATA,CAR] or est==DON and(aire==1 or h=="fran") or des>0 and est in[LIB,DOL] and A.a in["idl","com","and","tro","cor","pas","dol"]) and not agua and not pat
 	var en_gun:bool=ma and lar_=="gun" and gun!="" and est in[LIB,DOL] or gun!="" and(apu or dis<46) and lar_=="gun" and est==LIB
 	if est==CAI or est==MUE or est==FUE:pass
 	else:
-		if gun!="":e.cuerpo("%s_%s%d"%["w" if en_gun else "e",h,5 if gun=="escopeta" else 6],p,zz,yaw,A,Color(1.1,1.08,1.05),de,1.,1.,ic)
-		if ve>0:e.cuerpo("%s_%s%d"%["w" if ma and not en_gun else "e",h,clampi(ve,1,4)],p,zz,yaw,A,Color(1.15,1.12,1.1),de,1.,1.,ic)
+		if gun!="":e.cuerpo("%s_%s%d"%["w" if en_gun else "e",h,5 if gun=="escopeta" else 6],p,zz,yaw,A,Color(1.1,1.08,1.05),de,al,1.,ic)
+		if ve>0:e.cuerpo("%s_%s%d"%["w" if ma and not en_gun else "e",h,clampi(ve,1,4)],p,zz,yaw,A,Color(1.15,1.12,1.1),de,al,1.,ic)
 	if apu and mod==0:_mirilla(e)
 	if reg>0 and mod==0:e.aro(p,2.,15.,2.2,Color(1,.9,.5,.9),true,-PI/2,-PI/2+TAU*(1.-reg/float(REG)),30)
 	if est==DON and h=="nacho" and aire==0:

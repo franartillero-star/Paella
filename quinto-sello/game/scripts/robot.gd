@@ -65,6 +65,7 @@ func _physics_process(_d:float)->void:
 		"fx":m.X.append(Efe.new(q[0],m.yo.p+Vector2(float(q[1]),float(q[2])),"",Color.WHITE))
 		"pro":var pr_:=Proy.new(q[0],m.yo.p+Vector2(float(q[1]),float(q[2])),Vector2(float(q[3]),float(q[4])),1.,int(q[5]));m.P.append(pr_)
 		"dios":m.yo.inv=999999
+		"pega":m.yo.inv=0;m.yo.dano(1.,m.yo.p+Vector2(20,0))
 		"tap":_toca(int(q[0]),Vector2(float(q[1]),float(q[2])),true) ## dedo de verdad: numero, x, y (negativos: desde el otro borde)
 		"mov":
 			var ev:=InputEventScreenDrag.new();ev.index=int(q[0]);ev.position=_pt(Vector2(float(q[1]),float(q[2])));Input.parse_input_event(ev)
