@@ -53,7 +53,7 @@ def roca(s=21,K='5c4c48 76625a 92796a b09680'):
     v=nz(20,s,4);g=np.hypot(nd.sobel(v,0,mode='wrap'),nd.sobel(v,1,mode='wrap'));im=mapa(v*.7+nd.sobel(v,0,mode='wrap')*-2.2+.12,C(K));im=brocha(im,s,3600,8,2.6,.5,7,.75);return grietas(im,s+4,16,(44,34,42),60,.7)
 def hormigon(s=24,K='827c78 928b84 a29a90 b0a89c'):
     im=mapa(nz(28,s)*.5+nz(6,s+1,3)*.5,C(K));im=brocha(im,s,3600,9,2.4,0.,4,.6);im,_,_=juntas(im,128,64,0,s,(76,70,72),2);im=manchas(im,C('6c6260 7a6c62'),18,s+5,.68,.5);return grietas(im,s+2,7,(66,58,62),60)
-def pista(s=27):return grietas(brocha(mapa(nz(26,s)*.5+nz(5,s+1,2)*.5,C('8c4434 9c4c38 ac583e b86448')),s,3200,7,2.2,None,5,.6),s,5)
+def pista(s=27):return grietas(brocha(mapa(nz(26,s)*.5+nz(5,s+1,2)*.5,C('7e564a 8a6052 96695a a27664')),s,3200,7,2.2,None,5,.6),s,5)
 def escombro(s=30):
     im=tierra(s,'5c4c48 74625a 8c786a a08c78',0);r=np.random.default_rng(s);i=Image.fromarray(im.astype(np.uint8));d=ImageDraw.Draw(i);K=C('a05038 b86848 b0a090 c8baa4 786c70 8c5040')
     for _ in range(210):
