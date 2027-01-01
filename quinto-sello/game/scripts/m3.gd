@@ -17,8 +17,8 @@ static func lee(n:String)->Dictionary:
 	var t:=ImageTexture.create_from_image(Image.create_from_data(nr*3,nc,false,Image.FORMAT_RGBAH,d.slice(o)))
 	F[n]={m=m,t=t,nc=nc,esc=float(js.get("esc",1.)),alto=float(js.get("alto",30.))};return F[n]
 ## ---------------------------------------------------------------- texturas y materiales comunes
-static func capas(n:String)->Texture2DArray: ## tira vertical -> capas con niveles lejanos
-	var im:=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.webp"%n));im.convert(Image.FORMAT_RGB8);var L:Array[Image]=[];var w:=im.get_width()
+static func capas(n:String)->Texture2DArray: ## tira vertical (WebP) -> capas con niveles lejanos. Van como .dat para que viajen enteras en el APK
+	var im:=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.dat"%n));im.convert(Image.FORMAT_RGB8);var L:Array[Image]=[];var w:=im.get_width()
 	for i in im.get_height()/w:var q:=im.get_region(Rect2i(0,i*w,w,w));q.generate_mipmaps();L.append(q)
 	var t:=Texture2DArray.new();t.create_from_images(L);return t
 static func suelo_t()->Texture2DArray:
@@ -28,7 +28,7 @@ static func muro_t()->Texture2DArray:
 	if MU==null:MU=capas("muros")
 	return MU
 static func img(n:String)->Texture2D:
-	var i:=Image.new();i.load_png_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.png"%n));i.generate_mipmaps();return ImageTexture.create_from_image(i)
+	var i:=Image.new();i.load_png_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.dat"%n));i.generate_mipmaps();return ImageTexture.create_from_image(i)
 static func mat(n:String)->ShaderMaterial: ## un material por uso, compartido
 	if MT.has(n):return MT[n]
 	var m:=ShaderMaterial.new();m.shader=load("res://shaders/%s3.gdshader"%n)

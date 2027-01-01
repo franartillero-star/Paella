@@ -195,7 +195,6 @@ def ciudad(k):
         while g<6 and (s.oc[y-1-g,x:x+w]==0).all():g+=1
         L_=lambda u,ori,x=x,y=y,w=w,h=h:lib[y+h,min(x+w-1,int(x+u))] if ori==0 else lib[max(y,min(y+h-1,int(y+h-u))),x+w]
         Hs[y:y+h,x:x+w]=min(255,int(edificio(o,x,y,w,h,st,g,L_,s.al)*16))
-    fo=np.array([(0 if n=='pino' else 1,X,Y) for n,X,Y in s.fondo],'<i2');open(GM+k+'_f.dat','wb').write(zlib.compress(fo.tobytes(),9)) # pinos del monte
     o.guarda(GM+k+'_m.dat',-(-s.W//CH),-(-s.H//CH));return o
 # ------------------------------------------------------------- mazmorras e interiores
 TM=dict(aljibe=('aljibe','sillar','84a49c','b8ccc0',('d_arco','d_tub')),raices=('raices','roca','8c6c4c','b49468',('d_rai','d_rai')),cueva=('cueva','roca','8c6a58','b89878',()),barco=('barco','madera','a87850','d0a070',('d_ojo','d_est')),fuerte=('fuerte','sillar','b08c78','d4b49c',('d_est','s_saet')),inundada=('inundada','azulejo','74acbc','b0d4d8',('d_ojo','azul')),espejo=('espejo','liso','7c5490','c8a050',('d_esp','d_esp')),sello=('sello','sillar','6c58a0','9c88cc',('d_runa','d_runa')),arena=('albero','madera','b04840','e8dcc0',('cartel0','cartel2')),faro=('faro','revoco','d8ccb8','c05048',('d_ojo','d_ojo')),

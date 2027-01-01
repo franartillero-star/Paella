@@ -1,6 +1,6 @@
 """Version 3: arboles, mobiliario, coches, barcos, monumentos, muebles y objetos como mallas fijas.
   game/m3/piezas.dat    json {nombre:[desplazamientos...]} + datos; superficie 0 solida (color + capa de textura o 200 si da luz), 1 hojas (recortadas)
-  game/gfx3/hojas.png   hojas, agujas, flores y palmas (gris que se tine)"""
+  game/gfx3/hojas.dat   hojas, agujas, flores y palmas (gris que se tine)"""
 import os,sys,json,struct,zlib,numpy as np
 from PIL import Image,ImageDraw
 import malla as ML,props,enseres,objetos
@@ -78,7 +78,7 @@ def atlas():
     for i in range(16):a=-1.5708+(i-7.5)*.19;hj(224,124,a,g.uniform(46,58),2.6,g.uniform(120,220))
     a=np.array(im.resize((256,128),Image.BOX));m=a[...,3]>108;c=np.array(im).reshape(128,S,256,S,4).astype(float);w=c[...,3:]/255.;rgb=(c[...,:3]*w).sum((1,3))/np.maximum(1e-6,w.sum((1,3)));o=np.zeros((128,256,4),np.uint8);o[...,:3]=rgb
     from scipy import ndimage as nd
-    i=nd.distance_transform_edt(~m,return_distances=False,return_indices=True);o[...,:3]=o[...,:3][i[0],i[1]];o[...,3]=np.where(m,255,0);Image.fromarray(o).save(A_+'/../game/gfx3/hojas.png',optimize=True)
+    i=nd.distance_transform_edt(~m,return_distances=False,return_indices=True);o[...,:3]=o[...,:3][i[0],i[1]];o[...,3]=np.where(m,255,0);Image.fromarray(o).save(A_+'/../game/gfx3/hojas.dat',format='PNG',optimize=True)
 PZ_=None
 def copa3(e,c,rx_,ry_,rz_,m,n=22,s=1,m2=None,r0=.42,r1=.6): # en vez de bolas: un nucleo oscuro y ramilletes de hojas
     g=rg(s+77);c=V(*c);A,b=e.T[-1];cw=A@c+b;k=1/16.;nom={'pin':'aguja','ho1':'ancha','ho2':'menuda','ho3':'menuda','jac':'flor','bug':'flor'}.get(m,'ancha');R_=np.array((rx_,ry_,rz_));P_,N_,_,T_=ML.unidad([0]*16+[3.,3,3,0]);nc=np.array(colr(K_,m))*.42

@@ -76,7 +76,7 @@ func _am(ya:=false)->void:
 		if M.map.id=="a":a=Vector3(.14,.10,.34).lerp(Vector3(.09,.13,.36),.5+.5*sin(M.n*.004));s=Vector3(.62,.46,1.);e=.62;d=Vector3(.8,-.8,-.55);no=1.
 		var nu:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.)
 		if nu>0.:var g:=(a.x+a.y+a.z)/3.;e*=1.-nu*.80;a=a.lerp(Vector3(g*.96,g*1.04,g*1.22)*(.95+.25*(1.-no)),nu*.8)
-	elif M.map.id=="casas":a=Vector3(.155,.155,.275);s=Vector3(1.,.80,.52);e=.50;d=Vector3(-.75,-1.15,-.55);no=.8
+	elif M.map.id=="casas":a=Vector3(.155,.155,.275);s=Vector3(1.,.87,.66);e=.47;d=Vector3(-.75,-1.15,-.55);no=.8
 	else:
 		var c:=lin(Dat.LUZ.get(str(M.map.js.tema),Color.WHITE));var g:=(c.x+c.y+c.z)/3.+.01;c=c/g;a=Vector3(.098,.104,.190)*(Vector3.ONE*.72+c*.28);s=(c*.45+Vector3(.50,.55,.85));e=.27;d=Vector3(-.55,-1.3,-.45)
 		if M.map.js.get("osc",0):a*=.30;e=.05

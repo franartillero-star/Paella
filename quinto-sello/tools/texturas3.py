@@ -1,4 +1,4 @@
-"""Version 3: texturas pintadas a brochazos (256x256 periodicas, 32 px por casilla). Suelos -> gfx3/suelos.webp (columna de capas); paredes -> gfx3/muros.webp; huecos de fachada -> gfx3/huecos.png"""
+"""Version 3: texturas pintadas a brochazos (256x256 periodicas, 32 px por casilla). Suelos -> gfx3/suelos.dat (columna de capas); paredes -> gfx3/muros.dat; huecos de fachada -> gfx3/huecos.dat"""
 import os,sys,json,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
@@ -132,6 +132,6 @@ if __name__=='__main__':
     os.makedirs(SAL,exist_ok=True)
     with Pool(4) as p:R_=p.map(_u,[('s',n) for n in SUELOS]+[('m',n) for n,_ in MUROS],1)
     k=len(SUELOS);S_=dict(R_[:k]);M_=dict(R_[k:])
-    Image.fromarray(np.vstack([S_[n] for n in SUELOS])).save(SAL+'suelos.webp',quality=90,method=5);Image.fromarray(np.vstack([M_[n] for n,_ in MUROS])).save(SAL+'muros.webp',quality=90,method=5)
-    json.dump(dict(suelos=list(SUELOS),muros=[n for n,_ in MUROS]),open(SAL+'capas.json','w'));print(k,{n:M_[n].mean().round() for n in M_},[os.path.getsize(SAL+f)//1024 for f in('suelos.webp','muros.webp')])
+    Image.fromarray(np.vstack([S_[n] for n in SUELOS])).save(SAL+'suelos.dat',format='WEBP',quality=90,method=5);Image.fromarray(np.vstack([M_[n] for n,_ in MUROS])).save(SAL+'muros.dat',format='WEBP',quality=90,method=5)
+    json.dump(dict(suelos=list(SUELOS),muros=[n for n,_ in MUROS]),open(SAL+'capas.json','w'));print(k,{n:M_[n].mean().round() for n in M_},[os.path.getsize(SAL+f)//1024 for f in('suelos.dat','muros.dat')])
     L=list(S_.values())+list(M_.values());L+=[L[0]*0]*(-len(L)%10);i=Image.fromarray(np.vstack([np.hstack(L[a:a+10]) for a in range(0,len(L),10)]));i.resize((i.width*3//4,i.height*3//4)).save('/tmp/claude-0/s/191856514490/scratchpad/v3/tex.png')

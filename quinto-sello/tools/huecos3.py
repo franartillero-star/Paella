@@ -1,5 +1,5 @@
 """Version 3: ventanas, puertas, escaparates, barandas y carteles (casillas de 48x80 px = 1,5 x 2,5 casillas del mundo).
-gfx3/huecos.png (color y recorte) y gfx3/huecos_l.png (cristal que se enciende de noche). H[nombre]=(columna,fila)"""
+gfx3/huecos.dat (color y recorte) y gfx3/huecos_l.dat (cristal que se enciende de noche). H[nombre]=(columna,fila)"""
 import os,json,numpy as np
 from PIL import Image,ImageDraw
 from texturas3 import brocha,hx,SAL
@@ -169,5 +169,5 @@ if __name__=='__main__':
     R_=-(-len(L)//NC);im=Image.new('RGBA',(W*NC,Z*R_));lu=Image.new('L',im.size);J={}
     for i,(m,p) in enumerate(L):x,y=(i%NC)*W,(i//NC)*Z;im.paste(p.i,(x,y));lu.paste(p.l,(x,y));J[m]=[i%NC,i//NC]
     a=np.array(im).astype(float);r=np.random.default_rng(4);z=r.normal(0,1,a.shape[:2]);from scipy import ndimage as nd
-    z=nd.gaussian_filter(z,1.1)*2.4+nd.gaussian_filter(r.normal(0,1,a.shape[:2]),5)*9;m=a[...,3]>0;a[...,:3]=np.clip(a[...,:3]*(1+.045*z[...,None]),0,255);im=Image.fromarray(a.astype(np.uint8));im.save(SAL+'huecos.png',optimize=True);lu.save(SAL+'huecos_l.png',optimize=True)
-    json.dump(dict(nc=NC,nf=R_,c=J),open(SAL+'huecos.json','w'));b=Image.new('RGBA',im.size,(188,150,120,255));b.alpha_composite(im);b.resize((im.width*2,im.height*2),0).save('/tmp/claude-0/s/191856514490/scratchpad/v3/hue.png');print(len(L),im.size)
+    z=nd.gaussian_filter(z,1.1)*2.4+nd.gaussian_filter(r.normal(0,1,a.shape[:2]),5)*9;m=a[...,3]>0;a[...,:3]=np.clip(a[...,:3]*(1+.045*z[...,None]),0,255);im=Image.fromarray(a.astype(np.uint8));im.save(SAL+'huecos.dat',format='PNG',optimize=True);lu.save(SAL+'huecos_l.dat',format='PNG',optimize=True)
+    json.dump(dict(nc=NC,nf=R_,c=J),open(SAL+'huecos.json','w'));print(len(L),im.size)
