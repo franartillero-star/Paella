@@ -51,6 +51,12 @@ func hueco(r:float)->Vector2: ## siguiente sitio libre de la plaza
 	return Vector2.INF
 func cuelga(L:Array,t:String,cada:=1)->void:
 	for i in range(0,L.size(),cada):var a:=Vector2(L[i][0],L[i][1])*16.;var b:=Vector2(L[i][2],L[i][3])*16.;G_.append([a,b,t,(a+b)*.5,atan2((b-a).y,(b-a).x),84.+(i%3)*5.])
+	if t in["nav","far"] and cada<2:
+		for i in L.size()-1: ## y otra por la acera de enfrente, que es la que se ve de cara
+			var a:=Vector2(L[i][0],L[i][1])*16.;var b:=Vector2(L[i+1][0],L[i+1][1])*16.;a+=(Vector2(L[i][2],L[i][3])*16.-a).normalized()*26.;b+=(Vector2(L[i+1][2],L[i+1][3])*16.-b).normalized()*26.;var l:=a.distance_to(b)
+			if l<60. or l>420.:continue
+			var k:=maxi(1,roundi(l/150.))
+			for m in k:var c:=a.lerp(b,float(m)/k);var d:=a.lerp(b,float(m+1)/k);G_.append([c,d,t+"_",(c+d)*.5,atan2((d-c).y,(d-c).x),70.])
 func gente(sp:String,q:Vector2,f:Vector2,po:="",ge:=[])->Cine.Doble:
 	var d:=Cine.Doble.new().pon(sp,M.cine._libre(q) if po!="sen" else q,D.size()+3);d.f=f;d.yaw=atan2(f.x,f.y);d.pose=po;d.set_meta("ge",ge);D.append(d);return d
 const VEC:=["senor","chavala","chaval","raquel","abuela","nina","vijay","samuel","marga","toni","nora","dani","yas","ruben","mimuna","hamed","encarni","pepe"]
@@ -58,7 +64,7 @@ func publico(q:Vector2,r:float,k:int,ge:=["apl","sal","ris"])->void: ## corrillo
 	for i in k:var a:=i*TAU/k+.4+.3*sin(i*7.);var w:=q+Vector2.from_angle(a)*(r+6.*sin(i*3.));gente(VEC[(i*5+int(q.x))%VEC.size()],w,q-w,"",ge)
 func puesto(k:String,ac:String,ct:String,r:=3.)->Vector2:
 	var q:=hueco(r);if q==Vector2.INF:return q
-	var f:=Vector2(800.5,833.5)*16.-q;var y:=roundf(atan2(f.x,f.y)/(PI/2.))*PI/2.;pon(k,q,y,1.,4,2,{ac=ac,ct=ct});return q
+	pon(k,q,0.,1.,4,2,{ac=ac,ct=ct});return q
 func _luces(t:String)->void:cuelga(J.ave,t);cuelga(J.odo,t);cuelga(J.cas,t,2)
 func _navidad()->void:
 	_luces("nav");mu.append([Vector2(803,868)*16.,760.,"f_navidad"]);var q:=hueco(5.);pon("f_arbol",q,0.,1.15,7,7,{},0.,900.)
@@ -78,7 +84,7 @@ func _santa()->void:
 	for i in 7:for l in[-27.,27.]:cola.append({k="",s=74.+i*36.,d=gente("nazareno",ru[0],Vector2.DOWN,"",[]),l=l,v=true})
 	for i in 3:cola.append({k="",s=-72.-i*26.,d=gente(["senor","marga","abuela"][i],ru[0],Vector2.DOWN,"",[]),l=-16.+i*16.})
 func _feria()->void:
-	cuelga(J.ave,"far",2);var o:=Vector2(726,1054)*16.;mu.append([o,900.,"f_feria"])
+	cuelga(J.ave,"far");var o:=Vector2(726,1054)*16.;mu.append([o,900.,"f_feria"])
 	pon("f_noria",o+Vector2(230,-190),0.,1.,8,3,{ac="noria",ct="SUBIR"},0.,1100.);pon("f_rueda",o+Vector2(230,-190),0.,1.,0,0,{},146.,1100.);pon("f_tiovivo",o+Vector2(-250,90),0.,1.,8,8,{ac="tiovivo",ct="SUBIR"},0.,900.)
 	var T_:=[["f_caseta0","patos","TIRAR"],["f_caseta1","algodon","COMPRAR"],["f_caseta3","tombola","JUGAR"],["f_caseta2","bocata","COMPRAR"]]
 	for i in 4:pon(T_[i][0],o+Vector2(-120+i*76,-130),0.,1.1,4,2,{ac=T_[i][1],ct=T_[i][2]})
@@ -168,7 +174,7 @@ func dib(e:Lapiz)->void:
 			_:
 				e.obj(p[0],p[1],p[2],p[3],Color.WHITE,p[4]);if p[0].begins_with("f_ca") or p[0].begins_with("f_ch"):e.halo(p[1]+Vector2(0,20).rotated(-p[3]),46.,40.,Color(1,.75,.35,.22))
 	for g in G_:
-		if nb>=9 or g[3].distance_to(ce)>R*.95:continue
+		if nb>=(9 if g[2].length()<4 else 16) or g[3].distance_to(ce)>R*.95:continue
 		nb+=1;_guir(e,g,t)
 	for c in cola:
 		if c.k=="" or not c.has("q") or c.q.distance_to(ce)>R+60.:continue
@@ -183,13 +189,13 @@ func _guir(e:Lapiz,g:Array,t:float)->void:
 		var u:=float(i)/N;var z:=H-pa*4.*u*(1.-u)+sin(t*1.3+i*.7+a.x)*.6*M.vis.viento;var q:=Lapiz.v3(a.lerp(b,u),z);e.cinta(q0,q,.8,cu);q0=q
 		if i==N:break
 		match k:
-			"nav":var br:=.55+.45*float((i+int(n/22.))%2==0);e.mota(q-Vector3(0,.12,0),3.3,Color(BO[(i+int(a.x))%5],br),0,true);if i%2==0:e.mota(q-Vector3(0,.55,0),2.4,Color(1.,.95,.75,1.-br*.5),0,true);e.mota(q-Vector3(0,.9,0),1.8,Color(1.,.95,.75,br),0,true)
-			"far":var c:Color=BO[i%5];e.mota(q-Vector3(0,.34,0),8.4,c.lerp(Color.WHITE,.12),2);e.mota(q-Vector3(0,.34,0),3.4,Color(1.,.95,.7,.5+.5*no),2,true)
+			"nav","nav_":var br:=.55+.45*float((i+int(n/22.))%2==0);var w:=a.lerp(b,u);e.mota(q-Vector3(0,.16,0),5.2,Color(BO[(i+int(a.x))%5],br),0,true);e.halo(w,z-2.,9.+4.*br,Color(BO[(i+int(a.x))%5],.30*br*(.35+.65*no)));if i%2==0:e.mota(q-Vector3(0,.55,0),2.4,Color(1.,.95,.75,1.-br*.5),0,true);e.mota(q-Vector3(0,.9,0),1.8,Color(1.,.95,.75,br),0,true)
+			"far","far_":var c:Color=BO[i%5];e.mota(q-Vector3(0,.34,0),8.4,c.lerp(Color.WHITE,.12),2);e.mota(q-Vector3(0,.34,0),3.4,Color(1.,.95,.7,.5+.5*no),2,true)
 			"ram":
 				if i%3==1:e.obj("f_fanal",a.lerp(b,u),z-15.,t*.2+i,Color.WHITE,1.05)
 				else:var c:Color=[Color("f0c040"),Color("38a890"),Color("e8e0d0"),Color("c04858")][i%4];var w:=(b-a).normalized()*4.;e.tri(q+Lapiz.v3(-w),q+Lapiz.v3(w),q-Vector3(0,.55,0),c,c,c.darkened(.2))
 	var me:Vector2=g[3];var ya:float=-g[4]
-	if k=="nav":var s:String="f_estrella" if int(a.x)%3!=0 else "f_luna";e.obj(s,me,H-pa-16.,ya,Color.WHITE,1.9);e.halo(me,H-pa-16.,30.,Color(1,.85,.45,.30+.25*no))
+	if k=="nav":var s:String="f_estrella" if int(a.x)%3!=0 else "f_luna";e.obj(s,me,H-pa-16.,ya,Color(.86,.66,.34),1.9);e.halo(me,H-pa-16.,26.,Color(1,.75,.3,.10+.12*no))
 	elif k=="ram":e.obj("f_luna",me,H-pa-16.,ya,Color.WHITE,1.5);e.halo(me,H-pa-16.,26.,Color(1,.85,.45,.25+.25*no))
 ## ---------------------------------------------------------------- lo que se puede hacer
 func _cobra(q:int)->bool:

@@ -367,11 +367,11 @@ func _motas(e:Lapiz)->void: ## hojas, polvo, luciernagas y salpicaduras, pegadas
 	if noc>.6 and z in["parque","fuertes","acantilados","rio","cabrerizas"] and ll<.3:
 		for i in 16:var q:Vector2=P_.call(i*83.+sin(t*.013+i*2.)*34.,i*59.+cos(t*.017+i)*26.);var a:=maxf(0.,sin(t*.04+i*1.7));e.mota(Lapiz.v3(q,9.+4.*sin(t*.02+i)),1.5,Color(.85,1,.4,a),0,true);e.halo(q,9.,5.,Color(.7,1.,.3,a*.5))
 	if M.levante>.05: ## dia de levante: arena, hojas y algun papel, todo hacia poniente
-		for i in int(44*M.levante):
+		for i in int(84*M.levante):
 			var v:=2.6+(i%5)*.5;var q:Vector2=P_.call(i*89.-t*v,i*47.+t*.35+sin(t*.03+i)*16.);var z_:=3.+(i*7)%44;var P:=Lapiz.v3(q,z_+6.*sin(t*.05+i*1.3))
 			if i%11==0:e.mota(P,4.6,Color(.96,.95,.90,.9))
 			elif i%4==0:e.mota(P,2.6,[Color("8ca03c"),Color("a87838"),Color("7c9044")][i%3])
-			else:e.cinta(P,P+Vector3(.55,0.,-.07)*(.6+M.levante),1.,Color(1.,.88,.62,.50*M.levante),false,Color(1.,.88,.62,0.))
+			else:e.cinta(P,P+Vector3(.55,0.,-.07)*(.9+M.levante),1.7,Color(1.,.90,.70,.62*M.levante),false,Color(1.,.88,.62,0.))
 	if z in["cabrerizas","fuertes","acantilados","rastro"] and ll<.2 and noc<.6: ## polvo de levante
 		for i in 18:var q:Vector2=P_.call(i*77.+t*(.9+viento*1.5),i*41.+sin(t*.02+i)*9.);e.mota(Lapiz.v3(q,3.+i%5*3.),1.4,Color(1,.86,.58,.45))
 func _clima(c:CanvasItem)->void: ## la lluvia cae en la pantalla, en los mismos pixeles que la escena

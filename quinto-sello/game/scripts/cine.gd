@@ -73,6 +73,7 @@ static func vale(q:String)->bool: ## que escenas se ruedan: la historia; los rec
 	return bool(G.cfg.get("cine",true)) and not q in SIN and not q.begins_with("q_") and not q.begins_with("ll_") and not q.begins_with("pan_") and Guion.TX.esc.has(q)
 var M:Mundo:
 	get:return Ent.M
+var pis:={} ## suelo al que se llega desde la puerta, cuando se rueda en un local
 func empieza(q:String,l:Array)->void:
 	id=q;L=l;n=0;li=-1;on=true;D={};or_=[];fx={};ult="";dentro=not M.map.ciudad;M.foto={};P0=M.yo.p
 	var NP:=[];for e in L:if e[0]!="N" and not e[0] in Dat.HE and not e[0] in NP and not e[0] in FUE.get(q,[]) and M3.lee("p_"+Guion.SP.get(e[0],e[0])).size()>0:NP.append(e[0])
@@ -82,8 +83,27 @@ func empieza(q:String,l:Array)->void:
 	if real0(NP)==Vector2.INF and not dentro and not id in["apagon","apagon2"]:cen=_claro(cen)
 	g0=_mejor();var R:=Vector2(cos(g0),-sin(g0));var F:=Vector2(sin(g0),cos(g0));var real:=Vector2.INF
 	for x in NP:
-		for g in M.N:if g.sp==Guion.SP.get(x,x) and g.p.distance_to(M.yo.p)<130. and real==Vector2.INF:real=g.p
+		for g in M.N:if g.sp==Guion.SP.get(x,x) and g.p.distance_to(M.yo.p)<130. and real==Vector2.INF:real=g.p;NP.erase(x);NP.push_front(x);break
+		if real!=Vector2.INF:break
 	if real!=Vector2.INF:cen=real-R*34.+F*8.
+	pis={}
+	if M.map.id=="casas" and M.map.js.salas.has(M.sala): ## en un local, todos del lado de la puerta: nadie detras de la barra
+		var o:Dictionary=M.map.js.salas[M.sala];var q0:=Vector2i(int(o.x)+9,int(o.y)+9);var pi_:=[q0];pis[q0]=1
+		while pi_.size()>0:
+			var z:Vector2i=pi_.pop_back()
+			for d in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var w:Vector2i=z+d
+				if not pis.has(w) and w.x>=int(o.x)+2 and w.x<int(o.x)+18 and w.y>=int(o.y)+2 and w.y<int(o.y)+10 and M.map.c(w.x,w.y)==0:pis[w]=1;pi_.append(w)
+		if real!=Vector2.INF:
+			var rc:=Mapa.ce(real)
+			for k in[1,2]:if M.map.c(rc.x,rc.y+k)==1:for w in pis.keys():if w.y<=rc.y+k:pis.erase(w) ## quien atiende esta tras la barra: los demas, delante
+			if pis.is_empty():pis[q0]=1
+			var me:=1e9;var ce_:=cen;var ab_:=Vector2(0,64 if pis.size()<100 else 30)
+			for w in pis:
+				var u:=Vector2(w*16)+Vector2(8,8);var di_:=u.distance_to(real+ab_);var li_:=0
+				for a in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(1,1),Vector2i(-1,1),Vector2i(2,0),Vector2i(-2,0)]:li_+=int(pis.has(w+a))
+				if di_-li_*7.<me:me=di_-li_*7.;ce_=u
+			cen=ce_.clamp(Vector2(int(o.x)*16+112,int(o.y)*16+60),Vector2(int(o.x)*16+214,int(o.y)*16+150))
 	var H:=Dat.HE.filter(func(h):return h in M.est.grupo);H.erase(M.yo.h);H.push_front(M.yo.h)
 	var hab_:=H.filter(func(h):return L.any(func(e):return e[0]==h));H=hab_+H.filter(func(h):return not h in hab_)
 	var S:=[[-8,10],[-31,-2],[-54,9],[-20,-26],[-45,-27]];var de:=27. if NP.is_empty() else 0.
@@ -111,6 +131,7 @@ func _libre(q:Vector2)->Vector2: ## el sitio pisable mas cercano, sin ponerse en
 	for r in 9:
 		for a in(1 if r==0 else 12):
 			var w:=q+Vector2.from_angle(a*TAU/12.)*r*6.
+			if not pis.is_empty() and not pis.has(Mapa.ce(w)):continue
 			if M.yo.cabe(w,Ent.AND) and not D.values().any(func(x):return x.p.distance_to(w)<15.):
 				if not dentro and r<8:var c:=Mapa.ce(w);if M.map.c(c.x+1,c.y)==1 or M.map.c(c.x-1,c.y)==1 or M.map.c(c.x,c.y+1)==1 or M.map.c(c.x,c.y-1)==1:continue ## pegado a un arbol, no
 				return w

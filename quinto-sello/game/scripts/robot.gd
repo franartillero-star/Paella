@@ -54,6 +54,8 @@ func _physics_process(_d:float)->void:
 		"juego":m.pide(["juego",q[0],int(q[1]),int(q[2]) if q.size()>2 else -1]);t=3
 		"mini":j.mini.abre(a);t=3
 		"jre":if m.jefe:m.jefe.rei=9;m.jefe._reparte(a)
+		"proc":var c_=m.fiesta.cola[0];m.yo.p=c_.q+c_.f*float(q[0])+Vector2(-c_.f.y,c_.f.x)*float(q[1]);t=2
+		"lev":m.levq=float(a);m.levante=m.levq;t=2
 		"minx":j.mini.cierra()
 		"locales":_locales(a)
 		"auto":auto=a!="0";G.bot=bo

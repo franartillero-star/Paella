@@ -15,7 +15,8 @@ def arbol(e):
         for j in range(n):a=j*2*PI/n+i*.4;bola(e,(C(a)*r*.96,y-9,S(a)*r*.96),3.1,('roj','oro','azu','luz','bla')[(i+j)%5])
     for a in range(5):t=a*2*PI/5+PI/2;palo(e,(0,212,0),(C(t)*11,212+S(t)*11,0),3.2,'luz',.8)
 def estrella(e):
-    for a in range(8):t=a*PI/4;palo(e,(0,0,0),(C(t)*(11 if a%2==0 else 6),S(t)*(11 if a%2==0 else 6),0),1.7,'luz',.5)
+    for a in range(8):t=a*PI/4;palo(e,(0,0,0),(C(t)*(11 if a%2==0 else 6),S(t)*(11 if a%2==0 else 6),0),1.7,'oro',.5)
+    bola(e,(0,0,0),3.,'luz')
 def luna(e):
     for i in range(13):t=.75+i*(2*PI-1.5)/12;bola(e,(C(t)*9,S(t)*9,0),1.1+1.6*S(i/12*PI),'luz')
     for a in range(5):t=a*2*PI/5+PI/2;palo(e,(5,1,0),(5+C(t)*4,1+S(t)*4,0),1.1,'oro',.4)
@@ -56,7 +57,7 @@ def caseta(k):
 def chocita(k):
     def f(e):
         caja(e,(0,9,12),(22,9,2),'mad',.5);caja(e,(0,19,13),(24,1,4),'tco',.3);caja(e,(0,20,-12),(22,20,1),'mad',.5)
-        for s in(-1,1):caja(e,(s*22,20,0),(1,20,12),'mad',.5);g(e).caja((s*12.5,46,0),(15,1.3,19),'roj',.4,0,rz(-s*.50));g(e).caja((s*12.5,47.6,0),(15.4,.9,19.4),'bla',.6,0,rz(-s*.50))
+        for s in(-1,1):caja(e,(s*22,20,0),(1,20,12),'mad',.5);g(e).caja((s*12.5,46,0),(15,1.3,19),'roj',.4,0,rz(-s*.50));[g(e).caja((s*12.5,47.6,-15.6+j*7.8),(15.4,.9,3.95),(('roj','bla'),('ver','bla'),('azu','oro'))[k][j%2],.5,0,rz(-s*.50)) for j in range(5)]
         for i in range(9):x=-24+i*6;bola(e,(x,53.2-abs(x)*.55,20),1.5,('luz','roj','luz','ver')[i%4])
         q=rg(k)
         if k==0: # figuras y bolas
