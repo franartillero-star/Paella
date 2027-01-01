@@ -437,6 +437,31 @@ joserra: Tengo un amigo que…|jose: Eres tú.|joserra: Pues mi amigo lo está p
 fran: Nacho, ¿esto aguanta?|nacho: Si no lo tocas.|fran: ¿Y si lo miro fuerte?
 jose: ¿Qué llevas en la mano?|joaquin: ¡Prisa!
 nacho: Uno, dos, tres, cuatro… ¿y Joserra?|joserra: Aquí. No me gastes el nombre.
+@susto
+joaquin: ¡Ahí, ahí! ¡Detrás de la barra!|jose: Eso no es el camarero. El camarero no corre.
+fran: ¿Qué ha sido eso?|nacho: Lo que faltaba. Nunca mejor dicho.
+@persec
+fran: ¡Corre, corre, que se lleva el jamón!|jose: Id yendo. Yo os cubro desde aquí.
+joaquin: ¡A por ella! ¡Que es un pata negra!|joserra: Yo por un jamón sí corro.
+@bote
+joaquin: ¡Cuidado, que tira papeleras!
+nacho: ¡A un lado! ¡O dadle un buen palo!
+joserra: ¡Ladéate, hombre, que eso se esquiva solo!
+jose: Tirar papeleras. Eso son doscientos euros.
+fran: ¡A mí no me frenas con una papelera!
+@don_fran
+nacho: ¡Fran! ¡El martillazo! ¡El de la feria!
+@don_jose
+joserra: ¡José! ¡La barriga! ¡Dale con la barriga!
+@don_joserra
+fran: ¡Joserra! ¡Cuélate por debajo y por la espalda!
+@don_nacho
+joaquin: ¡Nacho! ¡La tapa! ¡Que le vuelvan los platos!
+@don_joaquin
+jose: ¡Joaquín! ¡Corre! ¡Por una vez, corre!
+@j_camarero
+joserra: Una de bravas. Y cuatro cañas. Y mi juventud.
+fran: ¡Jefe, la cuenta! ¡Y el jamón!
 @j_anguila
 nacho: Eso no es una tubería.
 @j_ficus

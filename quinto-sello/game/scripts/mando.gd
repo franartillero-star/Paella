@@ -2,7 +2,8 @@ class_name Mando extends Control
 ## Mandos tactiles: palanca flotante y botones que se pueden mover y agrandar
 const B:=[["ATACAR",16,"d84848",-34,-34,20],["OBJETO",32,"4878d8",-78,-22,14.5],["DON",64,"e0a030",-72,-58,14.5],["ESQUIVA",128,"38a070",-30,-78,14.5],["RELEVO",256,"a050d0",-108,-44,11.5],["OTRO",512,"3c5c98",-110,-15,9.5],["MENÚ",1024,"4c3c78",-14,14,10],["MAPA",2048,"4c3c78",-39,14,10],["GIRAR",8192,"4c3c78",-64,14,10],["GESTOS",0,"4c3c78",-89,14,10],["DE DOS",32768,"c04890",-68,-97,15]]
 var j:Node;var st:={};var ed:=false;var sel:=-1;var orig:=Vector2.ZERO;var stick:=-1;var gi:=-1;var cur:=Vector2.ZERO;var home:=Vector2(46,132);var man:=0;var ap:=-1;var ao:=Vector2.ZERO;var ac:=Vector2.ZERO ## ap: dedo que apunta con el boton de objeto
-const APR:=30.;var rue:=0;var rup:=-1 ## rueda de gestos abierta (pasos que le quedan) y el que se esta tocando
+const APR:=30.;var pul:={} ## botones que laten: bit -> pasos que les quedan
+var rue:=0;var rup:=-1 ## rueda de gestos abierta (pasos que le quedan) y el que se esta tocando
 const GE:=[["sal","HOLA"],["ris","RISA"],["bai","BAILE"],["ind","MIRA"],["que","QUEJA"],["chc","CHOCA"]]
 func gpos(i:int)->Vector2:return Vector2(size.x*.5+(i-2.5)*34.,52.)
 func gesto(i:int)->void:
@@ -81,6 +82,7 @@ func _process(_d:float)->void:
 	visible=on();if not visible and(st.size()>0 or stick>=0 or ap>=0):off()
 	if stick<0:orig=base()
 	if rue>0:rue-=1
+	for k in pul.keys():pul[k]-=1;if pul[k]<=0:pul.erase(k)
 	queue_redraw()
 func _draw()->void:
 	var a:=1. if ed else float(G.cfg.op);var o:=orig;var M:Mundo=j.m;var tq:=stick>=0
@@ -103,6 +105,7 @@ func _draw()->void:
 		if i==10:_dos(p,r,a,y);continue
 		if i==4 and M and M.est and M.est.grupo.size()<2 and not ed or i==5 and M and M.est and M.est.inv.size()<2 and not ed:continue
 		draw_circle(p+Vector2(0,1.8),r+1.1,Color(0.018,0.029,0.054,a*.62),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color(c.darkened(.35),a*.95),true,-1.,true);draw_circle(p+Vector2(0,y-.9),r-1.1,Color(c.lightened(.25) if on_ else c,a*.95),true,-1.,true)
+		if pul.get(B[i][1],0)>0:var la:=fposmod(Engine.get_process_frames()*.03,1.);draw_arc(p,r+2.+la*12.,0,TAU,40,Color(1,.9,.45,(1.-la)*minf(1.,a*1.8)),2.6,true);draw_circle(p+Vector2(0,y),r+1.5,Color(1,.88,.4,.40+.30*sin(Engine.get_process_frames()*.25)),true,-1.,true)
 		if gr:draw_circle(p+Vector2(0,y-r*.30),r*.62,Color(1,1,1,a*.13),true,-1.,true)
 		draw_arc(p+Vector2(0,y-.6),r-1.8,PI*1.12,PI*1.88,20,Color(1,1,1,a*.62),.9,true)
 		if i==2 and M and M.yo:var f:=clampf(M.yo.nv/M.yo.nmax(),0.,1.);draw_arc(p+Vector2(0,y),r+1.4,-PI/2,-PI/2+TAU*f,36,Color(1,.85,.3,minf(1.,a*1.5)),1.6,true)

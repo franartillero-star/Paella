@@ -1,6 +1,6 @@
 class_name Proy extends Ent
 ## Proyectiles, bombas y zonas de dano. de=0 enemigo, 1 jugador local, 2 el otro jugador
-const K:={piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["orbe",2],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1],garbanzo=["garbanzo",1]}
+const K:={bote=["",0],plato=["",0],piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["orbe",2],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1],garbanzo=["garbanzo",1]}
 var de:=0;var dan:=1.;var vida:=150;var k:=0;var ang_:=0.;var due:Heroe=null;var tar:Ent=null;var yad:={};var mo:=0;var ref:=false;var r:=6.;var fase:=0;var arg_:=0.
 func _init(kind:="",q:=Vector2.ZERO,w:=Vector2.ZERO,x:=1.,l:=150)->void:t=kind;p=q;v=w;dan=x;vida=l;hw=3;hh=4;y0=8
 func upd()->void:
@@ -71,6 +71,10 @@ func upd()->void:
 			if k>vida:fin=true
 			return
 	p+=v
+	if t=="bote": ## rueda hacia ti: se salta a un lado o se revienta de un golpe
+		z=absf(sin(k*.16))*9.;var J:=M.yo
+		if k%19==0:son("golpe1",-12.,.7)
+		if J and J.est==Heroe.ATA and J.p.distance_to(p)<36. and J.f.dot(p-J.p)>-4. or J and J.est==Heroe.DON and J.p.distance_to(p)<26.:fin=true;M.fx("boom",p);son("rompe",-2.);M.sacude(2.);M.texto("¡ASÍ!",p+Vector2(0,-40),Color("ffe080"));return
 	if t=="caca":z=0.
 	if t=="hoja":v=v.rotated(.02)
 	if k>vida:fin=true;return
@@ -117,6 +121,9 @@ func dib(e:Lapiz)->void:
 		"mordisco":return
 	if t=="garbanzo":
 		var c_:=Lapiz.v3(s0,y0+7.);e.cinta(Lapiz.v3(s0-v*1.6,y0+7.),c_,2.2,Color(1,.86,.5,0.),true,Color(1,.86,.5,.7));e.mota(c_,3.4,Color(1,.9,.62),1);return
+	if t=="bote":e.sombra(p,8.,.42);e.obj("papelera",p,z+6.,atan2(v.x,v.y),Color(1.25,1.15,1.3),1.,k*.19);return
+	if t=="plato":
+		var h_:=y0+7.+sin(k*.25)*1.5;e.disco(s0,h_,6.,Color(.93,.95,1.,1.));e.aro(s0,h_+.3,5.6,1.3,Color(.45,.5,.8,.95));e.aro(s0,h_+.4,8.+sin(k*.5),1.2,Color(1.,.6,.9,.55),true);return
 	var a:Array=K.get(t,["piedra",1]);if a[0]=="":return
 	var n_:String="o_"+(a[0] if a[1]<=1 else a[0]+str(int(k/5.)%int(a[1])));if not M3.hay(n_):n_="i"+n_.substr(1);if not M3.hay(n_):n_="o_"+a[0]
 	var bri:bool=t in["orbe","orbev","gota_b","chispazo","fuego","llama","corazon","reloj"];var base:bool=a[0] in["cristal1","roca","mata"]

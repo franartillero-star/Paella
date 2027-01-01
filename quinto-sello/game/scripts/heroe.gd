@@ -633,6 +633,7 @@ func _cuerpo()->void: ## que hacen las piernas, el tronco y la cabeza en este pa
 		A.ti.y=lerpf(A.ti.y,va_,.06)
 var ojo_=null
 var est_:=[]
+const TEC:={G.ESQ:"MAYÚS",G.DON:"L",G.ATQ:"J"}
 func dib(e:Lapiz)->void:
 	if M.jue and M.jue.esconde(self):return
 	if est==FUE:
@@ -675,4 +676,8 @@ func dib(e:Lapiz)->void:
 	if susto>0 and mod==1 and susto%30>12:e.obj("o_susto",p,H+6.,e.w.giro)
 	if est==CAI and not M.solo():
 		e.barra(p,26.,28.,rev,Color("60ffa0"));e.txt("¡LEVÁNTAME!",p,34.,Color("ffd060"))
+	if mod==0 and not G.used_touch and M.j.mando.pul.size()>0: ## con teclado no hay boton que lata: la tecla, encima de la cabeza
+		for t_ in TEC:
+			if M.j.mando.pul.has(t_):
+				var q_:=e.q(p,H+12.+1.5*sin(n*.2));var w_:=T.w(TEC[t_])+9.;e.c.draw_rect(Rect2(q_-Vector2(w_*.5+1.,9.),Vector2(w_+2.,13.)),Color(.05,.06,.1,.9));e.c.draw_rect(Rect2(q_-Vector2(w_*.5,8.),Vector2(w_,10.)),Color(1.,.95,.82));T.s(e.c,TEC[t_],q_+Vector2(0,.5),Color(.16,.12,.2),0,false);break
 	if nom!="":e.txt(nom,p,H+6.,dat.col.lightened(.4))

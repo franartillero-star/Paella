@@ -29,6 +29,7 @@ var foto:={};const FT:=200 ## postal: la primera vez que llegas a un sitio conoc
 func quieto()->bool:return j.ocupado() or trans or not foto.is_empty()
 func _postal()->void:
 	if jue and jue.on!="" or not foto.is_empty() or not ots.is_empty() or trans or j.ocupado() or jefe!=null or arena.size()>0 or G.bot!=null or yo.est!=Heroe.LIB or yo.mod!=0 or not map.js.has("pos"):return
+	if int(est.pas)<4 and map.id=="r":return ## con el jamon por medio no hay postales
 	for i in map.js.pos.size():
 		var a:Array=map.js.pos[i];var k:="v_"+map.id+str(i)
 		if est.fl.has(k) or yo.p.distance_to(Vector2(a[2],a[3]))>float(a[7])*16. or cerca(yo.p,150.)!=null:continue

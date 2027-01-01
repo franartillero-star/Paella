@@ -10,6 +10,8 @@ jose: Y el polvo, por lo menos, se mueve.
 joaquin: Dicen que ha sido uno que trabajaba allí. Un tal Mohamed.
 fran: ¿Mohamed? Hay cuatro mil. Eso es como decir que ha sido uno con bigote.
 N: Se va la luz. Fuera, el Levante se calla de golpe. Y en Melilla el Levante no se calla nunca.
+N: En lo oscuro, alguien se ríe bajito. Vuelve la luz. Del gancho del techo, que tenía un jamón, queda el gancho.
+fran/r: ¡Eh! ¡El jamón! ¡El de la rifa!
 joserra: Vale. Ahora sí que me iba.
 fran: ¡De eso nada, hermano! Damos un rule y vemos qué pasa.
 jose: «Damos un rule», dice el artista. La última vez acabamos en urgencias con un pavo real.
@@ -19,7 +21,8 @@ nacho: El primer héroe de la historia armado para limpiar un vómito.
 # calle1
 joaquin: ¡Mirad el cielo! ¡Eso no es normal!
 jose: Tampoco es normal que haya aparcamiento, y mira.
-nacho: No fosconeéis tanto y vamos a la Plaza de España. Se ve luz en la fuente.
+fran/r: ¡Allí va! ¡Con el jamón al hombro! ¡Ven aquí, chorizo!
+nacho: No fosconeéis tanto y corred. Va hacia la Plaza de España, y en la fuente se ve luz.
 joserra: Luz en una fuente, de noche y con tormenta. ¿Qué puede salir mal?
 
 # apagon
@@ -30,8 +33,16 @@ N: Las sombras de los cinco se alargan, se despegan del suelo y se ponen de pie.
 fran: ¿Qué dises? ¡Que me está pegando mi propia sombra!
 joserra/r: Pues tiene más pelo que tú, Fran.
 
+# camarero1
+N: Del agua sale uno más. Pajarita, bandeja, y un jamón debajo del brazo.
+joserra: ¡El camarero! ¡El que no viene nunca!
+fran/r: ¡Llevo pidiendo desde las diez, hermano!
+jose: Pues mira. Hoy ha venido.
+nacho: Se tapa con la bandeja. A base de palos no se va a enterar.
+joaquin: ¡Pues cada uno con lo suyo! ¡Lo de toda la vida!
+
 # apagon2
-fran/r: ¡Está ganso! ¡Les hemos dado la del pulpo!
+fran/r: ¡Está ganso! ¡Y encima hemos recuperado el jamón!
 nacho: Les hemos dado. Tú has pegado a una farola.
 mohamed: Buenas noches. Os conservo mejor en el recuerdo.
 joaquin: ¿Quién ha dicho eso?

@@ -2,6 +2,7 @@ class_name Jefe extends Bicho
 ## Quince jefes con fases, ataques propios y un punto debil cada uno
 ## mov: como se mueve; deb: golpe que lo deja vendido; bala; a1/a2/a3: ataques de cada fase
 const T_:={
+camarero={mov="persigue",deb="don",bala="plato",v=36,a=[["abanico","embiste"],["abanico","embiste","abanico"],["embiste","circulo","abanico"]],pista="Se tapa con la bandeja. Con un golpe corriente no se entera."},
 anguila={mov="orbita",deb="fuego",bala="gota_b",v=46,a=[["abanico","embiste"],["abanico","circulo","embiste"],["espiral","embiste","circulo"]],pista="Abre la boca para rugir. Dale luz, que lleva siglos a oscuras."},
 ficus={mov="fijo",deb="chancla",bala="hoja",v=0,a=[["lluvia","abanico"],["lluvia","raices","abanico"],["raices","circulo","lluvia","invoca"]],inv="hoja",pista="Con raíces no corre. Una chancla a tiempo lo deja tonto."},
 canon={mov="lado",deb="bomba",bala="bala",v=52,a=[["abanico","canonazo"],["canonazo","embiste","abanico"],["canonazo","embiste","lluvia"]],pista="Traga pólvora por la boca. Dale un petardo de los tuyos."},
@@ -144,14 +145,14 @@ func _dib_cierre(e:Lapiz)->void:
 		if co!="losas" and x.t<=0:e.obj("o_marca",x.p,32.+3.*g,n*.04,Color(1.5,1.2,.5))
 var c:Dictionary;var fas:=1;var at:="";var cen:=Vector2.ZERO;var esp:=0;var ojo_:=0;var cop:=0;var cdb:=0;var tg:=Vector2.ZERO;var ncop:=[];var sola:=false;var mu:=0;var dorado:=false;var pared:=0
 func _init(kind:="",q:=Vector2.ZERO)->void:
-	t=kind;p=q;ini=q;gan=q;cen=q;c=T_[kind];var a:Array=Dat.J[kind];d=[a[0],a[2],a[3],c.v,"jefe",{}];con="jefe";mx=a[2]*M.dureza_j()*(1.-.07*mini(4,int(M.est.fl.get("cae_"+kind,0))));hp=mx;jefe=true;hw=16.;hh=20.;esp=90;nv=1.
+	t=kind;p=q;ini=q;gan=q;cen=q;c=T_[kind];var a:Array=Dat.J[kind];d=[a[0],a[2],a[3],c.v,"jefe",{}];con="jefe";co="bandeja" if kind=="camarero" else "";mx=a[2]*M.dureza_j()*(1.-.07*mini(4,int(M.est.fl.get("cae_"+kind,0))));hp=mx;jefe=true;hw=16.;hh=20.;esp=90;nv=1.
 func modo()->int:return AND|NADA|(VUELA if c.mov in["flota"] or t in["anguila","marea","reflejo"] else 0)
 func intocable()->bool:return alfa<.4
 func toca_dano()->float:return 0. if st==ATUR or hp<=0. or esp>0 or M.quieto() else d[2]
 func upd()->void:
 	n+=1
 	if flash>0:flash-=1
-	if co!="" and hp>0.:cierre_()
+	if co!="" and(hp>0.) and co!="bandeja":cierre_()
 	if red:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<90. else gan;return
 	if hp<=0.:
@@ -172,7 +173,9 @@ func upd()->void:
 	var D:=h.p-p;var L:=D.length();var u:=D/maxf(L,.01)
 	if st==ATUR:
 		z=maxf(0.,z-1.5);alfa=1.
-		if k>150:st=VAGA;k=0;cd=30
+		if k>150:
+			st=VAGA;k=0;cd=30
+			if t=="camarero":co="bandeja";cok=0;cdb=0;son("para")
 		return
 	if st==VAGA:
 		_mov(u,L)
@@ -279,11 +282,19 @@ func _atq(h:Heroe,u:Vector2)->void:
 				son("invoca")
 			if k>30:_fin()
 		_:_fin()
+const DON_:=["mazazo","empujon","esprint","reflejo","pisoton","lanza","bomba","garbanzo","remate_d"]
 func _debil()->void:
 	if st==ATUR or cdb>0:return
 	st=ATUR;k=0;cdb=420;cop=0;son("rompe");M.texto("¡VENDIDO!",p+Vector2(0,-70),Color("ffe060"));M.sacude(4.);M.apagon=0
 func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if hp<=0. or red or intocable() or esp>0:return false
+	if co=="bandeja": ## solo la abre lo que cada uno sabe hacer, o entrarle por la espalda
+		if tipo in DON_ or tipo!="amigo" and emp.length()>.1 and f.dot(emp.normalized())>.45:
+			co="";cok=0;cdb=0;_debil();M.fx("aro",p+Vector2(0,-16));son("escudo",0.,.7)
+			for i in 5:M.X.append(Efe.new("chispa",p+Vector2.from_angle(i*1.26)*12.+Vector2(0,-18)))
+		else:
+			if n%3==0 or tipo!="amigo":M.fx("chispa",p+f*12.+Vector2(0,-20));son("para",-5.,1.15)
+			flash=2;return true
 	if tipo==c.deb and hp>0. and co=="":_debil()
 	if co=="" and c.deb=="espalda" and tipo in["tajo","giro","remate"] and f.dot(emp.normalized())>.5:_debil()
 	var m:=1.5 if st==ATUR else .62
@@ -323,5 +334,5 @@ func dib(e:Lapiz)->void:
 		var cc:Color=Dat.H[Dat.HE[ojo_]].col.lightened(.3);var a:=-PI/2+ojo_*PI*.4+fr*.1;var w:=Lapiz.v3(p,52.+z)+(e.dr*cos(a)-e.da*sin(a))*1.5+e.w.ojo;e.mota(w,34.+4.*sin(n*.2),Color(cc,.85),2,true);e.mota(w,18.+3.*sin(n*.2),Color(1,1,1),3)
 	_est(e,H)
 func _est(e:Lapiz,H:float)->void:
-	if co!="" and hp>0.:_dib_cierre(e)
+	if co!="" and co!="bandeja" and hp>0.:_dib_cierre(e)
 	if st==ATUR:for a in 5:e.mota(Lapiz.v3(p+Vector2(cos(n*.12+a*1.26),sin(n*.12+a*1.26))*26.,H+4.),7.,Color("ffe060"),3)

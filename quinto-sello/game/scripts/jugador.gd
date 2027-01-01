@@ -148,7 +148,7 @@ static func ang(a:Vector2,b:Vector2)->float:return absf(a.angle_to(b))
 func limpia(s:String,mx:=5400)->void: ## mata a todo lo que hay en la sala
 	var n:=0
 	while n<mx and not par_:
-		var L:=M.E.values().filter(func(b):return b.sala==s and b.hp>0.)
+		var L:=M.E.values().filter(func(b):return b.sala==s and b.hp>0. and b.t!="ladrona")
 		if L.is_empty():break
 		if not libre():await espera()
 		var V:=L.filter(func(b):return not b.intocable());var o:Bicho=null;var m:=1e9

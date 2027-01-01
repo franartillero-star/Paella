@@ -9,8 +9,8 @@ const SP:Dictionary={}
 ## pasos de la historia: capitulo, objetivo, mapa, sitio, tipo, clave, escena al cumplirlo, premios
 const H:=[
 [1,"Una noche tranquila en el bar.","casas","bar","intro","","intro",["espada1","escopeta"]],
-[1,"Sal del bar y mira qué pasa en la calle.","casas","bar","calle","","calle1",["fl:tormenta"]],
-[1,"Ve a la fuente de la Plaza de España.","r","fuente_","zona","70","apagon",["sombras"]],
+[1,"¡Se han llevado el jamón! A la calle.","casas","bar","calle","","calle1",["fl:tormenta"]],
+[1,"¡Que no se escape con el jamón! Va hacia la Plaza de España.","r","fuente_","zona","70","apagon",["sombras"]],
 [1,"¡Vuestras propias sombras! Defendeos.","r","fuente_","lucha","","apagon2",[]],
 [1,"Busca a don Anselmo en el Archivo, en Melilla la Vieja.","r","archivo","habla","anselmo","archivo1",["escudo1"]],
 [1,"Entra en los Aljibes de las Peñuelas, en la Vieja.","r","d1","maz","d1","d1_entra",[]],
@@ -97,6 +97,7 @@ static func meta()->Array: ## [mapa, punto] adonde hay que ir
 		for g in GU:
 			if not e().fl.has("g_"+g):var a:Array=LU.are[g];var q:=Vector2(a[0]*16+8,a[1]*16+8);if q.distance_to(M().yo.p)<L:L=q.distance_to(M().yo.p);o=q
 		return ["r",o] if o!=null else []
+	if int(e().pas)==2:var la_:=Arranque.lad(M());if la_:return ["r",la_.p]
 	if p[2] in["r","a"] and p[3]!="":return [p[2],cel(p[2],p[3])]
 	return []
 ## =========================================================== poblar mapas
@@ -200,7 +201,9 @@ static func _premia(L:Array,i:int)->void:
 	var m:=M();var es:=e();es.pas=i+1;var cola:=[];var c2:=0
 	for x in L:
 		if x.begins_with("cap:"):c2=int(x.substr(4))
-		elif x.begins_with("fl:"):es.fl[x.substr(3)]=1
+		elif x.begins_with("fl:"):
+			es.fl[x.substr(3)]=1
+			if x=="fl:tormenta":cola.append(func():Arranque.suelta(m))
 		elif x.begins_with("-fl:"):es.fl.erase(x.substr(4));es.hora=8.
 		elif x=="-sellos":for s in["sello1","sello2","sello3","sello4"]:es.inv.erase(s)
 		elif x=="sellos":for s in["sello1","sello2","sello3","sello4"]:es.inv[s]=1
@@ -238,6 +241,7 @@ static func jefe(b:Jefe)->void:
 	var m:=M();var es:=e()
 	if m.map.id=="des":return
 	otra_mej()
+	if b.t=="camarero":es.fl.camar2=1;es.ab.erase("J:r:camarero");da("bocata",m.yo);Snd.sfx("consigue") if Snd.st("consigue") else null;m.toca_est();return
 	if b.t in GU and m.map.ciudad:
 		es.fl["g_"+b.t]=1;m.j.escena("g_%s2"%b.t,func():da("caja",m.yo,true);_guard())
 		return
@@ -253,7 +257,7 @@ static func _guard()->void:
 static func mata(b:Bicho)->void:
 	var es:=e();if b.mision=="sombras":
 		var q:=0;for x in M().E.values():if x.mision=="sombras" and x!=b:q+=1
-		if q==0 and paso()[4]=="lucha":cumple()
+		if q==0 and paso()[4]=="lucha":es.fl.camar=1;M().toca_est() ## y ahora, el que falta
 	for i in es.mis:
 		var d:Array=MIS.get(i,[]);if d.is_empty() or d[1]!="mata" or d[2]!=b.t or int(es.mis[i].s)!=1:continue
 		es.mis[i].n=int(es.mis[i].n)+1;M().toca_est()
@@ -343,6 +347,7 @@ static func da(q:String,h:Heroe,callado:=false)->void:
 		if q=="petardos":es.pet=es.petmax
 		if q in["escopeta","garbancera"]:es.mun=maxi(int(es.mun),24)
 		if es.obj=="" and q in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida"] or q in["escopeta","garbancera","farol","chancla","petardos","tirachinas","cana_p","poniente","levante","torcida"]:es.obj=q
+	if callado and int(es.pas)<=1:x="" ## al empezar, ni una ficha: a correr
 	m.toca_est();Net.game(["con",ic,n,x,h.pid if h!=m.yo else Net.pid,callado]);m.j.consigue(ic,n,x,h,callado)
 static func precio(k:String)->int:return TI[k][0] if TI.has(k) else(TU[k][1] if TU.has(k) else 9999)
 static func compra(k:String,h:Heroe)->void:
@@ -383,6 +388,7 @@ static func tick(m:Mundo)->void:
 	var es:=m.est;var id:=m.map.id
 	if id=="des":m.j.des_tick();return
 	if m.map.ciudad:_pasean(m)
+	if int(es.pas)<4 and not m.quieto():Arranque.mira(m)
 	if m.n%15!=0 or m.quieto() or m.yo.caido():return
 	if m.map.ciudad:
 		for c in m.C:
@@ -393,10 +399,28 @@ static func tick(m:Mundo)->void:
 	match p[4]:
 		"intro":if id=="casas":cumple()
 		"calle":if id=="r":cumple()
-		"zona":if id==p[2]:for q in H2:if q.distance_to(cel(p[2],p[3]))<float(p[5]) and m.arena.is_empty():cumple();break
+		"zona":
+			if int(es.pas)==2 and id=="r" and not es.fl.has("jam") and Arranque.lad(m)==null and m.n>90 and m.yo.p.distance_to(Arranque.ruta()[0])<300.:Arranque.suelta(m)
+			if id==p[2]:
+				for q in H2:
+					if int(es.pas)==2:
+						var la_:=Arranque.lad(m);if la_ and q.distance_to(cel("r","fuente_"))<210. and la_.p.distance_to(q)>260.:Arranque.ataja(la_)
+						if la_ and m.n-Arranque.nac<5400:continue
+					if q.distance_to(cel(p[2],p[3]))<float(p[5]) and m.arena.is_empty():cumple();break
 		"maz":if id==p[5]:cumple()
 		"lucha":
-			if not m.E.values().any(func(b):return b.mision=="sombras") and id=="r" and m.n>60:_premia(["sombras"],int(es.pas)-1) if m.yo.p.distance_to(cel("r","fuente_"))<260 else null
+			var la_:=Arranque.lad(m);if la_:m.E.erase(la_.id);Net.game(["mue",la_.id,1]);es.fl.jam=1
+			if es.fl.has("camar"):
+				if es.fl.has("camar2"):cumple()
+				elif id=="r" and m.jefe==null and m.arena.is_empty() and not m.trans and m.yo.p.distance_to(cel("r","fuente_"))<300. and m.yo.est==Heroe.LIB and not m.j.dlg.act:
+					var q:=cel("r","fuente_");m.arena=[q,150.];Net.game(["are",q.x,q.y,150.]);Arranque.gri=0
+					for h in m.jugs():if h.p.distance_to(q)>130.:h.p=q+Vector2(0,40)
+					var sal:=func():
+						es.fl.camar1=1;for h in m.jugs():h.nv=h.nmax()
+						var b:=m._pon_jefe("camarero",q+Vector2(0,-46),"");b.cen=q
+					if es.fl.has("camar1"):sal.call()
+					else:m.j.escena("camarero1",sal)
+			elif not m.E.values().any(func(b):return b.mision=="sombras") and id=="r" and m.n>60:_premia(["sombras"],int(es.pas)-1) if m.yo.p.distance_to(cel("r","fuente_"))<260 else null
 		"jefe":
 			if p[5]=="umbral" and id=="d8" and m.sala=="H" and m.jefe==null and not m.trans and m.n%60==0:var o:Dictionary=m.map.js.salas["H"];m._pon_jefe("umbral",Vector2(int(o.x)*16+160,int(o.y)*16+104),"H")
 		"guard":

@@ -34,6 +34,7 @@ func _upd()->void:
 	if flash>0:flash-=1
 	if red:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<60. else gan;return
+	if t=="ladrona":k+=1;Arranque.huye(self);return
 	if v.length()>.15: ## un golpe no los mete en la pared
 		var ch_:=mueve(v,modo()&~FANT if cabe(p,modo()&~FANT) else modo());v*=.8 if lan<=0 else .90
 		if lan>0:_volando(ch_)
@@ -325,6 +326,7 @@ func cuadro()->int: ## 0-5 andar, 6-7 aviso, 8-10 accion, 11 dolor
 	if con in["mirame"] and v==Vector2.ZERO:return 0
 	return int(pd_)%6
 func dib(e:Lapiz)->void:
+	if t=="ladrona":Arranque.dib(self,e);return
 	if st==OCULTO and con=="entierra":
 		e.sombra(p,8.+sin(n*.2),.5);e.aro(p,.8,6.+sin(n*.2),2.,Color(.34,.24,.16,.7));return
 	var mv_:=p-ulp_;ulp_=p;if mv_.length()>14.:mv_=Vector2.ZERO

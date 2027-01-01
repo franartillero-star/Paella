@@ -97,6 +97,26 @@ def _(e,a,t):
     [(e.grupo(),e.esf(cb+V(s*2.3,.7,5.3),(1.6,1.3 if not st(a) else .3,.8),'luz')) for s in(1,-1)];e.grupo();[e.cap(cb+V(x,-3.,5.),cb+V(x+1.3,-3.-(.5 if x<0 else -.5),5.),.5,.5,'luz') for x in(-2.2,-.9,.4)];e.grupo();e.cil(cb+V(0,4.4,-.4),7.2,7.2,.5,'ne2',0,rx(-.06),.3);e.grupo();e.cil(cb+V(0,9.4,-.6),4.6,5.2,4.6,'ne2',.4,rx(-.08),.4);e.grupo();e.cil(cb+V(0,5.8,-.4),4.9,4.9,.8,'mag',0,None,.2)
     e.grupo();e.cap(h-d*9.,h+d*12.,.9,.9,'go');e.grupo();c=h+d*14.;[e.cap(h+d*12.,h+d*12.+V(s*2.6,1.4,0),.8,.6,'go') for s in(1,-1)];e.grupo();e.caja(c+V(0,1.,0),(1.9,2.4,1.9),'luz',.6);e.grupo();e.cil(c+V(0,4.,0),2.8,.8,.9,'go',0,None,.2)
     for i in range(6):f=(t+i/6.)%1;e.grupo();e.esf((S(i*2.4)*6.,2.+f*16.,-3.+C(i*2.)*3.),1.8*(1-f)+.2,'osc')
+FC2=ficha('camarero',an=.98,gr=.84,pi=1.32,to=1.08,pelo='calvo',ex=('chaleco','pajarita'),bota=2.2,ram=rh(RA['osc'],'e8e8f0','201c34','14101f',cha='2a2444',paj='c02c44',nar=RA['osc']))
+def jamon(e,c,d,z=1.): # pata entera: caña, maza y pezuña
+    c=V(*c);d=V(*d)/np.linalg.norm(d);e.grupo();e.cap(c-d*3.4*z,c+d*1.2*z,3.0*z,2.3*z,'jam',1.2);e.cap(c+d*1.2*z,c+d*5.4*z,2.0*z,1.05*z,'jam',.8);e.grupo();e.esf(c-d*4.9*z,(2.5*z,2.3*z,1.6*z),'jam2');e.grupo();e.cap(c+d*5.4*z,c+d*7.*z,.95*z,1.0*z,'ne2');e.grupo();e.toro(c+d*4.4*z,1.5*z,.35*z,'hu')
+@j('camarero')
+def _(e,a,t):
+    w=S(2*PI*t);q=pose_h(a if a!='atu' else 'dol',t);k=a=='act'
+    md={'mov':(-3.2,1.2+.3*w,4.6),'avi':(-3.6,6.5,-1.),'act':(1.2-t*6.,-1.+t*2.,8.),'atu':(3.,-6.,2.)}[a];q.update(md=md,mi=(2.,-3.4,-3.) if a!='avi' else (-1.,-3.,5.))
+    p=hum(e,FC2,q);A=dict(p.an);cb=A['cab'];h=A['md'];g=A['mi']
+    [(e.grupo(),e.esf(cb+V(s*2.2,.9,5.2),(1.25,1.5 if not st(a) else .3,.8),'luz')) for s in(1,-1)];e.grupo();[e.cap(cb+V(x,-2.7,5.2),cb+V(x+1.,-2.7-(.35 if x<0 else -.35),5.2),.32,.32,'luz') for x in(-1.6,-.5,.6)]
+    e.grupo();[e.cap(cb+V(s*.3,-1.,5.6),cb+V(s*3.1,-.4,5.),.75,.25,'ne2',.4) for s in(1,-1)];e.grupo();e.cap(cb+V(-3.6,5.2,1.),cb+V(3.4,5.4,.6),1.7,1.5,'ne2',.9)
+    e.grupo();jamon(e,(g+V(0,1.,-1.)) if a!='act' else g+V(0,2.,0),(.55,.8,-.35) if a!='act' else (.1,.5,.9),1.05)
+    if st(a):e.grupo();e.cil((7.,.5,6.),6.4,6.,.6,'met',0,rx(.1),.3);[(e.grupo(),e.esf((7.+x,1.5,6.+z),(1.2,.6,1.2),'hu')) for x,z in((-2.,1.),(2.4,-1.))]
+    else:
+        R=rx(.1*w) if a=='mov' else(rx(-.2) if a=='avi' else rx(PI/2*.9));c=h+R@V(0,1.5,0) if a!='act' else h+V(0,.6,1.8)
+        e.grupo();e.cil(c,7.,6.4,.6,'met',0,R,.3);e.grupo();e.toro(c+R@V(0,.5,0),6.8,.45,'met',0,R)
+        if a!='act':
+            e.grupo();e.cil(c+R@V(-2.4,2.2,1.),1.25,1.,1.7,'bl',0,R,.2);e.grupo();e.cil(c+R@V(-2.4,3.5,1.),1.1,1.15,.6,'fue',0,R,.2);e.grupo();[e.cil(c+R@V(2.6,1.2+i*.8,-1.),2.5-.15*i,1.9,.35,'hu',0,R,.15) for i in range(3)]
+        else:
+            for i in range(3):f=(t+i/3.)%1;e.grupo();e.cil(c+V((i-1)*4.,2.+f*3.,3.+f*8.),1.9,1.5,.35,'hu',0,rx(1.2*f+i),.15)
+    for i in range(6):f=(t+i/6.)%1;e.grupo();e.esf((S(i*2.4)*5.,1.5+f*12.,-3.+C(i*2.)*3.),1.6*(1-f)+.2,'osc')
 @j('perro')
 def _(e,a,t):
     w=S(2*PI*t);k=a=='act';al=a=='avi';y=9.5+.6*abs(w)-(2.4 if al else 0)-(4.5 if st(a) else 0);z=3. if k else(-2. if al else 0);patas(e,((4.8,5.,y-1),(-4.8,5.,y-1),(4.6,-7.,y-1),(-4.6,-7.,y-1)),t,'per',2.2,4.4 if a=='mov' else(5. if k else .2),3.)
@@ -164,9 +184,9 @@ def _(e,a,t):
         for i in range(3):
             e.grupo();p=V(s*(4.+i*1.6),3.+i*3.,1.)
             for q_ in range(5):n=p+V(s*(1.6+S(2*PI*t+q_+i*2)*1.2),(1.4 if al else -.6)+C(2*PI*t+q_*1.2+i)*1.1,(2.4 if k else 1.2));e.cap(p,n,1.6-.26*q_,1.34-.26*q_,'umb',.6);p=n
-for n in('reflejo','ladron','farero','prisa','relojero','coronel','mohamed'):pass
-fauna.RA.update(ang=r('3c7c6c'),ang2=r('a8c088'),fin=r('e0a040'),boq=R('5c1430 a02848 d85868'),agu=R('80c8e0 c8f0f8 ffffff ffffff'),tro=r('8c6040'),hoj1=r('3c8c40'),hoj2=r('6cb048'),mrr=r('5c3c28'),brz=r('6c7060'),pct=r('70586c'),pct2=r('4c3c50'),una=r('c8c0b0'),mar=r('2c4078'),per=r('6c5048'),tor=r('4c3c50'),umb=R('0c0420 180a34 2c1458 482488'))
-CJ,HJ,OX_,OY_=144,136,72,116;SEQJ=[('mov',i/6.) for i in range(6)]+[('avi',0.),('avi',.5)]+[('act',i/4.) for i in range(4)]+[('atu',0.),('atu',.5)];ESJ=dict(anguila=2.35,ficus=2.05,canon=2.3,percebe=2.35,coronel=1.85,marea=2.05,reflejo=1.9,ladron=1.7,perro=2.35,toro=2.25,farero=1.8,prisa=1.85,mohamed=1.7,relojero=1.8,umbral=2.3)
+for n in('reflejo','ladron','camarero','farero','prisa','relojero','coronel','mohamed'):pass
+fauna.RA.update(jam=r('b0502c'),jam2=r('f0b898'),ang=r('3c7c6c'),ang2=r('a8c088'),fin=r('e0a040'),boq=R('5c1430 a02848 d85868'),agu=R('80c8e0 c8f0f8 ffffff ffffff'),tro=r('8c6040'),hoj1=r('3c8c40'),hoj2=r('6cb048'),mrr=r('5c3c28'),brz=r('6c7060'),pct=r('70586c'),pct2=r('4c3c50'),una=r('c8c0b0'),mar=r('2c4078'),per=r('6c5048'),tor=r('4c3c50'),umb=R('0c0420 180a34 2c1458 482488'))
+CJ,HJ,OX_,OY_=144,136,72,116;SEQJ=[('mov',i/6.) for i in range(6)]+[('avi',0.),('avi',.5)]+[('act',i/4.) for i in range(4)]+[('atu',0.),('atu',.5)];ESJ=dict(anguila=2.35,ficus=2.05,canon=2.3,percebe=2.35,coronel=1.85,marea=2.05,reflejo=1.9,ladron=1.7,camarero=1.72,perro=2.35,toro=2.25,farero=1.8,prisa=1.85,mohamed=1.7,relojero=1.8,umbral=2.3)
 def cj(n,a,t,d,S_=3):
     e=Esc();J[n](e,a,t);escala(e,ESJ[n]);a_,_,_=pixela(e,{**fauna.RA,**RH.get(n,{})},CJ,HJ,OX_,OY_,-d*PI/4,.45,S_,peso=PE,dz=3.4);return a_
 def jefe(n):return n,np.vstack([np.hstack([cj(n,a,t,d) for a,t in SEQJ]) for d in range(3)])

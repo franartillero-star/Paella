@@ -38,8 +38,8 @@ class Doble extends Ent:
 var on:=false;var id:="";var L:=[];var D:={};var or_:=[];var cen:=Vector2.ZERO;var g0:=0.;var n:=0;var li:=-1;var lk:=0;var a_:={};var b_:={};var pk:=0;var pt:=300;var dentro:=false;var ult:="";var vis_:="";var fx:={};var foc:=Vector2.ZERO;var P0:=Vector2.ZERO;var suj:="";var su2:Doble=null
 ## lo rodado a mano: escena -> frase -> [plano, gesto del que habla, cara]. Lo que no esta aqui lo decide _dir()
 const PL:={
-intro={0:["grua"],1:["med","vic"],3:["pri","que"],5:["med","ind"],6:["dos:joaquin"],10:["negro"],12:["gen","vic"],15:["pri","bra"]},
-calle1={0:["cielo","ind","susto"],2:["gen","ind"]},
+intro={0:["grua"],1:["med","vic"],3:["pri","que"],5:["med","ind"],6:["dos:joaquin"],10:["negro"],11:["negro"],12:["med","ind","susto"],14:["gen","vic"],17:["pri","bra"]},
+calle1={0:["cielo","ind","susto"],2:["med","ind","enfado"],3:["gen","ind"]},camarero1={0:["jefe:j_camarero"],1:["pri","ind","susto"],2:["med","vic","enfado"],4:["jefe:j_camarero"],5:["gen","vic"]},
 apagon={0:["fuente"],1:["med","ind","susto"],3:["sombras"],4:["pri","sus","susto"]},
 apagon2={0:["gen","vic"],2:["agua"],3:["med","sus","susto"],4:["agua"],6:["agua"],7:["pri","ind","enfado"],8:["agua"],9:["fuente"],10:["pri","","serio"],12:["gen","ind"]},
 archivo1={0:["grua"],1:["dos:anselmo","ind"],3:["pri"],7:["med","ind"],10:["med","ens"]},
@@ -78,9 +78,9 @@ func empieza(q:String,l:Array)->void:
 	id=q;L=l;n=0;li=-1;on=true;D={};or_=[];fx={};ult="";dentro=not M.map.ciudad;M.foto={};P0=M.yo.p
 	var NP:=[];for e in L:if e[0]!="N" and not e[0] in Dat.HE and not e[0] in NP and not e[0] in FUE.get(q,[]) and M3.lee("p_"+Guion.SP.get(e[0],e[0])).size()>0:NP.append(e[0])
 	cen=M.yo.p
-	if q in["apagon","apagon2"]:cen=_fu()+(M.yo.p-_fu()).normalized()*172.
+	if q in["apagon","apagon2","camarero1"]:cen=_fu()+(M.yo.p-_fu()).normalized()*172.
 	if M.sala!="" and M.map.js.has("salas") and M.map.js.salas.has(M.sala):var o:Dictionary=M.map.js.salas[M.sala];cen=cen.clamp(Vector2(int(o.x)*16+94,int(o.y)*16+70),Vector2(int(o.x)*16+226,int(o.y)*16+150))
-	if real0(NP)==Vector2.INF and not dentro and not id in["apagon","apagon2"]:cen=_claro(cen)
+	if real0(NP)==Vector2.INF and not dentro and not id in["apagon","apagon2","camarero1"]:cen=_claro(cen)
 	g0=_mejor();var R:=Vector2(cos(g0),-sin(g0));var F:=Vector2(sin(g0),cos(g0));var real:=Vector2.INF
 	for x in NP:
 		for g in M.N:if g.sp==Guion.SP.get(x,x) and g.p.distance_to(M.yo.p)<130. and real==Vector2.INF:real=g.p;NP.erase(x);NP.push_front(x);break
@@ -138,7 +138,7 @@ func _libre(q:Vector2)->Vector2: ## el sitio pisable mas cercano, sin ponerse en
 	return q
 func _mejor()->float: ## desde que lado se rueda: que detras haya ciudad y no una pared en las narices
 	if dentro:return deg_to_rad(randf_range(-12.,16.))
-	if id in["apagon","apagon2"]:var d:=cen-_fu();return atan2(d.x,d.y)+.35
+	if id in["apagon","apagon2","camarero1"]:var d:=cen-_fu();return atan2(d.x,d.y)+.35
 	var me:=M.vis.giro;var mv:=-1e9;var w3:=M.vis.w3
 	for i in 16:
 		var a:=i*TAU/16.;var u:=Vector2(sin(a),cos(a));var v:=-absf(angle_difference(M.vis.giro,a))*.25;var q:=cen*.0625;var de:=99.;var al:=0.
