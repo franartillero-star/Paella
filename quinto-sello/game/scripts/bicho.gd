@@ -2,7 +2,6 @@ class_name Bicho extends Ent
 ## Los cuarenta enemigos. La cabeza la pone quien manda (jugador 1); el otro movil solo los ve moverse
 enum{VAGA,AVISO,ACTUA,RECUP,ATUR,OCULTO}
 var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:="";var ale:=0;var pie_:=0;var harto:=0;var despi:=false;var tur:=0;var lad:=1.
-static var IX:={}
 func _init(kind:="",q:=Vector2.ZERO)->void:
 	if kind=="":return
 	t=kind;p=q;ini=q;gan=q
@@ -287,28 +286,24 @@ func cuadro()->int: ## 0-5 andar, 6-7 aviso, 8-10 accion, 11 dolor
 	if con=="concha" and st==RECUP:return 8
 	if con in["mirame"] and v==Vector2.ZERO:return 0
 	return int(n/(9. if d[3]<50 else 6.))%6
-func dib(c:CanvasItem)->void:
+func dib(e:Lapiz)->void:
 	if st==OCULTO and con=="entierra":
-		if not SOM:c.draw_circle(p,7.+sin(n*.2),Color(.25,.16,.12,.5))
-		return
-	var ce:Array=IX.get(t,[0,0]);var x:=0.
+		e.sombra(p,8.+sin(n*.2),.5);e.aro(p,.8,6.+sin(n*.2),2.,Color(.34,.24,.16,.7));return
 	if not red:fr=cuadro()
-	octa(f)
-	if st==AVISO:x=sin(n*1.6)*1.2
-	if z<34.:sombra(c,false,alfa*(1.-z/60.))
-	var m:=Color(0,0,0) if flash>2 else tono(Color(1,1,1,alfa))
-	if st==ATUR and flash<=2:m=Color(.75,.75,1.)
-	if con=="estatua" and st==OCULTO:m=Color(.6,.6,.62)
-	if con=="electrica" and st==ACTUA and n%8<4:m=Color(1.5,1.5,.8)
-	if con=="explota" and st==AVISO and n%10<5:m=Color(1.6,.6,.5)
-	lam(c,G.tex("bichos"),Rect2(ce[0]+fr*56,ce[1]+OF[oc]*56,56,56),p+Vector2(x,-z),Vector2(28,48),OX[oc],m)
-	if SOM:return
-	if con=="concha" and st==RECUP:c.draw_arc(p+Vector2(0,-10),15.,0,TAU,22,Color(.8,.95,1.,.6),1.5)
-	if st==ATUR:
-		for a in 3:c.draw_rect(Rect2((p+Vector2(cos(n*.15+a*2.1)*11,-30-z+sin(n*.15+a*2.1)*4)).round(),Vector2(2,2)),Color("ffe060"))
-	if st==AVISO and con!="entierra":_globo(c,"!",Color("ff5a48"),mini(k,6))
-	elif ale>0:_globo(c,"!",Color("ffc040"),mini(30-ale,6))
-	elif pie_>0:_globo(c,"?",Color("a8c0e0"),mini(40-pie_,6))
-	if mx>9. and hp<mx and hp>0. and not jefe:var w:=22.;c.draw_rect(Rect2((p+Vector2(-w*.5-1,-38-z)).round(),Vector2(w+2,4)),Color(.06,.03,.12,.85));c.draw_rect(Rect2((p+Vector2(-w*.5,-37-z)).round(),Vector2(roundf(w*hp/mx),2)),Color("e85048"))
-	if mision!="":cosa(c,"marca",p+Vector2(0,-46-z))
-func _globo(c:CanvasItem,s:String,co:Color,i:int)->void:var q:=p+Vector2(0,-36-z-i);c.draw_circle(q+Vector2(0,-3),6.,Color(.08,.04,.14,.9));c.draw_circle(q+Vector2(0,-3),5.,co);T.s(c,s,q+Vector2(.5,1),Color(.1,.04,.12),0,false)
+	gira(f,.22);cuad(fr,.30 if st!=AVISO else .5);var x:=Vector2(sin(n*1.6)*1.,0) if st==AVISO else Vector2.ZERO;var m:=Color(1,1,1,alfa);var de:=Vector4.ZERO
+	if flash>1:de=Vector4(1,.96,.9,.85)
+	elif st==ATUR:m=Color(.72,.74,1.05,alfa)
+	elif con=="estatua" and st==OCULTO:m=Color(.62,.62,.66)
+	elif con=="electrica" and st==ACTUA and n%8<4:de=Vector4(1,1,.5,.5)
+	elif con=="explota" and st==AVISO and n%10<5:de=Vector4(1,.25,.15,.55)
+	elif st==AVISO and n%8<4:de=Vector4(1,.35,.2,.22)
+	if z<60.:e.sombra(p,hw+4.,.42*alfa*(1.-z/60.))
+	e.fig("b_"+t,p+x,z,yaw,fa_,fb_,mz_,m,de,alfa);var H:=e.alto("b_"+t)+z
+	if con=="concha" and st==RECUP:e.aro(p,8.,14.,2.,Color(.8,.95,1.,.7),true)
+	if st==ATUR:for a in 3:e.mota(Lapiz.v3(p+Vector2(cos(n*.15+a*2.1),sin(n*.15+a*2.1))*9.,H+4.),4.5,Color("ffe060"),3)
+	if st==AVISO and con!="entierra":_globo(e,"!",Color("ff5a48"),H+6.+mini(k,6))
+	elif ale>0:_globo(e,"!",Color("ffc040"),H+6.+mini(30-ale,6))
+	elif pie_>0:_globo(e,"?",Color("a8c0e0"),H+6.+mini(40-pie_,6))
+	elif mx>9. and hp<mx and hp>0. and not jefe:e.barra(p,H+5.,18.,hp/mx,Color("e85048"))
+	if mision!="":e.obj("o_marca",p,H+16.+sin(n*.1)*2.,n*.05)
+func _globo(e:Lapiz,s:String,co:Color,h:float)->void:var q:=e.q(p,h);e.c.draw_circle(q,4.6,Color(.08,.04,.14,.9),true,-1.,true);e.c.draw_circle(q,3.8,co,true,-1.,true);T.s(e.c,s,q+Vector2(.1,2.9),Color(.1,.04,.12),0,false)

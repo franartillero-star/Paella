@@ -59,20 +59,20 @@ func _process(_d:float)->void:
 func _draw()->void:
 	var a:=1. if ed else float(G.cfg.op);var o:=orig;var M:Mundo=j.m;var tq:=stick>=0
 	# palanca
-	draw_circle(o,27,Color(.05,.02,.12,a*(.42 if tq else .28)),true,-1.,true);draw_arc(o,27,0,TAU,48,Color(1,.9,.7,a*.55),.9,true);draw_arc(o,18,0,TAU,40,Color(1,1,1,a*.13),.6,true)
+	draw_circle(o,27,Color(0.049,0.066,0.108,a*(.42 if tq else .28)),true,-1.,true);draw_arc(o,27,0,TAU,48,Color(1,.9,.7,a*.55),.9,true);draw_arc(o,18,0,TAU,40,Color(1,1,1,a*.13),.6,true)
 	for i in 4:var q:=Vector2.from_angle(i*PI/2);var m:=q.orthogonal();var on_:=tq and G.teje.normalized().dot(q)>.6;draw_colored_polygon(PackedVector2Array([o+q*24.5,o+q*20+m*3.6,o+q*20-m*3.6]),Color(1,.85,.4,a) if on_ else Color(1,1,1,a*.45))
-	var k:=(o+(cur-o).limit_length(17.)) if tq else o;draw_circle(k+Vector2(0,1.4),11.6,Color(0,0,.05,a*.45),true,-1.,true);draw_circle(k,11,Color(.96,.90,.78,a*.92),true,-1.,true);draw_circle(k-Vector2(0,1.2),9.4,Color(1,.97,.90,a*.9),true,-1.,true);T.rombo(self,k,4.6,Color(.85,.45,.2,a*.75));T.rombo(self,k,2.8,Color(1,.78,.35,a*.95))
+	var k:=(o+(cur-o).limit_length(17.)) if tq else o;draw_circle(k+Vector2(0,1.4),11.6,Color(0.015,0.024,0.045,a*.45),true,-1.,true);draw_circle(k,11,Color(.96,.90,.78,a*.92),true,-1.,true);draw_circle(k-Vector2(0,1.2),9.4,Color(1,.97,.90,a*.9),true,-1.,true);T.rombo(self,k,4.6,Color(.85,.45,.2,a*.75));T.rombo(self,k,2.8,Color(1,.78,.35,a*.95))
 	for i in B.size():
 		var p:=pos_(i);var r:=rad(i);var on_:=bool(G.touch&B[i][1]);var c:=Color(B[i][2]);var y:=0. if not on_ else 1.2;var gr:=i<6
 		if i==4 and M and M.est and M.est.grupo.size()<2 and not ed or i==5 and M and M.est and M.est.inv.size()<2 and not ed:continue
-		draw_circle(p+Vector2(0,1.8),r+1.1,Color(.02,0,.06,a*.62),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color(c.darkened(.35),a*.95),true,-1.,true);draw_circle(p+Vector2(0,y-.9),r-1.1,Color(c.lightened(.25) if on_ else c,a*.95),true,-1.,true)
+		draw_circle(p+Vector2(0,1.8),r+1.1,Color(0.018,0.029,0.054,a*.62),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color(c.darkened(.35),a*.95),true,-1.,true);draw_circle(p+Vector2(0,y-.9),r-1.1,Color(c.lightened(.25) if on_ else c,a*.95),true,-1.,true)
 		if gr:draw_circle(p+Vector2(0,y-r*.30),r*.62,Color(1,1,1,a*.13),true,-1.,true)
 		draw_arc(p+Vector2(0,y-.6),r-1.8,PI*1.12,PI*1.88,20,Color(1,1,1,a*.62),.9,true)
 		if i==2 and M and M.yo:var f:=clampf(M.yo.nv/M.yo.nmax(),0.,1.);draw_arc(p+Vector2(0,y),r+1.4,-PI/2,-PI/2+TAU*f,36,Color(1,.85,.3,minf(1.,a*1.5)),1.6,true)
 		_ico(i,p+Vector2(0,y-.4),minf(1.,a*1.6),r)
 		if ed:T.s(self,B[i][0],p+Vector2(0,r+9),Color.WHITE,0)
 func _ico(i:int,p:Vector2,a:float,r:float)->void:
-	var C:=Color(1,1,1,a);var N_:=Color(.08,.02,.14,a*.6);var M:Mundo=j.m
+	var C:=Color(1,1,1,a);var N_:=Color(0.055,0.076,0.126,a*.6);var M:Mundo=j.m
 	match i:
 		0:
 			if M and M.ctx!="":T.ico(self,"bocadillo" if M.ctx in["HABLAR","LEER"] else "marca",p,r*1.25,C)

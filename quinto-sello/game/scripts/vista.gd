@@ -1,265 +1,224 @@
 class_name Vista extends Node2D
-## Todo lo que se ve del mundo: camara, luz, sombras, clima y orden de dibujo.
-## El mundo se pinta en pixeles limpios en su propia pantalla y luego se amplia sin perder nitidez.
-var M:Mundo;var vp:SubViewport;var lz:SubViewport;var pan:TextureRect;var V:=Vector2(568,320);var R:=Vector2(320,180);var su:Capa;var pis:Capa;var som:Capa;var lay:Capa;var al:Capa;var bri:Capa;var cli:Capa;var amb:ColorRect;var cl:Capa;var mus:=[];var pm:ShaderMaterial;var am:ShaderMaterial
-var cf:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var sol:=Vector2(.8,.35);var ksol:=0.;var dia:=1.;var amc:=Color.WHITE;var L:=[];var LL:=[];var vis:=[];var visk:=Vector2i(-99,-99);var usn:=0;var tr:=[];var pal_:=[];var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var lin:=0;var viento:=.4;var ciu:=true;var aves:=[];var qv:=Vector4.ZERO
+## Todo lo que se ve del mundo: camara, luz, sombras, clima y quien sale en cada cuadro.
+## La escena es un mundo en volumen que se pinta en pixeles limpios y luego se amplia sin perder nitidez.
+var M:Mundo;var vp:SubViewport;var lz:SubViewport;var pan:TextureRect;var V:=Vector2(640,360);var W:=Vector2(512,370);var R:=Vector2(320,180);var w3:Mundo3;var lap:Lapiz;var cl:Capa;var cli:Capa;var let:Capa;var pm:ShaderMaterial
+var cf:=Vector2.ZERO;var ce:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var dia:=1.;var L:=[];var LL:=[];var visk:=Vector2i(-99,-99);var usn:=0;var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var viento:=.4;var ciu:=true;var qv:=Vector4.ZERO;var alz:=18.;var giro:=0.;var pica:=0.;var qk:=-1
+var amb:=Vector3.ONE;var scol:=Vector3.ONE;var sene:=1.;var sdir:=Vector3(-.9,-.8,-.6);var noc:=0.;var lis:=false
 class Capa extends Node2D:
 	var f:Callable
 	func _draw()->void:f.call(self)
-func _capa(f:Callable,pa:Node,sh:="",mez:=-1)->Capa:
+func _capa(f:Callable,pa:Node,add:=false)->Capa:
 	var c:=Capa.new();c.f=f
-	if sh!="":var m:=ShaderMaterial.new();m.shader=load("res://shaders/%s.gdshader"%sh);c.material=m;mus.append(m)
-	elif mez>=0:var m:=CanvasItemMaterial.new();m.blend_mode=mez;c.material=m
+	if add:var m:=CanvasItemMaterial.new();m.blend_mode=CanvasItemMaterial.BLEND_MODE_ADD;c.material=m
 	pa.add_child(c);return c
-func _sv()->SubViewport:
-	var s:=SubViewport.new();s.disable_3d=true;s.render_target_update_mode=SubViewport.UPDATE_ALWAYS;s.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST;s.snap_2d_transforms_to_pixel=false;s.handle_input_locally=false;s.gui_disable_input=true;add_child(s);return s
 func _init(m:Mundo)->void:M=m
 func _ready()->void:
-	var g:=Gradient.new();g.offsets=PackedFloat32Array([0.,.18,.42,.7,1.]);g.colors=PackedColorArray([Color(1,1,1),Color(.82,.82,.82),Color(.42,.42,.42),Color(.12,.12,.12),Color(0,0,0)]);gra=GradientTexture2D.new();gra.gradient=g;gra.width=128;gra.height=128;gra.fill=GradientTexture2D.FILL_RADIAL;gra.fill_from=Vector2(.5,.5);gra.fill_to=Vector2(1.,.5)
-	lz=_sv();lz.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR;amb=ColorRect.new();lz.add_child(amb);cl=_capa(_luz,lz,"",CanvasItemMaterial.BLEND_MODE_ADD)
-	vp=_sv();vp.render_target_clear_mode=SubViewport.CLEAR_MODE_ALWAYS
-	su=_capa(_suelo,vp,"ciudad");pis=_capa(_piso,vp,"actor");som=_capa(_sombras,vp,"sombra");lay=_capa(_dibuja,vp,"actor");al=_capa(_alto,vp,"ciudad");bri=_capa(_brillo,vp,"",CanvasItemMaterial.BLEND_MODE_ADD);cli=_capa(_clima,vp)
-	(al.material as ShaderMaterial).set_shader_parameter("arr",true)
+	var g:=Gradient.new();g.offsets=PackedFloat32Array([0.,.18,.42,.7,1.]);g.colors=PackedColorArray([Color(1,1,1),Color(.84,.84,.84),Color(.50,.50,.50),Color(.20,.20,.20),Color(0,0,0)]);gra=GradientTexture2D.new();gra.gradient=g;gra.width=128;gra.height=128;gra.fill=GradientTexture2D.FILL_RADIAL;gra.fill_from=Vector2(.5,.5);gra.fill_to=Vector2(1.,.5)
+	lz=SubViewport.new();lz.disable_3d=true;lz.size=Vector2i(256,256);lz.render_target_update_mode=SubViewport.UPDATE_ALWAYS;lz.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR;add_child(lz)
+	var ne:=ColorRect.new();ne.color=Color.BLACK;ne.size=Vector2(256,256);lz.add_child(ne);cl=_capa(_luz,lz,true)
+	vp=SubViewport.new();vp.own_world_3d=true;vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS;vp.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST;vp.handle_input_locally=false;vp.gui_disable_input=true;vp.positional_shadow_atlas_size=0;add_child(vp)
+	w3=Mundo3.new();vp.add_child(w3);lap=Lapiz.new(w3);w3.add_child(lap);cli=_capa(_clima,vp)
 	pan=TextureRect.new();pan.mouse_filter=Control.MOUSE_FILTER_IGNORE;pan.texture=vp.get_texture();pan.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;pan.stretch_mode=TextureRect.STRETCH_SCALE;pm=ShaderMaterial.new();pm.shader=load("res://shaders/pantalla.gdshader");pm.set_shader_parameter("mundo",vp.get_texture());pan.material=pm;add_child(pan);pan.visible=false
-	var nu:Texture2D=G.tex("nubes")
-	for x in mus:x.set_shader_parameter("luz",lz.get_texture());x.set_shader_parameter("nub",nu)
-	get_viewport().size_changed.connect(mide);mide()
+	let=_capa(_dibuja,self);RenderingServer.global_shader_parameter_set("m_luz",lz.get_texture());get_viewport().size_changed.connect(mide);mide()
 ## ---------------------------------------------------------------- medidas y camara
-func lineas()->int:
-	if M.map==null:return 320
-	if M.map.ciudad:return [272,324,380][clampi(int(G.cfg.zoom),0,2)]
-	return 214 if M.map.id=="casas" else [214,236,262][clampi(int(G.cfg.zoom),0,2)]
-func mide()->void:
+func alto_()->float: ## unidades de mundo que caben de arriba abajo
+	if M.map==null:return 18.
+	if M.map.ciudad:return [15.5,18.5,21.5][clampi(int(G.cfg.zoom),0,2)]
+	return 14.2 if M.map.id=="casas" else [15.,16.2,17.6][clampi(int(G.cfg.zoom),0,2)]
+func mide()->void: ## pixeles enteros: la escena se amplia x2, x3, x4…
 	R=get_viewport().get_visible_rect().size;if R.y<=0:return
-	lin=lineas();var v:=Vector2(ceilf(R.x*lin/R.y),lin);if v.x>900.:v=(v*900./v.x).ceil()
-	V=v;var s:=Vector2i(V)+Vector2i(2,2);if vp.size!=s:vp.size=s;lz.size=Vector2i(s/4)+Vector2i(1,1);visk=Vector2i(-99,-99)
-	pan.size=R;pan.position=Vector2.ZERO
-func a_pan(q:Vector2)->Vector2:return ((q-cf-V*.5)*zo+V*.5)*R.y/V.y ## del mundo a la pantalla
+	qk=int(G.cfg.cal);var H:=float(get_window().size.y) if DisplayServer.get_name()!="headless" else 720.;var k:=maxi(1,roundi(H/[280.,350.,400.][clampi(qk,0,2)]));var v:=Vector2(ceilf(H/k*R.x/R.y),ceilf(H/k))
+	if v.y<200. or v.y>520.:v=Vector2(ceilf(360.*R.x/R.y),360.)
+	V=v;if vp.size!=Vector2i(v):vp.size=Vector2i(v)
+	pan.size=R;pan.position=Vector2.ZERO;w3.hierba([0,1,2][clampi(qk,0,2)]);w3.sun.shadow_enabled=qk>0 or true;RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072][clampi(qk,0,2)],true)
+func a_pan(q:Vector2)->Vector2:return w3.cam.unproject_position(Lapiz.v3(q+Vector2(0,16),16.))*(R.y/V.y) ## del mundo a la pantalla
+func a_mundo(e:Vector2)->Vector2:return e.rotated(-giro) ## de la cruceta al suelo: arriba es hacia el fondo de la imagen
 func monta()->void: ## mapa nuevo
-	ciu=M.map.ciudad;mide();visk=Vector2i(-99,-99);aves=[];zo=1.;zoq=1.;gris=0.
-	for c in[su,al]:c.material.set_shader_parameter("alt",M.map.alt);c.material.set_shader_parameter("tam_m",Vector2(M.map.w,M.map.h)*16.)
-	var A:=M.map.id=="a"
-	for x in mus:
-		if x.shader.resource_path.contains("actor") or x.shader.resource_path.contains("sombra"):continue
-		for c in[["a1",Color("123f78") if not A else Color("180c40")],["a2",Color("1c74a6") if not A else Color("3c2080")],["a3",Color("4eb6cc") if not A else Color("8c48c8")],["a4",Color("dcfaf8") if not A else Color("e4b8ff")]]:x.set_shader_parameter(c[0],Vector3(c[1].r,c[1].g,c[1].b))
-	cam(true);_am(true);tr=M.map.trozos(Rect2(cf,V),true);su.queue_redraw();al.queue_redraw()
+	mp=M.map;ciu=M.map.ciudad;visk=Vector2i(-99,-99);zo=1.;zoq=1.;gris=0.;giro=deg_to_rad(27. if ciu else 16.);pica=deg_to_rad(50. if ciu else 55.);w3.giro=giro;w3.pica=pica;lap.limpia();w3.monta(M.map);M.map.sucio=true
+	var A:=M.map.id=="a";var s:=M3.mat("suelo");s.set_shader_parameter("ag1",Color("123a54") if not A else Color("1a0d44"));s.set_shader_parameter("ag2",Color("2a6478") if not A else Color("402684"));s.set_shader_parameter("ag3",Color("5c9c9c") if not A else Color("8a50c4"))
+	for x in["hoja","hierba"]:M3.mat(x).set_shader_parameter("tin",Vector4(1,1,1,1) if not A else Vector4(.62,.72,1.35,1))
+	s.set_shader_parameter("pared",Color(PAR.get(str(M.map.js.get("tema","")),"6b5c52")));cam(true);_am(true);w3.mira(Vector3(ce.x/16.,0,ce.y/16.));w3.trozos(true);lis=true
+const PAR:={aljibe="5c7470",raices="5c4838",cueva="5c4a40",barco="6c4c30",fuerte="745c50",inundada="4c6c7c",espejo="5c3c70",sello="40386c",faro="6c5848"}
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
-	if lineas()!=lin:mide()
-	var yo:=M.yo;var q:=yo.p+Vector2(0,-14)
-	var a:=yo.vel_*(.34 if yo.corre or yo.est==Heroe.DON else .22)*60. if yo.est in[Heroe.LIB,Heroe.DON,Heroe.CAR] else Vector2.ZERO;mira=mira.lerp(a.limit_length(V.y*.16),.045 if not ya else 1.)
+	var yo:=M.yo;var q:=yo.p
+	var a:=yo.vel_*(.34 if yo.corre or yo.est==Heroe.DON else .22)*60. if yo.est in[Heroe.LIB,Heroe.DON,Heroe.CAR] else Vector2.ZERO;mira=mira.lerp(a.limit_length(54.),.045 if not ya else 1.)
 	if M.foco:q=M.foco[0]
 	elif M.arena.size()>0:q=q.lerp(M.arena[0],.35)
 	elif M.jefe and M.jefe.hp>0.:q=q.lerp(M.jefe.p,.30)
 	else:q+=mira
-	if M.otro and M.foco==null and M.map.ciudad and M.otro.p.distance_to(yo.p)<V.y*.6:q=q.lerp(M.otro.p,.22)
-	var r:=Rect2(Vector2.ZERO,Vector2(M.map.w*16,M.map.h*16));var m:=q-V*.5
-	if M.sala!="" and M.map.js.salas.has(M.sala):var o:Dictionary=M.map.js.salas[M.sala];r=Rect2(int(o.x)*16,int(o.y)*16,320,192)
-	for i in 2:
-		if r.size[i]<=V[i]:m[i]=r.position[i]-(V[i]-r.size[i])*.5
-		else:m[i]=clampf(m[i],r.position[i],r.end[i]-V[i])
-	if M.j and M.j.dlg and M.j.dlg.act and M.j.dlg.L.size()>0:m.y=maxf(m.y,q.y+14.-V.y*.56) ## que el texto no tape a nadie
-	if ya or cf.distance_to(m)>V.x*1.2:cf=m
-	else:cf=cf.lerp(m,.13 if M.map.ciudad else .15)
-	zo=lerpf(zo,zoq,.07) if absf(zo-zoq)>.002 else zoq
+	if M.otro and M.foco==null and M.map.ciudad and M.otro.p.distance_to(yo.p)<W.y*.6:q=q.lerp(M.otro.p,.22)
+	if M.sala!="" and M.map.js.salas.has(M.sala): ## la sala entera cabe en la pantalla: la camara apenas se mueve
+		var o:Dictionary=M.map.js.salas[M.sala];var m:=Vector2(int(o.x)*16+160,int(o.y)*16+92);q=m+((q-m)*Vector2(.14,.16)).limit_length(20.)
+	else:q=q.clamp(Vector2(120,90),Vector2(M.map.w*16-120,M.map.h*16-90))
+	if M.j and M.j.dlg and M.j.dlg.act and M.j.dlg.L.size()>0:q+=Vector2(sin(giro),cos(giro))*alz*16.*.15 ## que el texto no tape a nadie
+	if ya or ce.distance_to(q)>W.x*1.2:ce=q
+	else:ce=ce.lerp(q,.13 if M.map.ciudad else .15)
+	zo=lerpf(zo,zoq,.07) if absf(zo-zoq)>.002 else zoq;alz=alto_()/zo if ya else lerpf(alz,alto_()/zo,.12)
+	W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.;cf=ce-W*.5
 	if tem>0.:tem=maxf(0.,tem-.32)
 	rojo=lerpf(rojo,0.,.06);raro=lerpf(raro,.0016 if M.map.id=="a" else 0.,.05);gris=lerpf(gris,.75 if yo.caido() else(.35 if M.lento_>0 else 0.),.08)
 	if yo.hp<=2. and not yo.caido():rojo=maxf(rojo,.20+.12*sin(M.n*.11))
-## ---------------------------------------------------------------- la hora y el tiempo
-const HO:=[[0.,Color(.30,.36,.70)],[4.8,Color(.32,.37,.70)],[6.2,Color(.70,.56,.72)],[7.2,Color(1.08,.84,.70)],[8.8,Color(1.05,1.,.93)],[13.,Color(1.05,1.05,1.02)],[16.8,Color(1.08,1.,.88)],[18.8,Color(1.16,.84,.60)],[20.,Color(.96,.66,.66)],[21.2,Color(.44,.43,.76)],[24.,Color(.30,.36,.70)]]
-static func hora_col(h:float)->Color:
+## ---------------------------------------------------------------- la hora y el tiempo: [hora, sol, fuerza, sombra, noche]
+const HO:=[[0.,Vector3(.50,.62,1.),.30,Vector3(.050,.058,.150),1.],[5.,Vector3(.50,.62,1.),.30,Vector3(.055,.060,.155),1.],[6.4,Vector3(1.,.50,.34),.22,Vector3(.15,.13,.33),.55],[7.4,Vector3(1.,.60,.24),.95,Vector3(.21,.19,.46),.05],[9.2,Vector3(1.,.79,.34),1.16,Vector3(.23,.25,.58),0.],[13.,Vector3(1.,.86,.46),1.24,Vector3(.25,.28,.60),0.],[16.8,Vector3(1.,.77,.24),1.20,Vector3(.23,.25,.62),0.],[18.8,Vector3(1.,.55,.11),1.18,Vector3(.21,.18,.52),.06],[20.,Vector3(1.,.36,.14),.55,Vector3(.16,.13,.40),.45],[21.3,Vector3(.50,.62,1.),.24,Vector3(.060,.062,.175),1.],[24.,Vector3(.50,.62,1.),.30,Vector3(.050,.058,.150),1.]]
+static func hora(h:float)->Array:
 	for i in range(1,HO.size()):
-		if h<=HO[i][0]:return HO[i-1][1].lerp(HO[i][1],smoothstep(0.,1.,(h-HO[i-1][0])/(HO[i][0]-HO[i-1][0])))
-	return HO[0][1]
+		if h<=HO[i][0]:var k:=smoothstep(0.,1.,(h-HO[i-1][0])/(HO[i][0]-HO[i-1][0]));return [HO[i-1][1].lerp(HO[i][1],k),lerpf(HO[i-1][2],HO[i][2],k),HO[i-1][3].lerp(HO[i][3],k),lerpf(HO[i-1][4],HO[i][4],k)]
+	return HO[0].slice(1)
+static func lin(c:Color)->Vector3:var q:=c.srgb_to_linear();return Vector3(q.r,q.g,q.b)
 func _am(ya:=false)->void:
-	var h:float=M.est.hora;var c:=Color.WHITE;var ks:=0.;var di:=1.
-	if M.apagon>0:c=Color(.12,.11,.26);di=0.
+	var h:float=M.est.hora;var a:=Vector3.ONE;var s:=Vector3.ONE;var e:=0.;var no:=1.;var d:=Vector3(-.9,-.8,-.6)
+	if M.apagon>0:a=Vector3(.012,.012,.030);e=0.
 	elif M.map.ciudad:
-		var a:=clampf((h-6.4)/13.8,0.,1.);var sube:=clampf(minf(a,1.-a)*7.,0.,1.);var nu:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.)
-		c=hora_col(h);di=clampf((c.r-.44)/.5,0.,1.)
-		if h>6.4 and h<20.2:sol=Vector2(lerpf(-1.25,1.35,a),.30+.20*sin(a*PI));ks=.92*sube
-		else:sol=Vector2(.62,.42);ks=.34
-		if M.map.id=="a":c=Color(.92,.80,1.0).lerp(Color(.80,.86,1.04),.5+.5*sin(M.n*.004));sol=Vector2(-.8,.45);ks=.7;di=0.
-		if nu>0.:c=c.lerp(Color(.62,.67,.82)*(.50+.50*di),nu*.72);ks*=1.-nu*.85
-	elif M.map.id=="casas":c=Dat.LUZ.casa;di=.4
-	elif M.map.js.get("osc",0):c=Color(.25,.23,.38);di=0.
-	else:c=Dat.LUZ.get(M.map.js.tema,Color.WHITE)*Color(.80,.80,.84);di=0.
-	if M.rayo>0:c=c.lerp(Color(1.7,1.75,1.95),M.rayo/10.)
+		var H:=hora(h);s=H[0];e=H[1];a=H[2];no=H[3]
+		if h>6.2 and h<20.4:var u:=clampf((h-6.2)/14.2,0.,1.);d=Vector3(lerpf(-1.25,1.30,u),-(.50+.72*sin(u*PI)),-(.52+.16*sin(u*PI)))
+		else:d=Vector3(.55,-1.,-.65)
+		if M.map.id=="a":a=Vector3(.14,.10,.34).lerp(Vector3(.09,.13,.36),.5+.5*sin(M.n*.004));s=Vector3(.62,.46,1.);e=.62;d=Vector3(.8,-.8,-.55);no=1.
+		var nu:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.)
+		if nu>0.:var g:=(a.x+a.y+a.z)/3.;e*=1.-nu*.80;a=a.lerp(Vector3(g*.96,g*1.04,g*1.22)*(.95+.25*(1.-no)),nu*.8)
+	elif M.map.id=="casas":a=Vector3(.24,.20,.30);s=Vector3(1.,.72,.40);e=.62;d=Vector3(-.75,-1.15,-.55);no=.75
+	else:
+		var c:=lin(Dat.LUZ.get(str(M.map.js.tema),Color.WHITE));var g:=(c.x+c.y+c.z)/3.+.01;c=c/g;a=Vector3(.100,.105,.185)*(Vector3.ONE*.45+c*.55);s=(c+Vector3(.3,.3,.5))*.8;e=.30;d=Vector3(-.55,-1.3,-.45)
+		if M.map.js.get("osc",0):a*=.30;e=.05
+	if M.rayo>0:a=a.lerp(Vector3(1.1,1.2,1.6),M.rayo/10.)
 	var k:=1. if ya else .06;if M.rayo>0:k=.7
-	amc=amc.lerp(c,k);ksol=lerpf(ksol,ks,k);dia=lerpf(dia,di,k)
+	amb=amb.lerp(a,k);scol=scol.lerp(s,k);sene=lerpf(sene,e,k);noc=lerpf(noc,no,k);dia=1.-noc;sdir=sdir.lerp(d.normalized(),k)
 func _process(_dt:float)->void:
-	pan.visible=M.map!=null and M.yo!=null and M.j.jugando;var on:=pan.visible
-	vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED;lz.render_target_update_mode=vp.render_target_update_mode
+	var ju:bool=M.map!=null and M.yo!=null and M.j.jugando;por=not ju and M.j.menu!=null and M.j.menu.abierto()
+	var on:=ju and lis or por;pan.visible=on;vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED;lz.render_target_update_mode=vp.render_target_update_mode;let.visible=on;w3.sun.visible=on
 	if not on:return
-	n+=1;var t:=Time.get_ticks_msec()/1000.;_am()
-	var s:=Vector2(sin(t*71.),cos(t*83.))*tem*.8 if tem>.3 else Vector2.ZERO;var cc:=cf+s;var c:=cc.floor();var fr:=cc-c;var r:=Rect2(c-Vector2.ONE,V+Vector2(2,2))
-	for x in[su,pis,som,lay,al,bri]:x.position=-r.position
-	var qs:=Vector4.ZERO
-	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var o:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(o.x)*16,int(o.y)*16,320,192)
-	if qv.z<1. or qs.z<1.:qv=qs
-	else:qv=qv.lerp(qs,.16)
-	for x in[su,al]:x.material.set_shader_parameter("sala",qv)
-	var q:=int(G.cfg.cal);var no:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.)
-	for x in mus:x.set_shader_parameter("t",t);x.set_shader_parameter("dia",dia)
-	for x in[su,al]:var m:ShaderMaterial=x.material;m.set_shader_parameter("sol",sol);m.set_shader_parameter("ksol",ksol);m.set_shader_parameter("mojado",M.moja);m.set_shader_parameter("knub",dia*(1.-no)*.9 if M.map.id=="r" else .5);m.set_shader_parameter("cal",q)
-	pm.set_shader_parameter("tam",r.size);var ver:=V/zo;pm.set_shader_parameter("ver",ver);pm.set_shader_parameter("ini",Vector2.ONE+fr+(V-ver)*.5);pm.set_shader_parameter("cal",q);pm.set_shader_parameter("rojo",clampf(rojo,0,1));pm.set_shader_parameter("raro",raro if q>0 else 0.);pm.set_shader_parameter("gris",gris);pm.set_shader_parameter("bri",1.-dia)
-	var t2:=M.map.trozos(r)
-	if t2!=tr or M.map.sucio:tr=t2;M.map.sucio=false;su.queue_redraw();al.queue_redraw()
-	_visibles(r)
-	amb.size=lz.size;amb.color=Color(amc.r*.5,amc.g*.5,amc.b*.5);_junta(r)
-	for x in[cl,pis,som,lay,bri,cli]:x.queue_redraw()
-	if n%3==0:_umbrias()
-func _umbrias()->void: ## quien esta a la sombra de un edificio se oscurece
-	for A in[M.com,[M.yo,M.otro],M.N,M.E.values(),M.vida]:
-		for x in A:
-			if x is Ent:x.umb=lerpf(x.umb,1. if ciu and ksol>.4 and x.z<20. and M.map.a_la_sombra(x.p,sol) else 0.,.35)*(1. if ciu else 0.)
-func _visibles(r:Rect2)->void:
-	var k:=Vector2i(int(r.position.x)>>5,int(r.position.y)>>5)
+	if qk!=int(G.cfg.cal):mide()
+	n+=1;var t:=Time.get_ticks_msec()/1000.;var P:=Vector3(0,-9,0);var moj:=0.
+	if por:_portada(t);P=Vector3(ce.x/16.,1.,ce.y/16.);moj=.0
+	else:
+		if pdo:pdo=false;monta()
+		mp=M.map;_am();P=Vector3(M.yo.p.x/16.,.85+M.yo.z/16.,M.yo.p.y/16.);moj=M.moja
+	w3.alto=alz;w3.mira(Vector3(ce.x/16.,0,ce.y/16.));var te:=tem*.012*alz/18. if tem>.3 and G.cfg.shake else 0.;w3.cam.h_offset=sin(t*71.)*te;w3.cam.v_offset=cos(t*83.)*te
+	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));_globo("m_hoyo",Vector4(P.x,P.y,P.z,2.5 if ciu else 1.5))
+	var qs:=Vector4(0,0,-1,0)
+	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var u:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(u.x),int(u.y),20,12)
+	qv=qs if qv.z<1. or qs.z<1. else qv.lerp(qs,.16);_globo("m_sala",qv)
+	if ciu:for i in 2:var x=(M.com[i] if not por and M.com.size()>i else null);M3.mat("hierba").set_shader_parameter("pie%d"%(i+1),Vector4(x.p.x/16.,x.p.y/16.,1.,0.) if x else Vector4(0,0,-9,0))
+	pm.set_shader_parameter("tam",V);pm.set_shader_parameter("cal",qk);pm.set_shader_parameter("rojo",clampf(rojo,0,1) if not por else 0.);pm.set_shader_parameter("raro",raro if qk>0 and not por else 0.);pm.set_shader_parameter("gris",gris if not por else 0.);pm.set_shader_parameter("bri",noc)
+	if mp.sucio:mp.sucio=false;w3.cambia()
+	w3.trozos();_visibles()
+	if por:L=[];_farolas(noc);_luz_portada()
+	else:_junta(Rect2(ce-Vector2(576,576),Vector2(1152,1152)))
+	cl.queue_redraw();let.queue_redraw();cli.queue_redraw()
+static func _globo(k:String,v:Variant)->void:RenderingServer.global_shader_parameter_set(k,v)
+## ---------------------------------------------------------------- la portada: los cinco al fuego, junto al puerto, de noche
+var pof:=Vector2(0,-62);var por:=false;var pdo:=false;var mp:Mapa=null;const PF:=Vector2(4672,9744)
+func _portada(t:float)->void:
+	if not pdo:
+		pdo=true;mp=Mapa.de("r");ciu=true;visk=Vector2i(-99,-99);qv=Vector4(0,0,-1,0);lap.limpia();w3.monta(mp);ce=PF;cf=ce-W*.5;w3.trozos(true);tem=0.;lis=false
+	giro=deg_to_rad(27.+7.*sin(t*.07));pica=deg_to_rad(41.+2.*sin(t*.05));w3.giro=giro;w3.pica=pica;alz=10.5+.6*sin(t*.06);var q_:=Vector2(0,-62.) if M.j.menu.pag!="principal" else Vector2(-74.,-26.);pof=pof.lerp(q_,.05);ce=PF+a_mundo(pof);W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.
+	var H:=hora(21.8);scol=H[0];sene=H[1]*1.15;amb=H[2]*1.1;noc=1.;dia=0.;sdir=Vector3(.62,-.9,-.55).normalized()
+func _luz_portada()->void:
+	var f:=sin(n*.21)*4.+sin(n*.37)*3.;L.append([PF,96.+f,96.+f,Color(1,.58,.24),1.25]);L.append([PF,210.,210.,Color(1,.55,.25),.35])
+func _dib_portada(e:Lapiz)->void:
+	e.obj("o_hoguera%d"%(int(n/7.)%4),PF,0.,.4,Color.WHITE,1.15);e.halo(PF,12.,64.,Color(1,.5,.2,.42+.06*sin(n*.2)))
+	for i in 16:var h:=fposmod(n*.006+i*.0625,1.);e.mota(Lapiz.v3(PF+Vector2(sin(i*2.4+n*.02)*(4.+h*14.),cos(i*3.1+n*.013)*(4.+h*10.)),12.+h*62.),1.7*(1.-h*.7),Color(1,.62+.3*(1.-h),.25,1.-h*h),0,true)
+	for i in 5:
+		var a:=[2.75,3.75,4.75,5.65,.28][i] as float;var q:=PF+Vector2.from_angle(a)*Vector2(33.,30.);var h:String=Dat.HE[i];var A:String="hab" if false else "idl";var fq:=n/22.+i*1.7;var f0:int=Heroe.AN[A][0];var d:=(PF-q).rotated(.10*sin(n*.011+i*2.))
+		e.fig("p_"+h,q,0.,atan2(d.x,d.y),f0+int(fq)%4,f0+(int(fq)+1)%4,fposmod(fq,1.));e.sombra(q,7.,.4)
+func _visibles()->void: ## mobiliario y arboles de alrededor
+	var k:=Vector2i(int(ce.x)>>6,int(ce.y)>>6)
 	if k==visk and M.usado.size()==usn:return
-	usn=M.usado.size();visk=k;vis=[];LL=[];var g:=Rect2(r.position-Vector2(64,24),r.size+Vector2(160,190))
+	usn=M.usado.size();visk=k;LL=[];var P:=[];var g:=Rect2(ce-Vector2(450,420),Vector2(860,860))
 	for y in range(int(g.position.y)>>7,(int(g.end.y)>>7)+1):
 		for x in range(int(g.position.x)>>7,(int(g.end.x)>>7)+1):
-			for a in M.map.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]):vis.append(a+[1.])
-			for a in M.map.LA.get(Vector2i(x,y),[]):LL.append(a)
-	if ciu: ## los matorrales que se siegan (y esconden cosas)
-		var o:Array=(Mundo.CO["mata_a" if M.map.id=="a" else "mata"] as Array)+[1];var a0:=Mapa.ce(r.position)-Vector2i(1,1);var a1:=Mapa.ce(r.end)+Vector2i(1,2)
+			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]):P.append(a)
+			for a in mp.LA.get(Vector2i(x,y),[]):LL.append(a)
+	if ciu and not por: ## los matorrales que se siegan (y esconden cosas)
+		var n_:="o_mata_a" if M.map.id=="a" else "o_mata";var a0:=Mapa.ce(ce)-Vector2i(20,19);var a1:=a0+Vector2i(39,35)
 		for y in range(a0.y,a1.y+1):
 			for x in range(a0.x,a1.x+1):
-				if M.mata_en(x,y):vis.append([0,Vector2(x*16+8,y*16+15),y*16+14.,o,1.,1])
-	vis.sort_custom(func(a,b):return a[2]<b[2])
+				if M.mata_en(x,y):P.append([n_,Vector2(x*16+8,y*16+10)])
+	w3.piezas(P,mp.id=="a")
 ## ---------------------------------------------------------------- luces: [posicion, radio x, radio y, color, fuerza]
-func _junta(r:Rect2)->void:
-	L=[];var osc:=1.-clampf(amc.v,0.,1.);var no:=1.-dia;var g:=r.grow(110.);var P_:=func(q:Vector2,rx:float,ry:float,c:Color,w:float):if g.has_point(q) and w>.02:L.append([q,rx,ry,c,w])
+func _junta(g:Rect2)->void:
+	L=[];var osc:=noc;var no:=noc if ciu else 0.;var P_:=func(q:Vector2,rx:float,ry:float,c:Color,w:float):if w>.02 and g.has_point(q):L.append([q,rx,ry,c,w])
 	var A:=M.map.id=="a"
-	if ciu and no>.05 and M.apagon<=0:
-		var co:=Color(1,.74,.40) if not A else Color(.20,.60,.70)
-		for l in LL:
-			var q:=Vector2(l[0],l[1])
-			if l[2]==2:P_.call(q+Vector2(0,30),92.,66.,co,no*1.15);P_.call(q,30.,30.,co,no*.9)
-			else:P_.call(q,46.,30.,Color(1,.80,.50) if not A else Color(.9,.4,1.),no*.62)
-	if M.yo and osc>.35:var f:bool=M.est.inv.has("farol");P_.call(M.yo.p+Vector2(0,-8),118. if f else 74.,88. if f else 56.,Color(1,.84,.60),(osc-.2)*(1.15 if f else .8))
-	if M.otro and osc>.35:P_.call(M.otro.p+Vector2(0,-8),84.,64.,Color(1,.84,.6),osc*.8)
+	if ciu and no>.05 and M.apagon<=0:_farolas(no)
+	if M.yo and osc>.35:var f:bool=M.est.inv.has("farol");P_.call(M.yo.p,(124. if f else 78.),(124. if f else 78.),Color(1,.82,.58),(osc-.2)*(1.05 if f else .75))
+	if M.otro and osc>.35:P_.call(M.otro.p,86.,86.,Color(1,.84,.6),osc*.8)
 	if A and ciu: ## en la otra Melilla los vivos llevan luz calida: se ven de un vistazo
-		for h in [M.yo,M.otro]+M.com:if h:P_.call(h.p+Vector2(0,-10),46.,38.,Color(1,.72,.42),.30 if h==M.yo or h==M.otro else .09)
-		for x in M.N:P_.call(x.p+Vector2(0,-10),34.,30.,Color(1,.72,.42),.26)
-		for x in M.E.values():P_.call(x.p+Vector2(0,-10),36.,32.,Color(1,.40,.50),.34)
+		for h in [M.yo,M.otro]+M.com:if h:P_.call(h.p,46.,46.,Color(1,.72,.42),.36 if h==M.yo or h==M.otro else .12)
+		for x in M.N:P_.call(x.p,34.,34.,Color(1,.72,.42),.30)
+		for x in M.E.values():P_.call(x.p,36.,36.,Color(1,.40,.50),.40)
 	for x in M.P:
-		if x.t in["fuego","llamita","llama","petardo","bomba"]:P_.call(x.p+Vector2(0,-x.z),48.,40.,Color(1,.55,.22),.8)
-		elif x.t in["orbe","orbev","chispazo"]:P_.call(x.p,44.,38.,Color(.60,.45,1.),.8)
-		elif x.t=="rayo" and x.k>=x.vida:P_.call(x.p+x.v*.5,150.,110.,Color(1,.9,.7),.8)
+		if x.t in["fuego","llamita","llama","petardo","bomba"]:P_.call(x.p,48.,48.,Color(1,.55,.22),.8)
+		elif x.t in["orbe","orbev","chispazo"]:P_.call(x.p+Vector2(0,8),44.,44.,Color(.60,.45,1.),.8)
+		elif x.t=="rayo" and x.k>=x.vida:P_.call(x.p+x.v*.5,150.,130.,Color(1,.9,.7),.8)
 	for x in M.X:
-		if x is Efe and x.lu>0.:P_.call(x.p,x.lu,x.lu*.8,x.lc,x.lw())
+		if x is Efe and x.lu>0.:P_.call(x.p+Vector2(0,x.y0),x.lu,x.lu,x.lc,x.lw())
 	for x in M.C:
-		if not g.has_point(x.p) or(M.sala!="" and x.sala!=M.sala and x.sala!=""):continue
+		if M.sala!="" and x.sala!=M.sala and x.sala!="":continue
 		match x.t:
-			"antorcha":if x.s==1:P_.call(x.p+Vector2(0,-14),104.+sin(n*.21+x.c.x)*5.,84.+sin(n*.17+x.c.y)*5.,Color(1,.62,.28),1.05)
-			"portal":P_.call(x.p+Vector2(0,-8),58.,48.,Color(.45,.8,1.),.8)
-			"cristal":P_.call(x.p+Vector2(0,-8),56. if x.s==1 else 24.,44. if x.s==1 else 20.,Color(.45,1.,.95),.8)
-			"cofre":if x.s==0:P_.call(x.p+Vector2(0,-8),32.,26.,Color(1,.85,.5),.35)
-			"casa":P_.call(x.p+Vector2(0,4),58.,40.,Color(1,.74,.42),.25+no*.8)
-			"banco":P_.call(x.p+Vector2(0,-8),76.+sin(n*.2)*4,58.,Color(1,.6,.28),.35+osc*.8)
-			"entrada":P_.call(x.p,46.,34.,Color(.6,.7,1.),.3+osc*.4)
-			"tienda":P_.call(x.p+Vector2(0,-6),60.,44.,Color(1,.8,.5),.2+no*.7)
+			"antorcha":if x.s==1:P_.call(x.p,108.+sin(n*.21+x.c.x)*5.,108.+sin(n*.17+x.c.y)*5.,Color(1,.62,.28),1.05)
+			"portal":P_.call(x.p,58.,58.,Color(.45,.8,1.),.8)
+			"cristal":P_.call(x.p,56. if x.s==1 else 24.,56. if x.s==1 else 24.,Color(.45,1.,.95),.8)
+			"cofre":if x.s==0:P_.call(x.p,32.,32.,Color(1,.85,.5),.35)
+			"casa":P_.call(x.p+Vector2(0,8),58.,48.,Color(1,.74,.42),.20+no*.85)
+			"banco":P_.call(x.p,80.+sin(n*.2)*4,80.,Color(1,.6,.28),.30+osc*.85)
+			"entrada":P_.call(x.p,46.,40.,Color(.6,.7,1.),.25+osc*.45)
+			"tienda":P_.call(x.p,60.,52.,Color(1,.8,.5),.15+no*.75)
 	if not ciu:
-		for l in M.map.js.get("luces",[]):P_.call(Vector2(l[0],l[1]),80.+sin(n*.19+l[0])*4,66.,Color(1,.64,.32) if l[2]<3 else(Color(.4,.8,1.) if l[2]==3 else Color(.8,.4,1.)),.75)
+		for l in M.map.js.get("luces",[]):P_.call(Vector2(l[0],l[1]+14),92.+sin(n*.19+l[0])*4,92.,Color(1,.64,.32) if l[2]<3 else(Color(.4,.8,1.) if l[2]==3 else Color(.8,.4,1.)),.85)
 	for b in M.E.values():
-		if b.t in["farolillo","candil","medusa","ojo","fantasma","sombra","gremial"]:P_.call(b.p+Vector2(0,-10-b.z),46.,38.,Color(1,.65,.3) if b.t in["farolillo","candil"] else Color(.6,.55,1.),.55*b.alfa)
-		elif b.jefe:P_.call(b.p+Vector2(0,-20),120.,90.,Color(.95,.75,.7),.35)
-	for x in M.vida:if x.t=="coche" and no>.2:P_.call(x.p+x.f*46+Vector2(0,-4),62.,40.,Color(1,.92,.7),no*.9)
-	if L.size()>64:L.resize(64)
+		if b.t in["farolillo","candil","medusa","ojo","fantasma","sombra","gremial"]:P_.call(b.p,46.,46.,Color(1,.65,.3) if b.t in["farolillo","candil"] else Color(.6,.55,1.),.55*b.alfa)
+		elif b.jefe:P_.call(b.p,120.,110.,Color(.95,.75,.7),.35)
+	for x in M.vida:if x.t=="coche" and no>.2:P_.call(x.p+x.f*58,62.,62.,Color(1,.92,.7),no*.9)
+	if L.size()>72:L.resize(72)
+func _farolas(no:float)->void:
+	var A:=mp.id=="a";var g:=Rect2(ce-Vector2(576,576),Vector2(1152,1152))
+	for l in LL:
+		var q:=Vector2(l[0],l[1])
+		if not g.has_point(q):continue
+		if l[2]==2:L.append([q+Vector2(0,34),98.,98.,Color(1,.74,.40) if not A else Color(.20,.70,.80),no*1.15])
+		else:L.append([q+Vector2(0,10),46.,40.,Color(1,.78,.48) if not A else Color(.9,.4,1.),no*.66])
+func _halos(e:Lapiz,no:float)->void:
+	var co:=Color(1,.62,.26) if mp.id=="r" else Color(.3,.85,1.)
+	for l in LL:if l[2]==2:e.halo(Vector2(l[0],l[1]+34),44.,26.+sin(n*.05+l[0]),Color(co.r,co.g,co.b,.42*no))
 func _luz(c:CanvasItem)->void:
-	var o:=lay.position
-	for l in L:c.draw_texture_rect(gra,Rect2((l[0]+o-Vector2(l[1],l[2]))*.25,Vector2(l[1],l[2])*.5),false,Color(l[3].r*l[4]*.5,l[3].g*l[4]*.5,l[3].b*l[4]*.5))
-## ---------------------------------------------------------------- capas
-func _suelo(c:CanvasItem)->void:
-	if M.map==null:return
-	for q in tr:if M.map.tz.has(q) and M.map.tz[q][0]:c.draw_texture(M.map.tz[q][0],q*Mapa.CH)
-	for q in M.map.hondo: ## agua que se puede vaciar
-		var o:=Vector2(q*16);c.draw_texture_rect(_cod(100),Rect2(o,Vector2(16,16)),false)
-		for d in[[Vector2i(0,-1),Rect2(o,Vector2(16,2))],[Vector2i(0,1),Rect2(o+Vector2(0,15),Vector2(16,1))],[Vector2i(-1,0),Rect2(o,Vector2(1,16))],[Vector2i(1,0),Rect2(o+Vector2(15,0),Vector2(1,16))]]:if not M.map.hondo.has(q+d[0]):c.draw_texture_rect(_cod(200),d[1],false)
-var _co:={}
-func _cod(k:int)->Texture2D: ## un punto con la clave del agua
-	if not _co.has(k):var i:=Image.create_empty(1,1,false,Image.FORMAT_RGBA8);i.set_pixel(0,0,Color8(k,0,0,128));_co[k]=ImageTexture.create_from_image(i)
-	return _co[k]
-func _alto(c:CanvasItem)->void:
-	if M.map==null:return
-	for q in tr:if M.map.tz.has(q) and M.map.tz[q][1]:c.draw_texture(M.map.tz[q][1],q*Mapa.CH)
-const PLA:=["placa","placag","prisa","pinchos","portal","gemela"]
-func _piso(c:CanvasItem)->void:
-	if M.map==null:return
-	var g:=Rect2(cf-Vector2(30,30),V+Vector2(60,60))
-	for q in M.map.par:if M.map.par[q]=="puente":Ent.cosa(c,"puente",Vector2(q.x*16+8,q.y*16+8))
-	for h in M.hielo:Ent.cosa(c,"hielo",Vector2(h.x*16+8,h.y*16+8),false,Color(1,1,1,1. if M.hielo[h]-M.n>90 or M.n%10<6 else .4))
-	for x in M.C:if x.t in PLA and g.has_point(x.p):x.dib(c)
-	for x in M.hue:c.draw_rect(Rect2(x[0].floor(),Vector2(2,1)),Color(.1,.06,.12,.35*x[1]/240.))
-func _sombras(c:CanvasItem)->void:
-	if M.yo==null or int(G.cfg.cal)<1:return
-	var g:=Rect2(cf-Vector2(40,40),V+Vector2(80,100));Ent.SOM=true;var k0:=ksol if ciu else 0.
-	(som.material as ShaderMaterial).set_shader_parameter("c",Vector4(.05,.03,.16,1.))
-	for A in[M.E.values(),M.N,M.com,[M.yo,M.otro],M.vida]:
-		for x in A:
-			if x==null or not g.has_point(x.p):continue
-			var S:=sol*.62;var k:float=k0*.46*(1.-x.umb)
-			if k<.24: ## de noche manda la luz mas cercana
-				var me:=0.
-				for l in L:
-					var d:Vector2=x.p-l[0];var q:float=(1.-Vector2(d.x/l[1],d.y/l[2]).length())*l[4]
-					if q>me and d.length()>9.:me=q;S=d.normalized()*Vector2(.8,.62)*clampf(d.length()/52.,.3,1.)
-				k=maxf(k,minf(.42,me*.75))
-			if k<.03:continue
-			Ent.SV=S;c.self_modulate=Color.WHITE;SK=k;x.dib(c)
-	Ent.SOM=false
-static var SK:=.4
-static func PD_(k:String)->Array:return Mapa.PD.get(k,[0,0,1,1,0,0,0])
+	var o:=ce-Vector2(576,576);var k:=256./1152.
+	for l in L:c.draw_texture_rect(gra,Rect2((l[0]-o-Vector2(l[1],l[2]))*k,Vector2(l[1],l[2])*2.*k),false,Color(l[3].r*l[4]*.72,l[3].g*l[4]*.72,l[3].b*l[4]*.72))
+## ---------------------------------------------------------------- un cuadro entero: se ejecuta al pintar la capa de letras
 func _dibuja(c:CanvasItem)->void:
-	if M.map==null or M.yo==null:return
-	var g:=Rect2(cf-Vector2(60,60),V+Vector2(120,170));var D:=[];var yo:=M.yo
-	for x in M.C:if not x.t in PLA and g.has_point(x.p):D.append(x)
-	for A in[M.E.values(),M.P,M.X,M.N,M.com,[M.yo,M.otro],M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]) and not(x is Efe and x.bri):D.append(x)
-	D.sort_custom(func(a,b):return a.p.y+a.y0<b.p.y+b.y0)
-	var i:=0;var tv:=M.n*.028;var am_:=.010+.022*viento;var tc:Texture2D=Mundo.TC;var tp:Texture2D=G.tex("props_a" if M.map.id=="a" else "props");var ca:=yo.p+Vector2(0,-17)
-	if true:
-		for a in vis:
-			if a.size()<4:continue
-			if qv.z>0. and not Rect2(qv.x-4,qv.y,qv.z+8,qv.w+24).has_point(a[1]):continue
-			while i<D.size() and D[i].p.y+D[i].y0<a[2]:D[i].dib(c);i+=1
-			var p:Array=a[3];var q:Vector2=a[1];var tx:Texture2D=tc if a.size()>5 else tp;var e:=Vector2(p[4],p[5]);var w:=Vector2(p[2],p[3]);var ta:=1.
-			if a[2]>yo.p.y and p[3]>34 and Rect2(q-e+w*.12,w*Vector2(.76,.74)).has_point(ca):ta=.42
-			a[4]=lerpf(a[4],ta,.14);var m:=Color(1,1,1,a[4])
-			if p[6]:c.draw_set_transform_matrix(Transform2D(Vector2(1,0),Vector2(-(sin(tv+q.x*.021+q.y*.013)+.4*sin(tv*2.3+q.x*.05))*am_,1),q));c.draw_texture_rect_region(tx,Rect2(-e,w),Rect2(p[0],p[1],p[2],p[3]),m);c.draw_set_transform_matrix(Transform2D.IDENTITY)
-			else:c.draw_texture_rect_region(tx,Rect2(q-e,w),Rect2(p[0],p[1],p[2],p[3]),m)
-	while i<D.size():D[i].dib(c);i+=1
-	if M.arena.size()>0:for k in 48:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/48+M.n*.004)*M.arena[1];Ent.cosa(c,"orbe%d"%(int(M.n/8.+k)%2),q,false,Color(1,1,1,.7))
-	if M.cerrada!="":
+	if por:M3.LU=.5;lap.empieza(c,Vector2.ONE*R.y/V.y);_dib_portada(lap);_halos(lap,1.);lap.acaba();return
+	if M.map==null or M.yo==null or not lis:return
+	var e:=lap;M3.LU=(amb.x+amb.y+amb.z)/3.+sene*.45;e.empieza(c,Vector2.ONE*R.y/V.y);var g:=Rect2(ce-W*.5-Vector2(110,90),W+Vector2(220,230));var no:=noc if ciu else 0.
+	for q in M.map.par:if M.map.par[q]=="puente" and g.has_point(Vector2(q*16)):e.obj("o_puente",Vector2(q.x*16+8,q.y*16+8))
+	for h in M.hielo:if M.hielo[h]-M.n>90 or M.n%10<6:e.obj("o_hielo",Vector2(h.x*16+8,h.y*16+8))
+	for x in M.hue:var P:=Lapiz.v3(x[0],.5);e.cinta(P,P+Vector3(.14,0,.03),1.6,Color(.05,.03,.08,.4*x[1]/240.))
+	for A in[M.C,M.E.values(),M.P,M.X,M.N,M.com,[M.yo,M.otro],M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
+	if M.arena.size()>0:for k in 48:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/48+M.n*.004)*M.arena[1];e.halo(q,7.+2.*sin(M.n*.08+k),7.,Color(.7,.4,1.,.9));e.mota(Lapiz.v3(q,7.+2.*sin(M.n*.08+k)),2.6,Color(.95,.85,1.),1)
+	if M.cerrada!="" and M.map.js.salas.has(M.cerrada):
 		var o:Dictionary=M.map.js.salas[M.cerrada]
-		for k in 2:for q in[Vector2(int(o.x)+9+k,int(o.y)+1),Vector2(int(o.x)+9+k,int(o.y)+10)]:if M.map.c(int(q.x),int(q.y))==0:Ent.cosa(c,"pinchos1",q*16+Vector2(8,8))
-	Guion.flecha(M,c)
-func _brillo(c:CanvasItem)->void:
-	if M.map==null:return
-	for x in M.X:if x is Efe and x.bri:x.dib(c)
-	var no:=1.-dia
-	if ciu and no>.05 and M.apagon<=0:
-		var co:=Color(1,.70,.34) if M.map.id=="r" else Color(.3,.85,1.)
-		for l in LL:if l[2]==2:var q:=Vector2(l[0],l[1]-6);var r_:=21.+sin(M.n*.05+l[0])*1.;c.draw_texture_rect(gra,Rect2(q-Vector2(r_,r_),Vector2(r_,r_)*2),false,Color(co.r,co.g,co.b)*(.34*no))
-	for x in M.C:
-		if x.t=="antorcha" and x.s==1:var q:Vector2=x.p+Vector2(0,-16);c.draw_texture_rect(gra,Rect2(q-Vector2(24,24),Vector2(48,48)),false,Color(1,.5,.18)*(.36+.06*sin(n*.3+x.c.x)))
-	if not ciu:for l in M.map.js.get("luces",[]):var q:=Vector2(l[0],l[1]);c.draw_texture_rect(gra,Rect2(q-Vector2(20,20),Vector2(40,40)),false,(Color(1,.5,.2) if l[2]<3 else(Color(.3,.7,1.) if l[2]==3 else Color(.7,.3,1.)))*(.30+.05*sin(n*.27+l[0])))
-	for x in M.P:
-		if x.t in["fuego","llamita","llama","orbe","orbev"]:var q:Vector2=x.p;c.draw_texture_rect(gra,Rect2(q-Vector2(15,15),Vector2(30,30)),false,(Color(1,.5,.2) if not x.t.begins_with("orbe") else Color(.6,.4,1.))*.45)
-func _clima(c:CanvasItem)->void:
-	if M.map==null or not ciu:return
-	var t:=M.n;var ll:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.);var W:=V+Vector2(2,2)
-	if ll>.02:
-		var N:=int((70. if int(G.cfg.cal)>0 else 36.)*ll*W.x/568.)
-		for i in N:
-			var pr:=.7+(i%3)*.25;var x:=fposmod(i*97.31-t*3.1*pr-cf.x*pr,W.x+40.)-10.;var y:=fposmod(i*53.77+t*10.5*pr-cf.y*pr,W.y+30.)-15.;c.draw_line(Vector2(x,y),Vector2(x-3.*pr,y+11.*pr),Color(.72,.84,1.,.20+.16*pr*ll),1.)
+		for k in 2:for q in[Vector2(int(o.x)+9+k,int(o.y)+1),Vector2(int(o.x)+9+k,int(o.y)+10)]:if M.map.c(int(q.x),int(q.y))==0:e.obj("o_pinchos1",q*16+Vector2(8,8))
+	if ciu and no>.05 and M.apagon<=0:_halos(e,no)
+	if not ciu:
+		for l in M.map.js.get("luces",[]):
+			var q:=Vector2(l[0],l[1]-2);if not g.has_point(q) or M.sala!="" and M.sala_de(q+Vector2(0,16))!=M.sala:continue
+			var co:=(Color(1,.5,.2) if l[2]<3 else(Color(.3,.7,1.) if l[2]==3 else Color(.7,.3,1.)));e.obj("o_antorcha%d"%(int(n/6.+l[0])%4),q+Vector2(0,8),12.,0.,Color.WHITE,.8);e.halo(q+Vector2(0,10),34.,26.,Color(co.r,co.g,co.b,.40+.06*sin(n*.27+l[0])))
+	_motas(e);Guion.flecha(M,e);e.acaba()
+func _motas(e:Lapiz)->void: ## hojas, polvo, luciernagas y salpicaduras, pegadas al mundo
+	if not ciu:return
+	var t:=M.n;var ll:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.);var z:String=M.zona_n;var S:=W+Vector2(80,80);var o:=ce-S*.5
+	var P_:=func(x:float,y:float)->Vector2:return o+Vector2(fposmod(x-o.x,S.x),fposmod(y-o.y,S.y))
 	if M.map.id=="a":
-		for i in 34:var x:=fposmod(i*71.+sin(t*.01+i)*18-cf.x*.6,W.x);var y:=fposmod(i*37.-t*.25-cf.y*.6,W.y);c.draw_rect(Rect2(floorf(x),floorf(y),1+i%2,1+i%2),Color(.55,1,.95,.45+.4*sin(t*.05+i)))
+		for i in 40:var q:Vector2=P_.call(i*71.3+sin(t*.01+i)*18.,i*37.7-t*.12);e.mota(Lapiz.v3(q,4.+fposmod(i*13.+t*.16,50.)),1.4+i%2,Color(.45,1.,.92,.5+.45*sin(t*.05+i)),0,true)
 		return
-	var z:String=M.zona_n;var no:=dia<.35
-	if z in["parque","real","centro"] and ll<.3 and not no: ## hojas
-		for i in(14 if z=="parque" else 4):var x:=fposmod(i*61.+t*(.5+viento)+sin(t*.03+i)*12-cf.x,W.x+10);var y:=fposmod(i*43.+t*.42+cos(t*.05+i*2)*5-cf.y,W.y+10);var k:=(t/7+i)%4;c.draw_rect(Rect2(floorf(x),floorf(y),2 if k%2 else 3,2 if k%2 else 1),[Color("94c850"),Color("c8a040"),Color("78b048")][i%3])
-	if no and z in["parque","fuertes","acantilados","rio","cabrerizas"] and ll<.3: ## luciernagas
-		for i in 12:var x:=fposmod(i*83.+sin(t*.013+i*2.)*34-cf.x,W.x);var y:=fposmod(i*59.+cos(t*.017+i)*26-cf.y,W.y);var a:=maxf(0.,sin(t*.04+i*1.7));c.draw_rect(Rect2(floorf(x),floorf(y),2,2),Color(.8,1,.45,a*.8));c.draw_rect(Rect2(floorf(x)-1,floorf(y)-1,4,4),Color(.8,1,.45,a*.16))
-	if z in["cabrerizas","fuertes","acantilados","rastro"] and ll<.2 and not no: ## polvo de levante
-		for i in 16:var x:=fposmod(i*77.+t*(1.+viento*1.5)-cf.x,W.x+20)-10;var y:=fposmod(i*41.+sin(t*.02+i)*9-cf.y,W.y);c.draw_rect(Rect2(floorf(x),floorf(y),3,1),Color(1,.92,.72,.28))
+	if ll>.1:for i in int(34*ll):var h:=fposmod(t*.05+i*.37,1.);var q:Vector2=P_.call(i*97.3+floorf(t*.05+i*.37)*61.7,i*53.9+floorf(t*.05+i*.37)*37.1);e.aro(q,.6,1.+h*4.,1.,Color(.75,.85,1.,.5*(1.-h)*ll),false,0.,TAU,8)
+	if z in["parque","real","centro"] and ll<.3 and noc<.6:
+		for i in(16 if z=="parque" else 6):var q:Vector2=P_.call(i*61.3+t*(.4+viento),i*43.7+t*.22+sin(t*.03+i)*12.);var P:=Lapiz.v3(q,6.+14.*absf(sin(t*.021+i*1.7)));e.mota(P,2.4 if (t/7+i)%4<2 else 1.5,[Color("8ca03c"),Color("c8963c"),Color("7c9044")][i%3])
+	if noc>.6 and z in["parque","fuertes","acantilados","rio","cabrerizas"] and ll<.3:
+		for i in 16:var q:Vector2=P_.call(i*83.+sin(t*.013+i*2.)*34.,i*59.+cos(t*.017+i)*26.);var a:=maxf(0.,sin(t*.04+i*1.7));e.mota(Lapiz.v3(q,9.+4.*sin(t*.02+i)),1.5,Color(.85,1,.4,a),0,true);e.halo(q,9.,5.,Color(.7,1.,.3,a*.5))
+	if z in["cabrerizas","fuertes","acantilados","rastro"] and ll<.2 and noc<.6: ## polvo de levante
+		for i in 18:var q:Vector2=P_.call(i*77.+t*(.9+viento*1.5),i*41.+sin(t*.02+i)*9.);e.mota(Lapiz.v3(q,3.+i%5*3.),1.4,Color(1,.86,.58,.45))
+func _clima(c:CanvasItem)->void: ## la lluvia cae en la pantalla, en los mismos pixeles que la escena
+	if M.map==null or not ciu or por:return
+	var ll:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.);if ll<.02:return
+	var t:=M.n;var q:=Lapiz.v3(ce);var s:=Vector2(q.x*cos(giro)-q.z*sin(giro),q.x*sin(giro)+q.z*cos(giro))*V.y/alz
+	for i in int((96. if qk>0 else 46.)*ll*V.x/640.):
+		var pr:=.8+(i%3)*.22;var x:=fposmod(i*97.31-t*2.2*pr-s.x*pr,V.x+40.)-10.;var y:=fposmod(i*53.77+t*12.5*pr-s.y*pr,V.y+40.)-20.;c.draw_line(Vector2(x,y),Vector2(x-2.*pr,y+13.*pr),Color(.78,.86,1.,.22+.16*pr*ll),1.)

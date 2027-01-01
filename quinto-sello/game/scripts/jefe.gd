@@ -172,23 +172,20 @@ func cuadro()->int:
 	if st==AVISO:return 6+int(k/8.)%2
 	if st==ACTUA:return 8+int(k/6.)%4
 	return int(n/8.)%6
-const JF:=[2,1,0,1,2,2,1,2]
-func dib(ci:CanvasItem)->void:
+func dib(e:Lapiz)->void:
 	if not red:fr=cuadro()
-	octa(f);var tx:Texture2D=G.tex("j_"+t);var x:=sin(n*1.3)*2. if st==AVISO or(hp<=0. and n%2==0) else 0.;var fi:int=JF[oc];var fl_:bool=oc in[7,0,1]
-	var m:=Color(0,0,0) if flash>2 else tono(Color(1,1,1,alfa))
-	if flash<=2:
-		if st==ATUR:m=Color(.75,.75,1.05)
-		elif st==AVISO and n%8<4:m=Color(1.4,1.05,.85)
-		elif dorado:m=Color(1.3,1.1,.6)
-		elif hp<=0. and n%6<3:m=Color(1.6,1.6,1.6)
-	var src:=Rect2(fr*144,fi*136,144,136);var o:=Vector2(72,116);sombra(ci,true)
-	if SOM:lam(ci,tx,src,p+Vector2(x,-z),o,fl_,m);return
-	if t=="prisa" and st==ACTUA:for a in range(1,5):lam(ci,tx,src,p-dir*a*15+Vector2(x,-z),o,fl_,Color(.8,.5,1.,.42-a*.09))
-	if cop>0 and st!=ATUR:for a in cop:lam(ci,tx,src,cen*2-p+Vector2((a*2-1)*70,sin(n*.05+a)*10-z),o,fl_,Color(1,1,1,.55))
-	lam(ci,tx,src,p+Vector2(x,-z),o,fl_,m)
+	gira(f,.14);cuad(fr,.26);var x:=Vector2(sin(n*1.3)*1.6,0) if st==AVISO or(hp<=0. and n%2==0) else Vector2.ZERO;var m:=Color(1,1,1,alfa);var de:=Vector4.ZERO;var N_:="j_"+t;var H:=e.alto(N_)+z
+	if flash>2:de=Vector4(1,.96,.9,.8)
+	elif st==ATUR:m=Color(.72,.74,1.1,alfa)
+	elif st==AVISO and n%8<4:de=Vector4(1,.4,.2,.30)
+	elif dorado:de=Vector4(1,.75,.25,.35)
+	elif hp<=0. and n%6<3:de=Vector4(1,1,1,.7)
+	e.sombra(p,hw*1.5,.5*alfa)
+	if t=="prisa" and st==ACTUA:for a in range(1,5):e.fig(N_,p-dir*a*15+x,z,yaw,fr,fr,1.,Color.WHITE,Vector4(.6,.3,1.,.8),.55-a*.11)
+	if cop>0 and st!=ATUR:for a in cop:e.fig(N_,cen*2-p+Vector2((a*2-1)*70,sin(n*.05+a)*10),z,yaw,fa_,fb_,mz_,Color.WHITE,Vector4(.5,.6,1.,.25),.55)
+	e.fig(N_,p+x,z,yaw,fa_,fb_,mz_,m,de,alfa)
 	if t=="umbral" and hp>0.:
-		var a:=-PI/2+ojo_*PI*.4+fr*.1;var w:=(p+Vector2(cos(a)*24,-52-z+sin(a)*24)).round();ci.draw_arc(w,10.+sin(n*.2),0,TAU,20,Dat.H[Dat.HE[ojo_]].col.lightened(.3),2.5)
-	_est(ci)
-func _est(ci:CanvasItem)->void:
-	if st==ATUR:for a in 5:ci.draw_rect(Rect2((p+Vector2(cos(n*.12+a*1.26)*32,-96-z+sin(n*.12+a*1.26)*8)).round(),Vector2(3,3)),Color("ffe060"))
+		var cc:Color=Dat.H[Dat.HE[ojo_]].col.lightened(.3);var a:=-PI/2+ojo_*PI*.4+fr*.1;var w:=Lapiz.v3(p,52.+z)+(e.dr*cos(a)-e.da*sin(a))*1.5+e.w.ojo;e.mota(w,34.+4.*sin(n*.2),Color(cc,.85),2,true);e.mota(w,18.+3.*sin(n*.2),Color(1,1,1),3)
+	_est(e,H)
+func _est(e:Lapiz,H:float)->void:
+	if st==ATUR:for a in 5:e.mota(Lapiz.v3(p+Vector2(cos(n*.12+a*1.26),sin(n*.12+a*1.26))*26.,H+4.),7.,Color("ffe060"),3)

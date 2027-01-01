@@ -1,0 +1,20 @@
+class_name Figurin extends Node
+## Los cinco en volumen para los menus: una sola imagen con una casilla por cabeza
+const CX:=104;const CY:=130;const U_:=40.
+var vp:SubViewport;var F:={};var n:=0;var uso:=0
+func _ready()->void:
+	vp=SubViewport.new();vp.size=Vector2i(CX*5,CY);vp.own_world_3d=true;vp.transparent_bg=true;vp.render_target_update_mode=SubViewport.UPDATE_DISABLED;add_child(vp)
+	var c:=Camera3D.new();c.projection=Camera3D.PROJECTION_ORTHOGONAL;c.keep_aspect=Camera3D.KEEP_HEIGHT;c.size=CY/U_;vp.add_child(c);c.look_at_from_position(Vector3(0,4.5,12),Vector3(0,1.32,0))
+	var l:=DirectionalLight3D.new();vp.add_child(l);l.look_at_from_position(Vector3.ZERO,Vector3(.75,-.75,-.9));l.light_color=Color(1.,.90,.62);l.light_energy=1.25;l.shadow_enabled=false
+	var sh:Shader=load("res://shaders/figura.gdshader")
+	for i in 5:
+		var h:String=Dat.HE[i];var d:=M3.lee("p_"+h);var x:=MeshInstance3D.new();x.mesh=d.m;var t:=ShaderMaterial.new();t.shader=sh;t.set_shader_parameter("hue",d.t);t.set_shader_parameter("propia",Vector4(.24,.26,.52,1.));x.material_override=t;x.position=Vector3((i-2)*CX/U_,0,0);vp.add_child(x);F[h]=[x,t,"idl",d.esc]
+func pide(h:String,an:String)->Texture2D:F[h][2]=an;uso=3;return vp.get_texture()
+func cua(h:String)->Rect2:return Rect2(Dat.HE.find(h)*CX,0,CX,CY)
+func _process(_d:float)->void:
+	uso-=1;vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS if uso>0 else SubViewport.UPDATE_DISABLED
+	if uso<=0:return
+	n+=1
+	for h in F:
+		var a:Array=F[h];var A:Array=Heroe.AN[a[2]];var q:=n/18.+Dat.HE.find(h)*1.3;var f0:int=A[0];var k:int=A[1];var ci:bool=a[2] in["idl","ens"];var x:=f0+(int(q)%k if ci else k-1);var y:=f0+((int(q)+1)%k if ci else k-1)
+		a[1].set_shader_parameter("cua",Vector4(x,y,fposmod(q,1.),a[3]));a[0].rotation.y=.35+.30*sin(n*.018+f0+Dat.HE.find(h))

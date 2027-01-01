@@ -16,13 +16,13 @@ func _physics_process(_d:float)->void:
 	for a in av:a[1]+=1
 	av=av.filter(func(a):return a[1]<190);queue_redraw()
 func ico(k:String,q:Vector2,m:=Color.WHITE,t:=16.)->void:T.ico(self,k,q,t,m)
-func pild(r:Rect2,a:=.72)->void:T.caja(self,r,Color(.06,.03,.14,a),Color(1,.85,.5,.28*a),r.size.y*.5,2.)
+func pild(r:Rect2,a:=.72)->void:T.caja(self,r,Color(0.061,0.080,0.126,a),Color(1,.85,.5,.28*a),r.size.y*.5,2.)
 var hv_:=0.;var hg:=0.;var nv_:=0.;var du_:=0.;var pl_:=0.
 func _draw()->void:
 	if M==null or M.yo==null or M.map==null or not j.jugando or j.menu.abierto():return
 	var V:=size;var h:=M.yo;var e:=M.est
 	if capt<230 and cap!="":
-		var a:=clampf(minf(capt/30.,(230-capt)/30.),0,1);var k:=1.-pow(1.-minf(1.,capt/40.),3.);draw_rect(Rect2(0,0,V.x,26*a),Color(.03,.01,.07,a));draw_rect(Rect2(0,V.y-26*a,V.x,26*a),Color(.03,.01,.07,a));draw_rect(Rect2(0,V.y*.5-30,V.x,60),Color(.04,.02,.1,.72*a))
+		var a:=clampf(minf(capt/30.,(230-capt)/30.),0,1);var k:=1.-pow(1.-minf(1.,capt/40.),3.);draw_rect(Rect2(0,0,V.x,26*a),Color(0.027,0.038,0.063,a));draw_rect(Rect2(0,V.y-26*a,V.x,26*a),Color(0.027,0.038,0.063,a));draw_rect(Rect2(0,V.y*.5-30,V.x,60),Color(0.042,0.057,0.090,.72*a))
 		for s in[-1,1]:draw_rect(Rect2(V.x*.5-V.x*.42*k,V.y*.5+s*29.-.5,V.x*.84*k,1),Color(1,.8,.3,a))
 		T.rombo(self,Vector2(V.x*.5,V.y*.5-29.5),4.,Color(1,.8,.3,a));T.rombo(self,Vector2(V.x*.5,V.y*.5+29.),4.,Color(1,.8,.3,a));T.h(self,"CAPÍTULO %d"%cap_n,Vector2(V.x*.5,V.y*.5-10),Color(.45,.95,.85,a),0,10.);var z:=20.
 		while z>9. and T.B.get_string_size(cap,0,-1,int(z)).x>V.x-24:z-=1.
@@ -63,7 +63,7 @@ func _draw()->void:
 		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(50. if G.used_touch else 0.)));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11+6);if r.position.x<46+W:r.position.x=46+W
-		T.caja(self,r,Color(.07,.035,.16,.82*a),Color(1,.8,.35,.55*a),5.,3.);T.rombo(self,Vector2(r.position.x,r.get_center().y),5.,Color(.06,.02,.12,a));T.rombo(self,Vector2(r.position.x,r.get_center().y),3.6,Color(1,.8,.3,a))
+		T.caja(self,r,Color(0.070,0.092,0.144,.82*a),Color(1,.8,.35,.55*a),5.,3.);T.rombo(self,Vector2(r.position.x,r.get_center().y),5.,Color(0.049,0.066,0.108,a));T.rombo(self,Vector2(r.position.x,r.get_center().y),3.6,Color(1,.8,.3,a))
 		for i in L.size():T.s(self,L[i],r.position+Vector2(11,11.5+i*11),Color(1,.95,.82,a),-1,false)
 	# zona y calle
 	if zt<170 and zo!="":
@@ -87,7 +87,7 @@ func _draw()->void:
 	for i in range(av.size()-1,-1,-1):
 		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(206 if G.used_touch else 60));var w:=0.;var cx:=V.x*.5-(21. if G.used_touch else 0.)
 		for l in L:w=maxf(w,T.w(l))
-		ys-=L.size()*11.;var y3:=ys;ys-=6.5;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(.05,.09,.16,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
+		ys-=L.size()*11.;var y3:=ys;ys-=6.5;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(0.079,0.098,0.144,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
 		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
@@ -101,7 +101,7 @@ func _draw()->void:
 		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)
 		var co:Color=Dat.H[c[0]].col if Dat.H.has(c[0]) else Color("60c0b0")
 		if not arr:ys=minf(ys,y3)
-		T.caja(self,Rect2(x-2,y3-1,w+40,hh+2),Color(.10,.06,.20,.90),Color(co.lightened(.2),.75),6.,3.);T.disco(self,c[0],Vector2(x+13,y3+hh*.5),11.,co,1 if n%12<6 else 0);T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.45))
+		T.caja(self,Rect2(x-2,y3-1,w+40,hh+2),Color(0.097,0.122,0.180,.90),Color(co.lightened(.2),.75),6.,3.);T.disco(self,c[0],Vector2(x+13,y3+hh*.5),11.,co,1 if n%12<6 else 0);T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.45))
 		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+21+i*11),T.CRE,-1,false)
 	# objeto conseguido
 	if ct2<190 and con.size()>0:
@@ -112,15 +112,15 @@ func _draw()->void:
 	if M.ctx!="" and not M.quieto():
 		if G.used_touch:T.s(self,M.ctx,j.mando.pos_(0)+Vector2(0,-j.mando.rad(0)-5),T.ORO,0)
 		else:
-			var w:=T.w(M.ctx)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(.07,.035,.16,.85),T.ORO,7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("d84848"),true,-1.,true);T.s(self,"A" if G.pad_seen else "J",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,M.ctx,q+Vector2(17,10.6),T.CRE,-1,false)
+			var w:=T.w(M.ctx)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),T.ORO,7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("d84848"),true,-1.,true);T.s(self,"A" if G.pad_seen else "J",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,M.ctx,q+Vector2(17,10.6),T.CRE,-1,false)
 ## plano redondo con el objetivo (arriba a la derecha)
 var pm:PackedVector2Array=[];var pu:PackedVector2Array=[]
 func _plano(V:Vector2,e:Dictionary)->void:
 	if not G.cfg.mini or not M.map.ciudad or jf!=null or V.x<300.:return
 	var r:=21.;var o:=Vector2(V.x-r-8.-(0. if G.used_touch else 30.),r+8.+(21. if G.used_touch else 0.));var t:=M.map.dibuja_mini();var c:=M.yo.p/16.;var R:=42.;var tam:=Vector2(M.map.w,M.map.h);pm.clear();pu.clear()
-	draw_circle(o+Vector2(0,1),r+2.4,Color(.02,0,.06,.45),true,-1.,true);draw_circle(o,r+1.8,T.NOC,true,-1.,true);draw_circle(o,r+1.,T.ORO,true,-1.,true)
+	draw_circle(o+Vector2(0,1),r+2.4,Color(0.018,0.029,0.054,.45),true,-1.,true);draw_circle(o,r+1.8,T.NOC,true,-1.,true);draw_circle(o,r+1.,T.ORO,true,-1.,true)
 	for a in 32:var u:=Vector2.from_angle(a*TAU/32.);pm.append(o+u*r);pu.append((c+u*R)/tam)
-	draw_colored_polygon(pm,Color.WHITE if M.map.id=="r" else Color(.82,.64,1.),pu,t);draw_arc(o,r-.6,0,TAU,40,Color(0,0,.05,.35),1.4,true)
+	draw_colored_polygon(pm,Color.WHITE if M.map.id=="r" else Color(.82,.64,1.),pu,t);draw_arc(o,r-.6,0,TAU,40,Color(0.015,0.024,0.045,.35),1.4,true)
 	var P:=func(q:Vector2)->Vector2:return o+(q-c)*r/R
 	for k in e.par:var sq=M.map.js.sitios.get(k);if sq!=null:var q:Vector2=P.call(Vector2(sq[0],sq[1]));if q.distance_to(o)<r-3:draw_circle(q,1.8,T.NOC);draw_circle(q,1.2,Color("58b8f0"))
 	if M.otro:var q:Vector2=P.call(M.otro.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,M.otro.dat.col)

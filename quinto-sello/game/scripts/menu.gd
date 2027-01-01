@@ -26,22 +26,24 @@ func atras()->void:
 		"mochila","tienda","coa","cartel":cierra()
 		"mandos":j.mando.ed=false;abre("opciones")
 ## ---------------------------------------------------------------- piezas
-func b(id:String,r:Rect2,t:String,cb:Callable,act:=true,co:=Color("3a2c70"),ic:="",z:=0)->void:
-	W.append([id,r,cb,act]);var s:=sel==id;var c:=co if act else Color("282438");
+func b(id:String,r:Rect2,t:String,cb:Callable,act:=true,co:=Color("44516e"),ic:="",z:=0)->void:
+	W.append([id,r,cb,act]);var s:=sel==id;var c:=co if act else Color("2b2e37");
 	if s:T.caja(self,r.grow(1.6),Color(1,.82,.35,.30+.12*sin(n*.12)),Color.TRANSPARENT,7.,5.)
 	T.caja(self,r,c.lightened(.16) if s else c,T.ORO if s else Color(c.lightened(.35),.9),5.,2.);T.brillo(self,r.grow(-1.5),.14)
 	var x:=0.
 	if ic!="":T.ico(self,ic,Vector2(r.position.x+13,r.get_center().y),18.,Color.WHITE if act else Color(.4,.4,.5));x=8.
 	var m:=Color.WHITE if act else Color("7c7894");T.s(self,t,Vector2(r.get_center().x+x,r.get_center().y+4+z),m,0)
-func fondo(k:=.86)->void:draw_rect(Rect2(Vector2.ZERO,size),Color(.05,.03,.12,k))
+func fondo(k:=.86)->void:draw_rect(Rect2(Vector2.ZERO,size),Color(0.055,0.071,0.108,k))
 func titulo(t:String)->void:
-	draw_rect(Rect2(0,0,size.x,19),Color(.07,.04,.15,.92));draw_rect(Rect2(0,19,size.x,.75),T.ORO);T.h(self,t,Vector2(size.x*.5,14),T.ORO,0,11.);for k in[-1,1]:T.rombo(self,Vector2(size.x*.5+k*(T.B.get_string_size(t,0,-1,11).x*.5+10),10),2.6,T.TUR)
+	draw_rect(Rect2(0,0,size.x,19),Color(0.070,0.089,0.135,.92));draw_rect(Rect2(0,19,size.x,.75),T.ORO);T.h(self,t,Vector2(size.x*.5,14),T.ORO,0,11.);for k in[-1,1]:T.rombo(self,Vector2(size.x*.5+k*(T.B.get_string_size(t,0,-1,11).x*.5+10),10),2.6,T.TUR)
 	W.append(["atras",Rect2(0,0,38,20),atras,true]);var q:=PackedVector2Array([Vector2(8,9),Vector2(15,4),Vector2(15,14)]);draw_colored_polygon(q,T.CRE if sel!="atras" else T.ORO);draw_rect(Rect2(15,7,8,5),T.CRE if sel!="atras" else T.ORO)
 func cara(h:String,q:Vector2,s:=48.,fr:=0)->void:
 	var co:Color=Dat.H[h].col if Dat.H.has(h) else Color("3c8c84");T.caja(self,Rect2(q,Vector2(s,s)),co.darkened(.42),T.ORO,4.,2.);draw_circle(q+Vector2(s,s)*.5,s*.40,Color(co,.45));T.cara(self,h,q+Vector2(1,1),s-2.,fr)
 func muneco(h:String,q:Vector2,an:="idl",z:=.75,m:=Color.WHITE)->void: ## figura entera; q = pies
-	var A:Array=Heroe.AN[an];var f:int=A[0]+(int(n/15.)%int(A[1]) if an in["idl","ens"] else int(A[1])-1);draw_circle_arc_(q,11.*z);draw_texture_rect_region(G.tex("p_"+h),Rect2(q-Vector2(24,48)*z,Vector2(48,54)*z),Rect2(f*48,0,48,54),m)
-func draw_circle_arc_(q:Vector2,r:float)->void:draw_set_transform(q,0.,Vector2(1.,.4));draw_circle(Vector2.ZERO,r,Color(0,0,.05,.38));draw_set_transform(Vector2.ZERO)
+	if fig==null:fig=Figurin.new();add_child(fig)
+	draw_circle_arc_(q,13.*z);draw_texture_rect_region(fig.pide(h,an),Rect2(q-Vector2(26,56)*z,Vector2(52,65)*z),fig.cua(h),m)
+var fig:Figurin=null
+func draw_circle_arc_(q:Vector2,r:float)->void:draw_set_transform(q,0.,Vector2(1.,.4));draw_circle(Vector2.ZERO,r,Color(0.015,0.024,0.045,.38));draw_set_transform(Vector2.ZERO)
 ## ---------------------------------------------------------------- entrada
 func toca(e:InputEvent)->void:
 	if e is InputEventScreenTouch:
@@ -108,35 +110,28 @@ func _conf_si()->void:
 	elif c.begins_with("¿Borrar"):G.borra("partida%d"%slot);j.lee_ranuras()
 	elif c.begins_with("¿Empezar de nuevo"):G.borra("pareja");j.lee_ranuras();_elige({tipo="host",nueva=true})
 ## ================================================================ titulo
-var ci_:=[]
-func _cielo()->void: ## Melilla la Vieja desde el mar, en capas que se mueven a distinto ritmo
-	if ci_.is_empty():for k in 4:ci_.append(G.tex("portada%d"%k))
-	var V:=size;var t:=n*.01;var mx:=(sin(t*.22)*.5+.5);var H:=V.y;var z:=H/360.
-	for k in 4:
-		var x:Texture2D=ci_[k];var w:float=maxf(x.get_width()*z,V.x*1.04);var dx:float=-(w-V.x)*mx*[.35,.6,.85,1.][k];var dy:=0. if k<3 else sin(t*3.)*1.2
-		draw_texture_rect(x,Rect2(dx,dy,w,x.get_height()*z),false)
-	for i in 26: ## destellos en el agua y pavesas del Umbral
-		var x:=fposmod(i*97.3+sin(t*2.+i)*8.,V.x);var y:=H*(.80+.19*fposmod(i*.37,1.));var a:=maxf(0.,sin(t*7.+i*1.9));draw_rect(Rect2(x,y,5.+3.*a,.6),Color(1,.82,.62,a*.7))
-	for i in 18:var x:=fposmod(i*61.7+t*14.,V.x);var y:=H-fposmod(i*47.1+t*(16.+i%5*4),H);draw_circle(Vector2(x,y),.5+.4*(i%3),Color(1,.75,.4,.55*sin(y/H*PI)) if i%4 else Color(.5,1,.9,.6*sin(y/H*PI)))
-func logo(y:float)->void:
+func _cielo()->void: ## detras esta la hoguera de verdad (Vista): solo se oscurecen los bordes
+	if j.jugando:fondo();return
+	var V:=size;var a:=Color(0.024,0.033,0.054,.62);var o:=Color(0.024,0.033,0.054,0.);draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(V.x,0),Vector2(V.x,V.y*.45),Vector2(0,V.y*.45)]),PackedColorArray([a,a,o,o]));draw_polygon(PackedVector2Array([Vector2(0,V.y*.72),Vector2(V.x,V.y*.72),V,Vector2(0,V.y)]),PackedColorArray([o,o,a,a]))
+func logo(y:float,x:=-1.)->void:
 	if ttl==null:ttl=load("res://gfx/logo.png")
-	var s:=ttl.get_size()*.5*lz_;draw_texture_rect(ttl,Rect2(size.x*.5-s.x*.5,y,s.x,s.y),false)
+	var s:=ttl.get_size()*.5*lz_;draw_texture_rect(ttl,Rect2((size.x*.5 if x<0. else x)-s.x*.5,y,s.x,s.y),false)
 var lz_:=1.
 func p_titulo()->void:
-	_cielo();lz_=1.;logo(size.y*.09+sin(n*.03)*1.2)
-	for i in 5:muneco(Dat.HE[i],Vector2(size.x*.5-88+i*44,size.y*.957),"idl",1.)
+	_cielo();lz_=.86;logo(size.y*.035+sin(n*.03)*1.)
 	W.append(["ya",Rect2(Vector2.ZERO,size),func():abre("principal"),true])
-	if n%50<34:T.s(self,"TOCA LA PANTALLA" if G.used_touch else "PULSA ATACAR",Vector2(size.x*.5,size.y*.70),T.CRE,0)
+	if n%50<34:T.s(self,"TOCA LA PANTALLA" if G.used_touch else "PULSA ATACAR",Vector2(size.x*.5,size.y*.95),T.CRE,0)
 	T.s(self,"v"+G.VER,Vector2(size.x-3,10),Color(1,1,1,.5),1)
 func p_principal()->void:
-	_cielo();draw_rect(Rect2(Vector2.ZERO,size),Color(.05,.03,.12,.30));lz_=.78;logo(3);var L:=[["ranuras","AVENTURA","marca"],["linea","EN PAREJA, EN LÍNEA","flecha"],["marcas","LA AZOTEA DEL TIEMPO","anillo5"],["opciones","AJUSTES","guantes"],["creditos","CRÉDITOS","carta"]]
+	_cielo();var X:=clampf(size.x*.23,92.,120.);var a:=Color(.02,.02,.05,.70);var o:=Color(.02,.02,.05,0.);draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(X*2.9,0),Vector2(X*2.3,size.y),Vector2(0,size.y)]),PackedColorArray([a,o,o,a]))
+	lz_=.62;logo(5,X);var L:=[["ranuras","AVENTURA","marca"],["linea","EN PAREJA, EN LÍNEA","flecha"],["marcas","LA AZOTEA DEL TIEMPO","anillo5"],["opciones","AJUSTES","guantes"],["creditos","CRÉDITOS","carta"]]
 	for i in L.size():
-		var q:=Rect2(size.x*.5-85,size.y-103+i*20,170,17);b(L[i][0],q,L[i][1],func():abre(L[i][0]),true,Color("3a2c70"),L[i][2])
+		var q:=Rect2(X-80,size.y-107+i*20.5,160,17.5);b(L[i][0],q,L[i][1],func():abre(L[i][0]),true,Color("2b3751"),L[i][2])
 	if sel=="":sel="ranuras"
 func p_ranuras()->void:
 	_cielo();fondo(.6);titulo("AVENTURA")
 	for i in 3:
-		var y:=26.+i*46;var r:=Rect2(size.x*.5-145,y,250,40);var e=j.ran[i];b("r%d"%i,r,"" if e else "PARTIDA NUEVA",_ranura.bind(i+1),true,Color("2c2460"))
+		var y:=26.+i*46;var r:=Rect2(size.x*.5-145,y,250,40);var e=j.ran[i];b("r%d"%i,r,"" if e else "PARTIDA NUEVA",_ranura.bind(i+1),true,Color("3a455e"))
 		if e:
 			cara(e.hero,r.position+Vector2(6,5),30.);T.s(self,Guion.NOM[e.hero],r.position+Vector2(44,14),T.ORO);T.s(self,"Cap. %d · %s"%[int(e.cap),Guion.CAP[int(e.cap)].capitalize()],r.position+Vector2(44,25),T.CRE,-1,false);T.s(self,j.reloj(float(e.t))+"   ♥ %d   ● %d"%[int(e.vmax)/2,int(e.duros)],r.position+Vector2(44,36),T.GRI,-1,false)
 			for s in 5:T.ico(self,"sello%d"%(s+1),Vector2(r.end.x-14-(4-s)*13,r.position.y+10),13.,Color.WHITE if e.inv.has("sello%d"%(s+1)) else Color(0,0,0,.35))
@@ -152,7 +147,7 @@ func p_elige()->void:
 	for i in 5:
 		var q:String=Dat.HE[i];var x:=size.x*.5+(i-2.5)*w;var r:=Rect2(x+2,24,w-4,58);W.append([q,r,func():
 			if fic==i+1:_ok_elige(q)
-			else:fic=i+1,true]);T.marco(self,r,Dat.H[q].col.darkened(.3 if q==h else .62),T.ORO if q==h else Color("6c5c98"));muneco(q,Vector2(x+w*.5,74),"idl",.9)
+			else:fic=i+1,true]);T.marco(self,r,Dat.H[q].col.darkened(.3 if q==h else .62),T.ORO if q==h else Color("717b95"));muneco(q,Vector2(x+w*.5,74),"idl",.9)
 	var d:Dictionary=Dat.H[h];cara(h,Vector2(8,90),48.,2 if n%200>150 else 0);T.s(self,d.n+", "+d.k.to_lower(),Vector2(64,99),d.col.lightened(.35));T.ml(self,{fran="Impaciente, directo y con el botón de pensar roto. Pega como si le debieran dinero. Se lo deben.",jose="Lento, seco y grande. Policía fuera de servicio desde 2009. Si algo no se mueve, lo mueve él. Mañana.",joserra="Lleva toda la vida yéndose. Nadie esquiva mejor un golpe, una cuenta o una mudanza.",nacho="Va delante para que los demás vayan detrás. Avisa siempre. Nadie le hace caso nunca.",joaquin="Habla deprisa, corre deprisa y se arrepiente deprisa. Siempre llega el primero. Normalmente, a otro sitio."}[h],Vector2(64,111),size.x-74,T.CRE)
 	T.s(self,"DON: "+d.don,Vector2(64,146),T.ORO);T.ml(self,d.txt,Vector2(64,157),size.x-150,T.GRI);b("ok_",Rect2(size.x-78,146,70,24),"¡VAMOS!",func():_ok_elige(h if sel=="ok_" and fic==0 else(Dat.HE[fic-1] if fic>0 else h)),true,Color("7c4020"))
 	if sel=="ok_" and fic>0:pass
@@ -167,27 +162,27 @@ func _ok_elige(q:String)->void:
 func p_linea()->void:
 	_cielo();fondo(.72);titulo("EN PAREJA, EN LÍNEA");var x:=size.x*.5-120;var e=j.par
 	T.ml(self,"Dos móviles, la misma aventura y un micro para echaros la culpa. Uno abre la sala y le pasa el código al otro.",Vector2(size.x*.5,32),260,T.CRE,0)
-	b("nom",Rect2(x,56,240,18),"NOMBRE: "+Net.nombre(),func():nom_=str(G.cfg.name);abre("nombre"),true,Color("2c2460"))
+	b("nom",Rect2(x,56,240,18),"NOMBRE: "+Net.nombre(),func():nom_=str(G.cfg.name);abre("nombre"),true,Color("3a455e"))
 	b("ab",Rect2(x,79,240,18),"ABRIR SALA: AVENTURA NUEVA",func():
 		if e:conf="¿Empezar de nuevo? Se borra la aventura en pareja que tenéis guardada."
-		else:_elige({tipo="host",nueva=true}),true,Color("3a2c70"))
-	b("se",Rect2(x,102,240,18),"ABRIR SALA: SEGUIR (CAP. %d, %s)"%[int(e.cap),j.reloj(float(e.t))] if e else "ABRIR SALA: SEGUIR",func():_elige({tipo="host",nueva=false}),e!=null,Color("3a2c70"))
-	b("de",Rect2(x,125,240,18),"ABRIR SALA: LA AZOTEA DEL TIEMPO",func():_elige({tipo="host",des=true}),true,Color("3a2c70"))
+		else:_elige({tipo="host",nueva=true}),true,Color("44516e"))
+	b("se",Rect2(x,102,240,18),"ABRIR SALA: SEGUIR (CAP. %d, %s)"%[int(e.cap),j.reloj(float(e.t))] if e else "ABRIR SALA: SEGUIR",func():_elige({tipo="host",nueva=false}),e!=null,Color("44516e"))
+	b("de",Rect2(x,125,240,18),"ABRIR SALA: LA AZOTEA DEL TIEMPO",func():_elige({tipo="host",des=true}),true,Color("44516e"))
 	b("un",Rect2(x,148,240,20),"TENGO UN CÓDIGO",func():_elige({tipo="join"}),true,Color("2c6048"))
 	if sel=="":sel="ab"
 const ABN:="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789"
 func _tecl(L:String,cb:Callable,y:float)->void:
 	var c:=10 if size.x<390 else 13;var w:=minf(26.,(size.x-16)/c)
-	for i in L.length():b("k"+L[i],Rect2(size.x*.5+(i%c-c*.5)*w+1,y+(i/c)*21,w-2,19),L[i],func():cb.call(L[i]),true,Color("2c2460"))
+	for i in L.length():b("k"+L[i],Rect2(size.x*.5+(i%c-c*.5)*w+1,y+(i/c)*21,w-2,19),L[i],func():cb.call(L[i]),true,Color("3a455e"))
 func p_teclas()->void:
 	_cielo();fondo(.75);titulo("CÓDIGO DE LA SALA")
-	for i in 6:var r:=Rect2(size.x*.5-75+i*25,28,22,24);T.marco(self,r,Color("180c30"),T.ORO if i==cod.length() else Color("7c6ca8"));T.s(self,cod[i] if i<cod.length() else "",r.get_center()+Vector2(0,4),Color.WHITE,0)
+	for i in 6:var r:=Rect2(size.x*.5-75+i*25,28,22,24);T.marco(self,r,Color("19202f"),T.ORO if i==cod.length() else Color("7c6ca8"));T.s(self,cod[i] if i<cod.length() else "",r.get_center()+Vector2(0,4),Color.WHITE,0)
 	_tecl(Net.ABC,func(x):if cod.length()<6:cod+=x,60)
-	var y:=size.y-24.;b("pe",Rect2(8,y,70,19),"PEGAR",func():cod=Net.clean(DisplayServer.clipboard_get()).left(6),true,Color("3a2c70"));b("bo",Rect2(84,y,70,19),"BORRAR",func():cod=cod.left(-1),true,Color("602c3c"));b("en",Rect2(size.x-88,y,80,19),"ENTRAR",func():
+	var y:=size.y-24.;b("pe",Rect2(8,y,70,19),"PEGAR",func():cod=Net.clean(DisplayServer.clipboard_get()).left(6),true,Color("44516e"));b("bo",Rect2(84,y,70,19),"BORRAR",func():cod=cod.left(-1),true,Color("602c3c"));b("en",Rect2(size.x-88,y,80,19),"ENTRAR",func():
 		if Net.join(cod,str(nuevo.get("h","jose"))):abre("sala")
 		else:j.avisa("No puedo abrir la conexión. ¿Tienes el wifi o los datos encendidos?"),cod.length()==6,Color("2c6048"))
 func p_nombre()->void:
-	_cielo();fondo(.75);titulo("TU NOMBRE");T.marco(self,Rect2(size.x*.5-70,26,140,22),Color("180c30"));T.s(self,nom_+("_" if n%40<24 else ""),Vector2(size.x*.5,41),Color.WHITE,0)
+	_cielo();fondo(.75);titulo("TU NOMBRE");T.marco(self,Rect2(size.x*.5-70,26,140,22),Color("19202f"));T.s(self,nom_+("_" if n%40<24 else ""),Vector2(size.x*.5,41),Color.WHITE,0)
 	_tecl(ABN,func(x):if nom_.length()<12:nom_+=x,54);var y:=size.y-24.;b("bo",Rect2(8,y,70,19),"BORRAR",func():nom_=nom_.left(-1),true,Color("602c3c"));b("en",Rect2(size.x-88,y,80,19),"VALE",func():G.cfg.name=nom_;G.save();abre("linea"),true,Color("2c6048"))
 func _abre_sala(h:String)->void:
 	var i:={t="des" if nuevo.get("des",false) else("nueva" if nuevo.nueva else "sigue"),cap=int(j.par.cap) if j.par and not nuevo.get("nueva",true) else 1}
@@ -199,7 +194,7 @@ func p_sala()->void:
 		T.s(self,"CÓDIGO",Vector2(size.x*.5,34),T.GRI,0);T.s(self," ".join(Net.code.split("")),Vector2(size.x*.5,56),T.ORO,0,true,2);b("cp",Rect2(size.x-86,26,78,18),"COPIAR",func():DisplayServer.clipboard_set("¡Damos un rule! Mi sala en Las Crónicas del Quinto Sello: "+Net.code);j.avisa("Copiado. Pégalo en el chat."))
 	T.s(self,{nueva="Aventura nueva",sigue="Aventura en pareja, capítulo %d"%int(Net.sala.get("cap",1)),des="La Azotea del Tiempo"}.get(Net.sala.get("t",""),Net.status),Vector2(size.x*.5,70),T.CRE,0)
 	for i in 2:
-		var x:=size.x*.5-128+i*132;var r:=Rect2(x,78,124,58);T.marco(self,r,Color("241a48"))
+		var x:=size.x*.5-128+i*132;var r:=Rect2(x,78,124,58);T.marco(self,r,Color("2b3347"))
 		if i<Net.P.size():
 			var p:Dictionary=Net.P[i];cara(p.h,r.position+Vector2(6,6),46.,2 if p.ok else 0);T.s(self,p.name,r.position+Vector2(58,17),Dat.H[p.h].col.lightened(.4));T.s(self,Guion.NOM[p.h].get_slice(" ",0),r.position+Vector2(58,30),T.CRE);T.s(self,"¡LISTO!" if p.ok else "Eligiendo…",r.position+Vector2(58,43),Color("60e090") if p.ok else T.GRI)
 			if Net.mics.get(p.pid,false):T.s(self,"● voz",r.position+Vector2(58,53),Color("ff6050") if Voz.talking(p.pid) else Color("60c0b0"))
@@ -211,7 +206,7 @@ func p_sala()->void:
 			for i in 5:
 				h=Dat.HE[(Dat.HE.find(h)+1)%5];if h!=Net.P[1-Net.soy()].h:break
 			Net.di(["pick",h]),not yo.ok)
-		b("mi",Rect2(size.x*.5-42,y,84,22),"MICRO: "+("SÍ" if Voz.mic else "NO"),Voz.toggle,true,Color("2c6048") if Voz.mic else Color("3a2c70"));b("li",Rect2(size.x*.5+48,y,80,22),"¡VAMOS!" if not yo.ok else "ESPERA",func():Net.di(["ok",not yo.ok]),true,Color("7c4020"))
+		b("mi",Rect2(size.x*.5-42,y,84,22),"MICRO: "+("SÍ" if Voz.mic else "NO"),Voz.toggle,true,Color("2c6048") if Voz.mic else Color("44516e"));b("li",Rect2(size.x*.5+48,y,80,22),"¡VAMOS!" if not yo.ok else "ESPERA",func():Net.di(["ok",not yo.ok]),true,Color("7c4020"))
 		if sel=="":sel="li"
 	else:T.ml(self,"Funciona sin servidor propio: los móviles se buscan solos y luego hablan directamente entre ellos. Con wifi va mejor." if Net.role=="host" else Net.status,Vector2(size.x*.5,y+4),size.x-40,T.GRI,0)
 ## ================================================================ marcas y desafio
@@ -239,15 +234,15 @@ func _bar(id:String,y:float,t:String,k:String)->void:
 	var x:=size.x*.5;T.s(self,t,Vector2(x-140,y+11),T.CRE);var v:=float(G.cfg[k])
 	b(id+"-",Rect2(x+2,y,20,15),"-",func():G.cfg[k]=clampf(v-.1,0,1.4 if k=="bs" else 1.);Snd.volumes();G.save());b(id+"+",Rect2(x+120,y,20,15),"+",func():G.cfg[k]=clampf(v+.1,.3 if k in["op"] else(.7 if k=="bs" else 0.),1.4 if k=="bs" else 1.);Snd.volumes();G.save())
 	T.barra(self,Rect2(x+26,y+4,90,7),clampf(v/(1.4 if k=="bs" else 1.),0,1),T.ORO)
-func _sw(id:String,r:Rect2,t:String,k:String)->void:b(id,r,t+(": SÍ" if G.cfg[k] else ": NO"),func():G.cfg[k]=not G.cfg[k];G.save(),true,Color("2c6048") if G.cfg[k] else Color("3c3050"))
+func _sw(id:String,r:Rect2,t:String,k:String)->void:b(id,r,t+(": SÍ" if G.cfg[k] else ": NO"),func():G.cfg[k]=not G.cfg[k];G.save(),true,Color("2c6048") if G.cfg[k] else Color("3b414e"))
 var otab:=0
 const OT:=["SONIDO","IMAGEN","JUEGO","MANDOS"]
 func _eli(id:String,y:float,t:String,k:String,O:Array,ex:Callable=func():pass)->void: ## una fila con opciones que van rotando
 	var x:=size.x*.5;T.s(self,t,Vector2(x-140,y+11),T.CRE);var v:=int(G.cfg[k]);b(id,Rect2(x+2,y,138,15),"‹  "+str(O[clampi(v,0,O.size()-1)])+"  ›",func():
 		var q:=(v+1)%O.size();G.cfg[k]=q if not G.cfg[k] is bool else q==1
-		G.save();ex.call(),true,[Color("3c3050"),Color("2c4a70"),Color("2c6048"),Color("7c4020")][clampi(v+(1 if O.size()==2 and v==1 else 0),0,3)])
+		G.save();ex.call(),true,[Color("3b414e"),Color("2c4a70"),Color("2c6048"),Color("7c4020")][clampi(v+(1 if O.size()==2 and v==1 else 0),0,3)])
 func _opc(y:float)->void:
-	var x:=size.x*.5;for i in 4:b("ot%d"%i,Rect2(x-140+i*70.5,y-2,68.5,15),OT[i],func():otab=i,true,Color("8a5a1c") if otab==i else Color("2c2460"))
+	var x:=size.x*.5;for i in 4:b("ot%d"%i,Rect2(x-140+i*70.5,y-2,68.5,15),OT[i],func():otab=i,true,Color("8a5a1c") if otab==i else Color("3a455e"))
 	y+=20.;var SN:=["NO","SÍ"]
 	match otab:
 		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+74,"Charlas por el camino","sub",SN)
@@ -259,15 +254,15 @@ func p_mandos()->void:
 ## ================================================================ mochila
 func p_mochila()->void:
 	fondo(.93);var w:=size.x/5.
-	for i in 5:var r:=Rect2(i*w,0,w,17);W.append(["p%d"%i,r,func():pest=i;scr=0.;conf="",true]);T.caja(self,Rect2(r.position+Vector2(1,1),r.size+Vector2(-2,4)),Color("5c3c9c") if i==pest else Color("1c1238"),T.ORO if i==pest else Color(.4,.34,.6,.7),4.,0.);T.s(self,PES[i],Vector2(r.get_center().x,12.5),T.ORO if i==pest else(Color.WHITE if sel=="p%d"%i else T.GRI),0)
-	draw_rect(Rect2(0,18,size.x,size.y),Color(.055,.03,.13,.97));draw_rect(Rect2(0,17.5,size.x,.75),T.ORO);var e:Dictionary=j.m.est
+	for i in 5:var r:=Rect2(i*w,0,w,17);W.append(["p%d"%i,r,func():pest=i;scr=0.;conf="",true]);T.caja(self,Rect2(r.position+Vector2(1,1),r.size+Vector2(-2,4)),Color("5f7099") if i==pest else Color("202737"),T.ORO if i==pest else Color(.4,.34,.6,.7),4.,0.);T.s(self,PES[i],Vector2(r.get_center().x,12.5),T.ORO if i==pest else(Color.WHITE if sel=="p%d"%i else T.GRI),0)
+	draw_rect(Rect2(0,18,size.x,size.y),Color(0.058,0.075,0.117,.97));draw_rect(Rect2(0,17.5,size.x,.75),T.ORO);var e:Dictionary=j.m.est
 	call(["_p_moch","_p_mapa","_p_diario","_p_pand","_p_sist"][pest],e)
 	W.append(["cer",Rect2(size.x-20,size.y-18,20,18),cierra,true]);_x(Vector2(size.x-11,size.y-9),T.ORO if sel=="cer" else T.CRE)
 func _x(o:Vector2,c:Color)->void:
-	for k in[[5.,Color("0c0618")],[2.,c]]:
+	for k in[[5.,Color("0d1018")],[2.,c]]:
 		draw_line(o-Vector2(5,5),o+Vector2(5,5),k[1],k[0]);draw_line(o+Vector2(-5,5),o+Vector2(5,-5),k[1],k[0])
 func _celda(id:String,q:Vector2,ic:String,on:bool,m:bool,cb:Callable)->void:
-	var r:=Rect2(q,Vector2(22,22));W.append([id,r,cb,true]);T.caja(self,r.grow(-.5),Color("7c4c20") if m else(Color("4a3a90") if sel==id else Color("241a48")),T.ORO if sel==id or m else Color(.45,.38,.66,.6),4.,1.);T.brillo(self,r.grow(-2),.10)
+	var r:=Rect2(q,Vector2(22,22));W.append([id,r,cb,true]);T.caja(self,r.grow(-.5),Color("7c4c20") if m else(Color("59698d") if sel==id else Color("2b3347")),T.ORO if sel==id or m else Color(.45,.38,.66,.6),4.,1.);T.brillo(self,r.grow(-2),.10)
 	if on:T.ico(self,ic,r.get_center(),18.)
 	else:T.s(self,"·",r.get_center()+Vector2(0,3),Color(1,1,1,.25),0)
 func _p_moch(e:Dictionary)->void:
@@ -282,7 +277,7 @@ func _p_moch(e:Dictionary)->void:
 	for i in 6:var k:String=["sello1","sello2","sello3","sello4","sello5","foto"][i];_celda(k,Vector2(X+i*21.5,24),k,e.inv.has(k),false,func():pass)
 	for i in 3:var k:String=["flotador","botas","guantes"][i];_celda(k,Vector2(X+i*25,50),k,e.inv.has(k),false,func():pass)
 	T.s(self,"Cañas: %d"%(int(e.vmax)/2)+("½" if int(e.vmax)%2 else ""),Vector2(X+80,58),T.CRE,-1,false) if false else T.s(self,"Vida %d"%int(e.vmax),Vector2(X+80,58),T.CRE,-1,false);T.s(self,"Nervio %d"%int(e.nmax),Vector2(X+80,69),T.CRE,-1,false)
-	var r:=Rect2(X-4,78,size.x-X-2,size.y-98);T.marco(self,r,Color("180c30"))
+	var r:=Rect2(X-4,78,size.x-X-2,size.y-98);T.marco(self,r,Color("19202f"))
 	if Dat.IT.has(sel) and e.inv.has(sel):T.s(self,Dat.IT[sel][0],r.position+Vector2(6,14),T.ORO) if T.w(Dat.IT[sel][0])<r.size.x-10 else T.ml(self,Dat.IT[sel][0],r.position+Vector2(6,14),r.size.x-10,T.ORO);T.ml(self,Dat.IT[sel][1],r.position+Vector2(6,27 if T.w(Dat.IT[sel][0])<r.size.x-10 else 38),r.size.x-12,T.CRE)
 	elif Dat.IT.has(sel):T.s(self,"???",r.position+Vector2(6,14),T.GRI);T.ml(self,"Aquí falta algo. En Melilla siempre falta algo.",r.position+Vector2(6,27),r.size.x-12,T.GRI)
 	else:muneco(h.h,Vector2(r.get_center().x,r.position.y+56),"idl",1.);T.s(self,Dat.H[h.h].n,Vector2(r.get_center().x,r.end.y-6),T.ORO,0)
@@ -297,17 +292,17 @@ func _p_mapa(e:Dictionary)->void:
 		var S:Dictionary=m.map.js.sitios
 		for k in S:
 			var o:Vector2=P.call(Vector2(S[k][0],S[k][1]));if not R.grow(-5).has_point(o):continue
-			var i:="sello5" if k.begins_with("d") else("" if not k.begins_with("coa") else "parada");if k.begins_with("coa") and k in e.par:draw_rect(Rect2(o-Vector2(5,5),Vector2(10,10)),Color("0c0618"));draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("38a0e0"));T.s(self,"B",o+Vector2(0,4),Color.WHITE,0,false)
-			elif k.begins_with("carrillo"):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0c0618"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ff9040"))
-			elif i=="sello5" and e.sal.any(func(x):return str(x).begins_with(k+":")):draw_circle(o,4.,Color("0c0618"));draw_circle(o,3.,Color("e04060"))
-		if m.map.id=="r":for k in Guion.LU.casas:var a:Array=Guion.LU.casas[k];var o:Vector2=P.call(Vector2(a[0]+1,a[1]+1));if R.has_point(o):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0c0618"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ffe080"))
-		if Net.role!="":for k in Guion.PAR:var a:Array=Guion.PAR[k];if a[0]==m.map.id and not e.fl.has(k):for dx in[-5.,5.]:var o:Vector2=P.call(Vector2(a[1]+4,a[2]))+Vector2(dx,0);if R.has_point(o):draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("0c0618"));draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("ffd050"))
+			var i:="sello5" if k.begins_with("d") else("" if not k.begins_with("coa") else "parada");if k.begins_with("coa") and k in e.par:draw_rect(Rect2(o-Vector2(5,5),Vector2(10,10)),Color("0d1018"));draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("38a0e0"));T.s(self,"B",o+Vector2(0,4),Color.WHITE,0,false)
+			elif k.begins_with("carrillo"):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0d1018"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ff9040"))
+			elif i=="sello5" and e.sal.any(func(x):return str(x).begins_with(k+":")):draw_circle(o,4.,Color("0d1018"));draw_circle(o,3.,Color("e04060"))
+		if m.map.id=="r":for k in Guion.LU.casas:var a:Array=Guion.LU.casas[k];var o:Vector2=P.call(Vector2(a[0]+1,a[1]+1));if R.has_point(o):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0d1018"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ffe080"))
+		if Net.role!="":for k in Guion.PAR:var a:Array=Guion.PAR[k];if a[0]==m.map.id and not e.fl.has(k):for dx in[-5.,5.]:var o:Vector2=P.call(Vector2(a[1]+4,a[2]))+Vector2(dx,0);if R.has_point(o):draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("0d1018"));draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("ffd050"))
 		var g:=Guion.meta()
 		if g.size()>1 and g[1]!=null and n%30<22:
 			var o:Vector2=P.call(g[1]/16.);var f:=R.grow(-7);var o2:=Vector2(clampf(o.x,f.position.x,f.end.x),clampf(o.y,f.position.y,f.end.y));T.ico(self,"marca",o2,16.)
-		var y:Vector2=P.call(m.yo.p/16.);if R.has_point(y):draw_circle(y,4.,Color("0c0618"));draw_circle(y,3.,Dat.H[m.yo.h].col.lightened(.3) if n%20<12 else Color.WHITE)
-		if m.otro:var q:Vector2=P.call(m.otro.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0c0618"));draw_circle(q,3.,Dat.H[m.otro.h].col)
-		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(.05,.03,.12,.8));var no:=Vector2.UP.rotated(deg_to_rad(24.));draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
+		var y:Vector2=P.call(m.yo.p/16.);if R.has_point(y):draw_circle(y,4.,Color("0d1018"));draw_circle(y,3.,Dat.H[m.yo.h].col.lightened(.3) if n%20<12 else Color.WHITE)
+		if m.otro:var q:Vector2=P.call(m.otro.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0d1018"));draw_circle(q,3.,Dat.H[m.otro.h].col)
+		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP.rotated(deg_to_rad(24.));draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
 		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.5,mz*.5))
 		T.s(self,"Arrastra para moverte. Rojo: mazmorras. Azul: COA. Naranja: carrillos.",Vector2(6,size.y-6),T.GRI,-1,false)
 	elif m.map.js.has("salas"):
@@ -317,11 +312,11 @@ func _p_mapa(e:Dictionary)->void:
 		for s in S:
 			var vis:bool=m.map.id+":"+s in e.sal
 			if not vis and not pl:continue
-			var r:=Rect2(o+Vector2(int(S[s].x)/20*u,int(S[s].y)/12*v)+Vector2(1,1),Vector2(u-2,v-2));draw_rect(r,Color("0c0618"));draw_rect(r.grow(-1),Color("6848b0") if vis else Color("302454"))
+			var r:=Rect2(o+Vector2(int(S[s].x)/20*u,int(S[s].y)/12*v)+Vector2(1,1),Vector2(u-2,v-2));draw_rect(r,Color("0d1018"));draw_rect(r.grow(-1),Color("6848b0") if vis else Color("353e52"))
 			if s==m.sala:draw_rect(r.grow(-1),T.ORO,false,1.);if n%24<16:draw_circle(r.get_center(),3.,Color.WHITE)
 		for c in m.C:
 			if br and c.t=="cofre" and c.s!=1 and S.has(c.sala):var r:=o+Vector2((int(S[c.sala].x)/20+.8)*u,(int(S[c.sala].y)/12+.3)*v);draw_rect(Rect2(r-Vector2(3,2),Vector2(6,4)),Color("ffc040"))
-		if br:for x in m.map.js.ent:if x.t=="jefe" and not m.ab("J:%s:%s"%[m.map.id,x.k]):var r:=o+Vector2((int(S[x.s].x)/20+.5)*u,(int(S[x.s].y)/12+.5)*v);draw_circle(r,4.,Color("0c0618"));draw_circle(r,3.,Color("e83848"))
+		if br:for x in m.map.js.ent:if x.t=="jefe" and not m.ab("J:%s:%s"%[m.map.id,x.k]):var r:=o+Vector2((int(S[x.s].x)/20+.5)*u,(int(S[x.s].y)/12+.5)*v);draw_circle(r,4.,Color("0d1018"));draw_circle(r,3.,Color("e83848"))
 		for a in[Vector2(1,0),Vector2(0,1)]:for c in m.C:
 			if c.t=="puerta" and c.s==0 and c.d.k in["k","j"] and m.map.id+":"+c.sala in e.sal:var r:=o+Vector2(c.p.x/320.*u,c.p.y/192.*v);draw_rect(Rect2(r-Vector2(1,2),Vector2(3,3)),Color("ff9040") if c.d.k=="k" else Color("ff4060"))
 		var tt:=T.lines(("" if pl else "Sin plano: solo ves lo que has pisado. ")+("" if br else "Sin brújula: ni idea de los cofres."),size.x-34.);for i in tt.size():T.s(self,tt[i],Vector2(6,size.y-6-(tt.size()-1-i)*11),T.GRI,-1,false)
@@ -337,7 +332,7 @@ func _zc(m:Mapa)->void: ## centro de cada zona, para poner su nombre
 	var o:={};for k in A:o[k]=Vector2(A[k][0]/A[k][2],A[k][1]/A[k][2])
 	m.js.zc=o
 func _p_diario(e:Dictionary)->void:
-	var L:=["HISTORIA","RECADOS","DICCIONARIO"];for i in 3:b("d%d"%i,Rect2(6+i*(size.x-12)/3.,21,(size.x-12)/3.-3,15),L[i],func():ntab=i;scr=0.,true,Color("5c3c9c") if ntab==i else Color("241a48"))
+	var L:=["HISTORIA","RECADOS","DICCIONARIO"];for i in 3:b("d%d"%i,Rect2(6+i*(size.x-12)/3.,21,(size.x-12)/3.-3,15),L[i],func():ntab=i;scr=0.,true,Color("5f7099") if ntab==i else Color("2b3347"))
 	dy=52.-scr;var Y0:=40.;var Y1:=size.y-18;var lin:=func(t:String,x:float,c:Color,bo:=false):
 		for l in T.lines(t,size.x-x-14):
 			if dy>Y0+8 and dy<Y1:T.s(self,l,Vector2(x,dy),c,-1,bo)
@@ -356,7 +351,7 @@ func _p_diario(e:Dictionary)->void:
 			for d in Guion.TX.dic:if d[0]==g[0]:lin.call(d[1]+": "+d[2],12,T.CRE)
 			dy+=5
 	scm=maxf(0.,dy+scr-Y1+6)
-	if scm>0.:var h:=(Y1-Y0)*(Y1-Y0)/(Y1-Y0+scm);draw_rect(Rect2(size.x-6,Y0,2,Y1-Y0),Color("241a48"));draw_rect(Rect2(size.x-6,Y0+(Y1-Y0-h)*scr/scm,2,h),T.ORO);W.append(["su",Rect2(size.x-22,Y0,18,24),func():scr=maxf(0.,scr-60),true]);W.append(["ba",Rect2(size.x-22,Y1-26,18,24),func():scr=minf(scm,scr+60),true])
+	if scm>0.:var h:=(Y1-Y0)*(Y1-Y0)/(Y1-Y0+scm);draw_rect(Rect2(size.x-6,Y0,2,Y1-Y0),Color("2b3347"));draw_rect(Rect2(size.x-6,Y0+(Y1-Y0-h)*scr/scm,2,h),T.ORO);W.append(["su",Rect2(size.x-22,Y0,18,24),func():scr=maxf(0.,scr-60),true]);W.append(["ba",Rect2(size.x-22,Y1-26,18,24),func():scr=minf(scm,scr+60),true])
 func _p_pand(e:Dictionary)->void:
 	var m:Mundo=j.m
 	for i in 5:
@@ -370,7 +365,7 @@ func _cambia(h:String,no:bool)->void:
 func _p_sist(_e:Dictionary)->void:
 	if Net.role=="":_opc(24.)
 	else:
-		_opc(24.);b("mi",Rect2(size.x*.5-140,size.y-24,90,18),"MICRO: "+("SÍ" if Voz.mic else "NO"),Voz.toggle,true,Color("2c6048") if Voz.mic else Color("3a2c70"))
+		_opc(24.);b("mi",Rect2(size.x*.5-140,size.y-24,90,18),"MICRO: "+("SÍ" if Voz.mic else "NO"),Voz.toggle,true,Color("2c6048") if Voz.mic else Color("44516e"))
 	b("gu",Rect2(size.x*.5-46,size.y-24,86,18),"GUARDAR",func():j.guarda(true);j.avisa("Partida guardada."),j.est.mapa!="des");b("sa",Rect2(size.x*.5+44,size.y-24,94,18),"AL TÍTULO",func():conf="¿Volver al título? La partida se guarda.",true,Color("602c3c"))
 ## ================================================================ tienda, COA, cartel, derrota, creditos
 func p_tienda()->void:
@@ -378,7 +373,7 @@ func p_tienda()->void:
 	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,32),size.x-24,T.CRE,0);var I:=["bocata","termo","pet"]+([k] if Guion.TU.has(k) else [])+["patinete"]
 	for i in I.size():
 		var q:String=I[i];var it:String=Guion.TI[q][1] if Guion.TI.has(q) else Guion.TU[k][0];var c:=Guion.precio(q);var ag:bool=Guion.TU.has(q) and e.fl.has("u_"+q);var nom:={caja="Caja de cañas",nervio1="Chute de nervio",petmax="Bolsa para petardos",pet="x"}.get(it,Dat.IT[it][0] if Dat.IT.has(it) else it) as String;var ok:bool=int(e.duros)>=c and not ag and(q!="pet" or e.inv.has("petardos"))
-		var r:=Rect2(size.x*.5-135,50+i*25,270,23);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("3a2c70"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)
+		var r:=Rect2(size.x*.5-135,50+i*25,270,23);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("44516e"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)
 	if sel=="":sel="tbocata"
 func p_coa()->void:
 	fondo(.7);titulo("PARADA DEL COA");var e:Dictionary=j.m.est;T.ml(self,"El 3 viene en dos minutos. El panel lleva diciéndolo desde el martes.",Vector2(size.x*.5,32),size.x-40,T.CRE,0);var i:=0;var aq:String=str(j.m.ctx_o.d.k) if j.m.ctx_o is Cosa and j.m.ctx_o.t=="parada" else ""

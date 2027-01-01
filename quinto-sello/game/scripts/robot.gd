@@ -51,6 +51,8 @@ func _physics_process(_d:float)->void:
 		"est":print(a," p=",m.yo.p.round() if m and m.yo else 0," est=",m.yo.est if m and m.yo else 0," menu=",j.menu.pag," heroe=",m.yo.h if m and m.yo else "-"," musica=",Snd.estado()," sala=",Net.code," P=",Net.P.size()," jug=",Net.playing)
 		"esc":j.escena(a,Callable())
 		"no":j.dlg.salta()
+		"sol_":m.est.fl.erase("tormenta");m.lluv=0.;m.lluq=0.;m.moja=0.
+		"paz":m.gua={};m.limp={};m.E.clear();j.hud.av=[];for yy in 400:for xx in 400:m.limp["%s%d,%d"%[m.map.id,xx,yy]]=1e9
 		"limpia":j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
 		"quietos":for x in m.E.values():x.est=0;x.cong=9999
 		"mudo":mudo=a=="1"

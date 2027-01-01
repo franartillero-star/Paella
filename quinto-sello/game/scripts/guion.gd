@@ -381,21 +381,21 @@ static func _gem_ya(m:Mundo,g:String)->void:
 	Snd.sfx("secreto");da(PAR[g][4],m.yo)
 static func _pasean(m:Mundo)->void: ## gente de paso, solo en este movil
 	if m.map.id!="r" or m.n%50!=0:return
-	m.N=m.N.filter(func(g):return g.fijo or g.p.distance_to(m.yo.p)<340.)
+	m.N=m.N.filter(func(g):return g.fijo or g.p.distance_to(m.yo.p)<520.)
 	var L:=m.N.filter(func(g):return not g.fijo);if L.size()>=(5 if not m.noche() else 2) or m.arena.size()>0 or es_noche1(m):return
-	var a:=randf()*TAU;var q:=m.yo.p+Vector2(cos(a)*(m.vista().x*.5+24),sin(a)*(m.vista().y*.5+34));var c:=Mapa.ce(q)
+	var a:=randf()*TAU;var q:=m.yo.p+m.vis.a_mundo(Vector2(cos(a)*(m.vista().x*.56+24),sin(a)*(m.vista().y*.56+34)));var c:=Mapa.ce(q)
 	if m.map.c(c.x,c.y)==0 and m.map.te(c.x,c.y)in[6,7,14,17,18,2] and m.pasa(c.x,c.y,1,m.yo) :
 		var g:=Gente.new("",["chaval","chavala","senor","enfermera","yamina","abdel","vijay","samuel","raquel","taxista"][randi()%10],Mapa.px(c),false);g.habla="x";m.N.append(g)
 static func es_noche1(m:Mundo)->bool:return m.est.fl.has("tormenta")
 ## =========================================================== flecha del objetivo
-static func flecha(m:Mundo,c:CanvasItem)->void:
+static func flecha(m:Mundo,e:Lapiz)->void:
 	if m.quieto() or not m.map.ciudad:return
 	for i in LU.piez.size():
-		if m.map.id=="r" and m.est.mis.has("samuel") and int(m.est.mis.samuel.s)==1 and not m.est.fl.has("z%d"%i):var a:Array=LU.piez[i];Ent.cosa(c,"pieza",Vector2(a[0]*16+8,a[1]*16+6+sin(m.n*.1)*2))
+		if m.map.id=="r" and m.est.mis.has("samuel") and int(m.est.mis.samuel.s)==1 and not m.est.fl.has("z%d"%i):var a:Array=LU.piez[i];var q0:=Vector2(a[0]*16+8,a[1]*16+8);if q0.distance_to(m.yo.p)<500.:e.obj("i_pieza",q0,10.+sin(m.n*.1)*2.,m.n*.05);e.halo(q0,10.,26.,Color(1,.85,.4,.5))
 	if m.arena.size()>0:return
 	var t:=meta();if t.is_empty() or t[1]==null:return
-	var q:Vector2=t[1];var d:Vector2=q-m.yo.p
-	if t[0]==m.map.id and d.length()<120.:Ent.cosa(c,"flecha",q+Vector2(0,-46+sin(m.n*.12)*3));return
-	var u:=d.normalized();var o:=m.yo.p+Vector2(0,-14)+u*(40.+sin(m.n*.1)*2);var A:=u.angle();var P:=PackedVector2Array([o+u*8,o+Vector2.from_angle(A+2.4)*7,o+Vector2.from_angle(A-2.4)*7]);var B:=PackedVector2Array([o+u*10,o+Vector2.from_angle(A+2.4)*10,o+Vector2.from_angle(A-2.4)*10])
-	var co:=Color("f8d048") if t[0]==m.map.id else Color("60f0d8")
-	c.draw_colored_polygon(B,Color(.05,.02,.12,.8));c.draw_colored_polygon(P,co)
+	var q:Vector2=t[1];var d:Vector2=q-m.yo.p;var co:=Color("f8d048") if t[0]==m.map.id else Color("60f0d8")
+	if t[0]==m.map.id and d.length()<120.:e.obj("o_flecha",q,40.+sin(m.n*.12)*3.,m.n*.06,Color.WHITE,1.3);e.aro(q,1.,10.+3.*sin(m.n*.08),1.6,Color(co,.7),true);return
+	var u:=d.normalized();var n_:=u.orthogonal();var o:=m.yo.p+u*(32.+sin(m.n*.1)*2.);var z:=1.2;var N_:=Color(.05,.02,.10,.7)
+	e.tri(Lapiz.v3(o+u*11.,z),Lapiz.v3(o-u*7.+n_*9.,z),Lapiz.v3(o-u*3.,z),N_,N_,N_);e.tri(Lapiz.v3(o+u*11.,z),Lapiz.v3(o-u*3.,z),Lapiz.v3(o-u*7.-n_*9.,z),N_,N_,N_);z=1.8
+	e.tri(Lapiz.v3(o+u*8.5,z),Lapiz.v3(o-u*4.8+n_*6.4,z),Lapiz.v3(o-u*1.8,z),co,co,co);e.tri(Lapiz.v3(o+u*8.5,z),Lapiz.v3(o-u*1.8,z),Lapiz.v3(o-u*4.8-n_*6.4,z),co,co.darkened(.2),co.darkened(.2))

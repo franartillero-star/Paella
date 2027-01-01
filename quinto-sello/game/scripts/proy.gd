@@ -88,29 +88,35 @@ func upd()->void:
 		if M.cristal(p):fin=true
 func refleja(J:Heroe)->void: ## Nacho devuelve el disparo hacia donde apunta (con algo de ayuda)
 	de=1;ref=true;due=J;k=0;vida=110;dan=maxf(5.,J.ata()*1.8);v=M.apunta(J,J.f)*4.2;son("refleja");M.fx("aro",p);yad={};J.nv=minf(J.nmax(),J.nv+.5);M.avisa_ref(self)
-func dib(c:CanvasItem)->void:
+func dib(e:Lapiz)->void:
+	var s0:=p+Vector2(0,y0)
 	match t:
-		"bomba":sombra(c);cosa(c,"petardos",p+Vector2(0,-6-z));return
-		"petardo":cosa(c,"petardo%d"%(int(k/(8. if k<50 else 4.))%2),p+Vector2(0,-7),false,Color(0,0,0) if k>60 and k%8<4 else Color.WHITE);return
+		"bomba":e.sombra(p,5.,.4);e.obj("i_petardos",p,6.+z,k*.2);e.mota(Lapiz.v3(p,15.+z),5.+k%3,Color(1,.8,.3),3);return
+		"petardo":
+			var pr:=k>60 and k%8<4;e.sombra(p,4.,.4);e.obj("o_petardo%d"%(int(k/(8. if k<50 else 4.))%2),p,5.,0.,Color(2.6,1.4,1.) if pr else Color.WHITE);e.mota(Lapiz.v3(p,16.),4.+k%4,Color(1,.85,.4),3);e.halo(p,15.,16.,Color(1,.6,.2,.7));return
 		"aviso":
-			var q:=float(k)/vida;c.draw_arc(p,14.*(1.4-q*.4),0,TAU,18,Color(1,.3,.25,.4+.4*q),1.);cosa(c,"sombra",p,false,Color(1,1,1,q))
-			if q>.6:cosa(c,"roca",p+Vector2(0,-4-(1.-q)*300.))
+			var q:=float(k)/vida;e.aro(p,1.,14.*(1.4-q*.4),1.4,Color(1,.3,.25,.5+.5*q),true);e.sombra(p,13.*q,.6*q)
+			if q>.6:e.obj("o_roca",p,(1.-q)*300.,k*.15)
 			return
 		"onda":
-			for i in 2:c.draw_arc(p,r-i*4,0,TAU,48,Color(1,.9,.6,.9-i*.5),2.)
+			for i in 3:e.aro(p,2.+i*3.,maxf(1.,r-i*4),2.6-i*.6,Color(1,.9,.6,.9-i*.28),true)
 			return
 		"rayo":
+			var a0:=Lapiz.v3(p,9.);var a1:=Lapiz.v3(p+v,9.)
 			if k<vida:
-				if k%6<4:c.draw_line(p,p+v,Color(1,.4,.4,.55),1.)
-			else:c.draw_line(p,p+v,Color(1,.95,.7),10.-(k-vida)*.35);c.draw_line(p,p+v,Color.WHITE,4.)
+				if k%6<4:e.cinta(a0,a1,1.4,Color(1,.3,.3,.7),true)
+			else:var g:=10.-(k-vida)*.35;e.cinta(a0,a1,g*2.,Color(1,.7,.3,.5),true);e.cinta(a0,a1,g,Color(1,.95,.7));e.cinta(a0,a1,4.,Color.WHITE)
 			return
-		"chancla":sombra(c);cosa(c,"chanclav%d"%(int(ang_/3.)%4),p+Vector2(0,-4));return
-		"anzuelo":c.draw_line((due.p+Vector2(0,-14)).round(),p.round(),Color(1,1,1,.8),1.);cosa(c,"anzuelo",p);return
+		"chancla":e.sombra(s0,5.,.4);e.obj("o_chanclav0",p,11.,ang_*.45,Color.WHITE,1.2,PI*.5);return
+		"anzuelo":e.cinta(Lapiz.v3(due.p,22.),Lapiz.v3(s0,9.),.8,Color(1,1,1,.85));e.obj("o_anzuelo",s0,9.,atan2(v.x,v.y));return
 		"viento":
-			for i in 4:var u:=v.normalized();var q:=p+u.orthogonal()*(i*7-10.)-u*(4+(i*5+k*3)%14);c.draw_arc(q,5.+i%2*2,u.angle()-1.3,u.angle()+1.3,8,Color(.75,1.,.95,.8),1.5);c.draw_line((q-u*14).round(),q.round(),Color(.75,1.,.95,.45),1.)
+			for i in 5:var u:=v.normalized();var q:=s0+u.orthogonal()*(i*6-12.)-u*(4+(i*5+k*3)%14);var h:=6.+(i*7%4)*4.;e.aro(q,h,5.+i%2*2,1.5,Color(.75,1.,.95,.8),true,u.angle()-1.3,u.angle()+1.3,8);e.cinta(Lapiz.v3(q-u*16,h),Lapiz.v3(q,h),1.2,Color(.75,1.,.95,0.),true,Color(.75,1.,.95,.6))
 			return
-		"escarcha":cosa(c,"cristal1",p,false,Color(1,1,1,.8));return
-		"llamita":cosa(c,"fuego%d"%(int(k/3.)%3),p+Vector2(0,-4));return
+		"escarcha":e.obj("o_cristal1",s0,0.,k*.3,Color(1.1,1.4,1.6,.85),.9);e.halo(s0,9.,24.,Color(.5,.85,1.,.5));return
+		"llamita":e.obj("o_fuego%d"%(int(k/3.)%3),s0,10.,k*.3,Color.WHITE,1.5);e.halo(s0,10.,26.,Color(1,.45,.12,.7));return
 		"mordisco":return
 	var a:Array=K.get(t,["piedra",1]);if a[0]=="":return
-	cosa(c,a[0] if a[1]<=1 else a[0]+str(int(k/5.)%int(a[1])),p,v.x<0,Color(.8,1.3,1.2) if ref else(Color(.55,.8,.4) if t=="pua" else Color.WHITE))
+	var n_:String="o_"+(a[0] if a[1]<=1 else a[0]+str(int(k/5.)%int(a[1])));if not M3.hay(n_):n_="i"+n_.substr(1);if not M3.hay(n_):n_="o_"+a[0]
+	var bri:bool=t in["orbe","orbev","gota_b","chispazo","fuego","llama","corazon","reloj"];var base:bool=a[0] in["cristal1","roca","mata"]
+	e.sombra(s0,5.,.35);e.obj(n_,s0,y0+(0. if not base else -5.)+4.,k*.22 if t in["hueso","piedra","hoja","papel","pua","bala"] else 0.,Color(.7,1.5,1.4) if ref else(Color(.55,.8,.4) if t=="pua" else Color.WHITE),1.25 if not base else .8,k*.17 if t in["hueso","piedra"] else 0.)
+	if bri or ref:var co:=Color(.5,1.,.9) if ref else(Color(1,.5,.15) if t in["fuego","llama"] else(Color(.4,1.,.5) if t in["orbev","gota_b"] else Color(.65,.45,1.)));e.halo(s0,y0+4.,22.+2.*sin(k*.4),Color(co,.65));e.cinta(Lapiz.v3(s0-v*4.,y0+4.),Lapiz.v3(s0,y0+4.),4.,Color(co,0.),true,Color(co,.5))

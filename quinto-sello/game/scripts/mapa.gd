@@ -32,60 +32,20 @@ func dibuja_mini()->ImageTexture: ## plano de la ciudad en miniatura
 		var q:Array=K[mini_t(ter[i],K.size())];a[i*3]=q[0];a[i*3+1]=q[1];a[i*3+2]=q[2]
 	mini=ImageTexture.create_from_image(Image.create_from_data(w,h,false,Image.FORMAT_RGB8,a));return mini
 static func mini_t(a:int,b:int)->int:return a if a<b else 0
-# ==================================================================== la ciudad: suelo por trozos, piezas y alturas
-const CH:=512
-var alt:ImageTexture=null;var altb:=PackedByteArray();var PZ:={};var LA:={};var nt:=Vector2i.ZERO;var ixt:=PackedInt32Array();var tz:={};var pend:={};var hechos:=[];var cerr:=Mutex.new()
-static var PD:={}
+# ==================================================================== lectura: casillas, piezas y farolas
+var PZ:={};var LA:={}
 func _lee_mapa(n:String)->void:
 	var b:=FileAccess.get_file_as_bytes("res://mapa/%s.dat"%n);w=b.decode_u32(0);h=b.decode_u32(4);js=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/%s.json"%n));var B:=[];var p:=32;var T_:=[w*h*32,int(js.np)*8,w*h,w*h,w*h,w*h*2]
 	for i in 6:
-		var k:=b.decode_u32(8+i*4);B.append(b.slice(p,p+k).decompress(T_[i],FileAccess.COMPRESSION_DEFLATE) if T_[i]>0 else PackedByteArray());p+=k
-	altb=B[0];col=B[2];ter=B[3];reg=B[4];cal=B[5];alt=ImageTexture.create_from_image(Image.create_from_data(w*4,h*4,false,Image.FORMAT_RG8,altb))
-	if PD.is_empty():PD=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/props.json"))
+		var k:=b.decode_u32(8+i*4);B.append(b.slice(p,p+k).decompress(T_[i],FileAccess.COMPRESSION_DEFLATE) if T_[i]>0 and i>0 else PackedByteArray());p+=k
+	col=B[2];ter=B[3];reg=B[4];cal=B[5]
 	for i in int(js.np): ## piezas repartidas en cuadros de 128 px
 		var k:String=js.piezas[B[1].decode_s16(i*8)];var x:int=B[1].decode_s16(i*8+2);var y:int=B[1].decode_s16(i*8+4);var o:int=B[1].decode_s16(i*8+6);var q:=Vector2i(x>>7,y>>7)
 		if not PZ.has(q):PZ[q]=[]
-		PZ[q].append([k,Vector2(x,y),float(y+o),PD[k]])
+		PZ[q].append([k,Vector2(x,y)])
 	if js.has("ent"):
 		for e in js.ent:if e.t=="hondo":hondo[Vector2i(int(e.x),int(e.y))]=1
 	for l in js.luces if ciudad else []:
 		var q:=Vector2i(int(l[0])>>7,int(l[1])>>7)
 		if not LA.has(q):LA[q]=[]
 		LA[q].append(l)
-	var f:=FileAccess.open("res://mapa/%s_t.dat"%n,FileAccess.READ);nt=Vector2i(f.get_32(),f.get_32());ixt=f.get_buffer(nt.x*nt.y*16).to_int32_array()
-func _lee(q:Vector2i)->Array:
-	var f:=FileAccess.open("res://mapa/%s_t.dat"%id,FileAccess.READ);var i:=(q.y*nt.x+q.x)*4;var o:=[null,null]
-	for k in 2:
-		if ixt[i+k*2+1]>0:
-			f.seek(ixt[i+k*2]);var im:=Image.new();im.load_webp_from_buffer(f.get_buffer(ixt[i+k*2+1]));if im.get_format()!=Image.FORMAT_RGBA8:im.convert(Image.FORMAT_RGBA8)
-			o[k]=im
-	return o
-func _tarea(q:Vector2i)->void:
-	var o:=_lee(q);cerr.lock();hechos.append([q,o]);cerr.unlock()
-## deja listos los trozos que hacen falta para ver r (en pixeles). ya: sin esperar
-func trozos(r:Rect2,ya:=false)->Array:
-	var o:=[];cerr.lock();var H:=hechos.slice(0,2 if not ya else hechos.size());hechos=hechos.slice(H.size());cerr.unlock()
-	for x in H:_mete(x[0],x[1])
-	var g:=r.grow(200.)
-	for y in range(maxi(0,int(g.position.y)/CH),mini(nt.y-1,int(g.end.y)/CH)+1):
-		for x in range(maxi(0,int(g.position.x)/CH),mini(nt.x-1,int(g.end.x)/CH)+1):
-			var q:=Vector2i(x,y);var dentro:=Rect2(q*CH,Vector2(CH,CH)).intersects(r)
-			if tz.has(q):
-				if dentro:o.append(q)
-			elif ya and dentro:_mete(q,_lee(q));o.append(q)
-			elif not pend.has(q):pend[q]=WorkerThreadPool.add_task(_tarea.bind(q))
-	if tz.size()>14:
-		var c:=r.get_center()/CH-Vector2(.5,.5)
-		for q in tz.keys():if Vector2(q).distance_to(c)>2.6:tz.erase(q)
-	return o
-func _mete(q:Vector2i,o:Array)->void:
-	if pend.has(q):
-		WorkerThreadPool.wait_for_task_completion(pend[q]);pend.erase(q)
-	tz[q]=[ImageTexture.create_from_image(o[0]) if o[0] else null,ImageTexture.create_from_image(o[1]) if o[1] else null]
-func suelta()->void:tz={}
-func hg(x:int,y:int,k:int)->int:return altb[(y*w*4+x)*2+k] if x>=0 and y>=0 and x<w*4 and y<h*4 else 0
-func a_la_sombra(p:Vector2,sol:Vector2)->bool: ## esta tapado del sol este punto?
-	for i in 9:
-		var z_:=i*9.+3.;var q:=p-sol*z_;var x:=int(q.x)>>2;var y:=int(q.y)>>2
-		if maxi(hg(x,y,0),hg(x,y,1))>z_+9.:return true
-	return false

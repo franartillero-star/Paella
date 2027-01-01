@@ -28,47 +28,47 @@ func upd()->void:
 			"boom":b[1]=b[1]*.93+Vector2(0,.11)
 			"gota":b[1]+=Vector2(0,.24)
 			"hojas":b[1]=b[1]*.95+Vector2(sin(k*.2+b[2])*.07,.07)
-func _d(c:CanvasItem,q:Vector2,s:float,m:Color)->void:c.draw_rect(Rect2((q-Vector2(s,s)*.5).round(),Vector2(maxf(1.,roundf(s)),maxf(1.,roundf(s)))),m)
-func dib(c:CanvasItem)->void:
-	if SOM:return
-	var u:=float(k)/du;var a:=1.-u
+## lo que flota se reparte en el plano que mira a la camara; lo que va por el suelo, tumbado
+func _q(e:Lapiz,b:Vector2)->Vector3:return o_+(e.dr*b.x-e.da*b.y)*.0625
+var o_:=Vector3.ZERO
+func dib(e:Lapiz)->void:
+	var u:=float(k)/du;var a:=1.-u;var s0:=p+Vector2(0,y0);o_=Lapiz.v3(s0,y0);var lz:=e.luz
 	match t:
-		"txt":T.s(c,txt,p+Vector2(0,-2. if k<4 else 0.),Color(col.r,col.g,col.b,minf(1.,a*3.)),0)
-		"tajo":_tajo(c)
+		"txt":var h:=40.;e.txt(txt,p+Vector2(0,h),h*1.15+(2. if k<4 else 0.),Color(col.r,col.g,col.b,minf(1.,a*3.)))
+		"tajo":_tajo(e)
 		"chispa":
 			if k<5:
-				var r:float=[15.,19.,12.,6.,3.][k];for i in 4:var w:=Vector2.from_angle(i*PI/2+giro+.4);c.draw_colored_polygon(PackedVector2Array([p+w*r,p+w.orthogonal()*2.4,p-w.orthogonal()*2.4]),col*Color(1,.96,.8))
-				c.draw_circle(p,5.-k*.8,Color.WHITE)
-			for b in B:c.draw_line((p+b[0]).round(),(p+b[0]-b[1]*2.6).round(),Color(col.r,col.g*.86,col.b*.5,a*b[2]),1.)
+				var r:float=[15.,19.,12.,6.,3.][k];e.mota(o_+e.w.ojo*.4,r*2.,Color(1,.96,.8)*col,3);e.mota(o_+e.w.ojo*.4,r*2.6,Color(1,.8,.4,.9)*col,2,true)
+			for b in B:var q:=_q(e,b[0]);e.cinta(q,_q(e,b[0]-b[1]*3.),1.3,Color(col.r,col.g*.86,col.b*.5,a*b[2]),true,Color(col.r,col.g*.5,col.b*.2,0.))
 		"corazon":
-			var q:=(p+Vector2(sin(k*.13+p.x)*3.,-k*.45)).round();var m:=Color(1,.36,.45,minf(1.,a*2.5));for w in[[Rect2(-4,-3,3,3),m],[Rect2(1,-3,3,3),m],[Rect2(-4,-2,8,2),m],[Rect2(-3,0,6,1),m],[Rect2(-2,1,4,1),m],[Rect2(-1,2,2,1),m],[Rect2(-3,-2,1,1),Color(1,.85,.88,m.a)]]:c.draw_rect(Rect2(q+w[0].position,w[0].size),w[1])
-		"humito":c.draw_circle(p+B[0][0],2.+u*4.,Color(.8,.8,.86,.34*a))
+			var q:=_q(e,Vector2(sin(k*.13+p.x)*3.,-k*.5-4.));var m:=Color(1,.30,.42,minf(1.,a*2.5));for w in[[-1.6,-1.,4.],[1.6,-1.,4.],[0.,.8,3.6],[0.,2.4,2.]]:e.mota(q+(e.dr*w[0]-e.da*w[1])*.0625,w[2],m,1)
+		"humito":e.mota(_q(e,B[0][0]),4.+u*9.,Color(.62*lz,.62*lz,.68*lz,.34*a),1)
 		"humo","polvo","polvo2":
 			for b in B:
-				var s:float=b[2]*(.6+u*1.1)*(1.-maxf(0.,u-.6)*2.);if s<.6:continue
-				var q:Vector2=(p+b[0]).round();var g:=Color(.93,.90,.95,.62*a+.12)*col if t=="humo" else Color(.88,.80,.68,.55*a)
-				c.draw_circle(q+Vector2(0,1),s,Color(g.r*.66,g.g*.62,g.b*.78,g.a));c.draw_circle(q,s*.88,g)
+				var s:float=b[2]*(.6+u*1.2)*(1.-maxf(0.,u-.6)*2.);if s<.5:continue
+				var g:=Color(.93*lz,.90*lz,.95*lz,.58*a+.10)*col if t=="humo" else Color(.84*lz,.74*lz,.60*lz,.50*a);e.mota(_q(e,b[0]) if t!="polvo2" else Lapiz.v3(p+Vector2(b[0].x,b[0].y*1.5),2.+u*5.),s*2.,g,1)
 		"boom":
-			if k<7:c.draw_circle(p,10.+k*4.2,Color(1,.95,.75,1.-k*.1));c.draw_circle(p,6.+k*2.6,Color.WHITE)
-			c.draw_arc(p,14.+u*46.,0,TAU,40,Color(1,.65,.25,a*.8),3.*a+.5)
-			for b in B:var m:=Color(1,.9,.5).lerp(Color(.9,.2,.1),u);m.a=minf(1.,a*1.6);_d(c,p+b[0],b[2]*(1.6-u),m)
+			if k<7:e.mota(o_+e.w.ojo*.5,(12.+k*4.6)*2.,Color(1,.85,.45,1.-k*.1),2,true);e.mota(o_+e.w.ojo*.5,(5.+k*2.)*2.,Color(1,1,.92),1)
+			e.halo(s0,y0,44.,Color(1,.5,.15,.8*a));e.aro(s0,1.5,10.+u*48.,4.*a+.8,Color(1,.65,.25,a*.8),true)
+			for i in B.size():
+				var b:Array=B[i]
+				if i%2:var g:=lerpf(.55,.16,u)*lz;e.mota(_q(e,b[0]*.8+Vector2(0,-u*10.)),(4.+b[2]*3.5)*(1.-u*.3),Color(g*1.1,g,g,.75*a),1)
+				else:var m:=Color(1,.9,.5).lerp(Color(.9,.2,.1),u);m.a=minf(1.,a*1.6);e.mota(_q(e,b[0]),b[2]*(2.4-u),m,0,true)
 		"aro":
-			c.draw_arc(p,6.+sqrt(u)*30.,0,TAU,36,Color(col.r*.8,col.g,col.b,a),2.);c.draw_arc(p,3.+u*20.,0,TAU,30,Color(col.r*.7,col.g*.9,col.b,a*.5),1.)
-			for b in B:_d(c,p+b[0],1.6,Color(1,1,1,a))
-		"anillo":c.draw_arc(p,4.+sqrt(u)*ra,0,TAU,40,Color(col.r,col.g,col.b,a),2.)
+			e.aro(s0,2.,6.+sqrt(u)*32.,2.6*a+.4,Color(col.r*.8,col.g,col.b,a),true);e.aro(s0,10.,3.+u*20.,1.4,Color(col.r*.7,col.g*.9,col.b,a*.6),true)
+			for b in B:e.mota(_q(e,b[0]),2.,Color(1,1,1,a),0,true)
+		"anillo":e.aro(s0,2.,4.+sqrt(u)*ra,2.4,Color(col.r,col.g,col.b,a),true)
 		"gota":
-			c.draw_set_transform(p,0.,Vector2(1.,.5));c.draw_arc(Vector2.ZERO,3.+u*17.,0,TAU,26,Color(.85,.97,1.,a*.8),1.5);c.draw_set_transform(Vector2.ZERO)
-			for b in B:if b[0].y<2.:_d(c,p+b[0],b[2],Color(.80,.95,1.,minf(1.,a*1.6)))
-		"hojas":for b in B:var q:Vector2=(p+b[0]).round();c.draw_rect(Rect2(q,Vector2(3,2) if int(k*.3+b[2])%2 else Vector2(2,3)),[Color("6cb048"),Color("94c850"),Color("3c8440")][int(b[2]*9)%3]*Color(1,1,1,minf(1.,a*2.)))
-		"brillo":for b in B:var h:=sin(clampf(u*1.6-b[2]*.6,0.,1.)*PI);if h>.05:var q:Vector2=(p+b[0]).round();c.draw_line(q-Vector2(h*3,0),q+Vector2(h*3,0),col,1.);c.draw_line(q-Vector2(0,h*3),q+Vector2(0,h*3),col,1.)
-		"zeta":cosa(c,"zeta",p+Vector2(sin(k*.12)*3,-k*.4),false,Color(1,1,1,a))
-func _tajo(c:CanvasItem)->void: ## media luna que barre y se deshace
+			e.aro(s0,1.,3.+u*17.,1.5,Color(.85,.97,1.,a*.8))
+			for b in B:if b[0].y<8.:e.mota(_q(e,b[0]),b[2]*1.3,Color(.72,.90,1.,minf(1.,a*1.6)))
+		"hojas":for b in B:var c_:Color=[Color("7c9a44"),Color("98a850"),Color("586c34")][int(b[2]*9)%3];e.mota(_q(e,b[0]),2.8 if int(k*.3+b[2])%2 else 1.8,Color(c_.r*lz,c_.g*lz,c_.b*lz,minf(1.,a*2.)))
+		"brillo":for b in B:var h:=sin(clampf(u*1.6-b[2]*.6,0.,1.)*PI);if h>.05:e.mota(_q(e,b[0]),h*8.,Color(col,1.),3)
+		"zeta":e.obj("o_zeta",p+Vector2(sin(k*.12)*3,y0),14.+k*.4,0.,Color(1,1,1,a))
+func _tajo(e:Lapiz)->void: ## media luna que barre a la altura de la cintura y se deshace
 	var v:=clampf(float(k)/(du*.55),0.,1.);v=1.-(1.-v)*(1.-v);var ap:=1.30 if not ex else 2.6;var a1:=giro-ap*se;var a2:=giro+(-ap+2.*ap*v)*se;var d:=clampf(1.-(float(k)-du*.4)/(du*.6),0.,1.);if d<=0.:return
-	var co:=lerpf(a1,a2,1.-d);var N:=14;var P:=PackedVector2Array();var Q:=PackedVector2Array();var K_:=PackedColorArray();var esc:=Vector2(1.,.80)
+	var co:=lerpf(a1,a2,1.-d);var N:=18;var A0:=Vector3.ZERO;var B0:=Vector3.ZERO;var K0:=0.;var o:=p+Vector2(0,13)
 	for i in N+1:
-		var h:=float(i)/N;var an:=lerpf(co,a2,h);var g:=sin(h*PI*.62+.10)*ra*.42*(.4+.6*d);var w:=Vector2.from_angle(an)
-		P.append(p+w*(ra+3.)*esc);Q.append(p+w*maxf(4.,ra+3.-g)*esc);K_.append(Color(col.r,col.g,col.b,h*h*.95*d))
-	for i in N:
-		if P[i].distance_squared_to(P[i+1])<.3:continue
-		c.draw_primitive(PackedVector2Array([P[i],P[i+1],Q[i+1],Q[i]]),PackedColorArray([K_[i],K_[i+1],Color(K_[i+1].r*.5,K_[i+1].g*.6,K_[i+1].b,0.),Color(K_[i].r*.5,K_[i].g*.6,K_[i].b,0.)]),PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO]))
-	c.draw_polyline(P,Color(1,1,1,.85*d),1.)
+		var h:=float(i)/N;var an:=lerpf(co,a2,h);var g:=sin(h*PI*.62+.10)*ra*.46*(.4+.6*d);var w:=Vector2.from_angle(an);var al:=15.+3.*sin((an-giro)*1.2)*se;var A:=Lapiz.v3(o+w*(ra+3.),al);var b:=Lapiz.v3(o+w*maxf(4.,ra+3.-g),al-2.);var q:=h*h*.95*d
+		if i>0:
+			var c1:=Color(col.r,col.g,col.b,q);var c0:=Color(col.r,col.g,col.b,K0);var z0:=Color(col.r*.5,col.g*.6,col.b,0.);e.tri(A0,A,b,c0,c1,z0,true);e.tri(A0,b,B0,c0,z0,z0,true);e.cinta(A0,A,1.5,Color(1,1,1,K0*.95))
+		A0=A;B0=b;K0=q

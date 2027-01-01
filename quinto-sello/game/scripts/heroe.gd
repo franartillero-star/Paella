@@ -1,10 +1,10 @@
 class_name Heroe extends Ent
 ## Uno de los cinco. mod: 0 jugador de este movil, 1 amigo que sigue, 2 jugador del otro movil
 enum{LIB,ATA,CAR,DON,ESQ,DOL,OBJ,ENS,GAN,CAI,MUE,FUE}
-var h:="fran";var mod:=0;var f:=Vector2.DOWN;var est:=LIB;var k:=0;var b:=0;var pb:=0;var eje:=Vector2.ZERO;var hp:=6.;var nv:=8.;var combo:=0;var buf:=0;var inv:=0;var carga:=0;var paso:=0.;var cd:=0;var tx:Texture2D;var dat:Dictionary;var ens:="";var gan:=Vector2.ZERO;var seg:=Vector2.ZERO;var rast:=[];var ix:=0;var gol:={};var cont:=0;var sobre:=false;var para:=0;var corre:=false;var agua:=false;var aire:=0;var emp:=0;var susto:=0;var fuera:=0;var nom:="";var fr:=0;var fl:=false;var fila:=0;var ulp:=Vector2.ZERO;var hielo:=0;var rev:=0.;var red_f:=0;var lento:=0;var tq:=0;var vel_:=Vector2.ZERO;var pd:=0.;var tw:Texture2D;var est_:=[];var perf:=0;var bufe:=0;var psu:=0.;var pie:=0;var pat:=false
+var h:="fran";var mod:=0;var f:=Vector2.DOWN;var est:=LIB;var k:=0;var b:=0;var pb:=0;var eje:=Vector2.ZERO;var hp:=6.;var nv:=8.;var combo:=0;var buf:=0;var inv:=0;var carga:=0;var paso:=0.;var cd:=0;var dat:Dictionary;var ens:="";var gan:=Vector2.ZERO;var seg:=Vector2.ZERO;var rast:=[];var ix:=0;var gol:={};var cont:=0;var sobre:=false;var para:=0;var corre:=false;var agua:=false;var aire:=0;var emp:=0;var susto:=0;var fuera:=0;var nom:="";var fr:=0;var fl:=false;var fila:=0;var ulp:=Vector2.ZERO;var hielo:=0;var rev:=0.;var red_f:=0;var lento:=0;var tq:=0;var vel_:=Vector2.ZERO;var pd:=0.;var perf:=0;var bufe:=0;var psu:=0.;var pie:=0;var pat:=false
 func _init(quien:="fran",m:=0)->void:pon(quien);mod=m;hw=5;hh=7
 const AN:={"idl":[0,4],"and":[4,8],"cor":[12,8],"a1":[20,6],"a2":[26,6],"a3":[32,7],"car":[39,2],"maz":[41,5],"emb":[46,4],"esq":[50,6],"dol":[56,2],"gua":[58,2],"emp":[60,4],"obj":[64,3],"ens":[67,3],"cai":[70,3],"sus":[73,2],"nad":[75,4]}
-func pon(q:String)->void:h=q;dat=Dat.H[q];tx=G.tex("p_"+q);tw=G.tex("w_"+q)
+func pon(q:String)->void:h=q;dat=Dat.H[q]
 func e()->Dictionary:return M.est
 func eq(s:String)->int:return int(M.est.eq.get(s,0))
 func vel()->float:return dat.vel*(1.12 if M.est.inv.has("botas") else 1.)
@@ -260,7 +260,7 @@ func _red()->void: ## el otro jugador: se acerca a la ultima posicion recibida
 ## ------------------------------------------------------------ dibujo
 func _an(a:String,i:int,bucle:=false)->int:var q:Array=AN[a];return q[0]+(posmod(i,q[1]) if bucle else clampi(i,0,q[1]-1))
 func pose()->void: ## elige cuadro; andar y correr avanzan con lo recorrido, para que los pies no patinen
-	octa(f);var mo:=eje.length()>.12;var T0:int=dat.t
+	var mo:=eje.length()>.12;var T0:int=dat.t
 	match est:
 		LIB:
 			if pat:fr=_an("idl",0)
@@ -272,7 +272,7 @@ func pose()->void: ## elige cuadro; andar y correr avanzan con lo recorrido, par
 		CAR:fr=_an("car",int(n/5.),true)
 		ATA:var A:String=["a1","a2","a3"][combo];fr=_an(A,int(float(k)*AN[A][1]/(T0+(4 if combo==2 else 0))))
 		DON:
-			if aire==1:fr=AN["a1"][0]+3;oc=posmod(int(k/1.6)*(1),8)
+			if aire==1:fr=AN["a1"][0]+3
 			else:
 				match h:
 					"fran":fr=_an("maz",0 if k<5 else(1 if k<11 else(2 if k<14 else(3 if k<20 else 4))))
@@ -285,38 +285,43 @@ func pose()->void: ## elige cuadro; andar y correr avanzan con lo recorrido, par
 		OBJ:fr=_an("obj",int(k/5.))
 		ENS:fr=_an("ens",int(k/6.))
 		CAI,MUE:fr=_an("cai",int(k/7.))
-const CE:=Vector2(48,54);const OR_:=Vector2(24,48)
-func _cua(c:CanvasItem,q:Vector2,m:Color,arma:=true,alto:=54.)->void:
-	var fi:int=OF[oc];var fl_:bool=OX[oc];lam(c,tx,Rect2(fr*48,fi*54,48,alto),q,OR_,fl_,m)
-	if arma and fr>=20 and fr<46 and eq("esp")>0:lam(c,tw,Rect2((fr-20)*96,((clampi(eq("esp"),1,4)-1)*5+fi)*96,96,96),q,Vector2(48,66),fl_,m)
-func dib(c:CanvasItem)->void:
-	if not SOM:pose()
+var est_:=[]
+func dib(e:Lapiz)->void:
+	pose();var giz:=aire==1 and est==DON or h=="joserra" and est==DON
 	if est==FUE:
-		if k<18 and not SOM:var s:=1.-k/18.;c.draw_set_transform(p,k*.12,Vector2(s,s));c.draw_texture_rect_region(tx,Rect2(-OR_+Vector2(0,14),CE),Rect2(fr*48,OF[oc]*54,48,54),Color(1,1,1,s));c.draw_set_transform(Vector2.ZERO)
+		if k<18:var s:=1.-k/18.;e.fig("p_"+h,p,-k*.9,yaw+k*.12,fr,fr,1.,Color(s,s,s),Vector4.ZERO,1.,maxf(.05,s))
 		return
-	if inv>14 and est!=DON and est!=ESQ and n%6<3 and mod!=1 and not SOM:return
-	var q:=p+Vector2(0,-z)
-	if not agua:sombra(c)
-	var m:=tono(Color.WHITE)
-	if est==DOL and k<4:m=Color(0,0,0)
-	if est==CAR and k>38 and n%8<4:m=Color(1.5,1.4,.9)
-	if(cont>0 or perf>0) and n%10<5:m=Color(.7,1.35,1.2)
-	if not SOM: ## estela de los movimientos rapidos
-		if est==ESQ or est==DON and h in["joaquin","jose","joserra"] and aire==0:
-			est_.push_front([p,z,fr,oc]);if est_.size()>9:est_.pop_back()
-		elif est_.size()>0:est_.pop_back()
-		for i in range(est_.size()-1,1,-2):
-			var a:Array=est_[i];var co:Color=dat.col.lightened(.35);co.a=.34*(1.-i/10.);lam(c,tx,Rect2(a[2]*48,OF[a[3]]*54,48,54),a[0]+Vector2(0,-a[1]),OR_,OX[a[3]],co)
-	if pat:_dib_pat(c,q,m);q+=Vector2(0,-4)
-	if agua and not pat:_cua(c,q+Vector2(0,7+sin(n*.09)*1.2),m,false,40.);cosa(c,"flotador" if M.est.inv.has("flotador") and est!=GAN else "gota1",q+Vector2(0,-4))
-	else:_cua(c,q,m)
-	if SOM:return
+	if inv>14 and est!=DON and est!=ESQ and n%6<3 and mod!=1:return
+	if giz:yaw+=.55
+	else:gira(f,.5 if est in[ATA,DON,ESQ] else .28)
+	var m:=Color.WHITE;var de:=Vector4.ZERO;var H:=e.alto("p_"+h)+z;var zz:=z
+	if est==DOL and k<6:de=Vector4(1,.25,.2,.75)
+	if est==CAR and k>38 and n%8<4:de=Vector4(1,.85,.4,.45)
+	if(cont>0 or perf>0) and n%10<5:de=Vector4(.3,1.,.85,.4)
+	cuad(fr,.62 if est in[ATA,DON,ESQ] else .34)
+	if est==ESQ or est==DON and h in["joaquin","jose","joserra"] and aire==0: ## estela
+		est_.push_front([p,z,fr,yaw]);if est_.size()>9:est_.pop_back()
+	elif est_.size()>0:est_.pop_back()
+	var co:Color=dat.col.lightened(.2)
+	for i in range(est_.size()-1,1,-3):var a:Array=est_[i];e.fig("p_"+h,a[0],a[1],a[3],a[2],a[2],1.,Color.WHITE,Vector4(co.r,co.g,co.b,.9),.55*(1.-i/10.))
+	if not agua:e.sombra(p,7.,.45*(1.-minf(1.,z/50.)))
+	if pat:e.obj("patin",p,0.,yaw,Color.WHITE,1.25);zz+=5.
+	if agua and not pat:
+		zz=-13.+sin(n*.09)*1.2;e.aro(p,1.2,8.+2.*sin(n*.07),1.3,Color(.85,.97,1.,.55));e.aro(p,1.2,12.+fposmod(n*.08,6.),1.,Color(.85,.97,1.,.30))
+		if M.est.inv.has("flotador") and est!=GAN:e.obj("i_flotador",p,4.+sin(n*.09)*1.2,yaw)
+	var fx_:=fa_;var fy:=fb_;var mk:=mz_
+	if est==LIB and not agua and not pat and(fr>=4 and fr<20) and emp<=5:
+		var A:="cor" if corre else "and";var fq:=pd/(7.4 if corre else 4.9);fx_=_an(A,int(fq),true);fy=_an(A,int(fq)+1,true);mk=fposmod(fq,1.)
+	e.fig("p_"+h,p,zz,yaw,fx_,fy,mk,m,de)
+	var w0:=fx_>=20 and fx_<46;var w1:=fy>=20 and fy<46
+	if eq("esp")>0 and w1:e.fig("w_%s%d"%[h,clampi(eq("esp"),1,4)],p,zz,yaw,(fx_ if w0 else fy)-20,fy-20,mk,Color(1.15,1.12,1.1),de)
 	if est==DON and h=="nacho" and aire==0:
-		var r:=23.+sin(n*.3);c.draw_arc(q+Vector2(0,-15),r,0,TAU,32,Color(1,.85,.4,.35),4.);c.draw_arc(q+Vector2(0,-15),r,f.angle()-.9,f.angle()+.9,14,Color(1,.97,.8,.95),2.)
-	if est==CAR and k>6:var L:=26. if eq("anillo")==5 else 40.;c.draw_arc(q+Vector2(0,-15),21.,-PI/2,-PI/2+TAU*clampf(k/L,0,1),30,Color(1,.9,.5,.8) if k<L else Color(.7,1,1),2.)
-	if est==ENS and ens!="":cosa(c,ens,q+Vector2(0,-52+minf(k,8)*.4))
-	if susto>0 and mod==1 and susto%30>12:cosa(c,"susto",q+Vector2(0,-50))
+		var r:=20.+sin(n*.3);var g:=f.angle();e.aro(p,2.,r,2.,Color(1,.85,.4,.45),true)
+		for j in 3:e.aro(p,7.+j*9.,r+1.,2.4,Color(1,.92,.6,.9-.2*j),true,g-.95,g+.95,16)
+		for j in 7:var an:=g-.95+j*.317;e.cinta(Lapiz.v3(p+Vector2.from_angle(an)*(r+1.),3.),Lapiz.v3(p+Vector2.from_angle(an)*(r+1.),27.),1.1,Color(1,.9,.5,.55),true)
+	if est==CAR and k>6:var L:=26. if eq("anillo")==5 else 40.;e.aro(p,2.,17.,2.2,Color(1,.9,.5,.9) if k<L else Color(.7,1,1),true,-PI/2,-PI/2+TAU*clampf(k/L,0,1),30);if k>=L:e.halo(p,20.,24.,Color(1,.9,.5,.5))
+	if est==ENS and ens!="":e.obj(("i_" if M3.hay("i_"+ens) else "o_")+ens,p,H+8.+minf(k,8)*.4,n*.05,Color.WHITE,1.1);e.halo(p,H+8.,30.,Color(1,.85,.5,.5))
+	if susto>0 and mod==1 and susto%30>12:e.obj("o_susto",p,H+6.,e.w.giro)
 	if est==CAI and not M.solo():
-		c.draw_rect(Rect2(q+Vector2(-14,-36),Vector2(28,4)),Color("180828"));c.draw_rect(Rect2(q+Vector2(-13,-35),Vector2(26*rev,2)),Color("60ffa0"));T.s(c,"¡LEVÁNTAME!",q+Vector2(0,-40),Color("ffd060"),0)
-	if nom!="":T.s(c,nom,q+Vector2(0,-48),dat.col.lightened(.4),0)
-func _dib_pat(c:CanvasItem,q:Vector2,m:Color)->void:lam(c,G.tex("patin"),Rect2(OF[oc]*48,0,48,48),q+Vector2(0,2),Vector2(24,40),OX[oc],m)
+		e.barra(p,26.,28.,rev,Color("60ffa0"));e.txt("¡LEVÁNTAME!",p,34.,Color("ffd060"))
+	if nom!="":e.txt(nom,p,H+6.,dat.col.lightened(.4))

@@ -8,9 +8,9 @@ var vis:Vista;var cam:Vector2:
 var moja:=0.;var rayo:=0;var hue:=[];var vida:=[];var lento_:=0;var lluq:=0.
 func _init()->void:
 	Ent.M=self
-	if CO.is_empty():CO=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/cosas.json"));TC=G.tex("cosas");Bicho.IX=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/bichos.json"))
+	if CO.is_empty():CO=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/cosas.json"));TC=G.tex("cosas")
 func _ready()->void:vis=Vista.new(self);add_child(vis)
-func vista()->Vector2:return vis.V
+func vista()->Vector2:return vis.W ## lo que se ve, en pixeles de juego
 func manda()->bool:return Net.role!="cl"
 func solo()->bool:return Net.role=="" or otro==null
 func quieto()->bool:return j.ocupado() or trans
@@ -511,7 +511,7 @@ func _dim(h:Heroe)->void:
 # ==================================================================== bucle
 func _physics_process(dt:float)->void:
 	if map==null or yo==null or not j.jugando:return
-	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else G.eje()
+	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else(G.eje() if G.bot!=null else vis.a_mundo(G.eje()))
 	if j.pausado():return
 	vis.cam();if rayo>0:rayo-=1
 	if cong>0:cong-=1;return
@@ -729,7 +729,7 @@ func _brota()->void:
 			for x in range(-2,3):
 				var s:=c0+Vector2i(x,y);if gua.has(s) or float(limp.get("%s%d,%d"%[map.id,s.x,s.y],0.))>float(est.t) or not hay_mancha(s):continue
 				var q:=sitio_mancha(s);if q==Vector2.ZERO:continue
-				var L:float=h.p.distance_to(q);if L<(vista().length()*.36 if n>90 else 130.) or L>vista().x*.8:continue
+				var L:float=h.p.distance_to(q);if L<(vista().length()*.44 if n>90 else 130.) or L>vista().x*.8:continue
 				_mancha(s,q)
 func _mancha(s:Vector2i,q:Vector2)->void:
 	var z:String=Dat.REG[re_sector(s)];var LI:Array=(Dat.RBA if map.id=="a" else Dat.RB).get(z,["rata"]);var m:=(2 if int(est.cap)<=1 else 2+int(dado(s.x,s.y,5)*(1.6+int(est.cap)*.16))) if map.id=="r" else 3+int(dado(s.x,s.y,5)*2.2);var B:=[]

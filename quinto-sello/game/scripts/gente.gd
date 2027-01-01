@@ -43,22 +43,28 @@ func frase()->void:
 	ult=(ult+1+randi()%maxi(1,L.size()-1))%L.size();boc=L[ult];bt=210;Snd.dice(sp,boc)
 const AN:={"idl":[0,4],"and":[4,8],"hab":[12,4],"bra":[16,2],"sus":[18,2],"cor":[20,8],"ens":[28,3],"dol":[31,2],"cai":[33,3]}
 func _an(a:String,i:int)->int:return AN[a][0]+posmod(i,AN[a][1])
-func dib(c:CanvasItem)->void:
-	octa(f);var mo:=p.distance_to(ulp_)>.05 if not SOM else false
-	if not SOM:
-		pd+=p.distance_to(ulp_);ulp_=p;fr=_an("sus",int(n/8.)) if mie>0 and not mo else(_an("cor",int(pd/7.4)) if mo and mie>0 else(_an("and",int(pd/4.9)) if mo else(_an("hab",int(n/9.)) if bt>0 else(_an("bra",int(n/20.)) if fijo and n%700>560 else _an("idl",int(n/16.))))))
-	sombra(c,false,alf)
-	if sp=="gato":var ce:Array=Bicho.IX.gato;lam(c,G.tex("bichos"),Rect2(ce[0]+(int(n/24.)%2)*56,ce[1]+OF[oc]*56,56,56),p,Vector2(28,48),OX[oc],tono(Color.WHITE))
-	else:lam(c,G.tex("p_"+sp),Rect2(fr*48,OF[oc]*54,48,54),p,Vector2(24,48),OX[oc],tono(Color.WHITE) if alf==1. else Color(.7,.95,1,alf))
-	if SOM:return
-	if marca:cosa(c,"marca",p+Vector2(0,-54+sin(n*.12)*2))
-	if bt>0 and boc!="":
-		globo(c,p+Vector2(0,-50),boc)
-	elif not fijo and cha!=null and int(n/70.+k)%2==0:cosa(c,"bocadillo",p+Vector2(0,-56+sin(n*.1)))
-static func globo(c:CanvasItem,q:Vector2,t_:String)->void: ## bocadillo de tebeo
-	var L:=T.lines(t_,118.);var w:=0.
-	for l in L:w=maxf(w,T.F.get_string_size(l,0,-1,10).x)
-	var r:=Rect2((q+Vector2(-w*.5-6,-L.size()*10-8)).round(),Vector2(w+12,L.size()*10+7));var N_:=Color("180c28");var B_:=Color("fff8e8")
-	c.draw_rect(Rect2(r.position+Vector2(1,-1),r.size+Vector2(-2,2)),N_);c.draw_rect(Rect2(r.position+Vector2(-1,1),r.size+Vector2(2,-2)),N_);c.draw_rect(r,N_);c.draw_rect(Rect2(r.position+Vector2(1,0),r.size-Vector2(2,0)),B_);c.draw_rect(Rect2(r.position+Vector2(0,1),r.size-Vector2(0,2)),B_);c.draw_rect(Rect2(r.position+Vector2(1,r.size.y-2),Vector2(r.size.x-2,1)),Color("d8c8b8"))
-	c.draw_colored_polygon(PackedVector2Array([Vector2(q.x-5,r.end.y),Vector2(q.x+4,r.end.y),Vector2(q.x-1,r.end.y+7)]),N_);c.draw_colored_polygon(PackedVector2Array([Vector2(q.x-4,r.end.y-1),Vector2(q.x+3,r.end.y-1),Vector2(q.x-1,r.end.y+5)]),B_)
-	for i in L.size():T.s(c,L[i],r.position+Vector2(6,10+i*10),Color("302040"),-1,false)
+func dib(e:Lapiz)->void:
+	var mo:=p.distance_to(ulp_)>.05;pd+=p.distance_to(ulp_);ulp_=p
+	var fq:=0.;var A:="idl"
+	if mie>0 and not mo:A="sus";fq=n/8.
+	elif mo and mie>0:A="cor";fq=pd/7.4
+	elif mo:A="and";fq=pd/4.9
+	elif bt>0:A="hab";fq=n/9.
+	elif fijo and n%700>560:A="bra";fq=n/20.
+	else:fq=n/16.
+	gira(f,.16);e.sombra(p,6.5,.42*alf);var H:=42.
+	if sp=="gato":e.fig("b_gato",p,0.,yaw,int(n/24.)%2,int(n/24.+1)%2,fposmod(n/24.,1.));H=22.
+	else:
+		fr=_an(A,int(fq));var m_:=fposmod(fq,1.) if fb_==fr else 1.;cuad(fr,.3)
+		if A in["and","cor"]:e.fig("p_"+sp,p,0.,yaw,fr,_an(A,int(fq)+1),fposmod(fq,1.),Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf)
+		else:e.fig("p_"+sp,p,0.,yaw,fa_,fb_,mz_*m_ if mz_<1. else 1.,Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf)
+		H=e.alto("p_"+sp)
+	if marca:e.obj("o_marca",p,H+13.+sin(n*.12)*2.,n*.05)
+	if bt>0 and boc!="":globo(e.c,e.q(p,H+4.),boc)
+	elif not fijo and cha!=null and int(n/70.+k)%2==0:e.obj("o_bocadillo",p,H+9.+sin(n*.1),e.w.giro)
+static func globo(c:CanvasItem,q:Vector2,t_:String)->void: ## bocadillo
+	var L:=T.lines(t_,112.);var w:=0.
+	for l in L:w=maxf(w,T.w(l)*.834)
+	var r:=Rect2(q+Vector2(-w*.5-6,-L.size()*9.-10.),Vector2(w+12,L.size()*9.+6.));var V_:=c.get_viewport_rect().size;r.position.x=clampf(r.position.x,3.,maxf(3.,V_.x-r.size.x-3.));r.position.y=maxf(3.,r.position.y)
+	T.caja(c,r,Color(1.,.975,.92,.97),Color("2a1c38"),4.,2.5);var x:=clampf(q.x,r.position.x+8.,r.end.x-8.);c.draw_colored_polygon(PackedVector2Array([Vector2(x-4,r.end.y-.6),Vector2(x+4,r.end.y-.6),Vector2(x,r.end.y+4.6)]),Color("2a1c38"));c.draw_colored_polygon(PackedVector2Array([Vector2(x-2.8,r.end.y-1.2),Vector2(x+2.8,r.end.y-1.2),Vector2(x,r.end.y+2.8)]),Color(1.,.975,.92))
+	for i in L.size():T.s(c,L[i],r.position+Vector2(6,9.4+i*9.),Color("302040"),-1,false)

@@ -4,17 +4,19 @@ PIEL=[R('7a4038 a8644c cc8a64 e4aa80 f0c09a f8d4b4 fce6d0'),R('54302c 844c38 a86
 GRI,CAS,OSC,RUB,NEG,BLN,CAN=ramp('aeb0ba',7,1.1),ramp('74482a',7,1.1),ramp('3a2c34',7,1.),ramp('dcae5c',7,1.05),ramp('2a2230',7,1.),ramp('e4e2e8',7,1.),ramp('9c9098',7,1.05)
 def ik(A,B,l1,l2,polo):
     d=B-A;L=np.linalg.norm(d)+1e-6;L2=min(L,(l1+l2)*.999);u=d/L;p=polo-u*(polo@u);p/=np.linalg.norm(p)+1e-6;a=(l1*l1-l2*l2+L2*L2)/(2*L2);h=np.sqrt(max(0,l1*l1-a*a));return A+u*a+p*h,A+u*L2
+RE=0 # 1: proporciones de persona (version 3, para mallas). 0: cabezones de la version 2
 def persona(s,q):
     """s: ficha; q: pose"""
-    e=Esc();g=lambda k,d=0.:q.get(k,d);es=s.get('es',1.);an=s.get('an',1.);gr=s.get('gr',1.);ex=s.get('ex',());cz=s.get('cz',1.);mj=s.get('mujer',0);fal=s.get('falda',0)
-    CA=10.4*s.get('pi',1.);TO=9.3*s.get('to',1.);Rv=rz(g('tumba'))@rx(g('vuelta'));pv=V(0,q.get('piv',7.),0);e.pon(Rv,pv-Rv@pv+V(g('mx'),g('salto'),0));by=g('y');C0=V(g('x'),CA+by,g('z'))
+    if RE:q=real(q)
+    e=Esc();g=lambda k,d=0.:q.get(k,d);es=s.get('es',1.);an=s.get('an',1.);gr=s.get('gr',1.);ex=s.get('ex',());cz=s.get('cz',1.)*(.455 if RE else 1);kp,kb=(1.34,1.2) if RE else(1.,1.);gr*=.86 if RE else 1;an*=.93 if RE else 1;mj=s.get('mujer',0);fal=s.get('falda',0)
+    CA=10.4*kp*s.get('pi',1.);TO=9.3*(1.05 if RE else 1)*s.get('to',1.);Rv=rz(g('tumba'))@rx(g('vuelta'));pv=V(0,q.get('piv',7.)*(1.3 if RE else 1),0);e.pon(Rv,pv-Rv@pv+V(g('mx'),g('salto'),0));by=g('y');C0=V(g('x'),CA+by,g('z'))
     Rc=ry(g('giro'))@rx(g('incl'))@rz(g('lado')) # cadera
     Rt=Rc@ry(g('tor'))@rx(g('pecho'));Rh=Rt@ry(g('cy'))@rx(g('cx')-g('pecho')*.6-g('incl')*.7)@rz(g('cz'))
     co=C0;pe=C0+Rt@V(0,TO*.55,0);hb=C0+Rt@V(0,TO*.93,0);cb=hb+Rt@V(0,1.2,0)+Rh@V(0,5.6*cz,.5)
     w=2.5*an;ws=(4.6 if not mj else 3.9)*an
     # piernas
     for sg,k in((1,'pd'),(-1,'pi')):
-        f=V(*q.get(k,(0,0,0)));pie=V(sg*w*1.05,1.1,0)+f+V(g('x')*0,0,0);cad=co+Rc@V(sg*w*.92,-.4,0);rod,tob=ik(cad,pie+V(0,1.0,-.2),5.2*s.get('pi',1.),5.0*s.get('pi',1.),V(sg*.12,0,1));fp=q.get(k+'g',0.)
+        f=V(*q.get(k,(0,0,0)));pie=V(sg*w*1.05,1.1,0)+f+V(g('x')*0,0,0);cad=co+Rc@V(sg*w*.92,-.4,0);rod,tob=ik(cad,pie+V(0,1.0,-.2),5.2*kp*s.get('pi',1.),5.0*kp*s.get('pi',1.),V(sg*.12,0,1));fp=q.get(k+'g',0.)
         e.grupo();r=2.15*gr
         if not fal:e.cap(cad,rod,r*1.05,r*.9,'pan',.8);e.cap(rod,tob+V(0,.6,0),r*.9,r*.78,'pan',.8)
         else:e.cap(rod,tob+V(0,.6,0),r*.7,r*.6,'piel',.8)
@@ -53,22 +55,23 @@ def persona(s,q):
     if 'cadena' in ex:e.grupo();e.toro(co+Rt@V(0,TO*.80,.9),2.4,.5,'cor',0,Rt@rx(.9))
     # brazos
     for sg,k in((1,'md'),(-1,'mi')):
-        ho=co+Rt@V(sg*(ws+.3),TO*.83,0);m=q.get(k,(0.6,-8.0,.8));mano=ho+Rt@V(sg*m[0],m[1],m[2]);po=q.get(k+'p',(.5,-.35,-1.));cod,mu=ik(ho,mano,4.5,4.4,Rt@V(sg*po[0],po[1],po[2]));r=1.55*gr*(.86 if mj else 1);e.grupo();mg=s.get('manga','larga')
+        ho=co+Rt@V(sg*(ws+.3),TO*.83,0);m=q.get(k,(0.6,-8.0,.8));mano=ho+Rt@V(sg*m[0],m[1],m[2]);po=q.get(k+'p',(.5,-.35,-1.));cod,mu=ik(ho,mano,4.5*kb,4.4*kb,Rt@V(sg*po[0],po[1],po[2]));r=1.55*gr*(.86 if mj else 1);e.grupo();mg=s.get('manga','larga')
         e.cap(ho,cod,r*1.12,r*.95,'man' if 'man' in s['ram'] else 'cam',.9)
         if mg=='larga':e.cap(cod,mu,r*.95,r*.84,'man' if 'man' in s['ram'] else 'cam',.9)
         else:e.cap(ho+(cod-ho)*.72,mu,r*.80,r*.74,'piel',.3)
-        e.grupo();e.esf(mu+(mu-cod)/4.4*1.0,1.62*(.9 if mj else 1),'gua' if 'guantes' in ex else 'piel',.5);e.ancla(k,mu+(mu-cod)/4.4*1.2)
+        e.grupo();e.esf(mu+(mu-cod)/4.4*1.0,(1.2 if RE else 1.62)*(.9 if mj else 1),'gua' if 'guantes' in ex else 'piel',.5);e.ancla(k,mu+(mu-cod)/4.4*1.2)
         if q.get('arma') and sg==-1:arma(e,mu+(mu-cod)/4.4*1.1,V(*q['arma'][0]),q['arma'][1],q['arma'][2])
         if q.get('escudo') and sg==1:escudo(e,mu+(mu-cod)/4.4*1.2,V(*q['escudo']))
         if 'hombrera' in ex and sg==1:e.grupo();e.esf(ho+Rt@V(sg*.4,.7,0),(2.3*gr,1.8,2.3*gr),'cin',0,Rt)
     # cuello y cabeza
-    e.grupo();e.cap(co+Rt@V(0,TO*.86,0),cb+Rh@V(0,-3.2,0),1.6,1.6,'piel',.5)
+    e.grupo();e.cap(co+Rt@V(0,TO*.86,0),cb+Rh@V(0,-3.2,0),(1.3 if RE else 1.6),(1.3 if RE else 1.6),'piel',.5)
     e.pon(Rh*1.,cb);z=cz*1.17;e.grupo();cab=s.get('cara',(1.,1.));H=lambda *a:V(*a)*z
     e.esf(H(0,.4,0),H(5.0*cab[0],5.1,4.9),'piel',2.2);e.esf(H(0,-2.2,.9),H(3.7*cab[0],2.9*cab[1],3.4),'piel',2.2)
     for sg in(1,-1):e.esf(H(sg*4.9*cab[0],-.5,-.2),H(.9,1.5,1.1),'piel',.5)
     e.esf(H(0,-1.0,4.7),H(.8,.8,.9),'piel',.5)
     for sg in(1,-1):e.ancla('od' if sg>0 else 'oi',H(sg*2.0*cab[0],.5,4.6))
     e.ancla('na',H(0,-1.0,5.2));e.ancla('bo',H(0,-2.75,4.7))
+    if RE and not s.get('sincara'):rostro(e,s,q,H,cab,z)
     b=s.get('barba')
     if b=='corta':
         e.grupo();e.esf(H(0,-3.6,1.5),H(3.7*cab[0],2.1,2.9),'bar',1.);[e.cap(H(sg*4.3*cab[0],-.3,.6),H(sg*2.9*cab[0],-3.4,2.0),.95*z,1.3*z,'bar',1.) for sg in(1,-1)];[e.cap(H(0,-1.95,4.75),H(sg*2.2,-2.5,3.9),.62*z,.5*z,'bar',.6) for sg in(1,-1)]
@@ -79,6 +82,29 @@ def persona(s,q):
     elif b=='bigote':e.grupo();[e.cap(H(0,-1.9,4.8),H(sg*2.5,-2.3,4.1),.85*z,.55*z,'bar',.6) for sg in(1,-1)]
     elif b=='perilla':e.grupo();e.esf(H(0,-4.3,3.0),H(1.5,1.4,1.5),'bar',.8);[e.cap(H(0,-1.95,4.75),H(sg*1.9,-2.4,4.1),.5*z,.45*z,'bar',.5) for sg in(1,-1)]
     pelo(e,s,q,H,cab,z);e.fin();e.ancla('cab',cb);return e
+def real(q):
+    q=dict(q)
+    for k in('pd','pi'):
+        if k in q:a=q[k];q[k]=(a[0],a[1]*1.25,a[2]*1.3)
+    for k in('md','mi'):
+        a=q.get(k,(0.6,-8.0,.8));q[k]=tuple(c*1.2 for c in a)
+    for k,f in(('y',1.3),('mx',1.25),('salto',1.15),('cox',1.1),('coz',1.1)):
+        if k in q:q[k]*=f
+    return q
+def rostro(e,s,q,H,cab,z): # ojos, cejas, gafas y boca con volumen
+    gf=s.get('gafas');c0=cab[0];ce=q.get('ojos',1.);bo=q.get('boca',0.)
+    for sg in(1,-1):
+        if gf in('redondas','cuadradas'):
+            e.grupo()
+            if gf=='redondas':e.cil(H(sg*2.15*c0,.45,4.75),1.75*z,1.75*z,.35*z,'mon',0,rx(np.pi/2));e.grupo();e.cil(H(sg*2.15*c0,.45,5.05),1.2*z,1.2*z,.35*z,'len',0,rx(np.pi/2))
+            else:e.caja(H(sg*2.15*c0,.45,4.8),(2.*z,1.35*z,.4*z),'mon',.2);e.grupo();e.caja(H(sg*2.15*c0,.45,5.1),(1.5*z,.9*z,.4*z),'len',.1)
+            e.grupo();e.cap(H(sg*3.9*c0,.6,4.),H(sg*5.*c0,.5,-.4),.3*z,.3*z,'mon')
+        else:
+            e.grupo();e.esf(H(sg*2.*c0,.5,4.55),H(1.15,1.3*(1 if ce>.5 else .25),.75),'bla_');e.grupo();e.esf(H(sg*1.9*c0,.4,5.05),H(.72,.95*(1 if ce>.5 else .2),.5),'ojo')
+            if gf=='claras':e.grupo();e.toro(H(sg*2.05*c0,.4,5.),1.55*z,.26*z,'mon',0,rx(np.pi/2));e.grupo();e.cap(H(sg*3.6*c0,.6,4.4),H(sg*5.*c0,.5,-.4),.26*z,.26*z,'mon')
+        e.grupo();e.cap(H(sg*1.*c0,2.3-.5*(s.get('ceja',0)),4.85),H(sg*3.*c0,2.45,4.2),.42*z,.34*z,'cej')
+    if gf:e.grupo();e.cap(H(-.8,.6,5.1),H(.8,.6,5.1),.28*z,.28*z,'mon')
+    e.grupo();e.esf(H(0,-2.75,4.55),H(1.25,.38+max(0,bo)*.75,.5),'boc')
 def pelo(e,s,q,H,cab,z):
     p=s.get('pelo','corto');g=lambda k,d=0.:q.get(k,d);kx,kz=g('cox')*.5,g('coz')*.5;c0=cab[0]
     if p!='calvo':e.grupo()

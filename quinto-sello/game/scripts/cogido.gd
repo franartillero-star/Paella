@@ -11,6 +11,6 @@ func upd()->void:
 	if J==null or k<16 or cog or J.caido():return
 	var L:=J.p.distance_to(p);if L<42. and J.eq("anillo")==6:p+=(J.p-p).normalized()*2.6
 	if L<14.:cog=true;fin=true;M.recoge(t,nid)
-func dib(c:CanvasItem)->void:
+func dib(e:Lapiz)->void:
 	if k>600 and k%8<4:return
-	cosa(c,{cana="cana2",duro="duro%d"%(int(k/7.)%4),billete="billete",nervio="nervio",pet="petardos"}.get(t,"duro0"),p+Vector2(0,-7-z))
+	e.sombra(p,4.,.35);e.obj({cana="i_cana2",duro="i_duro0",billete="i_billete",nervio="i_nervio",pet="i_petardos"}.get(t,"i_duro0"),p,6.+z+sin(k*.09)*1.2,k*.07);e.mota(Lapiz.v3(p,9.+z)+Lapiz.v3(Vector2.from_angle(k*.05)*5.,3.*sin(k*.11)),2.6*absf(sin(k*.07)),Color(1,.97,.8),3)

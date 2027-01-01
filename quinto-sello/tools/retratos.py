@@ -5,7 +5,7 @@ from fichas import F
 import objetos;PI=np.pi
 G=os.path.dirname(os.path.abspath(__file__))+'/../game/gfx/';C=96;Z=4.7
 N=['fran','jose','joserra','nacho','joaquin','mohamed','karim','anselmo','abuela','yamina','abdel','raquel','vijay','samuel','pescador','legion','chaval','chavala','senor','taxista','enfermera','sombra','nina','torero','aguador','panadera','colono','sereno']
-def retrato(nom,m):
+def retrato(nom,m,crudo=0):
     s=dict(F[nom]);s['pelo']='calvo' if any(k in s.get('ex',()) for k in('gorra','gorro','sombrero','fez')) else s.get('pelo','corto');q=dict(y=0,cz=.05,md=(1.2,-8.,.6),mi=(1.2,-8.,.6));e=persona(s,q);cb=[p for n,p in e.an if n=='cab'][0];z=s.get('cz',1.)*1.17;cab=s.get('cara',(1.,1.));R_=rz(.05);H=lambda *a:cb+R_@(V(*a)*z);c0=cab[0]
     gf=s.get('gafas');muj=s.get('mujer');ab=m==1;par=m==2;som=nom=='sombra'
     # cejas, parpados y ojos
@@ -42,6 +42,7 @@ def retrato(nom,m):
     for l in e.L:
         l[4]-=cb[0];l[5]-=cb[1];l[6]-=cb[2]
         if l[0]==1:l[20]-=cb[0];l[21]-=cb[1];l[22]-=cb[2];l[23]-=cb[0];l[24]-=cb[1];l[25]-=cb[2]
+    if crudo:objetos.escala(e,crudo*(1. if s.get('pi',1.)>.8 else 1.08));return e,ram
     objetos.escala(e,Z*(1. if s.get('pi',1.)>.8 else 1.08));return pixela(e,ram,C,C,48,50,.42,.06,4,peso={'len':1.3,'mon':1.8,'pup':1.6,'blo':1.3,'ref':1.6,'bod':1.6},dz=5.,sel=.4)[0]
 def ram_mon(s):return R('1c1824 3c3a4c 787c94 c8ccd8') if s.get('gafas')=='claras' else R('14101c 24222e 484858 8c8ca0')
 def _r(a):return a,retrato(*a)

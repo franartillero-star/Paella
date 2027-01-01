@@ -25,49 +25,55 @@ func upd()->void:
 	n+=1;if fl>0:fl-=1
 	if des!=Vector2.ZERO:des=des.move_toward(Vector2.ZERO,1.4)
 	if k>0:k-=1
-func dib(ci:CanvasItem)->void:
-	var o:=Vector2(c.x*16,c.y*16)+des;var m:=o+Vector2(8,8);var C:=Color(0,0,0) if fl>3 else Color.WHITE
+func dib(e:Lapiz)->void:
+	if M.sala!="" and sala!="" and sala!=M.sala and t!="puerta":return
+	var o:=Vector2(c.x*16,c.y*16)+des;var m:=o+Vector2(8,8);var C:=Color(2.4,2.3,2.1) if fl>3 else Color.WHITE
 	match t:
 		"puerta":
 			if s==1:return
-			var l:String=d.l;var kk:String={k="pt_madera",v="pt_verja",j="pt_jefe",g="pt_grieta",s="pt_sellada"}[d.k]
-			if l in["N","S"]:cosa(ci,kk,o+Vector2(16,18))
-			else:cosa(ci,kk.replace("pt_","pl_"),o+Vector2(16,18))
-		"roca","olla","mata":
-			if s==0:cosa(ci,t if t!="mata" or M.map.id!="a" else "mata_a",m,false,C)
-		"rocon":if s==0:cosa(ci,"rocon",o+Vector2(16,16),false,C)
-		"bloque":cosa(ci,"bloque",m)
-		"bloqueg":cosa(ci,"bloqueg",o+Vector2(16,16))
-		"placa","prisa":cosa(ci,t+str(mini(s,1)),m)
+			var l:String=d.l;var kk:String={k="madera",v="verja",j="jefe",g="grieta",s="sellada"}[d.k]
+			if l in["N","S"]:e.obj("o_pt_"+kk,o+Vector2(16,14 if l=="N" else 4),0.,0. if l=="N" else PI,C,1.22)
+			else:e.obj("o_pt_"+kk,o+Vector2(12 if l=="O" or l=="W" else 4,16),0.,PI*.5 if l=="O" or l=="W" else -PI*.5,C,1.22)
+		"roca","olla","mata":if s==0:e.obj("o_"+(t if t!="mata" or M.map.id!="a" else "mata_a"),m,0.,float((c.x*7+c.y*13)%63)*.1,C)
+		"rocon":if s==0:e.obj("o_rocon",o+Vector2(16,16),0.,float(c.x%6),C)
+		"bloque":e.obj("o_bloque",m,0.,0.,C)
+		"bloqueg":e.obj("o_bloqueg",o+Vector2(16,16),0.,0.,C)
+		"placa","prisa":e.obj("o_"+t+str(mini(s,1)),m)
 		"gemela":
-			cosa(ci,"placa%d"%mini(s,1),m);var g:=.5+.5*sin(M.n*.08);ci.draw_rect(Rect2(o-Vector2(1,1),Vector2(18,18)),Color(1,.8,.3,.35+.5*g) if s==0 else Color(.4,1,.7,.9),false,1.)
-		"placag":cosa(ci,"placag%d"%mini(s,1),o+Vector2(16,16))
-		"inter":cosa(ci,"inter%d"%mini(s,1),m)
-		"palanca":cosa(ci,"inter%d"%mini(s,1),m);cosa(ci,"gota2" if s==0 else "marca",m+Vector2(0,-20+sin(n*.1)*2))
-		"antorcha":cosa(ci,"antorcha%d"%(4 if s==0 else int(n/6.)%4),m)
-		"cristal":cosa(ci,"cristal%d"%mini(s,1),m)
-		"ojo":ci.draw_texture_rect_region(G.tex("bichos"),Rect2((m+Vector2(-28,-44)).round(),Vector2(56,56)),Rect2(int(Bicho.IX.ojo[0])+(8 if k>20 else int(n/9.)%6)*56,int(Bicho.IX.ojo[1]),56,56),Color(1.4,.8,.8) if k<18 and M.sala==sala else Color.WHITE)
-		"poste":cosa(ci,"poste",m)
-		"molino":cosa(ci,"poste",m);cosa(ci,"molino%d"%(int(n/(3. if s else 40.))%4),m+Vector2(0,-14))
-		"portal":cosa(ci,"portal%d"%(int(n/6.)%4),m,false,Color(1,1,1,.9) if d.k=="1" else(Color(1,.8,.6,.9) if d.k=="2" else Color(.7,1,.6,.9)))
+			e.obj("o_placa%d"%mini(s,1),m);var g:=.5+.5*sin(M.n*.08);e.aro(m,4.,11.,1.6,Color(1,.8,.3,.35+.5*g) if s==0 else Color(.4,1,.7,.9),true)
+		"placag":e.obj("o_placag%d"%mini(s,1),o+Vector2(16,16))
+		"inter":e.obj("o_inter%d"%mini(s,1),m,0.,0.,C)
+		"palanca":e.obj("o_inter%d"%mini(s,1),m,0.,0.,C);e.obj("o_marca",m,24.+sin(n*.1)*2.,n*.05,Color(.5,.8,1.4) if s==0 else Color.WHITE)
+		"antorcha":
+			e.obj("o_antorcha%d"%(4 if s==0 else int(n/6.)%4),m)
+			if s==1:e.halo(m,20.,40.,Color(1,.5,.18,.42+.06*sin(n*.3)))
+		"cristal":
+			e.obj("o_cristal%d"%mini(s,1),m,0.,0.,C)
+			if s==1:e.halo(m,11.,26.,Color(.3,1.,.9,.5))
+		"ojo":e.fig("b_ojo",m,0.,atan2(M.yo.p.x-m.x,M.yo.p.y-m.y) if M.yo else 0.,8 if k>20 else int(n/9.)%6,8 if k>20 else int(n/9.+1)%6,fposmod(n/9.,1.),Color(1.5,.8,.8) if k<18 and M.sala==sala else Color.WHITE)
+		"poste":e.obj("o_poste",m)
+		"molino":e.obj("o_poste",m);e.obj("o_molino%d"%(int(n/(3. if s else 40.))%4),m+Vector2(0,5),20.)
+		"portal":
+			var co:=Color(.5,.85,1.) if d.k=="1" else(Color(1,.72,.4) if d.k=="2" else Color(.6,1,.5));e.obj("o_portal%d"%(int(n/6.)%4),m);e.halo(m,6.,30.,Color(co,.5))
+			for i in 7:var h:=fposmod(n*.011+i*.143,1.);e.mota(Lapiz.v3(m+Vector2.from_angle(i*2.4+n*.03)*7.,h*26.),1.8*(1.-h),Color(co,1.-h),0,true)
 		"raiz":
-			if s==0:
-				cosa(ci,"raiz",m)
-			elif s==2:cosa(ci,"fuego%d"%(int(n/4.)%3),m)
-		"rendija":cosa(ci,"rendija",m);cosa(ci,"flecha",m+Vector2(0,sin(n*.1)*2),false,Color(.8,.5,1,.8))
+			if s==0:e.obj("o_raiz",m,0.,float(c.x%4),C)
+			elif s==2:e.obj("o_fuego%d"%(int(n/4.)%3),m,6.,0.,Color.WHITE,1.5);e.halo(m,10.,30.,Color(1,.45,.15,.6))
+		"rendija":e.obj("o_rendija",m);e.obj("o_flecha",m,24.+sin(n*.1)*2.,0.,Color(.9,.6,1.4))
 		"cofre":
 			if s==2:return
 			var g:bool=d.k in["C","D"]
-			if d.k in["d","D"] and k>0:ci.draw_circle(m,10.-k*.2,Color(1,1,1,.3))
-			cosa(ci,("cofron" if g else "cofre")+str(mini(s,1)),m)
-			if g and s==0 and n%50<5:ci.draw_rect(Rect2(m+Vector2(6,-13),Vector2(1,5)),Color.WHITE);ci.draw_rect(Rect2(m+Vector2(4,-11),Vector2(5,1)),Color.WHITE)
-		"cartel":cosa(ci,"cartel",m)
-		"pinchos":cosa(ci,"pinchos%d"%int(M.pin),m)
-		"llama":cosa(ci,"lanzallamas",m)
+			if d.k in["d","D"] and k>0:e.halo(m,10.,(18.-k*.3)*2.,Color(1,1,1,.5))
+			e.obj(("o_cofron" if g else "o_cofre")+str(mini(s,1)),m,0.,0.,C,1.08)
+			if s==0:var h:=n%(50 if g else 90);if h<12:e.mota(Lapiz.v3(m+Vector2(5,8),14.),7.*sin(h/12.*PI),Color(1,.95,.7),3)
+		"cartel":e.obj("o_cartel",m)
+		"pinchos":e.obj("o_pinchos%d"%int(M.pin),m)
+		"llama":e.obj("o_lanzallamas",m)
 		"entrada":
 			if s==0:
-				if d.g=="y":for i in 2:cosa(ci,"raiz",o+Vector2(8+i*16,20))
-				else:cosa(ci,"rocon" if d.g=="g" else "pt_sellada",o+Vector2(a*8,b*8+2))
+				if d.g=="y":for i in 2:e.obj("o_raiz",o+Vector2(8+i*16,20),0.,i*2.)
+				else:e.obj("o_rocon" if d.g=="g" else "o_pt_sellada",o+Vector2(a*8,b*8+2),0.,0.,Color.WHITE,1. if d.g=="g" else 1.22)
 		"casa":
-			var K:=Color(d.get("col","c83c3c"));cosa(ci,"portico%d"%(0 if K.h<.04 or K.h>.93 else(3 if K.h<.2 else(2 if K.h<.46 else(1 if K.h<.68 else 4)))),o+Vector2(a*8,8))
-		"banco":cosa(ci,"hoguera%d"%(int(n/7.)%4),m)
+			var K:=Color(d.get("col","c83c3c"));e.obj("o_portico%d"%(0 if K.h<.04 or K.h>.93 else(3 if K.h<.2 else(2 if K.h<.46 else(1 if K.h<.68 else 4)))),o+Vector2(a*8,2))
+		"banco":e.obj("o_hoguera%d"%(int(n/7.)%4),m);e.halo(m,12.,54.,Color(1,.5,.2,.45+.08*sin(n*.2)));_chispas(e,m)
+func _chispas(e:Lapiz,m:Vector2)->void:for i in 6:var h:=fposmod(n*.014+i*.167,1.);e.mota(Lapiz.v3(m+Vector2(sin(i*2.4+n*.04),cos(i*3.1))*5.*(1.-h*.4),12.+h*30.),1.7*(1.-h),Color(1,.6+.3*(1.-h),.2,1.-h),0,true)

@@ -60,10 +60,10 @@ func _draw()->void:
 	if not act:return
 	var V:=size
 	if q.size()>0:
-		var Q:Array=q.Q[q.i];draw_rect(Rect2(Vector2.ZERO,V),Color(.04,.02,.1,.6));T.marco(self,Rect2(V.x*.5-120,24,240,36));T.ml(self,Q[0],Vector2(V.x*.5-110,40),220,T.CRE)
-		for a in 3:var r:=Rect2(V.x*.5-90,70+a*22,180,20);T.marco(self,r,Color("5c3c9c") if a==sel else Color("241a48"),T.ORO if a==sel else Color("7c6ca8"));T.s(self,Q[1][a],Vector2(V.x*.5,r.position.y+13),Color.WHITE,0)
+		var Q:Array=q.Q[q.i];draw_rect(Rect2(Vector2.ZERO,V),Color(0.042,0.057,0.090,.6));T.marco(self,Rect2(V.x*.5-120,24,240,36));T.ml(self,Q[0],Vector2(V.x*.5-110,40),220,T.CRE)
+		for a in 3:var r:=Rect2(V.x*.5-90,70+a*22,180,20);T.marco(self,r,Color("5f7099") if a==sel else Color("2b3347"),T.ORO if a==sel else Color("7c6ca8"));T.s(self,Q[1][a],Vector2(V.x*.5,r.position.y+13),Color.WHITE,0)
 		return
-	var e:Array=L[i];var N_:bool=e[0]=="N";var W:=minf(V.x-12,340.);var r:=Rect2(roundf(V.x*.5-W*.5),V.y-61,W,56);T.marco(self,r,Color("1c1440") if not N_ else Color("101820"),T.ORO if not N_ else Color("6c9c98"));var x0:=r.position.x+8;var tw:=W-16
+	var e:Array=L[i];var N_:bool=e[0]=="N";var W:=minf(V.x-12,340.);var r:=Rect2(roundf(V.x*.5-W*.5),V.y-61,W,56);T.marco(self,r,Color("242c3f") if not N_ else Color("101820"),T.ORO if not N_ else Color("6c9c98"));var x0:=r.position.x+8;var tw:=W-16
 	if not N_:
 		var co:Color=Dat.H[e[0]].col if Dat.H.has(e[0]) else Color("3c8c84");var hab:bool=k<e[2].length() or Snd.hablando();var fi:=1 if hab and n%12<6 else(2 if n%170<8 else 0);var S:=74.;var sa:=minf(1.,(n if i==0 else 99)/9.);var q0:=Vector2(r.position.x+2.-(1.-sa)*30.,r.end.y-S-1.)
 		draw_circle(q0+Vector2(S*.5,S*.52),S*.40,Color(co.darkened(.35),.55));T.cara(self,e[0],q0,S,fi,Color(1,1,1,sa));x0=r.position.x+S+4.;tw=W-S-14.

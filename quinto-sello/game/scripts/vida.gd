@@ -1,12 +1,11 @@
 class_name Vida extends Ent
 ## La calle viva: trafico, autobus, palomas, gatos, perros, gaviotas y barcas. Es adorno de cada movil: ni pega ni viaja por la red
-static var J:Dictionary={};static var cd:=0;static var claxon:=0
+static var cd:=0;static var claxon:=0
 var f:=Vector2.RIGHT;var sp:="";var est:=0;var k:=0;var vm:=1.2;var va:=0.;var pie:=0.;var fr:=0;var esp:=0;var ha:=Vector2.ZERO;var am:=0;var due:Ent=null;var boc:="";var bt:=0;var ang_:=0.;var mudo:=false
 const QUEJA:=["¡Quillo, que verde más verde no se pone!","¡Apártate, chatarra, que tengo el horno puesto!","¿Tú qué eres, una rotonda?","¡Que me como la mediana, muchacho!","¡Venga, que cierran el carrillo!","¡Pisha, el paso de cebra está ahí mismo!","¡Mira que llevo la ITV al día!","¡Ni que fuera la feria!"]
 const BUS_:=["El 3. Dos minutos tarde. Como manda la ley.","¡Con cambio justo, muchachos!"]
 func _init(t_:String,q:Vector2,s:="")->void:
 	t=t_;p=q;sp=s;k=randi()%200
-	if J.is_empty():J=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/vida.json"))
 	match t:
 		"coche":hw=13.;hh=10.;vm=randf_range(1.05,1.55) if s!="bus" else .95
 		"gaviota":z=randf_range(90.,130.)
@@ -29,7 +28,7 @@ static func tick()->void:
 		if M.map.id=="r" or M.vida.is_empty() or true:return
 	var C:={}
 	for x in M.vida:C[x.t]=int(C.get(x.t,0))+1
-	var no:bool=M.noche();var ll:bool=M.lluv>.3 or M.est.fl.has("tormenta");var a:=randf()*TAU;var q:=yo.p+Vector2(cos(a)*(vi.x*.5+70.),sin(a)*(vi.y*.5+80.));var c:=Mapa.ce(q);var te:=M.map.te(c.x,c.y);var li:=M.map.c(c.x,c.y)==0
+	var no:bool=M.noche();var ll:bool=M.lluv>.3 or M.est.fl.has("tormenta");var a:=randf()*TAU;var q:=yo.p+M.vis.a_mundo(Vector2(cos(a)*(vi.x*.56+70.),sin(a)*(vi.y*.56+80.)));var c:=Mapa.ce(q);var te:=M.map.te(c.x,c.y);var li:=M.map.c(c.x,c.y)==0
 	if te==6 and li and int(C.get("coche",0))<(2 if no else 5):
 		var me:=0.;var d:=Vector2.ZERO
 		for i in 16:
@@ -150,25 +149,17 @@ func _bicho()->void:
 		pie+=a.distance_to(p);fr=2+int(pie/4.)%6
 	else:fr=int(n/26.)%2
 ## ------------------------------------------------------------------ dibujo
-func dib(c:CanvasItem)->void:
-	if t=="coche":_dib_coche(c);return
-	if t=="barca":
-		if SOM:return
-		var a:Array=Vista.PD_(sp);var y:=sin(n*.04+k)*1.4;lam(c,_pro(),Rect2(a[0],a[1],a[2],a[3]),p+Vector2(0,y),Vector2(a[4],a[5]),f.x>0.)
-		for i in 3:c.draw_line((p+Vector2(-f.x*(18+i*9),3+i)).round(),(p+Vector2(-f.x*(26+i*10),3+i)).round(),Color(.85,.97,1.,.5-.13*i)*minf(1.,va*5.),1.)
-		return
-	octa(f);var tx:Texture2D=G.tex("vida");var y0_:=int(J[sp][0])
-	if t=="gaviota":
-		var d:int=wrapi(2-oc,0,8);var q:=p+Vector2(0,-z)
-		if SOM:c.draw_texture_rect_region(tx,Rect2((p+SV*70.-Vector2(20,18)).round(),Vector2(40,36)),Rect2(fr*40,(y0_+d)*36,40,36),Color(1,1,1,.5*Vista.SK));return
-		c.draw_texture_rect_region(tx,Rect2((q-Vector2(20,18)).round(),Vector2(40,36)),Rect2(fr*40,(y0_+d)*36,40,36));return
-	if SOM and z>30.:return
-	lam(c,tx,Rect2(fr*40,(y0_+OF[oc])*36,40,36),p+Vector2(0,-z if not SOM else 0.),Vector2(20,29),OX[oc],tono(Color.WHITE))
-	if not SOM and z>0. and z<60.:c.draw_rect(Rect2((p-Vector2(3,1)).round(),Vector2(6,2)),Color(0,0,.05,.25*(1.-z/60.)))
-func _pro()->Texture2D:return G.tex("props_a" if M.map.id=="a" else "props")
-func _dib_coche(c:CanvasItem)->void:
-	var ho:=absf(f.x)>absf(f.y)*.92;var kk:=(sp if sp=="bus" else sp+str(esp))+("l" if ho else("f" if f.y>0. else "t"));var a:Array=Vista.PD_(kk);var q:=p+Vector2(0,(1. if int(pie/9.)%2 and va>.3 else 0.) if not SOM else 0.)
-	lam(c,_pro(),Rect2(a[0],a[1],a[2],a[3]),q+Vector2(0,8 if ho else 14),Vector2(a[4],a[5]),ho and f.x>0.,tono(Color.WHITE))
-	if SOM:return
-	if va<.3 and n%60>0 and not ho and f.y<0.:for s in[-9.,9.]:c.draw_rect(Rect2((q+Vector2(s-1.5,2)).round(),Vector2(3,2)),Color(1,.25,.2))
-	if bt>0:Gente.globo(c,p+Vector2(0,-34),boc)
+func dib(e:Lapiz)->void:
+	match t:
+		"coche":
+			gira(f,.5);e.obj("busf" if sp=="bus" else sp+str(esp)+"f",p,.6 if int(pie/9.)%2 and va>.3 else 0.,yaw);e.sombra(p,20. if sp!="bus" else 30.,.35);var u:=f.normalized();var o:=u.orthogonal();var la:=27. if sp=="coche" else(32. if sp!="bus" else 58.);var no:float=M.vis.noc
+			if va<.3 or est==1:for s in[-8.,8.]:e.halo(p-u*la+o*s,8.,12.,Color(1,.15,.08,.9))
+			if no>.25:for s in[-8.,8.]:e.halo(p+u*la+o*s,8.,18.,Color(1,.92,.7,no));e.mota(Lapiz.v3(p+u*(la+.6)+o*s,8.),4.,Color(1,.97,.85),1)
+			if bt>0:Gente.globo(e.c,e.q(p,34.),boc)
+		"barca":
+			e.obj(sp,p,sin(n*.04+k)*.9,atan2(-f.y,f.x))
+			for i in 3:for s in[-1.,1.]:var q:=p-f*(16.+i*9);e.cinta(Lapiz.v3(q+f.orthogonal()*s*(3.+i*2.),.8),Lapiz.v3(q-f*9+f.orthogonal()*s*(5.+i*2.),.8),1.3,Color(.85,.97,1.,(.6-.16*i)*minf(1.,va*5.)))
+		"gaviota":gira(f,.2);cuad(fr,.16);e.fig("v_gaviota",p,z,yaw,fa_,fb_,mz_)
+		_:
+			gira(f,.25);cuad(fr,.3);if z<50.:e.sombra(p,4. if t=="paloma" else 6.,.35*(1.-z/50.))
+			e.fig("v_"+sp,p,z,yaw,fa_,fb_,mz_)

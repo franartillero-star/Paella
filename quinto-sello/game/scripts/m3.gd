@@ -1,0 +1,71 @@
+class_name M3
+## Mallas de la version 3: figuras con huesos en textura (tools/malla.py), piezas fijas (tools/piezas3.py) y trozos de ciudad (tools/mundo3.py)
+static var F:={};static var IX:={};static var DP:=PackedByteArray();static var PI_:={};static var MU:Texture2DArray=null;static var SU:Texture2DArray=null;static var MT:={};static var KP:={}
+const FC:=Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+static var LU:=1. ## claridad del momento, para el humo y el polvo
+static func lee(n:String)->Dictionary:
+	if F.has(n):return F[n]
+	var r:="res://m3/%s.dat"%n
+	if not FileAccess.file_exists(r):F[n]={};return F[n]
+	var b:=FileAccess.get_file_as_bytes(r);var nv:=b.decode_u32(0);var ni:=b.decode_u32(4);var nr:=b.decode_u32(8);var nc:=b.decode_u32(12);var lj:=b.decode_u32(16);var lr:=b.decode_u32(20);var js:Dictionary=JSON.parse_string(b.slice(24,24+lj).get_string_from_utf8());var d:=b.slice(24+lj).decompress(lr,FileAccess.COMPRESSION_DEFLATE);var A:=[];A.resize(Mesh.ARRAY_MAX);var o:=0
+	A[Mesh.ARRAY_VERTEX]=d.slice(o,o+nv*12).to_vector3_array();o+=nv*12
+	A[Mesh.ARRAY_NORMAL]=d.slice(o,o+nv*12).to_vector3_array();o+=nv*12
+	A[Mesh.ARRAY_TEX_UV]=d.slice(o,o+nv*8).to_vector2_array();o+=nv*8
+	A[Mesh.ARRAY_CUSTOM0]=d.slice(o,o+nv*16).to_float32_array();o+=nv*16
+	A[Mesh.ARRAY_INDEX]=d.slice(o,o+ni*4).to_int32_array();o+=ni*4
+	var m:=ArrayMesh.new();m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},FC);m.custom_aabb=AABB(Vector3(-4,-1,-4),Vector3(8,8,8))
+	var t:=ImageTexture.create_from_image(Image.create_from_data(nr*3,nc,false,Image.FORMAT_RGBAH,d.slice(o)))
+	F[n]={m=m,t=t,nc=nc,esc=float(js.get("esc",1.)),alto=float(js.get("alto",30.))};return F[n]
+## ---------------------------------------------------------------- texturas y materiales comunes
+static func capas(n:String)->Texture2DArray: ## tira vertical -> capas con niveles lejanos
+	var im:=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.webp"%n));im.convert(Image.FORMAT_RGB8);var L:Array[Image]=[];var w:=im.get_width()
+	for i in im.get_height()/w:var q:=im.get_region(Rect2i(0,i*w,w,w));q.generate_mipmaps();L.append(q)
+	var t:=Texture2DArray.new();t.create_from_images(L);return t
+static func suelo_t()->Texture2DArray:
+	if SU==null:SU=capas("suelos")
+	return SU
+static func muro_t()->Texture2DArray:
+	if MU==null:MU=capas("muros")
+	return MU
+static func img(n:String)->Texture2D:
+	var i:=Image.new();i.load_png_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.png"%n));i.generate_mipmaps();return ImageTexture.create_from_image(i)
+static func mat(n:String)->ShaderMaterial: ## un material por uso, compartido
+	if MT.has(n):return MT[n]
+	var m:=ShaderMaterial.new();m.shader=load("res://shaders/%s3.gdshader"%n)
+	match n:
+		"suelo":m.set_shader_parameter("sue",suelo_t());m.set_shader_parameter("mur",muro_t())
+		"muro","pieza":m.set_shader_parameter("mur",muro_t())
+		"hueco":m.set_shader_parameter("atl",img("huecos"));m.set_shader_parameter("atll",img("huecos_l"))
+		"hoja":m.set_shader_parameter("hoj",img("hojas"))
+	MT[n]=m;return m
+## ---------------------------------------------------------------- piezas
+static func hay(n:String)->bool:
+	if IX.is_empty():
+		var b:=FileAccess.get_file_as_bytes("res://m3/piezas.dat");var lj:=b.decode_u32(0);IX=JSON.parse_string(b.slice(12,12+lj).get_string_from_utf8());DP=b.slice(12+lj).decompress(b.decode_u32(8),FileAccess.COMPRESSION_DEFLATE)
+	return IX.has(n)
+static func pieza(n:String)->ArrayMesh:
+	if PI_.has(n):return PI_[n]
+	if not hay(n):PI_[n]=null;return null
+	var q:Array=IX[n];var o:=int(q[0]);var m:=ArrayMesh.new()
+	for s in 2:
+		var nv:=int(q[1+s*2]);var ni:=int(q[2+s*2])
+		if nv==0:continue
+		o=mete(m,DP,o,nv,ni,s==1,"pieza" if s==0 else "hoja")
+	PI_[n]=m;return m
+static func alto(n:String)->float:return float(IX[n][9]) if hay(n) else 1.
+static func mete(m:ArrayMesh,d:PackedByteArray,o:int,nv:int,ni:int,uv:bool,ma:String)->int:
+	var A:=[];A.resize(Mesh.ARRAY_MAX)
+	A[Mesh.ARRAY_VERTEX]=d.slice(o,o+nv*12).to_vector3_array();o+=nv*12
+	A[Mesh.ARRAY_NORMAL]=d.slice(o,o+nv*12).to_vector3_array();o+=nv*12
+	A[Mesh.ARRAY_CUSTOM0]=d.slice(o,o+nv*16).to_float32_array();o+=nv*16
+	if uv:A[Mesh.ARRAY_TEX_UV]=d.slice(o,o+nv*8).to_vector2_array();o+=nv*8
+	A[Mesh.ARRAY_INDEX]=d.slice(o,o+ni*4).to_int32_array();o+=ni*4
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},FC);m.surface_set_material(m.get_surface_count()-1,mat(ma));return o
+## un trozo ya descomprimido de la ciudad
+static func trozo(d:PackedByteArray)->ArrayMesh:
+	var m:=ArrayMesh.new();var o:=0
+	for s in 2:
+		if o>=d.size():break
+		var n:=d.decode_u32(o);o+=4
+		if n>0:o=mete(m,d,o,n*4,n*6,s==1,"muro" if s==0 else "hueco")
+	return m
