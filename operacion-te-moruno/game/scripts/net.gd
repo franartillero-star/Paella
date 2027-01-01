@@ -206,7 +206,8 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 		return
 	if l==null or not l.ok and role=="cl":return
 	if not l.ok:l.ok=true;l.ip=ip;l.port=port;l.so=so;_xs(l)
-	if l.ip!=ip or l.port!=port:return
+	if l.ip!=ip or l.port!=port: ## cada movil pudo encontrar un camino distinto (wifi, IPv6…): quien abre la sala contesta por el que usa la pareja
+		if role=="host":l.ip=ip;l.port=port;l.so=so
 	l.seen=now()
 	match t:
 		REL:

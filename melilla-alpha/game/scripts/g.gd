@@ -1,6 +1,6 @@
 extends Node
 # Ajustes, partida guardada y mandos
-const VER:="1.0.0";const SRV:="" ## direccion del servidor de ranking (https://…). Vacia = sin ranking mundial
+const VER:="1.0.1";const SRV:="" ## direccion del servidor de ranking (https://…). Vacia = sin ranking mundial
 const DEF:={music=.8,sfx=.9,voice=1.,vib=true,op=.62,bs=1.,pos={},dif=2,rounds=2,time=99,shake=true,name="",auto=true,srv=""}
 var cfg:=DEF.duplicate(true);var sv:={casero=false,arc={},pts={},galeria=[],stats={w=0,l=0,d=0},hist=[],main="fran",avatar=0,rp=1000,uid="",best=0,seen=[],curso="",tok="",jug=0};var arg:={};var main:Node=null
 var touch:=0;var pad_seen:=false;var used_touch:=false
