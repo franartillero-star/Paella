@@ -61,7 +61,7 @@ def trabajos():
         if q in P and t.strip():T[q+'|'+t]=(q,t)
     for e in X['esc'].values():[add(q,x) for q,_,x in e]
     for v in X['cha'].values():[add(q,x) for d in v for q,_,x in d['l']]
-    for k,v in X['vec'].items():[add(k,x) for x in v]
+    for k,v in X['vec'].items():[add(k.split('+')[0],x) for x in v]
     I={k:q[:3]+hashlib.md5(k.encode()).hexdigest()[:7] for k,(q,t) in T.items()};assert len(set(I.values()))==len(I);json.dump(I,open(A+'/../game/mapa/voces.json','w'),ensure_ascii=False,indent=0)
     for k,(q,t) in T.items():J.append((f'{OUT}/v/{I[k]}.ogg',q,t,.12 if '¡' in t else 0.))
     json.dump({h:g for h,g in G.items()},open(A+'/../game/mapa/gritos.json','w'),ensure_ascii=False)

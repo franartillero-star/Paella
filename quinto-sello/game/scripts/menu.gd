@@ -260,8 +260,8 @@ func _opc(y:float)->void:
 	y+=20.;var SN:=["NO","SÍ"]
 	match otab:
 		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+72,"Charlas por el camino","sub",SN);b("gra",Rect2(x-140,y+91,138,16),"LA GRAMOLA",func():abre("gramola"),true,Color("7c4020"),"");b("est",Rect2(x+2,y+91,138,16),"GRABAR VUESTRAS VOCES",func():abre("estudio"),true,Color("2c6048"),"")
-		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("gi_",y+54,"La cámara gira sola","gicam",SN);_eli("sh",y+72,"Temblor en los golpes","shake",SN);_eli("fl",y+90,"Destellos","flash",SN)
-		2:_eli("di",y,"Dificultad","dif",["PASEO","MELILLA","LEVANTE"]);_eli("cl",y+18,"Bichos por la calle","calle",["CASI NINGUNO","LOS JUSTOS","MUCHOS"]);_eli("co",y+36,"Correr sin pulsar nada","cor",SN);_eli("au",y+54,"Apuntar solo","auto",SN);T.s(self,["Para disfrutar de la historia.","Como está pensado.","Para quien no se corta con el levante."][int(G.cfg.dif)],Vector2(x,y+86),T.GRI,0)
+		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("gi_",y+54,"La cámara gira sola","gicam",SN);_eli("sh",y+72,"Temblor en los golpes","shake",SN);_eli("fl",y+90,"Destellos","flash",SN);_eli("ci",y+108,"Escenas de cine","cine",SN)
+		2:_eli("di",y,"Dificultad","dif",["PASEO","MELILLA","LEVANTE"]);_eli("cl",y+18,"Bichos por la calle","calle",["CASI NINGUNO","LOS JUSTOS","MUCHOS"]);_eli("co",y+36,"Correr sin pulsar nada","cor",SN);_eli("au",y+54,"Apuntar solo","auto",SN);_eli("fi",y+72,"Fiesta en la calle","fies",["LA DE LA FECHA","NINGUNA"]+Fiesta.NOM.values().map(func(x):return x.to_upper()),func():if j.m:j.m.refiesta());T.s(self,["Para disfrutar de la historia.","Como está pensado.","Para quien no se corta con el levante."][int(G.cfg.dif)],Vector2(x,y+104),T.GRI,0)
 		3:_bar("op",y,"Brillo de los botones","op");_bar("bs",y+18,"Tamaño de los botones","bs");_eli("vi",y+36,"Vibración","vib",SN);b("mb",Rect2(x-140,y+58,138,17),"MOVER LOS BOTONES",func():j.mando.ed=true;abre("mandos"));b("rb",Rect2(x+2,y+58,138,17),"BOTONES DE FÁBRICA",func():G.cfg.pos={};G.cfg.bs=1.;G.cfg.op=.6;G.save();j.avisa("Botones en su sitio."))
 func _calla_gra()->void:
 	if j.jugando:Snd.music("");j.musica()
@@ -406,6 +406,7 @@ func _p_sist(_e:Dictionary)->void:
 	if Net.role=="":_opc(24.)
 	else:
 		_opc(24.);b("mi",Rect2(size.x*.5-140,size.y-24,90,18),"MICRO: "+("SÍ" if Voz.mic else "NO"),Voz.toggle,true,Color("2c6048") if Voz.mic else Color("44516e"))
+	if j.m.jue and j.m.jue.on!="":b("dj",Rect2(size.x*.5-46,size.y-46,184,18),"DEJAR ESTE JUEGO",func():j.m.pide(["deja"]);cierra(),true,Color("7c4020"))
 	b("gu",Rect2(size.x*.5-46,size.y-24,86,18),"GUARDAR",func():j.guarda(true);j.avisa("Partida guardada."),j.est.mapa!="des");b("sa",Rect2(size.x*.5+44,size.y-24,94,18),"AL TÍTULO",func():conf="¿Volver al título? La partida se guarda.",true,Color("602c3c"))
 ## ================================================================ tienda, COA, cartel, derrota, creditos
 func p_tienda()->void:

@@ -8,6 +8,7 @@ uniform vec4 sup=vec4(0.0); // el tronco va a lo suyo: a, b, mezcla y cuanto man
 uniform vec4 tor=vec4(0.0,0.0,0.0,-1.0); // giro del tronco, giro de la cabeza, inclinacion del tronco, ranura de cadera y cuello (-1: no tiene)
 uniform vec4 tin=vec4(1.0); // tinte
 uniform vec4 des=vec4(0.0); // destello rgb y fuerza
+uniform vec4 cara=vec4(0.0); // boca abierta, parpados, cejas (1 enfado, -1 asombro), sonrisa
 uniform float alfa=1.0;
 uniform vec4 propia=vec4(0.0); // luz propia para los menus (w=1)
 varying vec3 wp; varying vec3 wn; varying vec3 lo; varying vec4 ct; varying float pr_;
@@ -26,10 +27,18 @@ void vertex(){
 		}
 	}
 	if(UV.y<.5){
+		if(UV.y>.05){ // los rasgos: la boca se abre y sonrie, los ojos parpadean
+			vec3 cy=vec3(a.y,b.y,c.y); float ly=max(length(cy),1e-4); vec3 uy=cy/ly; vec3 d=vec3(0.0);
+			if(UV.y<.15){ v.y*=max(ly,.34+cara.x*1.15)/ly; v.x*=1.0+cara.w*.45-cara.x*.10; d=uy*(cara.w*(.95*v.x*v.x-.25)-cara.x*.55); }
+			else if(UV.y<.25){ float k=clamp(cara.x*1.5,0.0,1.0); v.y*=max(ly,.40*k)/ly; d=uy*(cara.x*.10)*k; }
+			else v.y*=1.0-.93*cara.y;
+			a.w+=d.x; b.w+=d.y; c.w+=d.z;
+		}
 		VERTEX=vec3(dot(a.xyz,v)+a.w,dot(b.xyz,v)+b.w,dot(c.xyz,v)+c.w);
 		vec3 x=cross(b.xyz,c.xyz),y=cross(c.xyz,a.xyz),z=cross(a.xyz,b.xyz); float e=dot(a.xyz,x)<0.0?-1.0:1.0;
 		NORMAL=normalize(vec3(dot(x,n),dot(y,n),dot(z,n))*e+vec3(0.0,1e-5,0.0));
 	}else{
+		if(fract(UV.y)>.05){ a.y+=-.95*max(cara.z,0.0)+.9*max(-cara.z,0.0)+.25*cara.w; b.y+=.35*max(cara.z,0.0)+.7*max(-cara.z,0.0); }
 		vec3 d=b.xyz-a.xyz; float l=length(d); d=l>1e-4?d/l:vec3(0.0,1.0,0.0); vec3 u=abs(d.y)<.9?normalize(cross(d,vec3(0.0,1.0,0.0))):normalize(cross(d,vec3(1.0,0.0,0.0))); vec3 w=cross(u,d);
 		vec3 q=u*n.x+d*n.y+w*n.z; VERTEX=(UV.y>1.5?b.xyz+q*b.w:a.xyz+q*a.w); NORMAL=q;
 	}

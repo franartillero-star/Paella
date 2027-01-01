@@ -40,11 +40,11 @@ func fig(n:String,p:Vector2,z:float,yaw:float,fa:int,fb:int,mz:=1.,m:=Color.WHIT
 func cuerpo(n:String,p:Vector2,z:float,yaw:float,A:Anim,m:=Color.WHITE,des:=Vector4.ZERO,al:=1.,es:=1.,ic:=Vector2.ZERO)->void:
 	var F:=M3.lee(n)
 	if F.is_empty():return
-	_fi(n,F,p,z,yaw,Vector4(A.fa.x,A.fa.y,A.fa.z,F.esc*es),A.fp,A.fs,Vector4(A.ti.x,A.ti.y,A.ti.z,F.rz),m,des,al,ic)
-func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4,su:Vector4,to:Vector4,m:Color,des:Vector4,al:float,ic:Vector2)->void:
+	_fi(n,F,p,z,yaw,Vector4(A.fa.x,A.fa.y,A.fa.z,F.esc*es),A.fp,A.fs,Vector4(A.ti.x,A.ti.y,A.ti.z,F.rz),m,des,al,ic,A.ca)
+func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4,su:Vector4,to:Vector4,m:Color,des:Vector4,al:float,ic:Vector2,ca:=Vector4.ZERO)->void:
 	var x:=_nodo(n,F.m)
 	if x.material_override==null:var t:=ShaderMaterial.new();t.shader=sf;t.set_shader_parameter(&"hue",F.t);x.material_override=t
-	var t:ShaderMaterial=x.material_override;t.set_shader_parameter(&"cua",cu);t.set_shader_parameter(&"pre",pe);t.set_shader_parameter(&"sup",su);t.set_shader_parameter(&"tor",to);t.set_shader_parameter(&"tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter(&"des",des);t.set_shader_parameter(&"alfa",al*m.a)
+	var t:ShaderMaterial=x.material_override;t.set_shader_parameter(&"cua",cu);t.set_shader_parameter(&"cara",ca);t.set_shader_parameter(&"pre",pe);t.set_shader_parameter(&"sup",su);t.set_shader_parameter(&"tor",to);t.set_shader_parameter(&"tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter(&"des",des);t.set_shader_parameter(&"alfa",al*m.a)
 	var si:bool=al*m.a>.6 and w.map!=null and w.map.ciudad and w.hh.size()>0 and n.left(2)!="v_" and w.oculto(p)
 	if si:
 		var s:ShaderMaterial=t.next_pass

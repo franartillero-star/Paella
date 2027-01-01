@@ -151,6 +151,11 @@ def arma_malla(CU,ram,esc=1.,filtro=None,an=None):
             elif pt==3:pe[:]=.95
             elif pt==1:
                 b=B[0,j*3:j*3+3];y=(np.where(E>1.5,b[1,1],b[0,1])+P[:,1]*b[0,3]) if k[0]==1 else P@b[1,:3]+b[1,3];u=np.clip((y-an[0][0][1]+1.)/6.5,0,1);pe=(.45*u*u*(3-2*u)).astype(np.float32)
+        if an: # rasgos que el juego mueve: boca .1, dientes .2, ojos .3, cejas +.1
+            if k[1]=='boc' and k[0]==0:E=E+.1
+            elif k[1]=='bri' and k[0]==0:E=E+(.2 if k[2]==max(q[2] for q in sl if q[:2]==(0,'bri')) else .3)
+            elif k[1] in('bla_','ojo') and k[0]==0:E=E+.3
+            elif k[1]=='cej':E=E+.1
         V_.append(P);N_.append(N);U_.append(np.stack([j+pe,E],1));C_.append(np.tile(np.array([*c,0 if k[1] in LUZ else 255],np.uint8),(len(P),1)));T_.append(T+o);o+=len(P)
     return dict(v=np.concatenate(V_),n=np.concatenate(N_),u=np.concatenate(U_).astype(np.float32),c=np.concatenate(C_),t=np.concatenate(T_),b=B,rz=len(K) if an else -1)
 def guarda(n,m,ex=None):

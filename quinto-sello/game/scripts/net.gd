@@ -296,7 +296,7 @@ func _c_msg(a:Array)->void:
 		"go":if a.size()>1 and a[1] is Dictionary and a[1].get("est") is Dictionary:playing=true;recon=false;fr_={};mue={};go.emit(a[1])
 		"G":if M and playing and a.size()>2 and a[2] is Array and a[2].size()>0:M.rec(a[2],int(a[1]));return ## lo ha hecho otro invitado
 		_:_msg(int(P[0].pid) if P.size()>0 else 0,a)
-const REPARTE:=["taj","tir","pro","mata","hie","ref","ocu","ges"]
+const REPARTE:=["taj","tir","pro","mata","hie","ref","ocu","ges","jue"]
 func _msg(w:int,a:Array)->void: ## w: quien lo manda
 	match a[0]:
 		"g":

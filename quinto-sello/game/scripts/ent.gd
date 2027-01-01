@@ -60,6 +60,10 @@ func zanca(mv:Vector2,f:Vector2,cor:=false,vmx:=2.)->void:
 		if absf(g)>.62 or gir_ and absf(g)>.07:gir_=true;var q:=clampf(g*.17,-.15,.15);yaw+=q;A.ph=fposmod(A.ph+absf(q)*.16+.006,1.);mar="pas"
 		else:gir_=false;mar=""
 	yaw=wrapf(yaw,-PI,PI);var tw:=clampf(angle_difference(yaw,fy),-1.25,1.25);A.ti.x=lerpf(A.ti.x,tw if s>.16 or absf(tw)>.05 else 0.,.30)
+var bo_:=0.
+func gesticula(habla:bool,ri:=0.,ce:=0.)->void: ## la cara mientras se juega: parpadea, mueve la boca al hablar y pone gesto
+	var i:=int(get_instance_id()%97);if n%4==0:bo_=randf_range(.15,1.) if habla else 0.
+	A.ca=Vector4(lerpf(A.ca.x,bo_,.42),1. if (n+i*53)%(170+i%7*23)<5 else 0.,lerpf(A.ca.z,ce,.12),lerpf(A.ca.w,ri,.12))
 func mira_a(q:Vector2,f:Vector2,k:=.09)->void: ## la cabeza busca un punto sin descolgarse del cuerpo
 	var d:=q-p;var a:=0.
 	if d.length()>6.:a=angle_difference(yaw+A.ti.x,atan2(d.x,d.y));a=0. if absf(a)>2.1 else clampf(a,-1.05,1.05)

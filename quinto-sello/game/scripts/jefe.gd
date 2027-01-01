@@ -17,6 +17,87 @@ prisa={mov="persigue",deb="esprint",bala="orbe",v=104,a=[["embiste"],["embiste",
 mohamed={mov="flota",deb="reflejo",bala="orbe",v=56,a=[["abanico","lluvia"],["olas","rayos","abanico"],["espiral","canonazo","rayos","copias"]],pista="Usa los cinco sellos. Lo que lanza vuelve si se lo devuelves."},
 relojero={mov="flota",deb="espalda",bala="reloj",v=46,a=[["agujas","abanico"],["para","agujas","circulo"],["para","espiral","agujas","invoca"]],inv="reloj",pista="Siempre mira la hora. Nunca mira detrás."},
 umbral={mov="fijo",deb="ojo",bala="orbe",v=0,a=[["abanico","lluvia"],["rayos","espiral","lluvia"],["espiral","agujas","rayos","olas","invoca"]],inv="sombra",pista="Cinco ojos. A cada uno solo le duele quien dejó de mirar."}}
+## reparto: cuando le queda esa parte de la vida, se cierra y hay que abrirlo entre todos
+## losas: cada uno a la de su color, todos a la vez · palancas: las dos casi a la vez · cebo: mira a uno; los demas, por detras
+const RE:={anguila=[[.5,"losas"]],ficus=[[.55,"palancas"]],canon=[[.6,"palancas"]],percebe=[[.6,"cebo"]],coronel=[[.62,"cebo"],[.3,"losas"]],marea=[[.6,"losas"]],reflejo=[[.5,"palancas"]],prisa=[[.55,"losas"]],mohamed=[[.66,"losas"],[.33,"cebo"]],relojero=[[.55,"palancas"]],umbral=[[.6,"losas"],[.3,"palancas"]]}
+const TXR:={losas="¡Se ha cerrado! Cada uno a la losa de su color. Todos a la vez.",palancas="¡Se ha cerrado! Dos palancas: hay que darles casi a la vez.",cebo="Por delante no le entra nada. Uno lo entretiene y los demás, por la espalda."}
+var co:="";var cok:=0;var los:=[];var ceb:="";var rei:=0;var hp0:=0.;var hol:=0
+func _equipo()->Array:return ([M.yo]+M.ots+M.com).filter(func(h):return not h.lejos and h.hp>0.)
+func _sit(q:Vector2)->Vector2:
+	for r in 10:
+		for a in 8:var w:=q+Vector2.from_angle(a*PI/4.)*r*8.;if M.yo.cabe(w,Ent.AND) and(sala=="" or M.sala_de(w)==sala):return w
+	return q
+func _centro()->Vector2:
+	if M.map.js.has("salas") and M.map.js.salas.has(sala):var o:Dictionary=M.map.js.salas[sala];return Vector2(int(o.x)*16+160,int(o.y)*16+98)
+	return cen
+func _reparte(k:String)->void: ## lo decide quien manda
+	var E_:=_equipo();if E_.size()<2:return
+	var o:=_centro();var L:=[]
+	match k:
+		"losas":for i in E_.size():var a:=-PI*.5+TAU*i/E_.size()+.3;var w:=_sit(o+Vector2(cos(a)*98.,sin(a)*44.));L.append([w.x,w.y,E_[i].h])
+		"palancas":for s in[-1,1]:var w:=_sit(o+Vector2(s*112.,s*22.));L.append([w.x,w.y,""])
+		"cebo":var Q:=E_.filter(func(h):return h.mod==1) if M.ots.is_empty() else [M.yo]+M.ots;L=[Q[randi()%Q.size()].h]
+	Net.game(["jre",k,L]);cierra(k,L)
+func cierra(k:String,L:Array)->void:
+	co=k;cok=0;hol=0;hp0=hp;los=[];ceb="";M.hud.aviso(TXR[k]);son("escudo");M.sacude(3.);M.fx("aro",p)
+	if k=="cebo":ceb=str(L[0])
+	else:for x in L:los.append({p=Vector2(x[0],x[1]),h=str(x[2]),t=0})
+	if M.j.charla:M.j.charla.pon("cebo" if k=="cebo" else "reparto",true)
+func abre_(avisa:=true)->void:
+	if co=="":return
+	co="";los=[];ceb=""
+	if avisa:Net.game(["jro"]);hp=maxf(1.,hp-mx*.05)
+	st=ATUR;k=0;son("rompe");M.texto("¡ABIERTO!",p+Vector2(0,-70),Color("80ffd0"));M.sacude(5.);M.fx("aro",p)
+func cierre_()->void: ## cada paso mientras esta cerrado (en todos los moviles; solo abre quien manda)
+	cok+=1;var mando_:=not red
+	match co:
+		"losas":
+			var T_Q:=_equipo();var si:=0
+			for x in los:
+				var h=null;for e_ in T_Q:if e_.h==x.h:h=e_
+				if h==null or h.p.distance_to(x.p)<14.:
+					if x.t==0:son("clic",-4.,1.+.1*si)
+					x.t=45
+				elif x.t>0:x.t-=1
+				si+=int(x.t>0)
+			hol=hol+1 if si==los.size() else 0
+			if mando_ and hol>10:abre_();return
+		"palancas":
+			for x in los:if x.t>0:x.t-=1
+			if mando_ and los.all(func(x):return x.t>0):abre_();return
+		"cebo":
+			if mando_ and M.ots.size()>0 and cok%420==0:var Q:=([M.yo]+M.ots).filter(func(h):return h.h!=ceb and h.hp>0.);if Q.size()>0:var k_:=cok;var h1:=hp0;Net.game(["jre","cebo",[Q[0].h]]);ceb=Q[randi()%Q.size()].h;Net.game(["jre","cebo",[ceb]]);cok=k_;hp0=h1
+			if mando_ and hp<hp0-mx*.16:abre_();return
+	if mando_ and cok>(2100 if M.ots.is_empty() else 2700):abre_() ## que nadie se quede atascado
+func tocan(q:Vector2)->void: ## un golpe ha dado cerca de una palanca
+	if co!="palancas":return
+	for i in los.size():
+		if los[i].p.distance_to(q)<23. and los[i].t<30:
+			los[i].t=200 if M.ots.is_empty() else 150;Snd.sfx("clic");M.fx("chispa",los[i].p+Vector2(0,-10))
+			if not red:Net.game(["jle",i,los[i].t])
+func ayuda(h:Heroe)->bool: ## los amigos que no lleva nadie ponen de su parte
+	var w:=Vector2.INF;var Y:=M.yo
+	match co:
+		"losas":for x in los:if x.h==h.h:w=x.p
+		"palancas":
+			if M.ots.is_empty() and h.ix==0: ## uno se va a la otra y la da cuando tu das la tuya
+				var i:=0 if los[0].p.distance_to(Y.p)>los[1].p.distance_to(Y.p) else 1;w=los[i].p+Vector2(0,13)
+				if h.p.distance_to(w)<9. and los[1-i].t>0 and los[i].t==0:h.f=Vector2.UP;h._a(Heroe.ATA);h.combo=0;h.son("tajo1",-8.);tocan(los[i].p)
+		"cebo":if h.h==ceb:var o:=_centro();var a:=(h.p-o).angle()+.5;w=o+Vector2(cos(a)*104.,sin(a)*46.)
+	if w==Vector2.INF or h.est!=Heroe.LIB:return false
+	var d:=w-h.p;h.vel_=h.vel_.move_toward(d.normalized()*minf(1.95,d.length()*.25) if d.length()>2. else Vector2.ZERO,.2);h.mueve(h.vel_,Ent.AND|Ent.NADA,true);if h.vel_.length()>.2:h.f=h.vel_.normalized()
+	else:h.f=(p-h.p).normalized()
+	return true
+func _dib_cierre(e:Lapiz)->void:
+	var g:=.5+.5*sin(n*.14)
+	if co!="cebo":for i in 3:e.aro(p,6.+i*17.+sin(n*.05+i)*3.,hw*1.5-i*2.,2.2,Color(1.,.80,.3,.55+.3*g),true)
+	else:
+		for h in _equipo():if h.h==ceb:e.aro(h.p,1.,13.+2.*g,2.2,Color(1.,.25,.2,.9),true);e.obj("o_susto",h.p,46.+3.*g,n*.05,Color(1.6,.5,.4))
+		var b_:=p-f.normalized()*hw*1.7;e.aro(b_,1.,11.+2.*g,2.,Color(.4,1.,.7,.9),true);e.obj("o_marca",b_,26.+3.*g,n*.05,Color(.6,1.6,1.))
+	for x in los:
+		if co=="losas":var cc:Color=Dat.H[x.h].col.lightened(.25);e.aro(x.p,1.,13.,2.6,Color(cc,1. if x.t>0 else .55+.4*g),true);e.disco(x.p,.8,11.,Color(cc,.75 if x.t>0 else .22),true);if x.t<=0:e.obj("o_marca",x.p,30.+3.*g,n*.04,Color(cc.r*1.5,cc.g*1.5,cc.b*1.5))
+		else:e.obj("o_inter%d"%int(x.t>0),x.p);e.aro(x.p,1.,13.,2.,Color(.4,1.,.7,.9) if x.t>0 else Color(1.,.8,.3,.5+.4*g),true);if x.t>0:e.aro(x.p,1.4,17.,2.4,Color(.4,1.,.7,.9),true,0.,TAU*x.t/200.)
+		if co!="losas" and x.t<=0:e.obj("o_marca",x.p,32.+3.*g,n*.04,Color(1.5,1.2,.5))
 var c:Dictionary;var fas:=1;var at:="";var cen:=Vector2.ZERO;var esp:=0;var ojo_:=0;var cop:=0;var cdb:=0;var tg:=Vector2.ZERO;var ncop:=[];var sola:=false;var mu:=0;var dorado:=false;var pared:=0
 func _init(kind:="",q:=Vector2.ZERO)->void:
 	t=kind;p=q;ini=q;gan=q;cen=q;c=T_[kind];var a:Array=Dat.J[kind];d=[a[0],a[2],a[3],c.v,"jefe",{}];con="jefe";mx=a[2]*M.dureza_j()*(1.-.07*mini(4,int(M.est.fl.get("cae_"+kind,0))));hp=mx;jefe=true;hw=16.;hh=20.;esp=90;nv=1.
@@ -26,6 +107,7 @@ func toca_dano()->float:return 0. if st==ATUR or hp<=0. or esp>0 or M.quieto() e
 func upd()->void:
 	n+=1
 	if flash>0:flash-=1
+	if co!="" and hp>0.:cierre_()
 	if red:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<90. else gan;return
 	if hp<=0.:
@@ -40,7 +122,9 @@ func upd()->void:
 	if t=="umbral":
 		if n%420==0:ojo_=(ojo_+1)%5
 	var h:=M.obj(p)
+	if co=="cebo":for x in _equipo():if x.h==ceb:h=x
 	if h==null:return
+	if co=="" and RE.has(t) and rei<RE[t].size() and hp<mx*float(RE[t][rei][0]):rei+=1;_reparte(RE[t][rei-1][1]);if co!="" and st==ATUR:st=VAGA;k=0;cd=60
 	var D:=h.p-p;var L:=D.length();var u:=D/maxf(L,.01)
 	if st==ATUR:
 		z=maxf(0.,z-1.5);alfa=1.
@@ -55,7 +139,7 @@ func upd()->void:
 	elif st==ACTUA:_atq(h,u)
 	elif st==RECUP:
 		z=maxf(0.,z-1.)
-		if k>[60,46,34][fas-1]:st=VAGA;k=0;cd=[46,34,20][fas-1]
+		if k>[60,46,34][fas-1]:st=VAGA;k=0;cd=[46,34,20][fas-1]+(46 if co!="" else 0)
 func _mov(u:Vector2,L:float)->void:
 	var s:float=c.v*(1.+.15*(fas-1))/60.
 	match c.mov:
@@ -156,15 +240,22 @@ func _debil()->void:
 	st=ATUR;k=0;cdb=420;cop=0;son("rompe");M.texto("¡VENDIDO!",p+Vector2(0,-70),Color("ffe060"));M.sacude(4.);M.apagon=0
 func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if hp<=0. or red or intocable() or esp>0:return false
-	if tipo==c.deb and hp>0.:_debil()
-	if c.deb=="espalda" and tipo in["tajo","giro","remate"] and f.dot(emp.normalized())>.5:_debil()
+	if tipo==c.deb and hp>0. and co=="":_debil()
+	if co=="" and c.deb=="espalda" and tipo in["tajo","giro","remate"] and f.dot(emp.normalized())>.5:_debil()
 	var m:=1.5 if st==ATUR else .62
 	if t=="umbral":
 		var bien:bool=M.golpeador==Dat.HE[ojo_];m=1.15 if bien else .3
 		if bien and randf()<.06:_debil()
 	if tipo in["chancla","viento","hielo","fuego","cana"]:m*=.8
 	if tipo=="bomba":m*=2.
-	hp=maxf(0.,hp-q*m);flash=5;son("golpe2",-3.)
+	if co!="":
+		var tras:bool=co=="cebo" and M.golpeador!=ceb and f.dot(emp.normalized())>-.15
+		if not tras:
+			if n%3==0:M.fx("chispa",p+Vector2(0,-20));Snd.sfx("escudo",-6.,1.2)
+			flash=2;hp=maxf(1.,hp-q*.03);return true
+		m=1.25
+	var su:=0. if co!="" or not RE.has(t) or rei>=RE[t].size() or _equipo().size()<2 else mx*float(RE[t][rei][0])-1. ## ningun golpe se salta el reparto
+	hp=maxf(minf(su,hp),hp-q*m);flash=5;son("golpe2",-3.)
 	if hp<=0.:st=RECUP;mu=0;alfa=1.;M.jefe_cae(self)
 	return true
 func cuadro()->int:
@@ -188,4 +279,5 @@ func dib(e:Lapiz)->void:
 		var cc:Color=Dat.H[Dat.HE[ojo_]].col.lightened(.3);var a:=-PI/2+ojo_*PI*.4+fr*.1;var w:=Lapiz.v3(p,52.+z)+(e.dr*cos(a)-e.da*sin(a))*1.5+e.w.ojo;e.mota(w,34.+4.*sin(n*.2),Color(cc,.85),2,true);e.mota(w,18.+3.*sin(n*.2),Color(1,1,1),3)
 	_est(e,H)
 func _est(e:Lapiz,H:float)->void:
+	if co!="" and hp>0.:_dib_cierre(e)
 	if st==ATUR:for a in 5:e.mota(Lapiz.v3(p+Vector2(cos(n*.12+a*1.26),sin(n*.12+a*1.26))*26.,H+4.),7.,Color("ffe060"),3)

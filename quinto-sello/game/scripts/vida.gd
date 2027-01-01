@@ -29,7 +29,7 @@ static func tick()->void:
 	var C:={}
 	for x in M.vida:C[x.t]=int(C.get(x.t,0))+1
 	var no:bool=M.noche();var ll:bool=M.lluv>.3 or M.est.fl.has("tormenta");var a:=randf()*TAU;var q:=yo.p+M.vis.a_mundo(Vector2(cos(a)*(vi.x*.56+70.),sin(a)*(vi.y*.56+80.)));var c:=Mapa.ce(q);var te:=M.map.te(c.x,c.y);var li:=M.map.c(c.x,c.y)==0
-	if te==6 and li and int(C.get("coche",0))<(2 if no else 5):
+	if te==6 and li and int(C.get("coche",0))<(2 if no else 5) and not(M.fiesta and M.fiesta.corta(q)) and not(M.jue and M.jue.on=="moto"):
 		var me:=0.;var d:=Vector2.ZERO
 		for i in 16:
 			var u:=Vector2.from_angle(i*TAU/16.);var r:=recta(q,u,240.)

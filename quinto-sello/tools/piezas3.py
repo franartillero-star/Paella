@@ -3,7 +3,7 @@
   game/gfx3/hojas.dat   hojas, agujas, flores y palmas (gris que se tine)"""
 import os,sys,json,struct,zlib,numpy as np
 from PIL import Image,ImageDraw
-import malla as ML,props,enseres,objetos
+import malla as ML,props,enseres,objetos,fiestas3
 from props import *
 from texturas3 import MUROS
 A_=os.path.dirname(os.path.abspath(__file__));MI={n:i for i,(n,_) in enumerate(MUROS)}
@@ -171,11 +171,12 @@ def una(k):
         if ar!=1:PZ_.a=[(P*ar,N,C_,T) for P,N,C_,T in PZ_.a];PZ_.h=[(P*ar,N,C_,U) for P,N,C_,U in PZ_.h]
         return n,PZ_.junta()
     if t=='p':dict(patin=patin,vespino=vespino)[n](e);PZ_.esc(K_,e);return n,PZ_.junta()
+    if t=='f':fiestas3.FI[n](e);PZ_.esc(K_,e,ao=n not in fiestas3.LIBRE);return n,PZ_.junta()
     if t=='o':objetos.OB[n][0](e);PZ_.esc(objetos.K_,e);return 'o_'+n,PZ_.junta()
     objetos.IC[n][0](e);PZ_.esc(objetos.K_,e,ao=False);mu=objetos.IC[n][5] or .85;PZ_.a=[(P*mu,N,C_,T) for P,N,C_,T in PZ_.a];return 'i_'+n,PZ_.junta()
 if __name__=='__main__':
     from multiprocessing import Pool
-    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino')]
+    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino')]+[('f',n) for n in fiestas3.FI]
     with Pool(4) as p:R_=p.map(una,N,4)
     J={};bl=b'';tt=[]
     for n,(a,b) in R_:

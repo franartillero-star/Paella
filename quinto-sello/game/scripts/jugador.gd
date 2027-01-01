@@ -174,14 +174,24 @@ func limpia(s:String,mx:=5400)->void: ## mata a todo lo que hay en la sala
 	if n>=mx:falla("no acaba con la sala "+s+": "+str(M.E.values().filter(func(b):return b.sala==s).map(func(b):return[b.t,b.p,b.st,b.k,b.cd,b.hp,b.alfa,b.f]))+" yo "+str([M.yo.p,M.yo.est,M.yo.hp,M.yo.f,M.quieto(),ruta(celda(),celda()+Vector2i(1,1)).size()]))
 	await espera()
 const DEB:={fuego="farol",chancla="chancla",bomba="petardos",cana="cana_p",piedra="tirachinas",hielo="poniente",viento="levante"}
+var co_:="";var cok_:=0
+func _jefes()->void: ## cada jefe en una sala vacia, con los cinco
+	j.nueva("fran",1);await tic(80);M=j.m;avanzada(M.est,30);M.est.vmax=40;M.sincro();Snd.para()
+	for q in str(G.arg.jefes).split(","):
+		M.est.ab["J:d1:anguila"]=1;M.va("d1",Vector2(20*16+160,110.));await tic(90);await espera();M._pon_jefe(q,M.yo.p+Vector2(0,-30),"H");await tic(5)
+		di("grupo %s com %d"%[M.est.grupo,M.com.size()]);await jefe();await tic(150);await espera()
+	di("FIN fallos=%d"%fallos.size());get_tree().quit()
 func jefe()->void: ## pelea con el jefe que haya
+	co_=""
 	var b:Jefe=M.jefe;var n:=0;var u0:=0;var hp0:=M.yo.hp
 	if b==null:return
 	di("jefe %s vida %d"%[b.t,int(b.mx)])
 	while M.jefe==b and is_instance_valid(b) and n<60*60*6 and not par_:
 		if b.hp<=0.:apaga();await tic(10);continue
 		if not libre():await espera();continue
-		n+=1;var d:=b.p-M.yo.p;var L:=d.length();var u:=d.normalized();var c:String=b.c.deb;var am:=amenaza()
+		n+=1;var d:=b.p-M.yo.p;var L:=d.length();var u:=d.normalized();var c:String=b.c.deb;var am:=amenaza();if b.co!="" and b.co!=co_:di("  cerrado: "+b.co)
+		if b.co=="" and co_!="":di("  abierto en %d pasos"%cok_)
+		co_=b.co;cok_=b.cok;if b.co!="":c=""
 		if b.t=="umbral" and M.yo.h!=Dat.HE[b.ojo_] and M.n-M.rel>30:await pon(Dat.HE[b.ojo_])
 		if M.yo.hp<=M.yo.vmax()*.35 and int(M.est.inv.get("bocata",0))>0:M.pide(["obj","bocata"]);await pulsa(G.OBJ);await espera();continue
 		if b.st!=Bicho.ATUR and b.cdb<=0 and tk-u0>150 and M.yo.nv>=1.5:
@@ -190,6 +200,17 @@ func jefe()->void: ## pelea con el jefe que haya
 			if c=="empujon" and L<70.:u0=tk;await pon("jose");await mira(u);await pulsa(G.DON);continue
 			if c=="esprint" and L<110.:u0=tk;await pon("joaquin");bo.eje=u;bo.b=G.DON;await tic(30);apaga();continue
 			if c=="reflejo" and am.length()>.3:u0=tk-90;await pon("nacho");await mira(u);bo.b=G.DON;await tic(50);apaga();continue
+		if b.co!="" and b.co!="cebo" and b.los.size()>0: ## cerrado: a su losa o a la palanca mas cercana
+			var w_:=Vector2.ZERO
+			if b.co=="losas":for x in b.los:if x.h==M.yo.h:w_=x.p
+			if b.co=="palancas":
+				var md:=1e9
+				for i in b.los.size():
+					var x=b.los[i];var q_:float=x.p.distance_to(M.yo.p)
+					if M.ots.size()>0:q_=0. if i==(0 if Net.role=="host" else 1) else 9.
+					if q_<md:md=q_;w_=x.p
+				if M.yo.p.distance_to(w_)<20.:bo.eje=(w_-M.yo.p).normalized()*.3;await tic(3);bo.b=G.ATQ;await tic(2);bo.b=0;await tic(20);continue
+			if w_!=Vector2.ZERO:bo.b=0;bo.eje=(w_-M.yo.p).limit_length(1.) if w_.distance_to(M.yo.p)>5. else Vector2.ZERO;await tic();continue
 		if b.st==Bicho.ACTUA and b.at=="embiste" and L<90. or am.length()>.75:
 			bo.eje=(am.normalized() if am.length()>.3 else u.orthogonal()*(1. if (n/200)%2 else -1.));if M.yo.cd<=0:bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0
 			await tic(4);continue
@@ -198,6 +219,7 @@ func jefe()->void: ## pelea con el jefe que haya
 			if ce.length()>70.:w=(w*.6+ce.normalized()*.5+u.orthogonal()*(.8 if (n/240)%2 else -.8)).normalized()
 			bo.eje=(w+am).normalized();bo.b=0;await tic();continue
 		var des:=b.p
+		if b.co=="cebo":c="espalda"
 		if c=="espalda" and b.st!=Bicho.ATUR:des=b.p-b.f*26.
 		var dd:=des-M.yo.p
 		if L<M.yo.alcance()+16. and(c!="espalda" or dd.length()<16. or b.st==Bicho.ATUR):bo.eje=u if ang(M.yo.f,u)>.5 else Vector2.ZERO;bo.b=G.ATQ if n%5<2 else 0
@@ -526,6 +548,7 @@ func habla(quien:String)->void:
 func _go()->void:
 	await tic(20);var he:String=G.arg.get("heroe","fran")
 	if G.arg.get("robot","")=="des":await _des();return
+	if G.arg.get("robot","")=="jefes":await _jefes();return
 	if G.arg.has("red"):await _red();return
 	if G.arg.has("cargar"):j.lee_ranuras();j.continua(1)
 	else:j.nueva(he,1)

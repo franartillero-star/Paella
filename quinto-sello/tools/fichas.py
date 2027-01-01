@@ -48,5 +48,9 @@ nora=dict(an=.74,gr=.76,pi=.66,to=.72,cz=.98,falda=.9,pelo='rizos',manga='corta'
 dani=dict(an=.76,gr=.8,pi=.66,to=.72,cz=.98,pelo='corto',gafas='claras',manga='corta',ram=ram(0,CAS,'60b060','48506c','e0a030')),
 yas=dict(an=.72,gr=.74,pi=.64,to=.72,cz=.98,falda=.9,pelo='coleta',manga='corta',ram=ram(1,NEG,'f0b0d0','805098','f4f4f8')),
 ruben=dict(an=.78,gr=.84,pi=.66,to=.74,cz=.98,pelo='rizos',manga='corta',ram=ram(3,RUB,'f0d040','3c60a0','d04040')),
+nazareno=dict(an=1.02,gr=1.02,falda=1.18,mujer=0,pelo='calvo',ex=('capirote','cinto'),ram=ram(0,OSC,'6a3c98','5c3088','2c2030',gor='6a3c98',osc_='141018',cin='e8d8a0')),
+rey1=dict(an=1.1,gr=1.1,falda=1.15,pelo='cano',barba='larga',ceja=1,ex=('corona','abrigo'),ram=ram(0,BLN,'f0e8d8','3c5cb0','6a4424',abr='3858b8',gor='f0c040',vis='d83848',bar=BLN)),
+rey2=dict(an=1.08,gr=1.08,falda=1.15,pelo='largo',barba='llena',ceja=1,ex=('corona','abrigo'),ram=ram(0,CAS,'f0d8a0','b02c34','6a4424',abr='b82c38',gor='f0c040',vis='3c78d8',bar=CAS)),
+rey3=dict(an=1.1,gr=1.1,falda=1.15,pelo='corto',barba='corta',ceja=1,ex=('corona','abrigo'),ram=ram(2,NEG,'f0e0b0','2c8c50','6a4424',abr='2c8450',gor='f0c040',vis='40c0b0',bar=NEG)),
 sombra=dict(an=.98,gr=.95,pelo='largo',ex=(),ram={**ram(1,r('4a3a88'),'443080','382870','241c4c'),'piel':r('5c4aa0',7,1.),'nar':r('5c4aa0',7,1.),'ojo':R('8cfff0 d8fffc'),'boc':r('2c2058',3,1.)}))
 for _h in('fran','jose','joserra','nacho','joaquin'):F[_h]['cab']=.60 # la cabeza de los cinco, mas grande: se les reconoce de lejos

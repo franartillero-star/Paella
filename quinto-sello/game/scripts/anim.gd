@@ -1,6 +1,7 @@
 class_name Anim extends RefCounted
 ## Lo que hace un cuerpo: una animacion para todo el, lo que hacia antes (se funde poco a poco) y otra para el tronco si va a lo suyo
 var T:Dictionary;var rz:=-1;var L:={};var a:="";var q:=0.;var bu:=true;var fa:=Vector4.ZERO;var fp:=Vector4.ZERO;var vf:=.12;var u:="";var fs:=Vector4.ZERO;var uw:=0.;var ph:=0. ## ph: vueltas de zancada dadas
+var ca:=Vector4.ZERO ## la cara: boca, parpados, cejas, sonrisa
 var ti:=Vector3.ZERO ## giro del tronco, de la cabeza e inclinacion
 func de(n:String)->Anim:var F:=M3.lee(n);T=F.get("an",{});rz=int(F.get("rz",-1));L=F.get("paso",{});return self
 func hay(n:String)->bool:return T.has(n)

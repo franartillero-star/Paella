@@ -1,11 +1,11 @@
 extends Node
 ## Director: arranca, guarda, cambia de pantalla y junta el mundo con los menus y la red
-var m:Mundo;var est:Dictionary;var jugando:=false;var hud:Hud;var dlg:Dlg;var menu:Menu;var estu:Estudio;var mando:Mando;var charla:Charla=null;var cor:ColorRect;var des_r:ColorRect;var ui:Control;var ran:=[null,null,null];var par=null;var slot:="";var des:={};var ocu_:={};var ocu:=false;var av_:="";var avt:=0;var robot:Node=null;var bn:=0
+var m:Mundo;var est:Dictionary;var jugando:=false;var hud:Hud;var dlg:Dlg;var menu:Menu;var mini:Mini;var estu:Estudio;var mando:Mando;var charla:Charla=null;var cor:ColorRect;var des_r:ColorRect;var ui:Control;var ran:=[null,null,null];var par=null;var slot:="";var des:={};var ocu_:={};var ocu:=false;var av_:="";var avt:=0;var robot:Node=null;var bn:=0
 func _ready()->void:
 	get_tree().auto_accept_quit=false;randomize();var c0:=CanvasLayer.new();c0.layer=0;add_child(c0);m=Mundo.new();m.j=self;c0.add_child(m)
 	var c1:=CanvasLayer.new();c1.layer=1;add_child(c1);cor=_rect("cortina");c1.add_child(cor);cor.visible=false;var c2:=CanvasLayer.new();c2.layer=2;add_child(c2);ui=Control.new();ui.mouse_filter=Control.MOUSE_FILTER_IGNORE;c2.add_child(ui)
-	hud=Hud.new();hud.j=self;hud.M=m;m.hud=hud;mando=Mando.new();mando.j=self;dlg=Dlg.new();dlg.j=self;menu=Menu.new();menu.j=self;estu=Estudio.new();estu.j=self;add_child(estu)
-	for x in[hud,mando,dlg,menu]:ui.add_child(x)
+	hud=Hud.new();hud.j=self;hud.M=m;m.hud=hud;mando=Mando.new();mando.j=self;dlg=Dlg.new();dlg.j=self;menu=Menu.new();menu.j=self;mini=Mini.new();mini.j=self;estu=Estudio.new();estu.j=self;add_child(estu)
+	for x in[hud,mando,mini,dlg,menu]:ui.add_child(x)
 	des_r=ColorRect.new();des_r.color=Color(1,1,1,0);des_r.set_anchors_preset(Control.PRESET_FULL_RECT);des_r.mouse_filter=Control.MOUSE_FILTER_IGNORE;c2.add_child(des_r)
 	charla=Charla.new(m);add_child(charla);get_viewport().size_changed.connect(_mide);_mide();lee_ranuras()
 	Net.go.connect(_go);Net.closed.connect(_fin_red);Net.aviso.connect(_av_red);Net.changed.connect(func():if menu.pag=="sala" and Net.role=="":menu.abre("linea"));Voz.changed.connect(func():if Voz.deny:avisa("Sin permiso para el micro. Se puede dar en los ajustes del móvil."))
@@ -71,7 +71,7 @@ func ocupados()->int:
 	var k:=0
 	for p in ocu_:if ocu_[p] and not Net.quien(p).is_empty():k+=1
 	return k ## cuantos de los demas estan en un menu o leyendo
-func ocupado()->bool:return dlg.act or menu.abierto() or Net.recon
+func ocupado()->bool:return dlg.act or menu.abierto() or mini.act or Net.recon
 func pausado()->bool:return menu.abierto() and Net.role==""
 func cambia_ocu()->void:
 	if ocupado()!=ocu:ocu=ocupado();Net.game(["ocu",ocu])
@@ -85,6 +85,7 @@ func _input(e:InputEvent)->void:
 	elif menu.abierto():menu.toca(q)
 	elif dlg.act:
 		if e is InputEventScreenTouch and e.pressed:dlg.toca(q.position)
+	elif mini.act:mini.toca(q)
 	elif jugando and m and not m.foto.is_empty():
 		if e is InputEventScreenTouch and e.pressed:m.quita_foto()
 	elif jugando:mando.toque(q)
@@ -100,7 +101,7 @@ func _physics_process(_d:float)->void:
 		elif p&G.GIR:m.vis.gira(PI/4.);Snd.sfx("tac",-10.)
 		elif p&G.GII:m.vis.gira(-PI/4.);Snd.sfx("tac",-10.)
 		if m.ots.size()>0 and m.manda() and m.jugs().all(func(h):return h.caido() and h.k>90 or h.lejos and h!=m.yo):derrota()
-	cambia_ocu()
+	cambia_ocu();hud.visible=not m.cine.on and not mini.act;mando.visible=not m.cine.on and not mini.act
 var avl:Label=null
 func _aviso_ui()->void:
 	if avl==null:T.ini();avl=Label.new();avl.add_theme_font_override("font",T.O);avl.add_theme_font_size_override("font_size",10);avl.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;avl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;avl.z_index=5;ui.add_child(avl);var s:=StyleBoxFlat.new();s.bg_color=Color("241a48");s.border_color=T.ORO;s.set_border_width_all(1);s.set_content_margin_all(4);avl.add_theme_stylebox_override("normal",s)
@@ -129,6 +130,8 @@ func musica()->void:
 	elif not m.map.ciudad:n=Dat.TEMA.get(m.map.js.tema,"secreto")
 	elif est.fl.has("tormenta"):n="tormenta"
 	elif m.map.id=="a":n="alterada"
+	elif m.jue and m.jue.musica()!="" and gusta(m.jue.musica()):n=m.jue.musica()
+	elif m.fiesta and m.fiesta.tema()!="" and gusta(m.fiesta.tema()):n=m.fiesta.tema()
 	elif m.yo and m.yo.mot>0 and m.yo.pat and gusta("moto"):n="moto"
 	else:n=_disco(m.zona_n if m.zona_n!="" and m.zona_n!="mar" else(dz if dz!="" else "centro"))
 	if m.map.id=="casas":n=str(m.map.js.salas.get(m.sala,{}).get("mus","casa"))

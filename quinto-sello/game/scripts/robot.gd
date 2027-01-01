@@ -10,11 +10,32 @@ func _ready()->void:
 	dir=G.arg.get("dir",dir)
 	if G.arg.has("foto"):L=Array(String(G.arg.foto).split(";",false));dir=G.arg.get("dir",dir);G.used_touch=G.arg.has("touch")
 	elif ResourceLoader.exists("res://scripts/jugador.gd"):R=load("res://scripts/jugador.gd").new();R.j=j;R.bo=bo;G.bot=bo;add_child(R)
-var mudo:=false
+var mudo:=false;var auto:=false
+func _auto()->void: ## juega solo a las carreras, al futbito y al escondite
+	var m:Mundo=j.m;if m==null or m.jue==null or m.jue.on=="" or m.jue.fin_>0:bo.eje=Vector2.ZERO;bo.b=0;return
+	var J:Juegos=m.jue;var y:=m.yo;bo.b=0
+	match J.on:
+		"moto":var a:=J._en(J.pro.get(y.h,0.)+1.1);bo.eje=(a[0]-y.p).normalized()
+		"fut":
+			if J.due==y.h:bo.eje=(J.meta_(0)-y.p).normalized();if m.n%50==0:bo.b=G.ATQ
+			else:bo.eje=(J.b+J.bv*6.-y.p).normalized();if m.n%24==0 and J.b.distance_to(y.p)<28.:bo.b=G.ATQ
+		"esc":
+			bo.eje=Vector2.ZERO
+			if J.bus==y.h and J.cu<=0:
+				var o=null;var d:=1e9
+				for z in J.pz:if z.r==0 and z.p.distance_to(y.p)<d:d=z.p.distance_to(y.p);o=z
+				if o:
+					if d<24.:bo.eje=(o.p-y.p).normalized()*.3;bo.b=G.ATQ if m.n%30==0 else 0
+					else:
+						if m.n%40==0 or ruta.is_empty():ruta=J._camino(y.p,o.p)
+						while ruta.size()>0 and ruta[0].distance_to(y.p)<10.:ruta.pop_front()
+						bo.eje=(ruta[0]-y.p).normalized() if ruta.size()>0 else Vector2.ZERO
+var ruta:=[]
 func _physics_process(_d:float)->void:
 	if mudo and j.dlg and j.dlg.act:j.dlg.salta()
-	if G.arg.has("ojo") and Engine.get_physics_frames()%10==0 and j.m and j.m.yo and j.jugando:print("OJO %d %.1f %.1f %d %d %d %d %.2f"%[Engine.get_physics_frames(),rad_to_deg(j.m.vis.giro),rad_to_deg(j.m.vis.pica),int(j.m.vis.w3.oculto(j.m.yo.p)),j.m.yo.p.x/16.,j.m.yo.p.y/16.,_faltan(),.5+(j.m.yo.p-j.m.vis.ce).dot(Vector2(sin(j.m.vis.giro),cos(j.m.vis.giro)))*sin(j.m.vis.pica)/16./j.m.vis.alz])
+	if G.arg.has("ojo") and Engine.get_physics_frames()%10==0 and j.m and j.m.yo and j.jugando:print("OJO %d %.1f %.1f %d %.2f %.2f %d %.2f"%[Engine.get_physics_frames(),rad_to_deg(j.m.vis.giro),rad_to_deg(j.m.vis.pica),int(j.m.vis.w3.oculto(j.m.yo.p)),j.m.yo.p.x/16.,j.m.yo.p.y/16.,_faltan(),.5+(j.m.yo.p-j.m.vis.ce).dot(Vector2(sin(j.m.vis.giro),cos(j.m.vis.giro)))*sin(j.m.vis.pica)/16./j.m.vis.alz])
 	if G.arg.has("cada") and Engine.get_physics_frames()%int(G.arg.cada)==0:_foto(str(Engine.get_physics_frames()/int(G.arg.cada)))
+	if auto:_auto()
 	if L.is_empty():return
 	if ir.size()>0: ## camino por puntos, para grabar paseos
 		var h:Heroe=j.m.yo;var d:Vector2=ir[0]-h.p
@@ -25,11 +46,18 @@ func _physics_process(_d:float)->void:
 		RenderingServer.render_loop_enabled=true;return
 	if t>0:
 		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") or G.arg.has("pinta") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
-		if t==0:bo.b=0;bo.eje=Vector2.ZERO
+		if t==0 and not auto:bo.b=0;bo.eje=Vector2.ZERO
 		return
 	var c:String=L.pop_front();var a:=c.substr(c.find(":")+1);var q:=a.split(",");var m:Mundo=j.m
 	match c.get_slice(":",0):
 		"w":t=int(a)
+		"juego":m.pide(["juego",q[0],int(q[1]),int(q[2]) if q.size()>2 else -1]);t=3
+		"mini":j.mini.abre(a);t=3
+		"jre":if m.jefe:m.jefe.rei=9;m.jefe._reparte(a)
+		"minx":j.mini.cierra()
+		"auto":auto=a!="0";G.bot=bo
+		"jt":m.jue.t=int(a);m.jue.cu=mini(m.jue.cu,50)
+		"jue":print("JUE ",a," on=",m.jue.on," t=",m.jue.t," fin=",m.jue.fin_," ",m.jue.ti," res=",m.jue.res," go=",m.jue.go," pro=",m.jue.pro," lle=",m.jue.lle," bus=",m.jue.bus," pil=",m.jue.pil," duros=",m.est.duros," mini=",j.mini.pts,"/",j.mini.fin_," ",j.mini.eti)
 		"s":_foto(a)
 		"nueva":j.nueva(a,1);t=60
 		"des":j.desafio(a);t=60
@@ -88,12 +116,14 @@ func _physics_process(_d:float)->void:
 		"cal":G.cfg.cal=int(a);G.cfg.cala=false;if m:m.vis.mide()
 		"pose":for h_ in[m.yo]+m.com:h_.fija=q[0] if q[0]!="0" else "";h_.fijaq=float(q[1]) if q.size()>1 else 0.
 		"limpia":m.foto={};j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
+		"cam":m.cine.fija(deg_to_rad(float(q[0])),deg_to_rad(float(q[1])),float(q[2]),float(q[3]),Vector2(float(q[4]),float(q[5])) if q.size()>5 else Vector2.ZERO)
 		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO
 		"mudo":mudo=a=="1"
 		"zoom":G.cfg.zoom=int(a)
 		"cal":G.cfg.cal=int(a)
 		"ot":j.menu.otab=int(a)
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
+		"lin":j.dlg.i=mini(int(q[0]),j.dlg.L.size()-1);j.dlg.k=999.;j.dlg._voz();t=int(q[1]) if q.size()>1 else 50
 		"ya":j.dlg.k=999.
 		"rel":m.pide(["act",a])
 		"plano":

@@ -49,14 +49,14 @@ func gira(d:float)->void:if ciu:gm=wrapf(gm+d,-PI,PI);gman=n;gv=0.;gob=INF
 ## ---- las casas no se mueven: es la camara la que se asoma. Mira la calle que viene y planea el giro entero antes de empezarlo:
 ## un rumbo por cada paso del camino, con lo que cuesta no ver al protagonista y lo que cuesta marear a quien mira
 static var PIB:=54.;const RU:=24
-static var PIM:=63.;static var AJ:Array[float]=[.38,.75,.022,.55,1.6,7.,.16,63.,54.] ## lo que cuesta girar un paso, velocidad, subida, ventaja parado, largo del paso, pasos, peso de alrededor, PIM, PIB
-var gman:=-999;var gv:=0.;var gob:=INF;var nec:=0.;var vc_:={};var atr:=0.
+static var PIM:=63.;static var AJ:Array[float]=[.36,.80,.026,.55,1.5,9.,.30,63.,54.,.8,6.] ## lo que cuesta girar un paso, velocidad, subida, ventaja parado, largo del paso, pasos, peso de alrededor, PIM, PIB
+var gman:=-999;var urg:=0.;var lsig:=[];var gv:=0.;var gob:=INF;var nec:=0.;var vc_:={};var atr:=0.
 static func _mal(t:float,t0:float,t1:float)->float:return 1. if t>t1 else .30*smoothstep(t0,t1,t)
 func _tapa(q:Vector2,ex:=false)->PackedFloat32Array: ## cuanto tapan las casas desde cada rumbo a quien este aqui. Se calcula una vez por sitio
-	var k:=Vector2i(int(q.x)>>1,int(q.y)>>1)
+	var k:=Vector2i(int(q.x),int(q.y))
 	if not ex and vc_.has(k):return vc_[k]
-	if vc_.size()>1500:vc_.clear()
-	var o:=PackedFloat32Array();o.resize(RU);var c:=Vector2(k.x*2+1,k.y*2+1);if ex or M.map.c(int(c.x),int(c.y))!=0:c=q
+	if vc_.size()>2600:vc_.clear()
+	var o:=PackedFloat32Array();o.resize(RU);var c:=Vector2(k.x+.5,k.y+.5);if ex or M.map.c(k.x,k.y)!=0:c=q
 	var t0:=tan(deg_to_rad(PIB));var t1:=tan(deg_to_rad(PIM));for i in RU:
 		var u:=Vector2(sin(i*TAU/RU),cos(i*TAU/RU));var p:=w3.pende(c,.5,u)
 		if ex and p<t1:var l:=Vector2(u.y,-u.x)*.45;p=maxf(p,maxf(w3.pende(c+l,.5,u),w3.pende(c-l,.5,u))) ## que se vea entero, no medio hombro detras de un mirador
@@ -76,7 +76,7 @@ func _sigue_()->Array: ## por donde parece que va a seguir, doblando con la call
 		L.append(q)
 	return L
 func _planea(g:float)->float: ## a que rumbo conviene ir girando (INF: quieta)
-	var L:=_sigue_();var u:=g/TAU*RU;var C:=PackedFloat32Array();C.resize(RU);var cr:=AJ[0];var V0:=_tapa(L[0],true);var Q:=[]
+	var L:=_sigue_();lsig=L;var u:=g/TAU*RU;var C:=PackedFloat32Array();C.resize(RU);var cr:=AJ[0];var V0:=_tapa(L[0],true);var Q:=[]
 	for i in RU:C[i]=absf(wrapf(i-u,-RU*.5,RU*.5))*cr+V0[i]
 	if L.size()==1: ## parado: solo si de verdad no se ve, y una vez
 		var n0:=posmod(roundi(u),RU);var m:=V0[n0]-AJ[3];var b:=-1
@@ -97,8 +97,12 @@ func _planea(g:float)->float: ## a que rumbo conviene ir girando (INF: quieta)
 func _asoma(ya:bool)->void:
 	var g:=deg_to_rad(-27.)+gm
 	if ya or n%4==0:
-		var u:=Vector2(sin(giro),cos(giro));var q:=M.yo.p*.0625;var a:=M.yo.vel_*60.*.0625;var lim:=tan(deg_to_rad(PIM+(21. if atr>48. else 8.)));nec=w3.pende(q,.5,u)
+		var u:=Vector2(sin(giro),cos(giro));var q:=M.yo.p*.0625;var a:=M.yo.vel_*60.*.0625;var lim:=tan(deg_to_rad(PIM+lerpf(8.,21.,smoothstep(AJ[10],AJ[10]*2.+12.,atr))));nec=w3.pende(q,.5,u)
 		if a.length()>1.:for k in[.5,1.]:var t:=w3.pende(q+a.limit_length(4.)*k,.5,u);if t<lim:nec=maxf(nec,t)
+		urg=0.
+		if gob!=INF and a.length()>1.: ## si al paso que va se va a tapar antes de que la camara llegue, que gire con mas ganas
+			for k in range(1,mini(6,lsig.size())):
+				if w3.pende(lsig[k],.5,u)>lim:urg=1.-.12*(k-1);break
 	if not G.cfg.gicam:gob=INF
 	elif ya: ## al llegar a un sitio: la que mejor vea, cerca de la de siempre
 		var V:=_tapa(M.yo.p*.0625,true);var m:=1e9
@@ -110,12 +114,12 @@ func _asoma(ya:bool)->void:
 		var f:=angle_difference(g,gob)
 		if ya:gm=wrapf(gm+f,-PI,PI);gob=INF;gv=0.
 		else:
-			gv=move_toward(gv,clampf(f*1.9,-AJ[1],AJ[1]),.020);gm=wrapf(gm+gv/60.,-PI,PI)
+			var vm:=AJ[1]*(1.+AJ[9]*urg);gv=move_toward(gv,clampf(f*1.9,-vm,vm),.020*(1.+AJ[9]*urg));gm=wrapf(gm+gv/60.,-PI,PI)
 			if absf(f)<.02 and absf(gv)<.05:gob=INF
 	elif gv!=0.:gv=move_toward(gv,0.,.020);gm=wrapf(gm+gv/60.,-PI,PI)
-	var pm:=PIM+(13. if atr>48. else 0.) ## encajonado entre casas y sin verse un rato: entonces si, un poco mas desde arriba
+	var pm:=PIM+13.*smoothstep(AJ[10],AJ[10]*2.+12.,atr) ## encajonado entre casas y sin verse un rato: entonces si, un poco mas desde arriba
 	var pt:=clampf(rad_to_deg(atan(nec))+3.,PIB,pm) if nec<tan(deg_to_rad(pm+8.)) else minf(PIB+8.,PIM)
-	pib=deg_to_rad(pt) if ya else lerpf(pib,deg_to_rad(pt),AJ[2] if deg_to_rad(pt)>pib else .012)
+	pib=deg_to_rad(pt) if ya else lerpf(pib,deg_to_rad(pt),AJ[2]*(1.+.8*smoothstep(0.,40.,atr)) if deg_to_rad(pt)>pib else .012)
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
 	if M.map.ciudad and M.foco==null and M.foto.is_empty():_asoma(ya)
@@ -144,6 +148,7 @@ func cam(ya:=false)->void: ## un paso de camara
 	zoq=(.86 if yo.pat and yo.mot>0 and absf(yo.gas)>2.6 else(1.22 if yo.sen and M.cans>40 else 1.)) if M.map.ciudad and G.bot==null else zoq;zo=lerpf(zo,zoq,.07 if not yo.pat and not yo.sen else .025) if absf(zo-zoq)>.002 else zoq;alb=alto_()/zo if ya else lerpf(alb,alto_()/zo,.12);ce=cb;alz=alb;yv=0.;pw=0.
 	if not M.foto.is_empty():
 		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.));var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,float(f.get("pi",.506)),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
+	if M.cine and M.cine.on:M.cine.cam(self)
 	w3.giro=giro;w3.pica=pica;w3.lej=pw;w3.calla=pw>.25
 	W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.;cf=ce-W*.5
 	if tem>0.:tem=maxf(0.,tem-.32)
@@ -186,7 +191,9 @@ func _process(_dt:float)->void:
 		mp=M.map;_am();P=Vector3(M.yo.p.x/16.,.85+M.yo.z/16.,M.yo.p.y/16.);moj=M.moja
 	w3.env.background_color=Color(.03,.04,.10).lerp(Color(.60,.79,.90),dia).lerp(Color(.98,.60,.38),clampf(scol.x-scol.y-.30,0.,.5)*dia) if ciu and M.map and M.map.id=="r" or por else(Color(.16,.08,.30) if ciu else Color(.02,.02,.05))
 	w3.alto=alz;w3.mira(Vector3((ce.x+pat_.x)/16.,yv,(ce.y+pat_.y)/16.));var te:=tem*.012*alz/18. if tem>.3 and G.cfg.shake else 0.;w3.cam.h_offset=sin(t*71.)*te;w3.cam.v_offset=cos(t*83.)*te
-	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));hoy=lerpf(hoy,1.6,.10);_globo("m_hoyo",Vector4(P.x,P.y,P.z,hoy))
+	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));hoy=lerpf(hoy,1.6,.10)
+	if not por and M.cine.on:hoy=clampf(alz*1.25,1.5,8.);P=Vector3(ce.x/16.,yv,ce.y/16.)
+	_globo("m_hoyo",Vector4(P.x,P.y,P.z,hoy))
 	_globo("m_cort",Vector4(0,0,1. if ciu and not por else 0.,0))
 	var qs:=Vector4(0,0,-1,0)
 	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var u:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(u.x),int(u.y),20,12)
@@ -227,11 +234,11 @@ func _dib_portada(e:Lapiz)->void:
 		else:A.pon("idl",n/21.+i*1.7,true,14.)
 		A.ti.y=lerpf(A.ti.y,.55*sin(n*.006+i*1.9)*float(sin(n*.0023+i)>-.2),.05);e.cuerpo("p_"+h,q,0.,atan2(d.x,d.y),A);e.sombra(q,7.,.4)
 var PA_:={}
-func _cabe(d:Vector2,u:Vector2)->bool:var f:=d.dot(u);return f>-alz*14.-90. and absf(d.dot(Vector2(u.y,-u.x)))<alz*(18.+f*.016)+120. ## entra en lo que ve la camara, con margen
+func _cabe(d:Vector2,u:Vector2)->bool:var f:=d.dot(u);var z:=alz if not M.cine.on else 19.;return f>-z*14.-90. and absf(d.dot(Vector2(u.y,-u.x)))<z*(18.+f*.016)+120. ## entra en lo que ve la camara, con margen
 func _visibles()->void: ## mobiliario y arboles de alrededor
 	var k:=Vector3i(int(ce.x)>>6,int(ce.y)>>6,roundi(giro*7.) if ciu else 0)
 	if k==visk and M.usado.size()==usn:return
-	usn=M.usado.size();visk=k;LL=[];var P:=[];var me:=clampf(alz*29.,440.,720.) if ciu else 440.;var g:=Rect2(ce-Vector2(me,me)-Vector2(sin(giro),cos(giro))*70.,Vector2(me,me)*2.);var uf:=Vector2(-sin(giro),-cos(giro))
+	usn=M.usado.size();visk=k;LL=[];var P:=[];var me:=(clampf(alz*29.,440.,720.) if not M.cine.on else 720.) if ciu else 440.;var g:=Rect2(ce-Vector2(me,me)-Vector2(sin(giro),cos(giro))*70.,Vector2(me,me)*2.);var uf:=Vector2(-sin(giro),-cos(giro))
 	for y in range(int(g.position.y)>>7,(int(g.end.y)>>7)+1):
 		for x in range(int(g.position.x)>>7,(int(g.end.x)>>7)+1):
 			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]) and(a[0]!="moto" or por) and(not ciu or _cabe(a[1]-ce,uf)):P.append(a if a[0]!="moto" else["vespino",a[1],a[2]])
@@ -328,7 +335,10 @@ func _dibuja(c:CanvasItem)->void:
 	for q in M.map.par:if M.map.par[q]=="puente" and g.has_point(Vector2(q*16)):e.obj("o_puente",Vector2(q.x*16+8,q.y*16+8))
 	for h in M.hielo:if M.hielo[h]-M.n>90 or M.n%10<6:e.obj("o_hielo",Vector2(h.x*16+8,h.y*16+8))
 	for x in M.hue:var P:=Lapiz.v3(x[0],.5);e.cinta(P,P+Vector3(.14,0,.03),1.6,Color(.05,.03,.08,.4*x[1]/240.))
-	for A in[M.C,M.E.values(),M.P,M.X,M.N,M.com,M.jugs().filter(func(h):return not h.lejos),M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
+	if M.cine.on:
+		for A in[M.C,M.X,M.N.filter(func(x):return not M.cine.D.values().any(func(d):return d.fig=="p_"+x.sp or d.p.distance_to(x.p)<14.)),M.vida.filter(func(x):return x.p.distance_to(M.cine.cen)>90.)]:for x in A:if x and g.has_point(x.p):x.dib(e)
+		M.cine.dib(e)
+	else:for A in[M.C,M.E.values(),M.P,M.X,M.N,M.com,M.jugs().filter(func(h):return not h.lejos),M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
 	if manchado:manchado=false;w3.manchas(M.man)
 	for m_ in M.motos:if g.has_point(m_[0]):e.obj("vespino",m_[0],0.,m_[1],Color.WHITE,1.,0.,.13);e.sombra(m_[0],11.,.4)
 	if M.arena.size()>0:for k in 48:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/48+M.n*.004)*M.arena[1];e.halo(q,7.+2.*sin(M.n*.08+k),7.,Color(.7,.4,1.,.9));e.mota(Lapiz.v3(q,7.+2.*sin(M.n*.08+k)),2.6,Color(.95,.85,1.),1)
@@ -340,7 +350,10 @@ func _dibuja(c:CanvasItem)->void:
 		for l in M.map.js.get("luces",[]):
 			var q:=Vector2(l[0],l[1]-2);if not g.has_point(q) or M.sala!="" and M.sala_de(q+Vector2(0,16))!=M.sala:continue
 			var co:=(Color(1,.5,.2) if l[2]<3 else(Color(.3,.7,1.) if l[2]==3 else Color(.7,.3,1.)));e.obj("o_antorcha%d"%(int(n/6.+l[0])%4),q+Vector2(0,8),12.,0.,Color.WHITE,.8);e.halo(q+Vector2(0,10),34.,26.,Color(co.r,co.g,co.b,.40+.06*sin(n*.27+l[0])))
-	_motas(e);Guion.flecha(M,e);e.acaba()
+	if M.fiesta:M.fiesta.dib(e)
+	if M.jue and not M.cine.on:M.jue.dib(e)
+	_motas(e);if not M.cine.on:Guion.flecha(M,e)
+	e.acaba()
 func _motas(e:Lapiz)->void: ## hojas, polvo, luciernagas y salpicaduras, pegadas al mundo
 	if not ciu:return
 	var t:=M.n;var ll:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.);var z:String=M.zona_n;var S:=W+Vector2(80,80);var o:=ce-S*.5
@@ -353,6 +366,12 @@ func _motas(e:Lapiz)->void: ## hojas, polvo, luciernagas y salpicaduras, pegadas
 		for i in(16 if z=="parque" else 6):var q:Vector2=P_.call(i*61.3+t*(.4+viento),i*43.7+t*.22+sin(t*.03+i)*12.);var P:=Lapiz.v3(q,6.+14.*absf(sin(t*.021+i*1.7)));e.mota(P,2.4 if (t/7+i)%4<2 else 1.5,[Color("8ca03c"),Color("c8963c"),Color("7c9044")][i%3])
 	if noc>.6 and z in["parque","fuertes","acantilados","rio","cabrerizas"] and ll<.3:
 		for i in 16:var q:Vector2=P_.call(i*83.+sin(t*.013+i*2.)*34.,i*59.+cos(t*.017+i)*26.);var a:=maxf(0.,sin(t*.04+i*1.7));e.mota(Lapiz.v3(q,9.+4.*sin(t*.02+i)),1.5,Color(.85,1,.4,a),0,true);e.halo(q,9.,5.,Color(.7,1.,.3,a*.5))
+	if M.levante>.05: ## dia de levante: arena, hojas y algun papel, todo hacia poniente
+		for i in int(44*M.levante):
+			var v:=2.6+(i%5)*.5;var q:Vector2=P_.call(i*89.-t*v,i*47.+t*.35+sin(t*.03+i)*16.);var z_:=3.+(i*7)%44;var P:=Lapiz.v3(q,z_+6.*sin(t*.05+i*1.3))
+			if i%11==0:e.mota(P,4.6,Color(.96,.95,.90,.9))
+			elif i%4==0:e.mota(P,2.6,[Color("8ca03c"),Color("a87838"),Color("7c9044")][i%3])
+			else:e.cinta(P,P+Vector3(.55,0.,-.07)*(.6+M.levante),1.,Color(1.,.88,.62,.50*M.levante),false,Color(1.,.88,.62,0.))
 	if z in["cabrerizas","fuertes","acantilados","rastro"] and ll<.2 and noc<.6: ## polvo de levante
 		for i in 18:var q:Vector2=P_.call(i*77.+t*(.9+viento*1.5),i*41.+sin(t*.02+i)*9.);e.mota(Lapiz.v3(q,3.+i%5*3.),1.4,Color(1,.86,.58,.45))
 func _clima(c:CanvasItem)->void: ## la lluvia cae en la pantalla, en los mismos pixeles que la escena

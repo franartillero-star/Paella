@@ -172,6 +172,11 @@ def pelo(e,s,q,H,cab,z):
     if 'gorra' in ex:e.grupo();e.esf(H(0,2.9,-.5),H(5.7*c0,3.9,5.6),'gor',.6);e.grupo();e.esf(H(0,2.9,5.0),H(3.9,.7,2.9),'vis',0,rx(.18))
     if 'gorro' in ex:e.grupo();e.esf(H(0,2.8,-.6),H(5.7*c0,4.6,5.5),'gor',.6);e.grupo();e.toro(H(0,2.2,-.5),5.0*c0*z,1.1*z,'vis')
     if 'sombrero' in ex:e.grupo();e.cil(H(0,3.4,-.4),7.6*z,7.6*z,.45*z,'gor',0,rx(-.05),.3*z);e.grupo();e.cil(H(0,5.8,-.4),4.8*z,4.2*z,2.*z,'gor',.4,None,.6*z);e.grupo();e.cil(H(0,4.4,-.4),4.95*z,4.9*z,.55*z,'vis',0,None,.2*z)
+    from math import pi as PI,cos as C,sin as S
+    if 'corona' in ex:
+        e.grupo();e.cil(H(0,5.4,-.3),4.9*z,5.3*z,1.5*z,'gor',0,rx(-.04),.3*z)
+        for i_ in range(7):a_=i_*2*PI/7;e.grupo();e.cap(H(C(a_)*4.9,6.4,-.3+S(a_)*4.9),H(C(a_)*5.3,9.2,-.3+S(a_)*5.3),.95*z,.35*z,'gor');e.grupo();e.esf(H(C(a_)*5.3,9.4,-.3+S(a_)*5.3),.7*z,'vis')
+    if 'capirote' in ex:e.grupo();e.cap(H(0,3.0,-.2),H(0,22.,-2.2),5.6*z,.5*z,'gor',.6);e.grupo();e.cap(H(0,1.5,1.6),H(0,-7.6,3.0),4.7*z,3.3*z,'gor',.8);[(e.grupo(),e.esf(H(s_*1.9,1.6,6.1),(1.05*z,.7*z,.5*z),'osc_')) for s_ in(1,-1)]
     if 'fez' in ex:e.grupo();e.cil(H(0,6.0,-.6),4.3*z,3.6*z,2.3*z,'gor',0,rx(-.08),.4*z);e.grupo();e.cap(H(0,8.4,-.8),H(3.6,5.4,-1.6),.45*z,.6*z,'vis')
 
 # ------------------------------------------------------------------ cara a mano

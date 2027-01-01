@@ -6,22 +6,27 @@ static func _cx()->Dictionary:
 	for i in L.size():o[L[i]]=i
 	for k in Guion.SP:o[k]=o[Guion.SP[k]]
 	return o
-var j:Node;var act:=false;var L:=[];var i:=0;var k:=0.;var cb:=Callable();var cola:=[];var n:=0;var pb:=0;var sal:=0;var q:={};var sel:=0;var ids:="";var dt_:=0
+var j:Node;var act:=false;var L:=[];var i:=0;var k:=0.;var cb:=Callable();var cola:=[];var n:=0;var pb:=0;var sal:=0;var q:={};var sel:=0;var ids:="";var dt_:=0;var neg:=0.;var bar:=0.
+func escribe()->bool:return act and L.size()>0 and k<L[i][2].length()
 func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILTER_IGNORE
 func pon(id:String,c:Callable)->void:
 	if act:cola.append([id,c]);return
 	if not Guion.TX.esc.has(id):
 		if c.is_valid():c.call()
 		return
-	act=true;ids=id;L=Guion.TX.esc[id];cb=c;i=0;k=0.;n=0;sal=0;pb=65535;_voz();j.cambia_ocu()
+	act=true;ids=id;L=Guion.TX.esc[id];cb=c;i=0;k=0.;n=0;sal=0;pb=65535;bar=0.
+	if Cine.vale(id) and j.m.map and j.m.yo:j.m.cine.empieza(id,L)
+	_voz();j.cambia_ocu()
 func quiz(Q:Array,c:Callable)->void:q={Q=Q,i=0,c=c,ok=true};sel=0;act=true;L=[];n=0;pb=65535;dt_=0;j.cambia_ocu()
-func _voz()->void:Snd.dice(L[i][0],L[i][2]);dt_=0
+func _voz()->void:
+	Snd.dice(L[i][0],L[i][2]);dt_=0;if j.m.cine.on:j.m.cine.linea(i)
 func _sig()->void:
 	i+=1;k=0.
 	if i>=L.size():_fin()
 	else:_voz();Snd.sfx("texto",-10.)
 func _fin()->void:
-	act=false;L=[];Snd.calla();var c:=cb;cb=Callable();j.cambia_ocu()
+	act=false;L=[];Snd.calla();if j.m.cine.on:j.m.cine.fin();neg=1.
+	var c:=cb;cb=Callable();j.cambia_ocu()
 	if c.is_valid():c.call()
 	if not act and cola.size()>0:var x:Array=cola.pop_front();pon(x[0],x[1])
 func salta()->void:
@@ -42,9 +47,9 @@ func _resp()->void:
 	Snd.sfx("mision" if sel==int(Q[2]) else "no");q.i+=1;sel=0
 	if q.i>=q.Q.size() or not q.ok:var c:Callable=q.c;var ok:bool=q.ok;q={};act=false;j.cambia_ocu();c.call(ok)
 func _physics_process(_d:float)->void:
-	queue_redraw()
+	queue_redraw();neg=maxf(0.,neg-.055);if j.m.cine.on:j.m.cine.tick()
 	if not act:return
-	n+=1;var b:=G.bits();var p:=b&~pb;pb=b
+	n+=1;bar=move_toward(bar,1.,.05);var b:=G.bits();var p:=b&~pb;pb=b
 	if q.size()>0:
 		if p&G.ABA:sel=(sel+1)%3;Snd.sfx("menu")
 		if p&G.ARR:sel=(sel+2)%3;Snd.sfx("menu")
@@ -57,8 +62,10 @@ func _physics_process(_d:float)->void:
 		sal+=1;if sal>30:_fin()
 	else:sal=0
 func _draw()->void:
+	if neg>.01:draw_rect(Rect2(-60,-10,size.x+120,size.y+20),Color(0,0,0,smoothstep(0.,1.,neg)))
 	if not act:return
 	var V:=size
+	if j.m.cine.on and q.size()==0:_cine(V);return
 	if q.size()>0:
 		var Q:Array=q.Q[q.i];draw_rect(Rect2(Vector2.ZERO,V),Color(0.042,0.057,0.090,.6));T.marco(self,Rect2(V.x*.5-120,24,240,36));T.ml(self,Q[0],Vector2(V.x*.5-110,40),220,T.CRE)
 		for a in 3:var r:=Rect2(V.x*.5-90,70+a*22,180,20);T.marco(self,r,Color("5f7099") if a==sel else Color("2b3347"),T.ORO if a==sel else Color("7c6ca8"));T.s(self,Q[1][a],Vector2(V.x*.5,r.position.y+13),Color.WHITE,0)
@@ -74,3 +81,18 @@ func _draw()->void:
 		T.s(self,l.substr(0,q_),Vector2(x0,y),T.CRE if not N_ else Color("c0f0e8"),-1,false);q_-=l.length()+1;y+=hh
 	if k>=t.length() and n%30<18:T.ico(self,"flecha",Vector2(r.end.x-10,r.end.y-7+sin(n*.2)),13.)
 	if n>40:T.s(self,"SALTAR ▶▶" if G.used_touch else "SALTAR: MENÚ",Vector2(V.x-6,13),Color(1,1,1,.7),1,false);if sal>0:draw_rect(Rect2(V.x-60,16,55*sal/30.,2),T.ORO)
+
+func _cine(V:Vector2)->void: ## bandas de cine, el nombre y la frase debajo: nada tapa a los que hablan
+	if j.m.cine.fx.get("t","")=="negro":draw_rect(Rect2(-60,-10,V.x+120,V.y+20),Color(.01,.0,.05,.84*smoothstep(4.,22.,float(j.m.cine.lk))))
+	var h:=15.*smoothstep(0.,1.,bar);draw_rect(Rect2(-60,-10,V.x+120,h+10),Color.BLACK);draw_rect(Rect2(-60,V.y-h,V.x+120,h+12),Color.BLACK)
+	var e:Array=L[i];var N_:bool=e[0]=="N";var ls:=T.lines(e[2],minf(V.x-36.,330.));var hh:=12.;var H:=ls.size()*hh+(11. if not N_ else 0.);var y0:=V.y-h-H-4.
+	for s in 12:draw_rect(Rect2(-60,y0-12.+s*(H+16.)/12.,V.x+120,(H+16.)/12.+.5),Color(0,0,0,.50*smoothstep(0.,7.,float(s))))
+	var y:=y0+9.
+	if not N_:
+		var co:Color=Dat.H[e[0]].col.lightened(.35) if Dat.H.has(e[0]) else Color("9fe8dc");var nm:String=Guion.NOM[e[0]];var w:=T.w(nm);draw_rect(Rect2(V.x*.5-w*.5-16,y-4.,11,1.5),co);draw_rect(Rect2(V.x*.5+w*.5+5,y-4.,11,1.5),co);T.s(self,nm,Vector2(V.x*.5,y),co,0);y+=12.
+	var q_:=int(k)
+	for l in ls:
+		if q_<=0:break
+		var w:=T.w(l);T.s(self,l.substr(0,q_),Vector2(V.x*.5-w*.5,y),Color("fff6dc") if not N_ else Color("c8f0ec"),-1);q_-=l.length()+1;y+=hh
+	if k>=e[2].length() and n%30<18:T.ico(self,"flecha",Vector2(V.x*.5+168.,V.y-h-8.+sin(n*.2)),12.)
+	if n>40:T.s(self,"SALTAR ▶▶" if G.used_touch else "SALTAR: MENÚ",Vector2(V.x-6,11),Color(1,1,1,.7),1,false);if sal>0:draw_rect(Rect2(V.x-60,13,55*sal/30.,2),T.ORO)

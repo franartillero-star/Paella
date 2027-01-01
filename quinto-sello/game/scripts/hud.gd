@@ -5,8 +5,8 @@ func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILT
 func aviso(t:String)->void:
 	if av.size()>0 and av[-1][0]==t:av[-1][1]=0;return
 	av.append([t,0]);if av.size()>3:av.pop_front()
-func zona(t:String,_a:bool)->void:zo=t;zt=0
-func calle(t:String)->void:ca=t;ct=0
+func zona(t:String,_a:bool)->void:zo=t;zt=0 if M==null or M.jue==null or M.jue.on=="" else 999
+func calle(t:String)->void:ca=t;ct=0 if M==null or M.jue==null or M.jue.on=="" else 999
 func jefe(b)->void:jf=b;jt=0;jv=1.
 func obj()->void:ot=0
 func consigue(ic:String,nm:String,tx:String)->void:con=[ic,nm,tx];ct2=0
@@ -33,6 +33,7 @@ func _draw()->void:
 		while z>9. and T.B.get_string_size(cap,0,-1,int(z)).x>V.x-24:z-=1.
 		T.h(self,cap,Vector2(V.x*.5,V.y*.5+15),Color(1,.92,.70,a),0,z)
 	if j.dlg.act:return
+	if M.jue:M.jue.hud(self);if M.jue.fin_>0 or M.jue.on=="esc" and M.jue.bus==M.yo.h and M.jue.cu>0:return
 	# vida y nervio
 	var vm:=float(h.vmax());hv_=clampf(h.hp/vm,0.,1.);if hg<hv_:hg=hv_
 	else:hg=lerpf(hg,hv_,.05)
@@ -69,7 +70,7 @@ func _draw()->void:
 			if Voz.talking(o2.pid):draw_arc(q,R+1.6,0,TAU,20,Color("60ffd0"),1.2,true)
 		if Net.role=="cl" and Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
-	if ot<330 and not M.quieto() and jf==null and M.map.id!="des":
+	if ot<330 and not(M.jue and M.jue.on!="") and not M.quieto() and jf==null and M.map.id!="des":
 		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(84. if G.used_touch else 0.)));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11+6);if r.position.x<46+W:r.position.x=46+W
@@ -144,6 +145,14 @@ func _plano(V:Vector2,e:Dictionary)->void:
 	var P:=func(q:Vector2)->Vector2:return o+((q-c)*r/R).rotated(gi)
 	for k in e.par:var sq=M.map.js.sitios.get(k);if sq!=null:var q:Vector2=P.call(Vector2(sq[0],sq[1]));if q.distance_to(o)<r-3:draw_circle(q,1.8,T.NOC);draw_circle(q,1.2,Color("58b8f0"))
 	for w in M.ots:if not w.lejos:var q:Vector2=P.call(w.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,w.dat.col)
+	if M.jue:
+		for z in M.jue.car:var q:Vector2=P.call(z[2]/16.);if q.distance_to(o)<r-3:draw_circle(q,2.2,T.NOC);draw_circle(q,1.5,Color("ffd040"))
+		if M.jue.on=="moto":
+			var s0:=int(M.jue.pro.get(M.yo.h,0.));var ant=null
+			for i in range(s0,mini(s0+40,int(M.jue.tot)),2):
+				var q:Vector2=P.call(M.jue._en(i)[0]/16.);if q.distance_to(o)>r-2.:break
+				if ant!=null:draw_line(ant,q,Color("ffe060"),1.8,true)
+				ant=q
 	var no:=o+Vector2(0,-r-.5).rotated(gi);draw_circle(no,4.4,T.NOC,true,-1.,true);T.s(self,"N",no+Vector2(0,3.4),Color("ffb0a0"),0,false)
 	var g:=Guion.meta()
 	if g.size()>1 and g[1]!=null:

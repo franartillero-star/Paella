@@ -99,6 +99,7 @@ func _rev()->void:
 func _pisa()->void:pass
 func _libre()->void:
 	if M.quieto():return
+	if M.jue and M.jue.boton(self):b&=~(G.ATQ|G.DON|G.OBJ|G.REL|G.ANT|G.SIG|(G.ESQ if pat else 0))
 	if pat and(pul(G.ATQ) or pul(G.ESQ) or pul(G.DON) or pul(G.OBJ)):
 		if not(pul(G.ATQ) and M.accion(self)):baja()
 		return
@@ -378,7 +379,9 @@ func _sigue()->void: ## cada uno anda por su cuenta: guarda su sitio, arranca, f
 	if sen and not J.sen:sen=false
 	if M.otro==null and est in[LIB,ATA] and not M.quieto() and J.est!=ENS and not J.sen and not J.pat and ix<3:pe=_presa(J)
 	if pe or M.cerca(p,120.)!=null and M.hay_pelea():des=maxi(des,90);lar_="esp"
-	if J.pat and mot>0:_escolta(J)
+	if M.jue and M.jue.amigo(self):pass
+	elif M.jefe and M.jefe.co!="" and M.jefe.ayuda(self):pass
+	elif J.pat and mot>0:_escolta(J)
 	elif est==ATA:
 		vel_*=.8;mueve(vel_,AND)
 		if k==6 and pe and pe.p.distance_to(p)<30.:M.golpea(pe,ata()*.45,(pe.p-p).normalized()*3.,"amigo",self)
@@ -539,6 +542,7 @@ func _cuerpo()->void: ## que hacen las piernas, el tronco y la cabeza en este pa
 		CAI,MUE:A.pon("cai",k/8.,false,5.)
 	if est!=LIB:fid=-1;abu=0
 	A.arriba(ar,aq,ab,aw,ad)
+	gesticula(habla_() and Snd.hablando(),.9 if ges in["ris","vic","bai","sal"] and gs else 0.,1. if est in[ATA,CAR,DON] or apu else(-.9 if est in[DOL,CAI] or susto>0 else .0))
 	# la cabeza
 	var q:=Vector2.INF;var pe:=M.cerca(p,120.) if n%6==0 or M.quieto() else null
 	if n%6==0:ojo_=pe
@@ -552,6 +556,7 @@ func _cuerpo()->void: ## que hacen las piernas, el tronco y la cabeza en este pa
 var ojo_=null
 var est_:=[]
 func dib(e:Lapiz)->void:
+	if M.jue and M.jue.esconde(self):return
 	if est==FUE:
 		if k<18:var s:=1.-k/18.;e.cuerpo("p_"+h,p,-k*.9,yaw+k*.12,A,Color(s,s,s),Vector4.ZERO,1.,maxf(.05,s))
 		return
