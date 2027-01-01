@@ -18,9 +18,14 @@ func _physics_process(_d:float)->void:
 func ico(k:String,q:Vector2,m:=Color.WHITE,t:=16.)->void:T.ico(self,k,q,t,m)
 func pild(r:Rect2,a:=.72)->void:T.caja(self,r,Color(0.061,0.080,0.126,a),Color(1,.85,.5,.28*a),r.size.y*.5,2.)
 var hv_:=0.;var hg:=0.;var nv_:=0.;var du_:=0.;var pl_:=0.
+func _postal(V:Vector2)->void: ## nombre del sitio, en la franja de abajo
+	var f:Dictionary=M.foto;var a:=smoothstep(0.,1.,minf(f.n/34.,(M.FT-f.n)/34.));var z:=15.;draw_rect(Rect2(0,0,V.x,12*a),Color(.02,.03,.05));draw_rect(Rect2(0,V.y-31*a,V.x,31*a),Color(.02,.03,.05));draw_rect(Rect2(0,V.y-31*a-1.,V.x,1.),Color(1,.8,.3,a))
+	while z>9. and T.B.get_string_size(f.nom,0,-1,int(z)).x>V.x-40.:z-=1.
+	T.h(self,f.nom,Vector2(V.x*.5,V.y-15.+(1.-a)*20.),Color(1,.93,.72,a),0,z);T.s(self,f.lin,Vector2(V.x*.5,V.y-4.5+(1.-a)*20.),Color(.86,.90,.95,a),0);T.rombo(self,Vector2(V.x*.5,V.y-31*a-.5),3.,Color(1,.8,.3,a))
 func _draw()->void:
 	if M==null or M.yo==null or M.map==null or not j.jugando or j.menu.abierto():return
 	var V:=size;var h:=M.yo;var e:=M.est
+	if not M.foto.is_empty():_postal(V);return
 	if capt<230 and cap!="":
 		var a:=clampf(minf(capt/30.,(230-capt)/30.),0,1);var k:=1.-pow(1.-minf(1.,capt/40.),3.);draw_rect(Rect2(0,0,V.x,26*a),Color(0.027,0.038,0.063,a));draw_rect(Rect2(0,V.y-26*a,V.x,26*a),Color(0.027,0.038,0.063,a));draw_rect(Rect2(0,V.y*.5-30,V.x,60),Color(0.042,0.057,0.090,.72*a))
 		for s in[-1,1]:draw_rect(Rect2(V.x*.5-V.x*.42*k,V.y*.5+s*29.-.5,V.x*.84*k,1),Color(1,.8,.3,a))
@@ -52,7 +57,7 @@ func _draw()->void:
 	if not G.used_touch and e.obj!="":
 		pild(Rect2(V.x-28,5,23,23),.8)
 		if e.obj!="":
-			ico(e.obj,Vector2(V.x-16.5,16.5),Color.WHITE,19.);var c:=int(e.pet) if e.obj=="petardos" else int(e.inv.get(e.obj,1));if c>1 or e.obj=="petardos":T.s(self,str(c),Vector2(V.x-5,28),Color.WHITE,1)
+			ico(e.obj,Vector2(V.x-16.5,16.5),Color.WHITE,19.);var c:=M.cuantos(e.obj);if c!=1:T.s(self,str(c),Vector2(V.x-5,28),Color.WHITE,1)
 	_plano(V,e)
 	# lo del otro jugador
 	if M.otro:
@@ -91,7 +96,15 @@ func _draw()->void:
 		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
-	if c!=null and jt>0 and G.cfg.sub:
+	var qh=_quien(c[0]) if c!=null and jt>0 and G.cfg.sub else null
+	if qh!=null: ## la frase, encima de quien la dice
+		var co:Color=Dat.H[c[0]].col.lightened(.55);var L:=T.lines(c[2],minf(168.,V.x*.5));var w:=0.;var a:=clampf(minf(j.charla.k/7.,(c[3]-j.charla.k)/12.),0.,1.)
+		for l in L:w=maxf(w,T.w(l))
+		var oq:Vector2=M.vis.a_pan(qh.p+Vector2(0,-qh.z));var x:=clampf(oq.x,w*.5+6.,V.x-w*.5-6.);var y3:=clampf(oq.y-15.-L.size()*10.5+(1.-a)*4.,(52. if jf!=null else 30.),V.y-30.-L.size()*10.5)
+		T.caja(self,Rect2(x-w*.5-5,y3-1.,w+10,L.size()*10.5+4.5),Color(.04,.05,.09,.50*a),Color(co,.0),4.,0.)
+		if absf(oq.x-x)<w*.5:draw_colored_polygon([Vector2(oq.x-3,y3+L.size()*10.5+3.4),Vector2(oq.x+3,y3+L.size()*10.5+3.4),Vector2(oq.x,y3+L.size()*10.5+7.5)],Color(.04,.05,.09,.50*a))
+		for i in L.size():T.s(self,L[i],Vector2(x,y3+9.+i*10.5),Color(co,a),0)
+	elif c!=null and jt>0 and G.cfg.sub:
 		var ta:=G.used_touch;var arr:=ta and V.x<380. ## en el movil, entre la cruceta y los botones; si no cabe, arriba
 		var L:=T.lines(c[2],minf(V.x-(228. if ta and not arr else 90.),230.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
@@ -117,15 +130,21 @@ func _draw()->void:
 var pm:PackedVector2Array=[];var pu:PackedVector2Array=[]
 func _plano(V:Vector2,e:Dictionary)->void:
 	if not G.cfg.mini or not M.map.ciudad or jf!=null or V.x<300.:return
-	var r:=21.;var o:=Vector2(V.x-r-8.-(0. if G.used_touch else 30.),r+8.+(21. if G.used_touch else 0.));var t:=M.map.dibuja_mini();var c:=M.yo.p/16.;var R:=42.;var tam:=Vector2(M.map.w,M.map.h);pm.clear();pu.clear()
+	var r:=21.;var o:=Vector2(V.x-r-8.-(0. if G.used_touch else 30.),r+8.+(21. if G.used_touch else 0.));var t:=M.map.dibuja_mini();var c:=M.yo.p/16.;var R:=42.;var tam:=Vector2(M.map.w,M.map.h);var gi:float=M.vis.giro;pm.clear();pu.clear()
 	draw_circle(o+Vector2(0,1),r+2.4,Color(0.018,0.029,0.054,.45),true,-1.,true);draw_circle(o,r+1.8,T.NOC,true,-1.,true);draw_circle(o,r+1.,T.ORO,true,-1.,true)
-	for a in 32:var u:=Vector2.from_angle(a*TAU/32.);pm.append(o+u*r);pu.append((c+u*R)/tam)
+	for a in 32:var u:=Vector2.from_angle(a*TAU/32.);pm.append(o+u*r);pu.append((c+u.rotated(-gi)*R)/tam)
 	draw_colored_polygon(pm,Color.WHITE if M.map.id=="r" else Color(.82,.64,1.),pu,t);draw_arc(o,r-.6,0,TAU,40,Color(0.015,0.024,0.045,.35),1.4,true)
-	var P:=func(q:Vector2)->Vector2:return o+(q-c)*r/R
+	var P:=func(q:Vector2)->Vector2:return o+((q-c)*r/R).rotated(gi)
 	for k in e.par:var sq=M.map.js.sitios.get(k);if sq!=null:var q:Vector2=P.call(Vector2(sq[0],sq[1]));if q.distance_to(o)<r-3:draw_circle(q,1.8,T.NOC);draw_circle(q,1.2,Color("58b8f0"))
 	if M.otro:var q:Vector2=P.call(M.otro.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,M.otro.dat.col)
+	var no:=o+Vector2(0,-r-.5).rotated(gi);draw_circle(no,4.4,T.NOC,true,-1.,true);T.s(self,"N",no+Vector2(0,3.4),Color("ffb0a0"),0,false)
 	var g:=Guion.meta()
 	if g.size()>1 and g[1]!=null:
 		var q:Vector2=P.call(g[1]/16.);var f:=(q-o).length()>r-2.;q=o+(q-o).limit_length(r-1.);var b:=1.+.25*sin(n*.12);T.rombo(self,q,4.4*b,T.NOC);T.rombo(self,q,3.2*b,Color("ff5868"));T.rombo(self,q,1.2*b,Color.WHITE)
 		if f:var d:=roundi(g[1].distance_to(M.yo.p)/16.);T.s(self,"%d m"%d,o+Vector2(0,r+10),T.CRE,0)
-	var d2:Vector2=M.yo.f.normalized() if M.yo.f.length()>.1 else Vector2.DOWN;draw_colored_polygon(PackedVector2Array([o+d2*4.4,o+d2.rotated(2.45)*3.8,o+d2.rotated(-2.45)*3.8]),T.NOC);draw_colored_polygon(PackedVector2Array([o+d2*3.2,o+d2.rotated(2.45)*2.6,o+d2.rotated(-2.45)*2.6]),Color.WHITE)
+	var d2:Vector2=(M.yo.f.normalized() if M.yo.f.length()>.1 else Vector2.DOWN).rotated(gi);draw_colored_polygon(PackedVector2Array([o+d2*4.4,o+d2.rotated(2.45)*3.8,o+d2.rotated(-2.45)*3.8]),T.NOC);draw_colored_polygon(PackedVector2Array([o+d2*3.2,o+d2.rotated(2.45)*2.6,o+d2.rotated(-2.45)*2.6]),Color.WHITE)
+func _quien(k:String): ## el personaje que habla, si esta a la vista
+	for h in[M.yo,M.otro]+M.com:
+		if h!=null and h.h==k:
+			var o:Vector2=M.vis.a_pan(h.p);var V:=size;return h if o.x>8. and o.x<V.x-8. and o.y>34. and o.y<V.y-4. else null
+	return null

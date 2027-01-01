@@ -1,6 +1,6 @@
 class_name Proy extends Ent
 ## Proyectiles, bombas y zonas de dano. de=0 enemigo, 1 jugador local, 2 el otro jugador
-const K:={piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["orbe",2],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1]}
+const K:={piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["orbe",2],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1],garbanzo=["garbanzo",1]}
 var de:=0;var dan:=1.;var vida:=150;var k:=0;var ang_:=0.;var due:Heroe=null;var tar:Ent=null;var yad:={};var mo:=0;var ref:=false;var r:=6.;var fase:=0;var arg_:=0.
 func _init(kind:="",q:=Vector2.ZERO,w:=Vector2.ZERO,x:=1.,l:=150)->void:t=kind;p=q;v=w;dan=x;vida=l;hw=3;hh=4;y0=8
 func upd()->void:
@@ -84,7 +84,7 @@ func upd()->void:
 			if pa>0 and J.est==Heroe.DON and not t in["chispazo","llama"]:refleja(J);return
 			if J.dano(dan,p-v*4) or pa>0:fin=v!=Vector2.ZERO
 	elif de==1:
-		if M.pega_en(self,p,9.,dan,"reflejo" if ref else "piedra",3.):fin=true
+		if M.pega_en(self,p,9.,dan,"reflejo" if ref else("garbanzo" if t=="garbanzo" else "piedra"),3. if t!="garbanzo" else 1.7):fin=true
 		if M.cristal(p):fin=true
 func refleja(J:Heroe)->void: ## Nacho devuelve el disparo hacia donde apunta (con algo de ayuda)
 	de=1;ref=true;due=J;k=0;vida=110;dan=maxf(5.,J.ata()*1.8);v=M.apunta(J,J.f)*4.2;son("refleja");M.fx("aro",p);yad={};J.nv=minf(J.nmax(),J.nv+.5);M.avisa_ref(self)
@@ -115,6 +115,8 @@ func dib(e:Lapiz)->void:
 		"escarcha":e.obj("o_cristal1",s0,0.,k*.3,Color(1.1,1.4,1.6,.85),.9);e.halo(s0,9.,24.,Color(.5,.85,1.,.5));return
 		"llamita":e.obj("o_fuego%d"%(int(k/3.)%3),s0,10.,k*.3,Color.WHITE,1.5);e.halo(s0,10.,26.,Color(1,.45,.12,.7));return
 		"mordisco":return
+	if t=="garbanzo":
+		var c_:=Lapiz.v3(s0,y0+7.);e.cinta(Lapiz.v3(s0-v*1.6,y0+7.),c_,2.2,Color(1,.86,.5,0.),true,Color(1,.86,.5,.7));e.mota(c_,3.4,Color(1,.9,.62),1);return
 	var a:Array=K.get(t,["piedra",1]);if a[0]=="":return
 	var n_:String="o_"+(a[0] if a[1]<=1 else a[0]+str(int(k/5.)%int(a[1])));if not M3.hay(n_):n_="i"+n_.substr(1);if not M3.hay(n_):n_="o_"+a[0]
 	var bri:bool=t in["orbe","orbev","gota_b","chispazo","fuego","llama","corazon","reloj"];var base:bool=a[0] in["cristal1","roca","mata"]

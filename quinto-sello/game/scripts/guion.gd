@@ -7,7 +7,7 @@ const NOM:={fran="FRAN",jose="JOSÉ POLISIA",joserra="JOSERRA",nacho="NACHO",joa
 const SP:Dictionary={}
 ## pasos de la historia: capitulo, objetivo, mapa, sitio, tipo, clave, escena al cumplirlo, premios
 const H:=[
-[1,"Una noche tranquila en el bar.","casas","bar","intro","","intro",["espada1"]],
+[1,"Una noche tranquila en el bar.","casas","bar","intro","","intro",["espada1","escopeta"]],
 [1,"Sal del bar y mira qué pasa en la calle.","casas","bar","calle","","calle1",["fl:tormenta"]],
 [1,"Ve a la fuente de la Plaza de España.","r","fuente_","zona","70","apagon",["sombras"]],
 [1,"¡Vuestras propias sombras! Defendeos.","r","fuente_","lucha","","apagon2",[]],
@@ -25,7 +25,7 @@ const H:=[
 [4,"Habla con el pescador del puerto.","r","n:pescador","habla","pescador","pescador1",["espada2"]],
 [4,"Cruza a la otra Melilla y busca el vapor en el puerto seco.","a","d4","maz","d4","d4_entra",[]],
 [4,"Encuentra el Sello de la Sal.","d4","","jefe","percebe","sello4",["sello4","cap:5"]],
-[5,"Habla con el legionario de Victoria Grande.","r","n:legion","habla","legion","legion1",[]],
+[5,"Habla con el legionario de Victoria Grande.","r","n:legion","habla","legion","legion1",["garbancera"]],
 [5,"Vuela la entrada tapiada de Victoria Grande.","r","d5","maz","d5","d5_entra",[]],
 [5,"Encuentra el cuaderno del coronel.","d5","","jefe","coronel","sello5a",["espada3"]],
 [5,"Visita a doña Remedios.","r","casa_abuela","habla","abuela","abuela1",["foto","cap:6"]],
@@ -56,11 +56,15 @@ abuela=["Un gato llamado Interventor","gato","",1,"anillo2","El gato mira paloma
 olvidados=["Los olvidados","olv","",6,"nervio1","Seis vecinos de la otra Melilla quieren que alguien se acuerde de ellos."]}
 const QUIZ:=[["¿Cómo le decimos aquí al quiosco?",["Carrillo","Puestecillo","Kioskón"],0],["¿Cuántos días duró el sitio de 1774 a 1775?",["Treinta","Cien","Un fin de semana"],1],["¿Qué arquitecto llenó el centro de casas modernistas?",["Gaudí","Mi cuñado","Enrique Nieto"],2]]
 ## solo en pareja: losas gemelas. "dos": los dos a la vez encima. "guarda": uno aguanta en una losa y el otro despeja
-const PAR:={g1=["r",215,596,"dos","caja"],g2=["r",200,733,"guarda","nervio1"],g3=["r",338,609,"guarda","petmax"],g4=["r",152,837,"dos","caja"],g5=["a",263,613,"guarda","duros200"]}
-const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"]}
+static var PAR:Dictionary=_par() ## losas gemelas: mapa, casilla, tipo y premio
+static func _par()->Dictionary:
+	var o:={};var q:={g1=["r","dos","caja"],g2=["r","guarda","nervio1"],g3=["r","guarda","petmax"],g4=["r","dos","caja"],g5=["a","guarda","duros200"]}
+	for k in q:var c:Array=LU.par[k];o[k]=[q[k][0],int(c[0]),int(c[1]),q[k][1],q[k][2]]
+	return o
+const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"],mun=[10,"corcho"]}
 const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220],patinete=["patinete",90]}
 static func nueva(h:String)->Dictionary:
-	return{v=1,hero=h,act=h,act2="jose" if h!="jose" else "fran",grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={}}
+	return{v=1,mv=2,hero=h,act=h,act2="jose" if h!="jose" else "fran",grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,mun=24,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={}}
 static func M()->Mundo:return Ent.M
 static func e()->Dictionary:return Ent.M.est
 static func paso()->Array:return H[mini(int(e().pas),H.size()-1)]
@@ -104,7 +108,7 @@ static func puebla(m:Mundo)->void:
 static func ciudad(m:Mundo)->void:
 	var id:=m.map.id;var S:Dictionary=m.map.js.sitios
 	if id=="r":
-		for i in LU.casas:var a:Array=LU.casas[i];m._pon(Cosa.new("casa",Vector2i(a[0],a[1]),2,1,{to=i,col=a[2]}))
+		for i in LU.casas:var a:Array=LU.casas[i];m._pon(Cosa.new("casa",Vector2i(a[0],a[1]),2,1,{to=i,col=a[2],gi=a[3],off=Vector2(a[4],a[5])}))
 	for i in["d1","d2","d3","d4","d5","d6","d7","d8","s1","s2","toros","faro"]:
 		if not S.has(i) or(id=="a" and i in["d1","d2","d5","s1","s2","toros","faro"]):continue
 		var to:String={toros="s3",faro="s4"}.get(i,i);var c:=Cosa.new("entrada",Vector2i(int(S[i][0])-1,int(S[i][1])-2),2,2,{to=to,g={d2="y",s1="y",d5="g",s2="g"}.get(i,"")})
@@ -252,6 +256,7 @@ static func da(q:String,h:Heroe,callado:=false)->void:
 	elif q=="caja":es.vmax=mini(40,int(es.vmax)+1);n="Caja de cañas";x="Media caña más de aguante.";ic="barril"
 	elif q=="nervio1":es.nmax=mini(20,int(es.nmax)+2);n="Chute de nervio";x="Más nervio para los dones.";ic="nervio"
 	elif q=="petmax":es.petmax=int(es.petmax)+5;es.pet=es.petmax;n="Bolsa para petardos";x="Caben cinco más.";ic="petardos"
+	elif q=="mun":es.mun=mini(99,int(es.mun)+20);n="Veinte corchos";x="De champán. Alguien ha tenido una noche mejor.";ic="corcho"
 	elif q=="pet":
 		if not es.inv.has("petardos"):da("duros50",h);return
 		es.pet=mini(int(es.petmax),int(es.pet)+5);n="Cinco petardos";ic="petardos"
@@ -264,7 +269,8 @@ static func da(q:String,h:Heroe,callado:=false)->void:
 				if v>int(es.eq[p[1]]) or p[1]=="anillo" and int(es.eq.anillo)==0:es.eq[p[1]]=v
 		es.inv[q]=int(es.inv.get(q,0))+1
 		if q=="petardos":es.pet=es.petmax
-		if es.obj=="" and q in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida"] or q in["farol","chancla","petardos","tirachinas","cana_p","poniente","levante","torcida"]:es.obj=q
+		if q in["escopeta","garbancera"]:es.mun=maxi(int(es.mun),24)
+		if es.obj=="" and q in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida"] or q in["escopeta","garbancera","farol","chancla","petardos","tirachinas","cana_p","poniente","levante","torcida"]:es.obj=q
 	m.toca_est();var quien:=0 if h==m.yo else 1;Net.game(["con",ic,n,x,quien,callado]);m.j.consigue(ic,n,x,h,callado)
 static func precio(k:String)->int:return TI[k][0] if TI.has(k) else(TU[k][1] if TU.has(k) else 9999)
 static func compra(k:String,h:Heroe)->void:

@@ -13,4 +13,4 @@ func upd()->void:
 	if L<14.:cog=true;fin=true;M.recoge(t,nid)
 func dib(e:Lapiz)->void:
 	if k>600 and k%8<4:return
-	e.sombra(p,4.,.35);e.obj({cana="i_cana2",duro="i_duro0",billete="i_billete",nervio="i_nervio",pet="i_petardos"}.get(t,"i_duro0"),p,6.+z+sin(k*.09)*1.2,k*.07);e.mota(Lapiz.v3(p,9.+z)+Lapiz.v3(Vector2.from_angle(k*.05)*5.,3.*sin(k*.11)),2.6*absf(sin(k*.07)),Color(1,.97,.8),3)
+	e.sombra(p,4.,.35);e.obj({cana="i_cana2",duro="i_duro0",billete="i_billete",nervio="i_nervio",pet="i_petardos",mun="i_corcho"}.get(t,"i_duro0"),p,6.+z+sin(k*.09)*1.2,k*.07);e.mota(Lapiz.v3(p,9.+z)+Lapiz.v3(Vector2.from_angle(k*.05)*5.,3.*sin(k*.11)),2.6*absf(sin(k*.07)),Color(1,.97,.8),3)

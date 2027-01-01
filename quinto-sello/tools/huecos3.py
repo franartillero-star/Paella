@@ -119,16 +119,134 @@ n('i_alta')(lambda p:(p.r(2,18,44,26,c_('6c7078')),[p.g(4+i*11,20,9,10,(96,112,1
 n('s_saet')(lambda p:(p.r(20,26,8,34,c_('8c7c68')),p.r(22,28,4,30,c_('1c1420')),p.r(18,40,12,4,c_('1c1420'))))
 @n('s_arco')
 def _(p):p.r(4,20,40,60,c_('9c8870'));p.el((4,4,43,43),c_('9c8870'));[p.ln((24,24,24+20*np.cos(a),24-20*np.sin(a)),c_('6c5c50')) for a in np.arange(.2,3.1,.34)];p.r(10,26,28,54,c_('3c2820'));p.el((10,12,37,40),c_('3c2820'));[p.ln((x,14,x,79),c_('2c1c18')) for x in(17,24,31)];[p.r(10,y,28,2,c_('4c4c54')) for y in(34,62)]
+# ---- 3.1: modernismo del Ensanche y monumentos, dibujados mirando fotos de cada sitio
+BC=c_('f6f0e2')
+def arcov(c,cab=1,pers=1): # balconera de arco con persianas de librillo y cabeza de mujer o concha en la clave
+    def f(p):
+        p.r(5,10,38,70,BC);p.el((4,0,43,32),BC);p.r(5,10,2,70,k(BC,.8));p.r(41,10,2,70,k(BC,.72));p.r(10,18,28,62,c);p.el((9,5,38,32),c);p.g(13,10,22,12,(84,104,116))
+        p.ln((24,8,24,79),k(c,.55));p.ln((13,22,35,22),k(c,.7),2)
+        if pers:
+            for x in(11,25):
+                p.r(x,25,12,54,k(c,1.06))
+                for y in range(28,77,3):p.ln((x+2,y,x+9,y),k(c,.68))
+                p.r(x,50,12,2,k(c,.9))
+        else:p.g(13,25,10,52,(70,90,106));p.g(26,25,10,52,(70,90,106))
+        if cab:p.el((18,0,29,12),k(BC,.86));p.el((20,1,27,9),k(BC,1.03));[p.el((x,4,x+5,9),k(BC,.9)) for x in(10,33)];[p.ln((x,9,x-3*s_,16),k(BC,.84)) for x,s_ in((12,1),(36,-1))]
+    return f
+n('m_bal4')(arcov(c_('5c7c5c')));n('m_bal5')(arcov(c_('a07048'),0))
+n('m_ven2')(lambda p:(p.r(7,14,34,52,BC),p.r(4,65,40,5,k(BC,.86)),p.r(5,9,38,6,k(BC,.96)),p.el((16,0,31,14),BC),p.el((19,3,28,11),k(BC,.82)),p.r(12,18,24,46,c_('a07048')),[p.ln((x+1,y,x+9,y),k(c_('a07048'),.66)) for x in(13,25) for y in range(21,62,3)],p.ln((24,18,24,63),k(c_('a07048'),.5))))
+@n('m_ven3')
+def _(p):
+    p.r(9,18,30,48,BC);p.el((9,3,38,32),BC);p.r(7,65,34,5,k(BC,.86));p.r(13,20,22,44,c_('6c8c78'));p.el((13,8,34,29),c_('6c8c78'));p.g(15,20,8,42,(70,92,108));p.g(25,20,8,42,(70,92,108));p.g(17,12,14,7,(84,104,116))
+@n('mir')
+def _(p): # mirador de madera blanca con cristales menudos
+    c=c_('f4f2ea');p.r(0,0,48,80,c);p.r(0,56,48,24,k(c,.94));p.marco(3,59,19,18,k(c,.84),1);p.marco(26,59,19,18,k(c,.84),1)
+    for x in(3,14,26,37):
+        p.g(x,16,8,38,(98,136,148));p.ln((x,28,x+7,28),c);p.ln((x,41,x+7,41),c);p.g(x,4,8,10,(140,176,172),255,0)
+    p.r(0,54,48,2,k(c,.78));p.r(23,0,2,80,k(c,.86));p.r(0,0,48,2,k(c,.8))
+@n('guir')
+def _(p): # guirnalda de escayola
+    c=k(BC,1.02)
+    for q,o in((.74,2),(1.,0)):
+        for i in range(0,49):x=i;y=18+int(22*np.sin(i/48*np.pi))+o;p.r(x,y,1,9,k(c,q))
+        for x in(4,14,24,34,44):y=20+int(22*np.sin(x/48*np.pi))+o;p.el((x-5,y-4,x+5,y+8),k(c,q*(1. if x%4 else .94)));p.el((x-2,y,x+2,y+4),k(c,q*.82))
+        for x in(0,42):p.el((x,8+o,x+7,20+o),k(c,q));p.r(x+2,20+o,3,26,k(c,q*.94))
+@n('ay_b')
+def _(p): # Asamblea, planta noble: ventana alta con persiana ocre
+    c=c_('e8dcb8');g_=c_('b4b8bc');p.r(8,6,32,70,k(c,.98));p.r(8,2,32,5,g_);p.pol([(10,2),(24,0),(38,2)],g_);p.r(13,12,22,54,c_('c08848'));[p.ln((13,y,34,y),c_('a8743c')) for y in range(14,64,3)];p.r(13,48,22,18,c_('3c4450'));p.g(14,49,9,16,(64,80,92));p.g(25,49,9,16,(64,80,92));p.r(9,67,30,9,g_);[p.r(x,68,2,7,k(g_,.66)) for x in range(11,38,4)]
+@n('ay_t')
+def _(p): # las tres ventanillas ochavadas de arriba
+    for x in(3,18,33):p.pol([(x,30),(x+3,24),(x+9,24),(x+12,30),(x+12,58),(x+9,63),(x+3,63),(x,58)],c_('b4b8bc'));p.r(x+2,29,9,30,c_('a87440'));p.r(x+2,42,9,17,c_('3c3c44'));p.ln((x+2,35,x+10,35),c_('8c5c30'))
+@n('ay_s')
+def _(p):g_=c_('a8acb0');p.r(8,14,32,58,g_);p.r(13,18,22,50,c_('2c343c'));p.g(14,20,9,46,(56,72,84));p.g(25,20,9,46,(56,72,84));p.r(7,72,34,4,k(g_,.8));p.r(7,11,34,4,k(g_,1.12));p.ln((14,40,34,40),g_)
+n('ay_o')(lambda p:(p.el((6,20,41,55),c_('b4b8bc')),p.el((10,24,37,51),c_('f0e8cc')),p.el((13,27,34,48),c_('44586c')),p.e.ellipse((13,27,34,48),fill=220),p.ln((24,27,24,48),c_('f0e8cc'),2),p.ln((13,38,34,38),c_('f0e8cc'),2)))
+@n('ay_l')
+def _(p): # lucernas de la torre
+    for x in(5,19,33):p.r(x,6,10,70,c_('9ca4ac'));p.r(x+2,9,6,64,c_('2c2c34'));[p.r(x+2,y,6,3,c_('d8c898')) for y in(20,34,48,62)]
+@n('reloj')
+def _(p):
+    p.el((4,18,43,57),c_('c8b070'));p.el((7,21,40,54),c_('f8f4e4'));p.e.ellipse((7,21,40,54),fill=160)
+    for a in range(12):x,y=np.cos(a*.5236),np.sin(a*.5236);p.d.line((23.5+x*13,37.5+y*13,23.5+x*15,37.5+y*15),fill=(40,36,44,255),width=1)
+    p.d.line((23.5,37.5,32,34),fill=(40,36,44,255),width=2);p.d.line((23.5,37.5,20,26),fill=(40,36,44,255),width=1)
+@n('sag_v')
+def _(p): # ventana romanica gemela
+    b=c_('e4c890');p.r(4,14,40,62,b);p.el((4,0,43,34),b)
+    for x in(8,25):p.r(x,28,15,44,c_('6c4c3c'));p.el((x,20,x+14,36),c_('6c4c3c'));p.g(x+3,30,9,40,(84,96,128));p.pol([(x+3,31),(x+7,24),(x+11,31)],c_('546080'))
+    p.el((18,8,29,19),c_('546080'));p.r(23,28,2,46,k(b,1.08));p.r(4,74,40,4,k(b,.8))
+@n('sag_r')
+def _(p): # roseton
+    p.el((1,15,46,60),c_('e8d09c'));p.el((5,19,42,56),c_('6c4c3c'));p.el((8,22,39,53),c_('4c6890'));p.e.ellipse((8,22,39,53),fill=230)
+    for a in range(8):x,y=np.cos(a*.785),np.sin(a*.785);p.d.line((23.5,37.5,23.5+x*16,37.5+y*16),fill=(*c_('e8d09c'),255),width=2);p.d.ellipse((23.5+x*10-3,37.5+y*10-3,23.5+x*10+3,37.5+y*10+3),fill=(*(c_('c85c48'),c_('d8b048'))[a%2],255))
+    p.el((19,33,28,42),c_('e8d09c'))
+@n('sag_p')
+def _(p): # portada de arquivoltas
+    for i,c in enumerate(('e8d09c','c8a470','dcc088','a88458','7c5438','4c3020')):p.r(i*3,22+i*3,48-i*6,58,c_(c));p.el((i*3,i*3,47-i*3,44+i),c_(c))
+    p.ln((24,26,24,79),c_('2c1c14'),2);[p.ln((16,y,32,y),c_('8c6848')) for y in(40,58)]
+@n('mez_v')
+def _(p): # ventana de herradura
+    b=c_('f8f6ee');v_=c_('4c9068');p.r(5,4,38,72,k(b,.97));p.marco(5,4,38,72,v_,2);p.el((10,10,37,38),k(b,.84));p.r(14,32,20,40,k(b,.84));p.el((13,13,34,35),c_('34505c'));p.r(16,32,16,38,c_('34505c'));p.e.rectangle((16,20,31,69),fill=210);[p.ln((x,16,x,69),b) for x in(20,24,28)];[p.ln((16,y,31,y),b) for y in range(24,70,6)]
+@n('mez_p')
+def _(p):
+    b=c_('f8f6ee');v_=c_('4c9068');p.r(0,0,48,80,b);p.marco(0,0,48,80,v_,3);[p.r(x,5,3,3,(v_,c_('d0a848'))[(x//4)%2]) for x in range(5,42,4)];p.el((4,10,43,50),c_('d8d0b8'));p.r(9,42,30,38,c_('d8d0b8'));p.el((8,14,39,47),c_('5c3c28'));p.r(12,42,24,38,c_('5c3c28'));p.ln((24,16,24,79),c_('38241c'),2)
+    for a in np.arange(.15,3.1,.42):p.ln((24+17*np.cos(a),29-17*np.sin(a),24+20*np.cos(a),29-20*np.sin(a)),c_('b05c44'),2)
+@n('mez_c')
+def _(p): # cenefa calada
+    b=c_('f8f6ee');p.r(0,20,48,40,b)
+    for x in range(0,48,12):p.pol([(x+6,24),(x+11,32),(x+6,40),(x+1,32)],c_('4c9068'));p.pol([(x+6,28),(x+8,32),(x+6,36),(x+4,32)],b);p.el((x+3,44,x+9,54),c_('a8c4b4'))
+@n('sin_v')
+def _(p): # Or Zaruah: arcos de herradura entre azulejo y yeseria
+    b=c_('f4ecd8');o=c_('c89c58');p.r(2,2,44,76,o);p.r(4,4,40,72,b);p.el((8,8,39,40),o);p.el((10,10,37,38),b);p.el((12,12,35,36),c_('3c5874'));p.r(15,30,18,42,c_('3c5874'));p.e.rectangle((15,18,32,71),fill=220);p.ln((24,13,24,71),b,2);p.ln((15,32,32,32),b);p.ln((15,52,32,52),b);[p.el((x,62,x+4,66),o) for x in(6,38)]
+@n('cin_v')
+def _(p): # art deco: pano vertical de vidrio
+    b=c_('f0e8d4');p.r(4,0,40,80,b)
+    for x in(8,21,34):p.g(x,2,7,76,(74,104,116));[p.r(x,y,7,1,b) for y in range(10,78,10)]
+    for x in(5,17,30,42):p.r(x,0,1,80,k(b,.74))
+@n('cas_v')
+def _(p): # Casino y bancos: hueco clasico con fronton
+    b=c_('f4ecd8');p.r(8,16,32,62,b);p.pol([(4,14),(24,3),(44,14)],b);p.pol([(9,13),(24,6),(39,13)],k(b,.82));p.r(4,14,40,3,k(b,1.02));p.r(12,20,24,56,c_('7c5838'));p.g(14,22,9,40,(72,92,108));p.g(25,22,9,40,(72,92,108));p.r(13,64,22,12,k(c_('7c5838'),.86));p.ln((14,36,34,36),c_('7c5838'),2)
+@n('cas_a')
+def _(p):b=c_('e8dcc0');p.r(5,18,38,62,b);p.el((5,0,42,38),b);p.r(10,22,28,58,c_('5c4030'));p.el((10,7,37,36),c_('5c4030'));p.g(12,24,11,40,(70,88,100));p.g(25,24,11,40,(70,88,100));p.g(15,13,18,9,(84,104,116));p.pol([(20,2),(28,2),(26,10),(22,10)],k(b,.82))
+@n('vid')
+def _(p): # muro cortina azulado
+    c=c_('dce4e8');p.r(0,0,48,80,c)
+    for x in range(1,48,12):
+        for y,h in((1,24),(27,24),(53,26)):p.g(x,y,11,h,(74,120,150) if y!=27 else (92,136,162),255,1)
+@n('tor_t')
+def _(p): # torres: terraza corrida blanca
+    p.r(0,0,48,80,c_('e8eaec'));p.g(0,14,48,30,(60,92,118));[p.r(x,14,1,30,c_('e8eaec')) for x in(11,23,35)];p.r(0,46,48,20,c_('f8f8f6'));p.r(0,46,48,1,c_('b8c0c8'));p.r(0,66,48,14,c_('c4ccd4'));p.r(0,10,48,4,c_('a8b0bc'))
+@n('tor_a')
+def _(p): # plaza de toros: arco mudejar
+    b=c_('f0e4c8');p.r(4,18,40,62,b);p.el((4,0,43,38),b);p.r(10,28,28,52,c_('3c2c28'));p.el((8,8,39,38),c_('3c2c28'))
+    for i,a in enumerate(np.arange(.1,3.1,.3)):p.ln((23.5+15*np.cos(a),23-15*np.sin(a),23.5+20*np.cos(a),23-20*np.sin(a)),c_('b8503c') if i%2 else b,4)
+n('tor_v')(lambda p:(p.r(10,20,28,40,c_('f0e4c8')),p.el((14,22,33,42),c_('44343c')),p.r(16,34,16,22,c_('44343c')),p.r(23,24,2,32,c_('f0e4c8'))))
+@n('arc_h')
+def _(p):b=c_('e0cca0');p.r(0,10,48,70,b);p.r(6,30,36,50,c_('4c3c38'));p.el((6,12,41,46),c_('4c3c38'));p.ln((3,28,8,28),k(b,.76),2);p.ln((40,28,45,28),k(b,.76),2)
+@n('esc')
+def _(p): # escudo
+    p.pol([(8,18),(40,18),(40,44),(24,62),(8,44)],c_('c8a050'));p.pol([(11,21),(37,21),(37,43),(24,58),(11,43)],c_('b04038'));p.r(11,21,13,15,c_('4c78a8'));p.r(24,36,13,8,c_('e8d8a0'));p.pol([(10,16),(14,8),(19,13),(24,6),(29,13),(34,8),(38,16)],c_('e0b850'))
+@n('banq')
+def _(p): # letrero dorado sin texto
+    p.r(0,28,48,20,c_('3c4450'));[p.r(x,33,w_,10,c_('e0c078')) for x,w_ in((4,4),(10,5),(17,3),(22,5),(29,4),(35,3),(40,4))]
+def rot(t,c,b): # rotulo con letras de verdad, para los nombres propios de Melilla
+    def f(p):
+        from PIL import ImageFont;F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',10);p.r(0,30,48,16,c_(b))
+        w_=p.d.textlength(t,font=F);z=Image.new('RGBA',(int(w_)+2,16));ImageDraw.Draw(z).text((1,1),t,font=F,fill=(*c_(c),255));z=z.resize((46,14),Image.LANCZOS);p.i.alpha_composite(z,(1,31))
+    return f
+for i_,(a_,b_,d_) in enumerate((('KURSAAL','f4e8c8','6c3c34'),('MONUMENTAL','f4e8c8','34506c'),('CASINO','5c4838','ece0c4'),('FARMACIA','f4f4f0','2c8c54'),('CINE','f8e0a0','8c2c34'),('BAR','f4ecd8','a83c34'),('CAFÉ','f4ecd8','5c3c2c'),('HOTEL','f4ecd8','34507c'))):n(f'rot{i_}')(rot(a_,b_,d_))
 # barandas (recorte): 48 px de ancho, 32 de alto pegadas abajo
 def bar(t):
     def f(p):
+        if t==4: # hierro modernista, de curvas
+            y=48;p.r(0,y,48,2,HI);p.r(0,78,48,2,HI);p.r(0,70,48,1,HI)
+            for x in range(0,48,16):p.r(x,y,1,32,HI);p.r(x+8,y,1,32,HI);p.d.arc((x+1,y+4,x+8,y+14),90,360,fill=(*HI,255));p.d.arc((x+8,y+4,x+15,y+14),180,90,fill=(*HI,255));p.d.arc((x+1,y+12,x+15,y+24),0,180,fill=(*HI,255))
+            return
         y=48;c=HI if t!=2 else c_('e4e0d8')
         if t==3:p.r(0,y,48,32,c_('c8beac'));p.r(0,y,48,3,c_('e0d8c8'));[p.r(x,y+6,5,22,c_('a89c8c')) for x in range(3,48,9)];return
         p.r(0,y,48,2,k(c,1.2));p.r(0,78,48,2,c)
         for x in range(1,48,5 if t else 6):p.r(x,y,1,32,c);(p.el((x-1,y+12,x+3,y+17),c) if t==0 else 0)
         if t==0:[p.d.arc((x,y+18,x+10,y+28),0,360,fill=(*c,255)) for x in range(0,48,12)]
     return f
-for i in range(4):n(f'bar{i}')(bar(i))
+for i in range(5):n(f'bar{i}')(bar(i))
 def sab(c): # ropa tendida
     def f(p):
         p.r(0,40,48,1,c_('d8d8d8'));x=2

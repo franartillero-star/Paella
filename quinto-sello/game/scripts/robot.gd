@@ -2,7 +2,7 @@ extends Node
 ## Pruebas automaticas: guiones de capturas (--foto=...) y partidas completas jugadas solas (--robot=...)
 var j:Node;var L:=[];var t:=0;var b:=0;var eje:=Vector2.ZERO;var dir:="/opt/q/shots/";var R:Node=null
 class Bot:
-	var b:=0;var eje:=Vector2.ZERO
+	var b:=0;var eje:=Vector2.ZERO;var mira:=Vector2.ZERO
 var bo:=Bot.new()
 func _ready()->void:
 	process_priority=-100
@@ -26,6 +26,8 @@ func _physics_process(_d:float)->void:
 		"pest":j.menu.pest=int(a);j.menu.sel=""
 		"tab":j.menu.ntab=int(a)
 		"sel":j.menu.sel=a
+		"post":m.ve_foto(int(q[0]));m.foto.n=int(q[1]) if q.size()>1 else 0
+		"gira":m.vis.gira(deg_to_rad(float(q[0])))
 		"va":m.va(q[0],Vector2(float(q[1])*16+8,float(q[2])*16+8));t=70
 		"cel":var z:Vector2=Guion.cel(q[0],q[1]);m.va(q[0],z+Vector2(0,float(q[2]) if q.size()>2 else 24.));t=70
 		"maz":var o:Dictionary=Mapa.de(q[0]).js.salas[q[1]];m.va(q[0],Vector2(int(o.x)*16+160,int(o.y)*16+(float(q[2]) if q.size()>2 else 110.)));t=70
@@ -40,6 +42,12 @@ func _physics_process(_d:float)->void:
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
 		"fila":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2(((i-1)%7-3)*40,-44+((i-1)/7)*40+float(q[0])))
 		"pat":m.yo.pat=true
+		"mir":G.bot=bo;bo.mira=Vector2(float(q[0]),float(q[1]))
+		"moto":m.motos.append([m.yo.p+Vector2(0,4),float(a)]);m.yo.monta(m.motos.size()-1)
+		"monta":m.yo.monta(m.moto_en(m.yo.p))
+		"baja":m.yo.baja()
+		"mun":m.est.mun=int(a)
+		"fuego":m.yo.sen=true;m.fuego=m.yo.p+Vector2(0,-24);m.C.append(Cosa.new("banco",Mapa.ce(m.fuego)))
 		"fx":m.X.append(Efe.new(q[0],m.yo.p+Vector2(float(q[1]),float(q[2])),"",Color.WHITE))
 		"pro":var pr_:=Proy.new(q[0],m.yo.p+Vector2(float(q[1]),float(q[2])),Vector2(float(q[3]),float(q[4])),1.,int(q[5]));m.P.append(pr_)
 		"dios":m.yo.inv=999999
@@ -77,7 +85,9 @@ func _physics_process(_d:float)->void:
 		"llu":m.lluv=float(a);m.lluq=float(a);m.moja=1. if float(a)>0. else 0.
 		"avi":j.hud.aviso(a.replace("_"," "))
 		"con":j.hud.consigue("sello1","Sello de la Sal","Prueba larga de dos líneas para ver que los letreros no se pisan entre ellos nunca.")
-		"cha":j.charla.act=["jose",0,"Esto es una frase larga de prueba, de las que ocupan dos líneas en pantalla, primo."] if a=="1" else null
+		"cha":
+			if a.length()>1:j.charla.calla();j.charla.pon(a,true)
+			else:j.charla.act=["jose",0,"Esto es una frase larga de prueba, de las que ocupan dos líneas en pantalla, primo."] if a=="1" else null
 		"touch":G.used_touch=a=="1"
 		"cfg":G.cfg[q[0]]=float(q[1])
 		"q":get_tree().quit()

@@ -371,9 +371,11 @@ func hiela(d:Vector2,ini:Vector2i,n:int)->void:
 		if q in[2,3,5] and(not M.hielo.has(w) or M.hielo[w]-M.n<70):
 			apaga();await mira(d);while M.yo.nv<1.:await tic(10)
 			await usa("poniente");await tic(8)
-		var lat:=Mapa.px(celda())-M.yo.p;bo.eje=(d*1.+(Vector2(0,lat.y*.1) if d.x!=0 else Vector2(lat.x*.1,0))).normalized();await tic()
+		if Vector2(celda()-fin).dot(d)>=0. and M.map.c(celda().x,celda().y)==0:
+			await ve(fin);break
+		var lat:=Mapa.px(ini)-M.yo.p;bo.eje=(d*1.+(Vector2(0,lat.y*.1) if d.x!=0 else Vector2(lat.x*.1,0))).normalized();await tic()
 	apaga()
-	if celda()!=fin and not par_:falla("hielo desde %s"%ini)
+	if Vector2(celda()-fin).dot(d)<0. and not par_:falla("hielo desde %s"%ini)
 var vis_:={}
 func mazmorra(id:String)->void:
 	vis_={}
@@ -483,7 +485,8 @@ func puerta(d:String,to:String)->bool: ## entra por una puerta de la calle
 		await espera();if M.map.id==to or to in Guion.LU.casas and M.map.id=="casas":return true
 		var a:Vector2=Guion.cel(d,to if not to in["s3","s4"] else {s3="toros",s4="faro"}[to]);if not await ve2(d,Mapa.ce(a)):if not par_:return false
 		var c=null;for x in M.C:if x.t in["entrada","casa"] and x.d.to==to:c=x
-		if c==null:continue
+		if c==null:di("  sin puerta "+to);continue
+		if G.arg.has("dbg"):di("  puerta %s en %s s %d yo %s"%[to,c.c,c.s,celda()])
 		await ve(Vector2i(c.c.x,c.c.y+c.b));await mira(Vector2(0,-1))
 		if c.s==0 and c.d.get("g","")=="y":await usa("farol");await tic(60)
 		if c.s==0 and c.d.get("g","")=="g":M.pide(["obj","petardos"]);await tic(2);await ve(Vector2i(c.c.x,c.c.y+c.b+1));await mira(Vector2(0,-1));if int(M.est.pet)<=0:M.est.pet=1
@@ -688,7 +691,7 @@ func termina_recados(L:PackedStringArray)->void:
 				"par":for k in Mapa.de("r").js.sitios:if k.begins_with("coa") and M.est.par.size()<Guion.cuanto(i):var a:Array=Mapa.de("r").js.sitios[k];await _salta("r",Vector2i(a[0],a[1]))
 				"piez":for a in Guion.LU.piez:await _salta("r",Vector2i(a[0],a[1]));await ve(Vector2i(a[0],a[1]));await tic(70)
 				"zon":
-					for q in[Vector2i(330,590),Vector2i(248,558),Vector2i(209,585),Vector2i(290,613),Vector2i(228,699),Vector2i(150,812),Vector2i(90,790),Vector2i(145,266),Vector2i(230,46),Vector2i(200,480),Vector2i(300,470),Vector2i(20,353),Vector2i(46,507),Vector2i(133,774),Vector2i(161,640),Vector2i(240,330)]:await _salta("r",q)
+					for z in range(1,Dat.REG.size()):var q:=_sitio_zona(z);if q!=Vector2i.ZERO:await _salta("r",q)
 					di("zonas %s"%[M.est.zon])
 			await tic(70)
 			if i=="abuela":await puerta("r","casa_abuela");await habla(i);await espera();await sal()
@@ -747,3 +750,7 @@ func _gem2()->void: ## los puzles de dos
 		elif Guion.PAR[g][3]=="dos":await ve(Vector2i(Guion.PAR[g][1]+7,Guion.PAR[g][2]));await tic(30)
 		elif b:await golpea(b);await tic()
 		else:await tic(5)
+func _sitio_zona(z:int)->Vector2i: ## un punto despejado de cada barrio
+	var m:=Mapa.de("r");var L:=[]
+	for y in range(20,m.h-20,9):for x in range(20,m.w-20,9):if m.re(x,y)==z and m.c(x,y)==0 and m.c(x+1,y)==0 and m.c(x,y+1)==0 and m.re(x-8,y)==z and m.re(x+8,y)==z:L.append(Vector2i(x,y))
+	return L[L.size()/2] if L.size()>0 else Vector2i.ZERO

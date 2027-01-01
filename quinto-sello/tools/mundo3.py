@@ -13,14 +13,38 @@ def T(c,f=1.):c=hx(c) if isinstance(c,str) else c;return tuple(int(max(0,min(255
 class Trozo:
     def __init__(s):s.q=[[],[]]
 class Obra:
-    def __init__(s):s.t={};s.otra=0;s.ori=None
+    def __init__(s):s.t={};s.otra=0;s.ori=None;s.an=(0.,)*5 # an: solar de la casa (centro, medio largo, medio ancho), para que se agache si estorba
     def tz(s,x,z):k=(int(x)//CH,int(z)//CH) if s.ori is None else s.ori;return s.t.setdefault(k,Trozo())
+    def sol_(s,m,n): # solar que le toca a una cara: el del edificio o, si va por partes, el de la parte mas cercana
+        if isinstance(s.an,tuple):return s.an
+        from shapely.geometry import Point
+        p=Point(m[0]-n[0]*.3,m[2]-n[2]*.3);return min(s.an,key=lambda a:a[0].distance(p))[1]
+    def _corta(s,P,n,w): # por donde hay que partir una cara larga: cada 14 casillas y donde cambia la parte del edificio
+        C=[0.,1.]
+        if s.ori is None and w>20.:k=int(w//14)+1;C+=[i/k for i in range(1,k)]
+        if not isinstance(s.an,tuple) and w>1.3:
+            import shapely
+            k=int(w/.5)+2;u=(np.arange(k)+.5)/k;a,b=(P[0]+P[3])/2,(P[1]+P[2])/2;q=a+(b-a)*u[:,None]-n*.3;g=shapely.points(q[:,0],q[:,2]);D=np.array([shapely.distance(x[0],g) for x in s.an]).argmin(0);C+=[i/k for i in range(1,k) if D[i]!=D[i-1]]
+        return sorted(set(C))
     def cara(s,P,c,m,dos=0,som=1): # cuatro puntos en orden (a b c d), color y textura
         P=np.array(P,np.float32);n=np.cross(P[1]-P[0],P[3]-P[0]);l=np.linalg.norm(n)
         if l<1e-6:n=np.cross(P[2]-P[1],P[3]-P[1]);l=np.linalg.norm(n)
         if l<1e-7:return
-        n=n/l;t=s.tz(*P.mean(0)[[0,2]]);a=(*c,MI[m] if isinstance(m,str) else m);t.q[0].append((P,n,a))
-        if dos:t.q[0].append((P[::-1],-n,a))
+        if s.ori is None or not isinstance(s.an,tuple):
+            w=max(np.hypot(*(P[1]-P[0])[[0,2]]),np.hypot(*(P[2]-P[3])[[0,2]]))
+            if w>1.3 and not (P[2]==P[3]).all():
+                C=s._corta(P,n/l,w)
+                if len(C)>2:
+                    f=lambda a,b,u:a+(b-a)*u
+                    for u,v in zip(C,C[1:]):s._una([f(P[0],P[1],u),f(P[0],P[1],v),f(P[3],P[2],v),f(P[3],P[2],u)],c,m,dos)
+                    return
+        s._una(P,c,m,dos)
+    def _una(s,P,c,m,dos):
+        P=np.array(P,np.float32);n=np.cross(P[1]-P[0],P[3]-P[0]);l=np.linalg.norm(n)
+        if l<1e-6:n=np.cross(P[2]-P[1],P[3]-P[1]);l=np.linalg.norm(n)
+        if l<1e-7:return
+        n=n/l;t=s.tz(*P.mean(0)[[0,2]]);a=(*c,MI[m] if isinstance(m,str) else m);A_=s.sol_(P.mean(0),n);t.q[0].append((P,n,a,A_))
+        if dos:t.q[0].append((P[::-1],-n,a,A_))
     def caja(s,x0,y0,z0,x1,y1,z1,c,m='liso',arr=None,sin='',ca=None,ma=None): # caras: N S E O A(rriba) B(ajo)
         ca=ca or c;ma=ma or m
         if 'A' not in sin:s.cara([(x0,y1,z1),(x1,y1,z1),(x1,y1,z0),(x0,y1,z0)],ca,ma)
@@ -30,7 +54,7 @@ class Obra:
         if 'O' not in sin:s.cara([(x0,y0,z0),(x0,y0,z1),(x0,y1,z1),(x0,y1,z0)],c,m)
     def hueco(s,nom,P,luz=0,c=(255,255,255),rec=(0,0,1,1)): # P: abajo izq, abajo der, arriba der, arriba izq
         i,j=HU['c'][nom];nc,nf=HU['nc'],HU['nf'];u0,v0,u1,v1=rec;P=np.array(P,np.float32);n=np.cross(P[1]-P[0],P[3]-P[0]);n/=np.linalg.norm(n)+1e-9;e=.02;U=lambda u,v:((i+e+(1-2*e)*u)/nc,(j+.005+.99*(1-v))/nf)
-        s.tz(*P.mean(0)[[0,2]]).q[1].append((P,n,(*c,int(luz)),[U(u0,v0),U(u1,v0),U(u1,v1),U(u0,v1)]))
+        s.tz(*P.mean(0)[[0,2]]).q[1].append((P,n,(*c,int(luz)),[U(u0,v0),U(u1,v0),U(u1,v1),U(u0,v1)],s.sol_(P.mean(0),n)))
     def guarda(s,ruta,nx,ny):
         ix=[];bl=b'';o=8+nx*ny*12;tot=0
         for y in range(ny):
@@ -184,8 +208,11 @@ def suelo_ciudad(s):
                         for q in range(1,n*Q-1,4):G[y*Q:y*Q+6,x*Q+q:x*Q+q+2]=130
     ag=R_<4;d=nd.distance_transform_edt(ag)/Q;G[ag]=np.clip(d[ag]*16,0,255).astype(np.uint8);G[~ag&(G>=128)&(R_!=8+SU.index('asfalto'))]=0
     return R_,G
-def guarda_suelo(n,R_,G,capas):
-    z=zlib.compress(np.stack([R_,G],-1).tobytes(),9);H,W=R_.shape;j=json.dumps(capas).encode();open(GM+n+'_s.dat','wb').write(struct.pack('<III',W,H,len(j))+j+z);print(n,'suelo KB',len(z)//1024)
+def guarda_suelo(n,R_,G,capas): # por trozos de 32 casillas
+    H,W=R_.shape;N=CH*4;nx,ny=-(-W//N),-(-H//N);A_=np.zeros((ny*N,nx*N,2),np.uint8);A_[...,0]=5;A_[:H,:W,0]=R_;A_[:H,:W,1]=G;ix=[];bl=b''
+    for y in range(ny):
+        for x in range(nx):z=zlib.compress(A_[y*N:(y+1)*N,x*N:(x+1)*N].tobytes(),9);ix+=[len(bl),len(z)];bl+=z
+    j=json.dumps(capas).encode();open(GM+n+'_s.dat','wb').write(struct.pack('<IIII',W,H,len(j),nx)+j+struct.pack('<%dI'%len(ix),*ix)+bl);print(n,'suelo KB',len(bl)//1024)
 def ciudad(k):
     import ciudad as cd;s=cd.Ciudad(k=='a');cd.amuebla(s);R_,G=suelo_ciudad(s);guarda_suelo(k,R_,G,SU[:16]);o=Obra();mat={(x,y) for x,y,*_ in s.mon}
     lib=~((s.oc>0)|np.isin(s.t,(0,)))

@@ -1,10 +1,12 @@
 class_name Efe extends Ent
 ## Efectos: particulas y estelas dibujadas al momento. bri = se suma a la luz (brillan)
-const D:={chispa=14,humo=26,boom=34,aro=24,gota=26,polvo=20,zeta=40,tajo=16,txt=52,hojas=40,brillo=30,anillo=22,polvo2=30,luz=20,corazon=54,humito=34}
+const D:={chispa=14,humo=26,boom=34,aro=24,gota=26,polvo=20,zeta=40,tajo=16,txt=52,hojas=40,brillo=30,anillo=22,polvo2=30,luz=20,corazon=54,humito=34,fogon=9,corcho=9,tinta=26}
 var k:=0;var txt:="";var col:=Color.WHITE;var ex:=0;var bri:=false;var lu:=0.;var lc:=Color(1,.8,.5);var B:=[];var giro:=0.;var se:=1.;var ra:=30.;var du:=16;var due:Heroe=null
 func _init(kind:="",q:=Vector2.ZERO,s:="",c:=Color.WHITE)->void:
-	t=kind;p=q;txt=s;col=c;y0=12;du=D.get(kind,20);bri=t in["chispa","boom","aro","tajo","brillo","anillo","luz"]
+	t=kind;p=q;txt=s;col=c;y0=12;du=D.get(kind,20);bri=t in["chispa","boom","aro","tajo","brillo","anillo","luz","fogon","corcho"]
 	match t:
+		"fogon":lu=150.;lc=Color(1,.78,.42);for i in 5:B.append([Vector2.ZERO,Vector2.ZERO,randf_range(.6,1.)])
+		"tinta":for i in 12:B.append([Vector2.ZERO,Vector2(randf_range(-.6,1.9),randf_range(-2.4,-.3)),randf_range(1.2,3.)])
 		"chispa":lu=44.;for i in 9:B.append([Vector2.ZERO,Vector2.from_angle(randf()*TAU)*randf_range(1.2,3.6),randf_range(.6,1.)])
 		"humo":for i in 7:B.append([Vector2(randf_range(-5,5),randf_range(-4,3)),Vector2.from_angle(randf()*TAU)*randf_range(.15,.6)+Vector2(0,-.25),randf_range(3.,6.)])
 		"polvo":for i in 3:B.append([Vector2(randf_range(-4,4),randf_range(-2,1)),Vector2(randf_range(-.3,.3),-.12),randf_range(1.6,3.)])
@@ -26,7 +28,7 @@ func upd()->void:
 			"chispa":b[1]*=.84
 			"humo","polvo","polvo2","humito":b[1]*=.92
 			"boom":b[1]=b[1]*.93+Vector2(0,.11)
-			"gota":b[1]+=Vector2(0,.24)
+			"gota","tinta":b[1]+=Vector2(0,.24)
 			"hojas":b[1]=b[1]*.95+Vector2(sin(k*.2+b[2])*.07,.07)
 ## lo que flota se reparte en el plano que mira a la camara; lo que va por el suelo, tumbado
 func _q(e:Lapiz,b:Vector2)->Vector3:return o_+(e.dr*b.x-e.da*b.y)*.0625
@@ -36,6 +38,18 @@ func dib(e:Lapiz)->void:
 	match t:
 		"txt":var h:=40.;e.txt(txt,p+Vector2(0,h),h*1.15+(2. if k<4 else 0.),Color(col.r,col.g,col.b,minf(1.,a*3.)))
 		"tajo":_tajo(e)
+		"fogon":
+			var d:=Vector2.from_angle(giro);var P:=Lapiz.v3(s0,y0+5.);var q0:=Lapiz.v3(d,0.)*16.
+			if k<4:
+				var L:float=ra*[17.,25.,18.,9.][k];e.mota(P+e.w.ojo*.3,L*1.5,Color(1,.93,.7),3,true);e.mota(P+q0*L*.018,L*.95,Color(1,.72,.3,.9),2,true)
+				for i in 5:var g:=Lapiz.v3(d.rotated((i-2)*.24),0.)*16.;e.cinta(P,P+(g+Vector3(0,(i%2)*.18,0))*L*.055*B[i][2],3.*ra,Color(1,.9,.55),true,Color(1,.4,.1,0.))
+			for i in 3:e.mota(P+q0*(.35+k*.12+i*.16)+Vector3(0,k*.02*i,0),(4.+k*1.6+i*2.)*ra,Color(.8*lz+.15,.76*lz+.14,.72*lz+.12,.42*a),1)
+		"corcho":
+			var d:=Vector2.from_angle(giro);var x1:=ra*minf(1.,(k+1)/4.);var x0:=ra*clampf((k-2)/5.,0.,1.);e.cinta(Lapiz.v3(s0+d*x0,y0+5.-x0*.05),Lapiz.v3(s0+d*x1,y0+5.-x1*.08),1.5,Color(1,.9,.6,0.),true,Color(1,.9,.6,.8*a))
+			if k<5:e.mota(Lapiz.v3(s0+d*x1,y0+5.-x1*.08),3.,Color(.86*lz+.1,.62*lz+.07,.38*lz),1)
+		"tinta":
+			var d:=Vector2.from_angle(giro)
+			for b in B:if b[0].y<10.:var w:Vector2=s0+d*b[0].x+d.orthogonal()*(b[2]-2.)*b[0].x*.5;e.mota(Lapiz.v3(w,maxf(.5,y0-b[0].y)),b[2]*1.5*(1.-u*.5),Color(.13,.07,.20,.95),1)
 		"chispa":
 			if k<5:
 				var r:float=[15.,19.,12.,6.,3.][k];e.mota(o_+e.w.ojo*.4,r*2.,Color(1,.96,.8)*col,3);e.mota(o_+e.w.ojo*.4,r*2.6,Color(1,.8,.4,.9)*col,2,true)

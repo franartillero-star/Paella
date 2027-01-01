@@ -1,6 +1,9 @@
 class_name Gente extends Ent
 ## Vecinos: los fijos (con historia o misiones) y los que pasean
 var id_:="";var sp:="";var nom:="";var fijo:=true;var habla:="";var f:=Vector2.DOWN;var d:=Vector2.ZERO;var k:=0;var fr:=0;var boc:="";var bt:=0;var qi:="";var marca:=false;var ini:=Vector2.ZERO;var alf:=1.;var ult:=-1;var pd:=0.;var ulp_:=Vector2.ZERO;var mie:=0
+var vg:=Vector2.ZERO;var qn_:=-1
+func anda_(w:Vector2)->Vector2: ## coge y pierde velocidad poco a poco
+	vg=vg.move_toward(w,.07 if mie<=0 else .30);return mueve(vg,AND) if vg.length()>.03 else Vector2.ZERO
 func _init(i:="",s:="",q:=Vector2.ZERO,fij:=true)->void:id_=i;sp=s;p=q;ini=q;fijo=fij;habla=i;hw=4;hh=5;t="gente";k=randi()%100
 func upd()->void:
 	n+=1;if bt>0:bt-=1
@@ -15,11 +18,11 @@ func upd()->void:
 		if mie<=0 and randf()<.6:M.X.append(Efe.new("txt",p+Vector2(0,-46),["¡Ay, ay!","¡Que viene!","¡Socorro!","¡Mi madre!"][randi()%4],Color("fff0a0")))
 		mie=90;cha=null;f=(p-pe.p).normalized();d=f*3.4
 	if mie>0:
-		if mueve(d*.55,AND)!=Vector2.ZERO:d=d.rotated(PI*.45);f=d.normalized()
+		if anda_(d*.55)!=Vector2.ZERO:d=d.rotated(PI*.45);f=d.normalized()
 		return
-	if bt>0:d=Vector2.ZERO;return
+	if bt>0:d=Vector2.ZERO;anda_(d);return
 	if cha!=null: ## de charla con otro
-		d=Vector2.ZERO;f=cha.p-p;ct_-=1;if ct_<=0 or cha.cha!=self:cha.cha=null;cha=null
+		d=Vector2.ZERO;anda_(d);f=cha.p-p;ct_-=1;if ct_<=0 or cha.cha!=self:cha.cha=null;cha=null
 		return
 	if k%16==0 and ct_<=0:
 		for g in M.N:if g!=self and not g.fijo and g.cha==null and g.ct_<=0 and g.mie<=0 and g.p.distance_to(p)<30. and g.p.distance_to(p)>14.:cha=g;g.cha=self;ct_=300+randi()%500;g.ct_=ct_;return
@@ -34,30 +37,34 @@ func upd()->void:
 				if v_>me:me=v_;b=u
 			d=b*ri_
 	if d!=Vector2.ZERO:
-		if mueve(d*.62,AND)!=Vector2.ZERO:d=Vector2.ZERO;k=29
-		f=d if d!=Vector2.ZERO else f
+		if anda_(d*.62)!=Vector2.ZERO:d=Vector2.ZERO;k=29
+		f=vg if vg.length()>.1 else f
+	else:anda_(Vector2.ZERO)
 var cha:Gente=null;var ct_:=0;var ri_:=randf_range(.8,1.25)
 func mira(q:Vector2)->void:f=q-p
 func frase()->void:
 	var L:Array=Guion.TX.vec.get(sp,[]);if L.is_empty():return
 	ult=(ult+1+randi()%maxi(1,L.size()-1))%L.size();boc=L[ult];bt=210;Snd.dice(sp,boc)
-const AN:={"idl":[0,4],"and":[4,8],"hab":[12,4],"bra":[16,2],"sus":[18,2],"cor":[20,8],"ens":[28,3],"dol":[31,2],"cai":[33,3]}
-func _an(a:String,i:int)->int:return AN[a][0]+posmod(i,AN[a][1])
 func dib(e:Lapiz)->void:
-	var mo:=p.distance_to(ulp_)>.05;pd+=p.distance_to(ulp_);ulp_=p
-	var fq:=0.;var A:="idl"
-	if mie>0 and not mo:A="sus";fq=n/8.
-	elif mo and mie>0:A="cor";fq=pd/7.4
-	elif mo:A="and";fq=pd/4.9
-	elif bt>0:A="hab";fq=n/9.
-	elif fijo and n%700>560:A="bra";fq=n/20.
-	else:fq=n/16.
-	gira(f,.16);e.sombra(p,6.5,.42*alf);var H:=42.
-	if sp=="gato":e.fig("b_gato",p,0.,yaw,int(n/24.)%2,int(n/24.+1)%2,fposmod(n/24.,1.));H=22.
+	e.sombra(p,6.5,.42*alf);var H:=42.
+	if sp=="gato":gira(f,.16);e.fig("b_gato",p,0.,yaw,int(n/24.)%2,int(n/24.+1)%2,fposmod(n/24.,1.));H=22.
 	else:
-		fr=_an(A,int(fq));var m_:=fposmod(fq,1.) if fb_==fr else 1.;cuad(fr,.3)
-		if A in["and","cor"]:e.fig("p_"+sp,p,0.,yaw,fr,_an(A,int(fq)+1),fposmod(fq,1.),Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf)
-		else:e.fig("p_"+sp,p,0.,yaw,fa_,fb_,mz_*m_ if mz_<1. else 1.,Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf)
+		if A==null:A=Anim.new().de("p_"+sp);ulp_=p
+		if qn_!=M.n or M.quieto():
+			qn_=M.n;zanca(p-ulp_,f,false);ulp_=p;var mo:=mar in["and","tro","cor"]
+			if mo:A.pon("tro" if mar!="and" else "and",A.cic("tro" if mar!="and" else "and"),true,10.)
+			elif mie>0:A.pon("sus",n/7.,true,6.)
+			elif mar=="pas":A.pon("pas",A.cic("pas"),true,8.)
+			elif bt>0:A.pon("hab",n/10.,true,12.)
+			elif cha!=null:A.pon("hab" if int((n+k)/170.)%2==int(get_instance_id()%2) else "idl",n/12.,true,16.)
+			elif n%700>560 and fijo:A.pon("bra",n/24.,true,16.)
+			else:A.pon("idl",(n+k)/21.,true,14.)
+			var q:=Vector2.INF
+			if cha!=null:q=cha.p
+			elif M.yo and M.yo.p.distance_to(p)<74.:q=M.yo.p
+			if q!=Vector2.INF:mira_a(q,f,.07)
+			else:A.ti.y=lerpf(A.ti.y,.45*sin(n*.009+k)*float(sin(n*.0031+k)>0.),.05)
+		e.cuerpo("p_"+sp,p,0.,yaw,A,Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf,1.,inc)
 		H=e.alto("p_"+sp)
 	if marca:e.obj("o_marca",p,H+13.+sin(n*.12)*2.,n*.05)
 	if bt>0 and boc!="":globo(e.c,e.q(p,H+4.),boc)

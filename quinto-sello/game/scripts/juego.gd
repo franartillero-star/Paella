@@ -23,9 +23,13 @@ func lee_ranuras()->void:
 	par=_sana(G.lee("pareja"))
 func _sana(d): ## completa partidas de otra version y descarta las rotas
 	if not d is Dictionary or not d.has("cap") or not d.has("eq"):return null
+	if int(d.get("mv",0))<2: ## partidas del plano antiguo: la ciudad ha crecido y las coordenadas ya no valen
+		if str(d.get("mapa","r")) in["r","a"]:d.mapa="r";d.dim="r";d.x=0.;d.y=0.
+		d.vuelta=["r",0,0];d.mv=2
 	var b:Dictionary=Guion.nueva("fran")
 	for k in b:if not d.has(k) or typeof(d[k])!=typeof(b[k]) and not(d[k] is float and b[k] is int):d[k]=b[k]
 	for h in d.grupo:if not h in Dat.HE:return null
+	for q in[["escopeta",1],["garbancera",19]]:if int(d.pas)>=q[1] and not d.inv.has(q[0]):d.inv[q[0]]=1;if d.obj=="":d.obj=q[0]
 	return d if d.hero in Dat.HE and d.act in Dat.HE and d.act2 in Dat.HE else null
 ## ---------------------------------------------------------------- empezar
 func nueva(h:String,s:int)->void:_lanza(Guion.nueva(h),"partida%d"%s)
@@ -42,8 +46,8 @@ func _lanza(e:Dictionary,s:String)->void:
 func desafio(h:String)->void:
 	var e:Dictionary=Guion.nueva(h);_kit(e);_lanza_des(e)
 func _kit(e:Dictionary)->void:
-	e.cap=4;e.pas=Guion.H.size()-1;e.mapa="des";e.vmax=16;e.nmax=12;e.pet=10;e.fl={paz=1};for k in["espada1","espada2","escudo1","escudo2","ropa1","petardos","chancla","tirachinas","farol","levante","anillo3"]:e.inv[k]=1
-	e.inv.bocata=2;e.inv.termo=1;e.eq={esp=2,esc=2,ropa=1,anillo=3};e.obj="petardos"
+	e.cap=4;e.pas=Guion.H.size()-1;e.mapa="des";e.vmax=16;e.nmax=12;e.pet=10;e.fl={paz=1};for k in["escopeta","garbancera","espada1","espada2","escudo1","escudo2","ropa1","petardos","chancla","tirachinas","farol","levante","anillo3"]:e.inv[k]=1
+	e.inv.bocata=2;e.inv.termo=1;e.eq={esp=2,esc=2,ropa=1,anillo=3};e.obj="escopeta"
 func _lanza_des(e:Dictionary)->void:
 	est=e;slot="";des={ola=0,t=0.,esp=120,fin=false};menu.cierra();m.empieza();jugando=true;hud.con=[];await cortina(1,true,Vector2.ZERO,.01);m.monta("des",Vector2(160,140));await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)));hud.zona(Dat.MA.des,true);musica()
 func al_titulo()->void:
@@ -77,6 +81,8 @@ func _input(e:InputEvent)->void:
 	elif menu.abierto():menu.toca(q)
 	elif dlg.act:
 		if e is InputEventScreenTouch and e.pressed:dlg.toca(q.position)
+	elif jugando and m and not m.foto.is_empty():
+		if e is InputEventScreenTouch and e.pressed:m.quita_foto()
 	elif jugando:mando.toque(q)
 func _physics_process(_d:float)->void:
 	if avt>0:
@@ -86,6 +92,9 @@ func _physics_process(_d:float)->void:
 	if jugando and m.map and not ocupado() and not m.trans:
 		if p&G.MEN:menu.abre("mochila")
 		elif p&G.MAP:menu.abre("mapa")
+		if not m.foto.is_empty() and p:m.quita_foto()
+		elif p&G.GIR:m.vis.gira(PI/4.);Snd.sfx("tac",-10.)
+		elif p&G.GII:m.vis.gira(-PI/4.);Snd.sfx("tac",-10.)
 		if m.otro and m.manda() and m.yo.caido() and m.otro.caido() and m.yo.k>90 and m.otro.k>90:derrota()
 	cambia_ocu()
 var avl:Label=null
@@ -99,7 +108,7 @@ func quiz(Q:Array,cb:Callable)->void:Net.game(["avi","Tu pareja está respondien
 func lee_cartel(t:String)->void:menu.abre("cartel",t)
 func consigue(ic:String,nm:String,tx:String,h:Heroe,callado:=false)->void:
 	if tx!="" or not callado:hud.consigue(ic,nm,tx)
-	if h==m.yo and not callado and h.est!=Heroe.CAI:h.ens=ic;h._a(Heroe.ENS);charla.pon("cofre")
+	if h==m.yo and not callado and h.est!=Heroe.CAI:h.ens=ic;h._a(Heroe.ENS);charla.pon("escopeta" if ic=="escopeta" else "cofre",ic=="escopeta")
 	Snd.sfx("tesoro" if tx!="" else "coge")
 func capitulo(c:int)->void:hud.cap=Guion.CAP[c];hud.cap_n=c;hud.capt=0;Snd.sfx("capitulo")
 func destello(k:float)->void:

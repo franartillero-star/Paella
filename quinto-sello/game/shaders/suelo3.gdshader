@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert,specular_disabled,cull_disabled,ambient_light_disabled;
 #include "res://shaders/luz3.gdshaderinc"
 uniform sampler2D cls:filter_nearest,repeat_disable;
+uniform vec2 org=vec2(0.0);
 uniform sampler2DArray sue:filter_linear_mipmap,repeat_enable;
 uniform sampler2DArray mur:filter_linear_mipmap,repeat_enable;
 uniform int capa[24];
@@ -10,7 +11,7 @@ uniform float dentro=0.0; // mazmorra
 uniform vec3 pared:source_color=vec3(.42,.36,.32);
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
-ivec2 cl(ivec2 i){ ivec2 s=textureSize(cls,0); return ivec2(texelFetch(cls,clamp(i,ivec2(0),s-1),0).rg*255.0+.5); }
+ivec2 cl(ivec2 i){ ivec2 s=textureSize(cls,0); i-=ivec2(org); return ivec2(texelFetch(cls,clamp(i,ivec2(0),s-1),0).rg*255.0+.5); }
 bool dura(int k){ int c=capa[clamp(k-8,0,23)]; return k>7&&(c==1||c==2||c==7||c==10||c==11); }
 bool obra(int k){ int c=capa[clamp(k-8,0,23)]; return k>7&&(c<3||c==7||c==8||c==10||c==11); }
 void vota(vec2 P,out vec4 w,out ivec4 k,out ivec4 gg,out int g,out int g2,out float m,out float m2){

@@ -5,7 +5,7 @@ func _init(m:Mundo)->void:M=m
 func grupo()->Array:return M.est.grupo
 func pon(ev:String,ya:=false)->void: ## pide una charla de un tipo
 	if act!=null or M.quieto() or not Guion.TX.cha.has(ev):return
-	if not ya and M.n-int(ult.get(ev,-99999))<{mata=2400,dolor=1500,caida=700,puzle=300,anda=1500,pesa=900,secos=2500}.get(ev,1200):return
+	if not ya and M.n-int(ult.get(ev,-99999))<{mata=2400,dolor=1500,caida=700,puzle=300,anda=1500,pesa=900,secos=2500,fuego=900,moto=5000,escopeta=9000,sigilo=5200,horda=6000}.get(ev,1200):return
 	var L:Array=Guion.TX.cha[ev];var P:=[]
 	for i in L.size():
 		var ok:=true

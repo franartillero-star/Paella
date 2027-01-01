@@ -193,3 +193,37 @@ fran: Levanta la guardia, hermano. Que esto nos va a doler a los dos.
 joaquin: ¡Se va a enterar de la hora que es!
 @j_umbral
 karim: ¡Uno por uno! ¡Miradlo a los ojos!
+@fuego
+joserra>fran: Esto sí. Esto sí que es una aventura: sentado.|fran: Llevas media noche pidiendo sentarte y te sientas como si lo hubieras inventado.
+fran>jose: ¿Os acordáis de San Lorenzo? Cinco tíos y un mechero.|jose: Y el mechero era del socorrista.
+jose>nacho: Arrima los pies, que esto calienta.|nacho: Si arrimo más los pies, cenamos.
+nacho>joaquin: Joaquín, siéntate.|joaquin: ¡Estoy sentado!|nacho: Estás sentado de pie.
+joaquin>joserra: ¿Cuánto llevamos? ¿Una hora?|joserra: Un minuto. Se te ha hecho largo porque respiras deprisa.
+fran>nacho: ¿Y si Mohamed nos está viendo ahora mismo?|nacho: Entonces que vea que hemos venido. Tarde, pero hemos venido.
+jose>fran: Yo me sé una historia de miedo.|fran: ¿La de la espalda?|jose: Resonancia. Dos páginas.
+joserra>jose: ¿Queda té?|jose: Queda el recuerdo del té.|joserra: Pues ponme uno con dos de azúcar.
+nacho>fran: Con cuatro palos y una lona te hago aquí un chalet.|fran: Y en seis meses nos cobras la lona.
+joaquin>fran: ¡Yo de guardia! ¡Yo no duermo!|fran: Ya lo sabemos. No duermes tú ni duerme nadie.
+fran>joserra: Canta algo.|joserra: No, que viene la policía.|fran: ¡Si la tenemos sentada ahí, con las botas quitadas!
+jose>joaquin: A estas horas yo estaría en mi casa.|joaquin: ¿Y qué harías?|jose: Nada. Pero en mi casa.
+nacho>joserra: Da gusto oír el mar.|joserra: Da gusto oír cualquier cosa que no sea Joaquín.
+joaquin>nacho: ¿Echamos una carrera alrededor del fuego?|nacho: Echa tú una siesta alrededor de la boca.
+@moto
+joserra>fran: ¿Tú tienes carné de esto?|fran: Tengo carné de la biblioteca. Agárrate.
+fran>nacho: ¡Como en el ochenta y nueve!|nacho: En el ochenta y nueve frenaba.
+jose>joaquin: Con cuidado, que llevo el flan en la mochila.|joaquin: ¡Más deprisa! ¡Que no cuaje!
+joaquin>jose: ¡Por fin algo que va a mi ritmo!|jose: Por eso vamos todos rezando.
+nacho>jose: Esta moto necesita una obra.|jose: Necesita un entierro.
+@escopeta
+joaquin>nacho: ¿Eso es de la feria?|nacho: De la caseta de los patos. Dispara corchos, pero con mala leche.
+fran>joserra: ¡Como en la feria! ¡Apunta al osito!|joserra: El osito nos está mirando muy mal.
+jose>fran: En el cuerpo no nos dejan llevar de estas.|fran: En el cuerpo no te dejan llevar ni las croquetas.
+nacho>fran: Recarga con calma.|fran: Recargo con miedo, que es más rápido.
+@sigilo
+jose>joaquin: Chist. Que no nos han visto.|joaquin: ¡VALE!|jose: Ya nos han visto.
+nacho>fran: Despacito y sin pisar latas.|fran: Yo soy un gato.|nacho: Un gato de ciento cinco kilos.
+joserra>jose: Si no los miro, no están.|jose: Eso mismo hacen ellos contigo en el trabajo.
+@horda
+nacho>jose: Vienen muchos.|jose: ¿Cuántos son muchos?|nacho: Todos.
+joserra>joaquin: ¿Y si les decimos que está cerrado?|joaquin: ¡Correr! ¡Yo voto correr!
+fran>nacho: ¡A las espaldas! ¡Espalda con espalda!|nacho: Con la tuya necesitamos dos.

@@ -95,9 +95,9 @@ def palmera3(e,s,h,cu):
         q=V(cu*(i+1)**1.6/n**1.6*h*.18,(i+1)*h/n,0);a=2.5-.12*i;PZ_.esc(K_,_u(lambda e_,p=p,q=q,a=a:e_.cap(p,q,a*1.05,a*.86,'tpa')));p=q
     PZ_.esc(K_,_u(lambda e_:(e_.esf(p+V(0,-.4,0),(3.1,2.8,3.1),'tco'),[e_.esf(p+V(C(a)*2.8,-2.6,S(a)*2.8),1.5,'nrj') for a in(.5,2.6,4.7)])),ao=False)
     for i in range(20):
-        an=i*2.39996;cap_=i/20.;el=1.15-1.45*cap_;L_=g.uniform(15.5,19.5);d=V(C(an),0,S(an));u=np.cross(d,V(0,1,0));a=p+V(0,.6,0);J=5;q0=None;cc=np.array(colr(K_,'pal',.62))*g.uniform(.85,1.15)*(1.1-.45*cap_)
+        an=i*2.39996;cap_=i/20.;el=1.15-1.45*cap_;L_=g.uniform(15.5,19.5)*(1.32 if h>90 else 1.);d=V(C(an),0,S(an));u=np.cross(d,V(0,1,0));a=p+V(0,.6,0);J=5;q0=None;cc=np.array(colr(K_,'pal',.62))*g.uniform(.85,1.15)*(1.1-.45*cap_)
         for j in range(J+1):
-            t=j/J;c=p+V(0,.6,0)+d*L_*(t*(1.02-.16*t))+V(0,el*L_*.62*t-L_*(.62+.18*el)*t*t,0);w=5.6*np.sin(np.pi*min(1,.16+t*.84))**.55;pl=V(0,-w*.42,0);fila=(c+u*w+pl,c,c-u*w+pl)
+            t=j/J;c=p+V(0,.6,0)+d*L_*(t*(1.02-.16*t))+V(0,el*L_*.62*t-L_*(.62+.18*el)*t*t,0);w=(7.2 if h>90 else 5.6)*np.sin(np.pi*min(1,.16+t*.84))**.55;pl=V(0,-w*.42,0);fila=(c+u*w+pl,c,c-u*w+pl)
             if q0 is not None:
                 for l0,l1,v0,v1 in((0,1,1,.5),(1,2,.5,0)):
                     N=np.array([d*.35+V(0,.9,0)+u*(.5 if l0==0 else -.5)]*4);N/=np.linalg.norm(N,axis=1)[:,None];PZ_.franja(np.array([q0[l0],fila[l0],fila[l1],q0[l1]])*k,'palma',np.clip(cc,0,255),N,((j-1)/J,v0,j/J,v1))
@@ -144,6 +144,21 @@ def coche3(col,tipo='uti',taxi=0,puerta=1):
 def patin(e):
     for z in(-10,10):e.grupo();e.cil((0,2.2,z),2.4,2.4,.8,'neg',0,rz(PI/2),.3);e.grupo();e.cil((0,2.2,z),1.,1.,1.,'gri',0,rz(PI/2),.2)
     e.grupo();e.caja((0,3.4,-1.5),(2.6,.8,9),'tur',.4);e.grupo();e.caja((0,4.3,-1.5),(2.,.3,8),'osc',.1);e.grupo();e.cap((0,3,9),(0,21,6.2),1.,.9,'osc');e.grupo();e.cap((-5,21.4,6.),(5,21.4,6.),.8,.8,'osc');e.grupo();e.esf((0,17,7.8),1.3,'luz');e.grupo();e.esf((0,4.4,-11),1.1,'roj')
+def vespino(e):
+    """ciclomotor de pedales: horquilla de tijera, deposito, sillin largo, portabultos y faro redondo. 24 px = 1 m"""
+    for z in(-14.5,14.5):
+        e.grupo();e.toro((0,6.4,z),5.3,1.25,'neg',0,rz(PI/2));e.grupo();e.toro((0,6.4,z),4.1,.34,'gri',0,rz(PI/2));e.cil((0,6.4,z),1.3,1.3,1.3,'gri',0,rz(PI/2),.2)
+        for a in range(5):e.cap((0,6.4,z),(0,6.4+4.*S(a*1.257),z+4.*C(a*1.257)),.22,.2,'gri')
+    e.grupo();e.cap((0,13.2,15.4),(0,11.4,19.4),1.75,1.5,'roj',.6);e.cap((0,13.2,14.6),(0,12.2,10.6),1.75,1.5,'roj',.6)
+    e.grupo();e.cap((0,12.8,-14.4),(0,10.4,-20.),1.8,1.4,'roj',.6);e.cap((0,12.8,-14.4),(0,12.,-9.6),1.8,1.6,'roj',.6)
+    for s_ in(1,-1):e.grupo();e.cap((s_*1.9,6.4,14.5),(s_*1.7,20.,10.2),.75,.9,'gri');e.grupo();e.cap((s_*2.,6.6,-14.5),(s_*1.9,15.6,-12.),.8,.95,'gri')
+    e.grupo();e.cap((0,21.4,9.6),(0,9.8,5.4),2.1,1.9,'roj',.8);e.cap((0,9.8,5.4),(0,8.6,-4.),2.,2.3,'roj',.8);e.cap((0,8.8,-4.),(0,15.,-6.6),2.4,2.3,'roj',.8)
+    e.grupo();e.esf((0,13.6,-1.4),(2.7,3.4,4.6),'roj',1.);e.grupo();e.caja((0,13.9,-1.4),(2.82,.7,3.6),'cre',.3)
+    e.grupo();e.cil((0,7.,-1.),3.1,3.1,2.9,'gri',0,rz(PI/2),.5);[(e.grupo(),e.cil((0,7.,-1.+z*.0),3.3,3.3,.25,'osc',0,rz(PI/2)@np.eye(3),.1)) for z in(0,)];e.grupo();e.cap((3.,5.,-2.),(3.2,5.,-15.),1.,1.35,'gri');e.grupo();e.cap((-3.4,6.,0),(-3.4,2.6,2.6),.5,.5,'gri');e.cap((-5.,2.4,2.6),(-3.2,2.4,2.6),.7,.7,'neg')
+    e.grupo();e.esf((0,18.4,-7.),(3.4,1.5,6.4),'neg',.9);e.grupo();e.cap((0,15.,-6.6),(0,17.6,-6.8),1.1,1.1,'gri')
+    e.grupo();[e.cap((x,15.8,-10.),(x,15.8,-19.4),.45,.45,'gri') for x in(-2.4,0,2.4)];e.cap((-2.4,15.8,-19.4),(2.4,15.8,-19.4),.45,.45,'gri');e.grupo();e.cap((0,15.4,-14.),(0,13.2,-14.4),.6,.6,'gri')
+    e.grupo();e.cap((0,20.4,9.8),(0,25.6,8.2),1.,.9,'gri');e.grupo();e.cap((-1.,25.8,8.2),(-7.4,27.,5.2),.62,.62,'gri');e.cap((1.,25.8,8.2),(7.4,27.,5.2),.62,.62,'gri');[(e.grupo(),e.cap((s_*6.,26.8,5.8),(s_*8.8,27.2,4.4),1.,1.,'neg')) for s_ in(1,-1)]
+    e.grupo();e.cil((0,22.4,12.4),2.5,2.1,1.5,'gri',0,rx(PI/2),.5);e.grupo();e.cil((0,22.4,14.),2.,2.,.35,'luz',0,rx(PI/2),.2);e.grupo();e.caja((0,13.,-20.6),(1.1,.9,.5),'roj',.3);e.grupo();e.caja((0,10.2,-20.8),(2.3,1.5,.25),'bla',.2)
 def gira_p(p,a):
     R=ry(a).astype(np.float32);p.a=[(P@R.T,N@R.T,C_,T) for P,N,C_,T in p.a];p.h=[(P@R.T,N@R.T,C_,U) for P,N,C_,U in p.h];return p
 def una(k):
@@ -155,12 +170,12 @@ def una(k):
         global K_;ram={**K_,**RH.get('estatua',{})};f=props.Q[n][0];f(e);PZ_.esc(ram,e);ar=1.22 if n in('ficus','platano','naranjo','jacaranda','pino','pino2','cipres') else 1.
         if ar!=1:PZ_.a=[(P*ar,N,C_,T) for P,N,C_,T in PZ_.a];PZ_.h=[(P*ar,N,C_,U) for P,N,C_,U in PZ_.h]
         return n,PZ_.junta()
-    if t=='p':patin(e);PZ_.esc(K_,e);return n,PZ_.junta()
+    if t=='p':dict(patin=patin,vespino=vespino)[n](e);PZ_.esc(K_,e);return n,PZ_.junta()
     if t=='o':objetos.OB[n][0](e);PZ_.esc(objetos.K_,e);return 'o_'+n,PZ_.junta()
     objetos.IC[n][0](e);PZ_.esc(objetos.K_,e,ao=False);mu=objetos.IC[n][5] or .85;PZ_.a=[(P*mu,N,C_,T) for P,N,C_,T in PZ_.a];return 'i_'+n,PZ_.junta()
 if __name__=='__main__':
     from multiprocessing import Pool
-    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin')]
+    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino')]
     with Pool(4) as p:R_=p.map(una,N,4)
     J={};bl=b'';tt=[]
     for n,(a,b) in R_:

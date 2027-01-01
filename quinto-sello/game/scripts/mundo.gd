@@ -13,7 +13,16 @@ func _ready()->void:vis=Vista.new(self);add_child(vis)
 func vista()->Vector2:return vis.W ## lo que se ve, en pixeles de juego
 func manda()->bool:return Net.role!="cl"
 func solo()->bool:return Net.role=="" or otro==null
-func quieto()->bool:return j.ocupado() or trans
+var foto:={};const FT:=200 ## postal: la primera vez que llegas a un sitio conocido, la camara te ensena su fachada
+func quieto()->bool:return j.ocupado() or trans or not foto.is_empty()
+func _postal()->void:
+	if not foto.is_empty() or otro!=null or trans or j.ocupado() or jefe!=null or arena.size()>0 or G.bot!=null or yo.est!=Heroe.LIB or yo.mod!=0 or not map.js.has("pos"):return
+	for i in map.js.pos.size():
+		var a:Array=map.js.pos[i];var k:="v_"+map.id+str(i)
+		if est.fl.has(k) or yo.p.distance_to(Vector2(a[2],a[3]))>float(a[7])*16. or cerca(yo.p,150.)!=null:continue
+		est.fl[k]=1;ve_foto(i);return
+func ve_foto(i:int)->void:var a:Array=map.js.pos[i];foto={n=0,nom=a[0],lin=a[1],c=Vector2(a[2],a[3]),g=deg_to_rad(float(a[4])),al=float(a[5]),y=float(a[6])}
+func quita_foto()->void:if not foto.is_empty() and foto.n>24:foto.n=maxi(foto.n,FT-44)
 func dureza()->float:return (1.+.13*(int(est.cap)-1))*(1.25 if not solo() else 1.)
 func fiereza()->float:return 1.+.11*(int(est.cap)-1)
 func dureza_j()->float:return (1.5 if not solo() else 1.)*[.75,1.,1.25][int(G.cfg.dif)]
@@ -36,8 +45,10 @@ func _va(id:String,q:Vector2,puerta:=false,dim:=false)->void:
 	trans=true;est.mapa=id;est.x=q.x;est.y=q.y
 	await j.cortina(3 if dim else 1,true,vis.a_pan(yo.p+Vector2(0,-16)));monta(id,q);await j.cortina(3 if dim else 1,false,vis.a_pan(yo.p+Vector2(0,-16)));trans=false
 func monta(id:String,q:Vector2)->void:
-	hud.jefe(null);map=Mapa.de(id);map.oc={};est.mapa=id;gem={};E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foco=null;cor={};usado={};ctx="";ctx_o=null
-	hue=[];vida=[];rayo=0;gua={};tur_={}
+	hud.jefe(null);map=Mapa.de(id);map.oc={};est.mapa=id;gem={};E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foto={};foco=null;cor={};usado={};ctx="";ctx_o=null
+	hor_=maxi(hor_,1800);hue=[];vida=[];rayo=0;gua={};tur_={};man=[];mani=0;motos=[];reb={};vis.manchado=true
+	for h_ in[yo]+com:h_.pat=false;h_.mot=0;h_.sen=false;h_.sit=Vector2.ZERO;h_.gas=0.
+	if map.id=="r":for q_ in map.PZ:for a_ in map.PZ[q_]:if a_[0]=="moto":motos.append([a_[1]+Vector2(0,-1),fposmod(a_[1].x*.37+a_[1].y*.11,TAU)])
 	yo.p=q;yo.seg=q;yo.rast=[];yo._a(Heroe.LIB);yo.inv=maxi(yo.inv,50)
 	if otro: ## en pareja, uno al lado del otro: quien se une aparece a la derecha
 		var w2:=q+Vector2(18,8);if not yo.cabe(w2,Ent.AND):w2=q+Vector2(8,0)
@@ -180,6 +191,7 @@ func golpea(b:Bicho,dn:float,emp:Vector2,tipo:String,h:Heroe)->void:
 			if h.perf>0:h.perf=0
 		fx("chispa",b.p+Vector2(randf_range(-4,4),-10-(18 if b.jefe else 0)));Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2),.05,b.p)
 		if dn>=9.:sacude(2.)
+		if tipo in["remate","mazazo","giro","bomba"]:tinta(b.p,emp.normalized() if emp.length()>.1 else Vector2.DOWN,3)
 func nota_golpe(b:Bicho)->void:fx("chispa",b.p+Vector2(0,-8));Snd.sfx("chispazo",0.,1.,.05,b.p)
 func explota(q:Vector2,r:float,dn:float,de:String,romper:=true)->void:
 	fx("boom",q+Vector2(0,-6));sacude(5.);Snd.sfx("boom" if r>24. else "piedra",-2.,1.,.05,q)
@@ -233,10 +245,9 @@ func junto(c:Cosa,de:Vector2)->Vector2: ## donde se cae al soltarse del poste
 	for dd in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
 		var q:Vector2i=c.c+dd;if map.c(q.x,q.y)==0 and map.oc.get(q)==null:var w:=Mapa.px(q);if w.distance_to(c.p)+de.distance_to(w)*.01<L:L=w.distance_to(c.p)+de.distance_to(w)*.01;S=w
 	return S if S!=null else o
-func apunta(h:Heroe,f:Vector2)->Vector2: ## punteria ayudada
+func apunta(h:Heroe,f:Vector2,m:=.62)->Vector2: ## punteria ayudada
 	var o:=f.normalized()
 	if not bool(G.cfg.auto):return o
-	var m:=.62
 	for c in C:if c.t in["cristal","inter"] and c.s==0 and c.sala==sala:
 		var q:Vector2=c.p+Vector2(0,-8)-h.p-Vector2(0,-9);if q.length()<300. and absf(f.angle_to(q))<m:m=absf(f.angle_to(q));o=q.normalized()
 	for b in E.values():
@@ -265,7 +276,7 @@ func cria(k:String,q:Vector2,sl:="")->Bicho:
 	return b
 func quita(b:Bicho)->void:E.erase(b.id)
 func muere(b:Bicho,premio:=true)->void:
-	E.erase(b.id);fx("humo",b.p+Vector2(0,-6));fx("humo",b.p+Vector2(4,-12));Snd.sfx("muere",-3.,clampf(1.3-b.mx*.03,.6,1.3),.05,b.p);Net.game(["mue",b.id]);est.vis[b.t]=int(est.vis.get(b.t,0))+1;est.ntot=int(est.ntot)+1
+	E.erase(b.id);cae_(b);Net.game(["mue",b.id]);est.vis[b.t]=int(est.vis.get(b.t,0))+1;est.ntot=int(est.ntot)+1
 	if b.con=="divide" and not b.hijo and premio:
 		for i in[-1,1]:var h:=cria(b.t,b.p+Vector2(i*7,0),b.sala);h.hijo=true;h.hp=2.;h.mx=2.;h.v=Vector2(i*2.4,0)
 	if b.robado>0:
@@ -273,12 +284,19 @@ func muere(b:Bicho,premio:=true)->void:
 	elif premio:azar(b.p,.55 if not b.hijo else .2)
 	Guion.mata(b);nota("mata",yo)
 	if randf()<.05:j.charla.pon("mata")
+func cae_(b:Bicho)->void: ## el cuerpo sale despedido, rueda, se queda y se deshace en tinta
+	Snd.sfx("muere",-3.,clampf(1.3-b.mx*.03,.6,1.3),.05,b.p)
+	if b.jefe or b.alfa<.4:fx("humo",b.p+Vector2(0,-6));return
+	var m:=0;for x in X:if x is Cuerpo:m+=1
+	if m>=14:for x in X:if x is Cuerpo and x.k<380:x.k=380;break
+	X.append(Cuerpo.new(b))
 func azar(q:Vector2,pr:float)->void:
 	if randf()>pr:return
 	var x:=randf();var fal:=yo.hp/yo.vmax()
 	if x<(.42 if fal<.5 else .2):suelta("cana",q)
 	elif x<.36+(.14 if fal<.5 else 0.):suelta("nervio",q)
-	elif x<.50 and est.inv.has("petardos"):suelta("pet",q)
+	elif x<.48 and est.inv.has("petardos"):suelta("pet",q)
+	elif x<.66 and(est.inv.has("escopeta") or est.inv.has("garbancera")):suelta("mun",q)
 	elif x<.93:suelta("duro",q)
 	else:suelta("billete",q)
 func suelta(k:String,q:Vector2)->void:
@@ -310,6 +328,7 @@ func _haz(a:Array,h:Heroe)->void: ## solo se ejecuta en quien manda
 			dr.erase(int(a[2]));Net.game(["nodro",a[2]]);var m:=2 if int(est.eq.get("anillo",0))==4 else 1
 			if a[1]=="duro":duros(1*m)
 			if a[1]=="billete":duros(10*m)
+			if a[1]=="mun":est.mun=mini(99,int(est.get("mun",0))+4);toca_est()
 			if a[1]=="pet":est.pet=mini(int(est.petmax),int(est.pet)+3);toca_est()
 		"pet":est.pet=maxi(0,int(est.pet)-1);toca_est()
 		"gasta":
@@ -416,6 +435,8 @@ func contexto()->void: ## que haria el boton de atacar aqui delante
 	if ctx!="":return
 	if map.id=="r" and not pelea and yo.est==Heroe.LIB and yo.vel_.length()<.3:
 		var a:=Vida.mimo(yo.p+yo.f*8.);if a:ctx="ACARICIAR";ctx_o=a;return
+	if map.ciudad and not pelea and not yo.pat and yo.est==Heroe.LIB:
+		var mi:=moto_en(yo.p+yo.f*8.);if mi>=0:ctx="MONTAR";ctx_o=mi;return
 	for c in C:
 		if absf(c.p.x-q.x)<c.a*8.+8. and absf(c.p.y-c.b*8.-q.y)<c.b*8.+9.:
 			if c.t=="cofre" and c.s==0:ctx="ABRIR"
@@ -423,12 +444,16 @@ func contexto()->void: ## que haria el boton de atacar aqui delante
 			elif c.t=="cartel":ctx="LEER"
 			elif c.t=="tienda":ctx="COMPRAR"
 			elif c.t=="parada":ctx="COA"
-			elif c.t=="banco":ctx="DESCANSAR"
+			elif c.t=="banco":ctx="DESCANSAR" if not yo.sen else ""
 			if ctx!="":ctx_o=c;return
+	if not pelea and not yo.pat and yo.est==Heroe.LIB and yo.reg<=0:
+		var r_:=_rebuscable(yo.p+yo.f*10.);if r_.size()>0:ctx="REGISTRAR";ctx_o=r_
 func accion(_h:Heroe)->bool:
 	contexto()
 	if ctx_o==null:return false
 	if ctx=="LEVANTAR":return true
+	if ctx=="MONTAR":yo.monta(int(ctx_o));return true
+	if ctx=="REGISTRAR":yo.reg=Heroe.REG;yo.f=(ctx_o[1]-yo.p).normalized();return true
 	if ctx=="ACARICIAR":ctx_o.acaricia();return true
 	if ctx=="HABLAR":ctx_o.mira(yo.p);if ctx_o.fijo:pide(["habla",ctx_o.id_])
 	if ctx=="HABLAR" and not ctx_o.fijo:ctx_o.frase()
@@ -437,10 +462,78 @@ func accion(_h:Heroe)->bool:
 	if ctx=="LEER":j.lee_cartel(str(ctx_o.d.txt))
 	if ctx=="COMPRAR":j.menu.abre("tienda")
 	if ctx=="COA":j.menu.abre("coa")
-	if ctx=="DESCANSAR":descansa()
+	if ctx=="DESCANSAR":descansa(ctx_o)
 	return true
-func descansa()->void:yo.hp=yo.vmax();yo.nv=yo.nmax();Snd.sfx("descansa");hud.aviso("Descansáis. Partida guardada.");j.guarda(true)
+func descansa(c:Cosa)->void: ## alrededor del fuego: se cura, se guarda y pasa el rato
+	fuego=Vector2(c.c.x*16+8,c.c.y*16+8);yo.hp=yo.vmax();yo.nv=yo.nmax();Snd.sfx("descansa");hud.aviso("Descansáis. Partida guardada.");j.guarda(true);cans=0;yo.f=(fuego-yo.p).normalized()
+	if solo():yo.sen=true;yo.vel_=Vector2.ZERO;if j.charla:j.charla.pon("fuego")
 # ==================================================================== objetos y relevo
+func cuantos(o:String)->int:return int(est.pet) if o=="petardos" else(int(est.get("mun",0)) if o in["escopeta","garbancera"] else int(est.inv.get(o,1)))
+## ---------------------------------------------------------------- tiros: corchos de feria y garbanzos
+var motos:=[];var man:=[];var mani:=0;var hqs:=[];var reb:={};var fuego:=Vector2.ZERO;var cans:=0
+func rayo_(q:Vector2,d:Vector2,L:float)->float: ## hasta donde llega en linea recta
+	var s:=0.
+	while s<L:
+		s+=6.;var c:=Mapa.ce(q+d*s);var k:=map.c(c.x,c.y)
+		if k==1 and(not map.ciudad or map.te(c.x,c.y)==8):return s-6.
+		var o=map.oc.get(c);if o!=null and o.t in["puerta","rocon","roca","bloque","bloqueg","casa","entrada"] and o.solida(Ent.VUELA,yo):return s-4.
+	return L
+func a_tiro(q:Vector2,w:Vector2)->bool:var d:=w-q;return rayo_(q,d.normalized(),d.length())>d.length()-14.
+func dispara(h:Heroe,o:String,d:Vector2)->void:
+	_fogon(h,o,d);Net.game(["tir",o,d.x,d.y]);toca_est()
+	if o=="escopeta":
+		var A:=E.values();var da:=0
+		for b in A:
+			if b.hp<=0. or b.intocable():continue
+			var w:Vector2=b.p+Vector2(0,-4)-h.p;var L:=w.length()-(18. if b.jefe else 0.);var an:=absf(d.angle_to(w))
+			if L>100. or an>.40+(8./maxf(14.,L)) or not a_tiro(h.p,b.p):continue
+			var k:=clampf(1.25-L/105.,.30,1.);da+=1;golpea(b,(5.5+int(est.cap)*.95)*k*h.dat.atk,d.slerp(w.normalized(),.5).normalized()*(5.+7.5*k),"escopeta",h);tinta(b.p,d,4+int(k*5.))
+		rompe(h.p+d*30.+Vector2(0,-4),17.,"escopeta");rompe(h.p+d*62.+Vector2(0,-4),15.,"escopeta");sacude(4.5);vis.pat_=-d*5.;G.vib(40)
+		if da>1:cong=maxi(cong,5)
+		for c in C:if c.t=="cristal" and c.s==0 and absf(d.angle_to(c.p+Vector2(0,-8)-h.p))<.3 and c.p.distance_to(h.p)<100.:cristal(c.p+Vector2(0,-8))
+	else:
+		var x:=Proy.new("garbanzo",h.boca()+Vector2(0,-9),d.rotated(randf_range(-.07,.07))*7.4,1.1+int(est.cap)*.24,27);x.de=1;x.due=h;P.append(x);vis.pat_=-d*1.3
+func _fogon(h:Heroe,o:String,d:Vector2)->void:
+	var q:=h.p+d*(23. if o=="escopeta" else 20.)+d.orthogonal()*2.5;var e:=Efe.new("fogon",q);e.giro=d.angle();e.ra=1. if o=="escopeta" else .55;X.append(e)
+	if o=="escopeta":
+		for i in 8:var g:=d.rotated(randf_range(-.34,.34));var L:=rayo_(h.p,g,randf_range(70.,112.));var t_:=Efe.new("corcho",q);t_.giro=g.angle();t_.ra=maxf(10.,L-20.);X.append(t_)
+		Snd.sfx("escopeta",0.,1.,.04,h.p)
+	else:Snd.sfx("garbanzo",-7.,1.,.10,h.p)
+## ---------------------------------------------------------------- lo que queda en el suelo: tinta y rodadas
+func mancha(q:Vector2,r:float,k:=-1,g:=-1.)->void:
+	var c:=Mapa.ce(q);if map.c(c.x,c.y)in[1,2,3,4,5]:return
+	var m:=[q,r,randf()*TAU if g<0. else g,(randi()%4) if k<0 else k,n]
+	if man.size()<170:man.append(m)
+	else:man[mani%170]=m
+	mani+=1;vis.manchado=true
+func tinta(q:Vector2,d:Vector2,m:int)->void: ## salpica: gotas en el aire y luego en el suelo
+	var e:=Efe.new("tinta",q+Vector2(0,-10));e.giro=d.angle();e.ex=m;X.append(e)
+	for i in m:var w:=d.rotated(randf_range(-.6,.6))*randf_range(8.,15.+m*6.);mancha(q+w,randf_range(1.6,4.2))
+func huella(q:Vector2,d:Vector2)->void:mancha(q,5.,4,atan2(d.x,d.y))
+## ---------------------------------------------------------------- contenedores y cajas: hay de todo
+func _rebuscable(q:Vector2)->Array:
+	if not map.ciudad:return []
+	for y in range(int(q.y-30)>>7,(int(q.y+30)>>7)+1):
+		for x in range(int(q.x-30)>>7,(int(q.x+30)>>7)+1):
+			for a in map.PZ.get(Vector2i(x,y),[]):
+				if (a[0] in["contenedor_b","cajas","papelera"] or str(a[0]).begins_with("coche") or str(a[0]).begins_with("furgo") or str(a[0]).begins_with("cubo")) and a[1].distance_to(q)<(20. if not str(a[0]).begins_with("coche") else 24.) and float(reb.get(a[1],-9999.))<float(est.t)-420.:return a
+	return []
+func rebuscado(h:Heroe)->void:
+	var a:=_rebuscable(h.p+h.f*10.)
+	if a.is_empty():return
+	reb[a[1]]=float(est.t);var q:Vector2=h.p+h.f*3.;var r:=randf();var ar:bool=est.inv.has("escopeta") or est.inv.has("garbancera");Snd.sfx("coge",-3.)
+	if ar and r<.55:suelta("mun",q)
+	elif r<.75:for i in 2+randi()%3:suelta("duro",q)
+	elif r<.86:suelta("cana",q)
+	elif r<.95:suelta("nervio",q)
+	else:
+		hud.aviso(["Un zapato. Solo uno. Siempre uno.","Un décimo de lotería de 1994. Sin mirar.","La factura de la luz de otro. Ahí se queda.","Un mando de tele. Sin pilas, claro."][randi()%4]);Snd.sfx("no",-8.)
+func moto_en(q:Vector2)->int:
+	for i in motos.size():if motos[i][0].distance_to(q)<24.:return i
+	return -1
+func hay_pelea()->bool:
+	for b in E.values():if b.hp>0. and(b.jefe or b.despi) and b.p.distance_to(yo.p)<170.:return true
+	return false
 func usa(h:Heroe)->bool:
 	var o:String=est.obj
 	if o=="" or not est.inv.has(o):Snd.sfx("no",-6.);return true
@@ -477,7 +570,7 @@ func usa(h:Heroe)->bool:
 func _cuatro(f:Vector2)->Vector2:return Vector2(signf(f.x),0) if absf(f.x)>absf(f.y) else Vector2(0,signf(f.y))
 func objs()->Array:
 	var o:=[]
-	for k in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","patinete","bocata","termo"]:if est.inv.has(k):o.append(k)
+	for k in["escopeta","garbancera","petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","patinete","bocata","termo"]:if est.inv.has(k):o.append(k)
 	return o
 func sig_obj()->void:
 	var o:=objs();if o.size()>0:pide(["obj",o[(o.find(est.obj)+1)%o.size()]]);Snd.sfx("menu",-6.)
@@ -513,13 +606,16 @@ func _physics_process(dt:float)->void:
 	if map==null or yo==null or not j.jugando:return
 	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else(G.eje() if G.bot!=null else vis.a_mundo(G.eje()))
 	if j.pausado():return
+	if not foto.is_empty():
+		foto.n+=1;if foto.n>FT:foto={}
 	vis.cam();if rayo>0:rayo-=1
 	if cong>0:cong-=1;return
 	if lento_>0:
 		lento_-=1;if lento_%3!=0:return
-	congel=j.ocupado() or otro!=null and j.otro_ocupado
+	congel=j.ocupado() or not foto.is_empty() or otro!=null and j.otro_ocupado
 	est.t=float(est.t)+dt
-	if not congel:est.hora=fmod(float(est.hora)+dt/26.,24.)
+	if yo.sen:cans+=1
+	if not congel:est.hora=fmod(float(est.hora)+dt/26.*(1. if not yo.sen or cans<70 or otro else 26.),24.)
 	yo.upd()
 	if otro:otro.upd()
 	for c in com:c.upd()
@@ -595,7 +691,10 @@ func _sala()->void:
 		if z!=zona_n:
 			var a:=zona_n;zona_n=z;if z!="mar":hud.zona((Dat.RA if map.id=="a" else Dat.RN)[z],a=="");j.musica()
 			if not z in est.zon:pide(["zona",z])
-		var k:=map.calle(c.x,c.y);if k!="" and k!=calle_n:calle_n=k;hud.calle(k)
+		var k:=map.calle(c.x,c.y);var L:=130.;_postal()
+		for a in map.js.get("rot",[]): ## al pasar junto a un edificio con nombre, sale el suyo en vez del de la calle
+			if absf(a[1]-yo.p.x)<130. and absf(a[2]-yo.p.y)<130.:var d:=Vector2(a[1],a[2]).distance_to(yo.p)-float(a[3]);if d<minf(L,34.):L=d;k=a[0]
+		if k!="" and k!=calle_n:calle_n=k;hud.calle(k)
 func _reglas()->void:
 	if prisa_t>0:
 		prisa_t-=1;if prisa_t%20==0:Snd.sfx("tac",-6.)
@@ -713,8 +812,11 @@ func sitio_mancha(s:Vector2i)->Vector2: ## punto despejado y fijo dentro del sec
 		if ok:return q
 	return Vector2.ZERO
 func _brota()->void:
+	hor_-=24
 	for s in gua.keys(): ## manchas que quedan lejos se guardan
-		var g:Dictionary=gua[s];var L:float=yo.p.distance_to(g.p);if otro:L=minf(L,otro.p.distance_to(g.p))
+		var g:Dictionary=gua[s]
+		if g.has("hor"):for i in g.b:if E.has(i):g.p=E[i].p;break
+		var L:float=yo.p.distance_to(g.p);if otro:L=minf(L,otro.p.distance_to(g.p))
 		if L>vista().x*.9+160.:
 			for i in g.b:if E.has(i):E.erase(i);Net.game(["mue",i,1])
 			gua.erase(s);continue
@@ -722,6 +824,7 @@ func _brota()->void:
 			var viv:=0;for i in g.b:if E.has(i):viv+=1
 			if viv==0:g.hecha=true;limp["%s%d,%d"%[map.id,s.x,s.y]]=float(est.t)+540.;_limpia(g)
 	if arena.size()>0 or trans:return
+	_horda()
 	for h in[yo,otro]:
 		if h==null:continue
 		var c0:=Mapa.ce(h.p)/GU
@@ -731,6 +834,19 @@ func _brota()->void:
 				var q:=sitio_mancha(s);if q==Vector2.ZERO:continue
 				var L:float=h.p.distance_to(q);if L<(vista().length()*.44 if n>90 else 130.) or L>vista().x*.8:continue
 				_mancha(s,q)
+var hor_:=3600
+func _horda()->void: ## de noche, muy de vez en cuando, una procesion del Umbral cruza la calle: se puede dejar pasar
+	if hor_>0 or not noche() or int(est.cap)<2 or est.fl.has("paz") or int(G.cfg.calle)==0 or jefe!=null or j.est.mapa!="r" or not foto.is_empty() or yo.sen or cerca(yo.p,200.)!=null or gua.keys().any(func(s):return gua[s].has("hor")):return
+	hor_=1200;if randf()<.5 or map.re(int(yo.p.x/16),int(yo.p.y/16))==0:return
+	for i in 24:
+		var u:=Vector2.from_angle(randf()*TAU);var q:=yo.p+u*vista().length()*randf_range(.50,.58);var c:=Mapa.ce(q);var ok:=true
+		for y in range(-2,3):for x in range(-2,3):if map.c(c.x+x,c.y+y)!=0 or map.oc.has(c+Vector2i(x,y)):ok=false
+		if not ok:continue
+		var w:=yo.p-u*vista().length()*.6+u.orthogonal()*(150. if randf()<.5 else -150.);var B:=[];var L:=["sombra","sombra",Dat.RB.get(Dat.REG[maxi(1,map.re(c.x,c.y))],["sombra"])[0]]
+		for k in 5+mini(4,int(est.cap)/2):
+			var a:=q+Vector2.from_angle(k*2.4)*(9.+k*5.);var z_:=Mapa.ce(a);if map.c(z_.x,z_.y)!=0 or map.oc.has(z_):a=q
+			var o:=cria(L[k%3],a);o.ini=w;o.uvi=w+Vector2.from_angle(k*2.4)*(9.+k*5.);o.bus=1500;B.append(o.id)
+		gua[Vector2i(9000,n&0xffff)]={p=q,b=B,hecha=false,z=Dat.REG[maxi(1,map.re(c.x,c.y))],hor=1};hor_=15000;j.charla.pon("horda",true);return
 func _mancha(s:Vector2i,q:Vector2)->void:
 	var z:String=Dat.REG[re_sector(s)];var LI:Array=(Dat.RBA if map.id=="a" else Dat.RB).get(z,["rata"]);var m:=(2 if int(est.cap)<=1 else 2+int(dado(s.x,s.y,5)*(1.6+int(est.cap)*.16))) if map.id=="r" else 3+int(dado(s.x,s.y,5)*2.2);var B:=[]
 	var a:String=LI[int(dado(s.x,s.y,6)*LI.size())];var b:String=LI[int(dado(s.x,s.y,7)*LI.size())]
@@ -770,6 +886,7 @@ func rec(a:Array)->void:
 		"pide" when h:_haz(a[1],otro)
 		"gol" when h:var b=E.get(int(a[1]));if b:golpea(b,clampf(float(a[2]),0.,60.),Vector2(a[3],a[4]).limit_length(12.),str(a[5]),otro);golpeador=str(a[6])
 		"taj":if otro:otro.f=Vector2(a[1],a[2]);otro.combo=int(a[3]) if a.size()>3 else 0;_estela(otro)
+		"tir":if otro:otro.f=Vector2(a[2],a[3]);otro.dis=0;otro.lar_="gun";otro.des=200;_fogon(otro,str(a[1]),otro.f)
 		"pro":
 			var pr:=Proy.new(a[1],Vector2(a[2],a[3]),Vector2(a[4],a[5]),0.,int(a[6]));pr.de=2;pr.due=otro;P.append(pr)
 		"mata":usado[Vector2i(int(a[1]),int(a[2]))]=n;fx("humo",Vector2(a[1]*16+8,a[2]*16+8),Color(.6,1,.5))
@@ -803,7 +920,7 @@ func rec(a:Array)->void:
 			for q in a[1]:var o:=Proy.new(q[0],Vector2(q[1],q[2]),Vector2(q[3],q[4]),q[5],int(q[6]));P.append(o)
 		"mue":
 			Net.mue[int(a[1])]=1
-			var b=E.get(int(a[1]));if b:E.erase(b.id);if a.size()<3:fx("humo",b.p+Vector2(0,-8));Snd.sfx("muere",-4.)
+			var b=E.get(int(a[1]));if b:E.erase(b.id);if a.size()<3:cae_(b)
 		"dro":X.append(Cogido.new(a[1],Vector2(a[2],a[3]),int(a[4])))
 		"nodro":for x in X:if x is Cogido and x.nid==int(a[1]):x.fin=true
 		"jef":

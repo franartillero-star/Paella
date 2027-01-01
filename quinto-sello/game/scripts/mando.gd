@@ -1,7 +1,9 @@
 class_name Mando extends Control
 ## Mandos tactiles: palanca flotante y botones que se pueden mover y agrandar
-const B:=[["ATACAR",16,"d84848",-34,-34,20],["OBJETO",32,"4878d8",-78,-22,14.5],["DON",64,"e0a030",-72,-58,14.5],["ESQUIVA",128,"38a070",-30,-78,14.5],["RELEVO",256,"a050d0",-108,-44,11.5],["OTRO",512,"3c5c98",-110,-15,9.5],["MENÚ",1024,"4c3c78",-14,14,10],["MAPA",2048,"4c3c78",-39,14,10]]
-var j:Node;var st:={};var ed:=false;var sel:=-1;var orig:=Vector2.ZERO;var stick:=-1;var cur:=Vector2.ZERO;var home:=Vector2(46,132);var man:=0
+const B:=[["ATACAR",16,"d84848",-34,-34,20],["OBJETO",32,"4878d8",-78,-22,14.5],["DON",64,"e0a030",-72,-58,14.5],["ESQUIVA",128,"38a070",-30,-78,14.5],["RELEVO",256,"a050d0",-108,-44,11.5],["OTRO",512,"3c5c98",-110,-15,9.5],["MENÚ",1024,"4c3c78",-14,14,10],["MAPA",2048,"4c3c78",-39,14,10],["GIRAR",8192,"4c3c78",-64,14,10]]
+var j:Node;var st:={};var ed:=false;var sel:=-1;var orig:=Vector2.ZERO;var stick:=-1;var gi:=-1;var cur:=Vector2.ZERO;var home:=Vector2(46,132);var man:=0;var ap:=-1;var ao:=Vector2.ZERO;var ac:=Vector2.ZERO ## ap: dedo que apunta con el boton de objeto
+const APR:=30.
+func _tira()->bool:return j.m!=null and j.m.est is Dictionary and j.m.est.get("obj","") in G.TIRO
 func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILTER_IGNORE;orig=home
 func base()->Vector2:var q=G.cfg.pos.get("X");return Vector2(q[0],size.y-180.+q[1]) if q else Vector2(home.x,size.y-48)
 func pos_(i:int)->Vector2:
@@ -13,7 +15,7 @@ func hitb(p:Vector2)->int:
 		var d:=p.distance_to(pos_(i))-rad(i)
 		if d<7. and d<m:m=d;b=i
 	return b
-func on()->bool:return ed or j.jugando and G.used_touch and not j.menu.abierto() and not j.dlg.act
+func on()->bool:return ed or j.jugando and G.used_touch and not j.menu.abierto() and not j.dlg.act and (j.m==null or j.m.foto.is_empty())
 func toque(e:InputEvent)->bool: ## true si lo ha usado
 	if not on():return false
 	if e is InputEventScreenTouch:
@@ -23,11 +25,18 @@ func toque(e:InputEvent)->bool: ## true si lo ha usado
 				if sel<0 and e.position.distance_to(base())<40:sel=100
 				return sel>=0
 			var b:=hitb(e.position)
-			if b>=0:st[e.index]=b;G.vib(8)
+			if b==1 and ap<0 and _tira():ap=e.index;ao=pos_(1);ac=e.position;ao=e.position;G.vib(8)
+			elif b>=0:st[e.index]=b;G.vib(8)
 			elif e.position.x<size.x*.48 and stick<0:stick=e.index;orig=e.position;cur=e.position
+			elif e.position.x>=size.x*.48 and gi<0:gi=e.index
 		else:
 			if ed:sel=-1;G.save();return true
 			st.erase(e.index)
+			if e.index==gi:gi=-1
+			if e.index==ap: ## soltar despues de apuntar dispara; un toque corto apunta solo
+				if G.taim.length()>.2:G.tdir=G.taim;G.tsol=3
+				else:G.tapo=1
+				ap=-1;G.taim=Vector2.ZERO
 			if e.index==stick:stick=-1;orig=base()
 		_calc();return true
 	if e is InputEventScreenDrag:
@@ -35,7 +44,11 @@ func toque(e:InputEvent)->bool: ## true si lo ha usado
 			if sel==100:G.cfg.pos["X"]=[clampf(e.position.x,26,size.x*.42),clampf(e.position.y,70,size.y-26)-(size.y-180.)]
 			elif sel>=0:var y:=clampf(e.position.y,10,size.y-10);G.cfg.pos[B[sel][0]]=[clampf(e.position.x,size.x*.45,size.x-9)-size.x,y if sel>=6 else y-size.y]
 			return true
-		if e.index==stick:
+		if e.index==ap:
+			ac=e.position;var w:=ac-ao;G.taim=w.limit_length(APR)/APR if w.length()>7. else Vector2.ZERO
+		elif e.index==gi: ## un dedo en lo despejado de la derecha gira la camara
+			if j.m and j.m.vis:j.m.vis.gira(-e.relative.x*.014)
+		elif e.index==stick:
 			cur=e.position
 			if cur.distance_to(orig)>26.:orig=cur+(orig-cur).normalized()*26.
 			_calc()
@@ -51,9 +64,9 @@ func _calc()->void:
 	if stick>=0:
 		var d:=cur-orig;if d.length()>5.:G.teje=d.normalized()*clampf(d.length()/15.,.35,1.);v|=G.dirb(d.normalized())
 	G.touch=v
-func off()->void:st={};stick=-1;G.touch=0;G.teje=Vector2.ZERO;orig=base()
+func off()->void:gi=-1;st={};stick=-1;ap=-1;G.taim=Vector2.ZERO;G.touch=0;G.teje=Vector2.ZERO;orig=base()
 func _process(_d:float)->void:
-	visible=on();if not visible and(st.size()>0 or stick>=0):off()
+	visible=on();if not visible and(st.size()>0 or stick>=0 or ap>=0):off()
 	if stick<0:orig=base()
 	queue_redraw()
 func _draw()->void:
@@ -62,8 +75,11 @@ func _draw()->void:
 	draw_circle(o,27,Color(0.049,0.066,0.108,a*(.42 if tq else .28)),true,-1.,true);draw_arc(o,27,0,TAU,48,Color(1,.9,.7,a*.55),.9,true);draw_arc(o,18,0,TAU,40,Color(1,1,1,a*.13),.6,true)
 	for i in 4:var q:=Vector2.from_angle(i*PI/2);var m:=q.orthogonal();var on_:=tq and G.teje.normalized().dot(q)>.6;draw_colored_polygon(PackedVector2Array([o+q*24.5,o+q*20+m*3.6,o+q*20-m*3.6]),Color(1,.85,.4,a) if on_ else Color(1,1,1,a*.45))
 	var k:=(o+(cur-o).limit_length(17.)) if tq else o;draw_circle(k+Vector2(0,1.4),11.6,Color(0.015,0.024,0.045,a*.45),true,-1.,true);draw_circle(k,11,Color(.96,.90,.78,a*.92),true,-1.,true);draw_circle(k-Vector2(0,1.2),9.4,Color(1,.97,.90,a*.9),true,-1.,true);T.rombo(self,k,4.6,Color(.85,.45,.2,a*.75));T.rombo(self,k,2.8,Color(1,.78,.35,a*.95))
+	if ap>=0:_aro_mira(minf(1.,a*1.5))
 	for i in B.size():
+		if i==1 and ap>=0:continue
 		var p:=pos_(i);var r:=rad(i);var on_:=bool(G.touch&B[i][1]);var c:=Color(B[i][2]);var y:=0. if not on_ else 1.2;var gr:=i<6
+		if i==8 and M and M.map and not M.map.ciudad and not ed:continue
 		if i==4 and M and M.est and M.est.grupo.size()<2 and not ed or i==5 and M and M.est and M.est.inv.size()<2 and not ed:continue
 		draw_circle(p+Vector2(0,1.8),r+1.1,Color(0.018,0.029,0.054,a*.62),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color(c.darkened(.35),a*.95),true,-1.,true);draw_circle(p+Vector2(0,y-.9),r-1.1,Color(c.lightened(.25) if on_ else c,a*.95),true,-1.,true)
 		if gr:draw_circle(p+Vector2(0,y-r*.30),r*.62,Color(1,1,1,a*.13),true,-1.,true)
@@ -71,6 +87,12 @@ func _draw()->void:
 		if i==2 and M and M.yo:var f:=clampf(M.yo.nv/M.yo.nmax(),0.,1.);draw_arc(p+Vector2(0,y),r+1.4,-PI/2,-PI/2+TAU*f,36,Color(1,.85,.3,minf(1.,a*1.5)),1.6,true)
 		_ico(i,p+Vector2(0,y-.4),minf(1.,a*1.6),r)
 		if ed:T.s(self,B[i][0],p+Vector2(0,r+9),Color.WHITE,0)
+func _aro_mira(a:float)->void: ## el boton de objeto hace de segunda palanca
+	var p:=ao;var t:=G.taim;var f:=t.length()>.86
+	draw_circle(p,APR+3.,Color(.05,.07,.12,a*.42),true,-1.,true);draw_arc(p,APR+1.,0,TAU,52,Color(1,.55,.3,a) if f else Color(1,.9,.7,a*.7),1.6,true);draw_arc(p,APR*.86,0,TAU,48,Color(1,.5,.3,a*.35),.7,true)
+	if t!=Vector2.ZERO:var g:=t.angle();draw_arc(p,APR+1.,g-.35,g+.35,14,Color(1,.85,.4,a),3.,true)
+	draw_circle(p+t*APR*.8,10.5,Color("ff8048") if f else Color(.96,.90,.78,a*.95),true,-1.,true)
+	var M:Mundo=j.m;if M and M.est:T.ico(self,M.est.obj,p+t*APR*.8,18.,Color.WHITE)
 func _ico(i:int,p:Vector2,a:float,r:float)->void:
 	var C:=Color(1,1,1,a);var N_:=Color(0.055,0.076,0.126,a*.6);var M:Mundo=j.m
 	match i:
@@ -78,7 +100,7 @@ func _ico(i:int,p:Vector2,a:float,r:float)->void:
 			if M and M.ctx!="":T.ico(self,"bocadillo" if M.ctx in["HABLAR","LEER"] else "marca",p,r*1.25,C)
 			else:T.ico(self,"espada%d"%maxi(1,int(M.est.eq.esp) if M and M.est else 1),p,r*1.45,C)
 		1:if M and M.est and M.est.obj!="":
-				T.ico(self,M.est.obj,p,r*1.45,C);if M.est.obj=="petardos" or int(M.est.inv.get(M.est.obj,1))>1:T.s(self,str(int(M.est.pet) if M.est.obj=="petardos" else int(M.est.inv[M.est.obj])),p+Vector2(r*.62,r*.78),C,0)
+				T.ico(self,M.est.obj,p,r*1.45,C);if M.cuantos(M.est.obj)!=1:T.s(self,str(M.cuantos(M.est.obj)),p+Vector2(r*.62,r*.78),C,0)
 		2:
 			var h:=M.yo.h if M and M.yo else "fran"
 			for b in 2:
@@ -98,3 +120,5 @@ func _ico(i:int,p:Vector2,a:float,r:float)->void:
 		5:draw_arc(p,3.8,-PI*.35,PI*1.25,18,C,1.4,true);draw_colored_polygon(PackedVector2Array([p+Vector2(.6,-6.2),p+Vector2(5.4,-3),p+Vector2(.8,-.8)]),C)
 		6:for q in 3:T.caja(self,Rect2(p+Vector2(-5,-4.6+q*3.6),Vector2(10,1.9)),C,Color.TRANSPARENT,1.,0.)
 		7:T.ico(self,"plano",p,r*1.5,C)
+		8:
+			draw_arc(p,5.2,-PI*.80,PI*.45,20,C,1.7,true);var e_:=p+Vector2.from_angle(-PI*.80)*5.2;draw_colored_polygon(PackedVector2Array([e_+Vector2(-3.2,-1.2),e_+Vector2(2.6,-2.6),e_+Vector2(-.2,3.)]),C);draw_circle(p,1.5,C,true,-1.,true)

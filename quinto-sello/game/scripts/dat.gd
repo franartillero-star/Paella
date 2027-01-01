@@ -14,6 +14,8 @@ joaquin=dict_h(.85,108,1.1,9,"b060e0","JOAQUÍN","Rayo","ESPRINT","Corre como si
 static func dict_h(a:float,v:float,d:float,t:int,c:String,n:String,k:String,o:String,x:String)->Dictionary:return{atk=a,vel=v,def=d,t=t,col=Color(c),n=n,k=k,don=o,txt=x}
 const ESP:=[0.,2.,3.2,4.8,7.]
 const IT:={
+escopeta=["Escopeta de corchos","De la caseta de tiro. Se ganó un peluche y se quedó el arma. Arrastra el botón para apuntar; al borde, dispara."],
+garbancera=["Garbancera del legionario","Dispara garbanzos. Del puchero del cuartel. Nadie los echó de menos."],
 petardos=["Petardos del año pasado","Humedecidos, ilegales y con la mecha corta. Como el grupo."],
 chancla=["Chancla voladora","Vuelve siempre. Tecnología de madre, siglos de desarrollo."],
 tirachinas=["Tirachinas del coronel","Requisado en 1893. Todavía apunta mejor que Joserra al baño."],

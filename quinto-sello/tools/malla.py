@@ -7,7 +7,7 @@ from figuras import *
 import fauna,jefes2
 from fauna import RA,RH,SEQ,ESC,escala
 from fichas import F
-from poses import anima,anima_gente
+from poses import anima,anima_gente,paso
 A_=os.path.dirname(os.path.abspath(__file__));SAL=A_+'/../game/m3/'
 LUZ={'luz','glo','fue','llm','glo2','vl','mag','glm','fan','esl','lev','qui','luz2'}
 TONO=.60
@@ -118,17 +118,19 @@ def huesos(l): # 3 puntos de 4: filas de la matriz afin, o capsula (a,r1)(b,r2)
 def color(ram,m):
     r_=ram.get(m);r_=ram.get('piel',ram.get('pie')) if r_ is None else r_
     return r_[min(len(r_)-1,int(len(r_)*(TONO if m not in LUZ else .75)))]
-def arma_malla(CU,ram,esc=1.,filtro=None):
-    """CU: lista de cuadros, cada uno lista de filas con el material ya por nombre [(nombre,fila)]. Devuelve malla y huesos"""
-    sl={};FR=[]
+def arma_malla(CU,ram,esc=1.,filtro=None,an=None):
+    """CU: lista de cuadros, cada uno lista de filas con el material ya por nombre [(nombre,fila,parte)]. Devuelve malla y huesos.
+    an: (caderas, cuellos) de cada cuadro: anade una ranura con ellos y reparte cada vertice entre piernas, tronco y cabeza"""
+    sl={};FR=[];PT={}
     for L in CU:
         n={};f={}
-        for m,l in L:
+        for x in L:
+            m,l=x[0],x[1]
             if filtro and not filtro(m):continue
             k=(int(l[0]),m);i=n.get(k,0);n[k]=i+1;k=(*k,i);f[k]=l
-            if k not in sl:sl[k]=len(sl)
+            if k not in sl:sl[k]=len(sl);PT[k]=x[2] if len(x)>2 else 2
         FR.append(f)
-    K=list(sl);B=np.zeros((len(CU),len(K)*3,4),np.float32);ej={}
+    K=list(sl);B=np.zeros((len(CU),(len(K)+(1 if an else 0))*3,4),np.float32);ej={}
     for k in K:
         c=[f[k] for f in FR if k in f];ej[k]=max(c,key=lambda l:max(l[16:19]))
     for i,f in enumerate(FR):
@@ -139,24 +141,54 @@ def arma_malla(CU,ram,esc=1.,filtro=None):
                 if k[0]==1:h[0,3]=h[1,3]=0;h[1,:3]=h[0,:3]+(0,.01,0)
                 else:h[:,:3]*=.001
                 B[i,j*3:j*3+3]=h
+        if an:B[i,-3,:3]=an[0][i];B[i,-2,:3]=an[1][i]
     V_=[];N_=[];U_=[];C_=[];T_=[];o=0
     for k,j in sl.items():
-        P,N,E,T=unidad(ej[k]);c=color(ram,k[1]);V_.append(P);N_.append(N);U_.append(np.stack([np.full(len(P),j,np.float32),E],1));C_.append(np.tile(np.array([*c,0 if k[1] in LUZ else 255],np.uint8),(len(P),1)));T_.append(T+o);o+=len(P)
-    B*=1.;return dict(v=np.concatenate(V_),n=np.concatenate(N_),u=np.concatenate(U_),c=np.concatenate(C_),t=np.concatenate(T_),b=B)
+        P,N,E,T=unidad(ej[k]);c=color(ram,k[1]);pe=np.zeros(len(P),np.float32)
+        if an: # peso del tronco: 0..0.45; la cabeza entera: 0.95
+            pt=PT[k]
+            if pt==2:pe[:]=.45
+            elif pt==3:pe[:]=.95
+            elif pt==1:
+                b=B[0,j*3:j*3+3];y=(np.where(E>1.5,b[1,1],b[0,1])+P[:,1]*b[0,3]) if k[0]==1 else P@b[1,:3]+b[1,3];u=np.clip((y-an[0][0][1]+1.)/6.5,0,1);pe=(.45*u*u*(3-2*u)).astype(np.float32)
+        V_.append(P);N_.append(N);U_.append(np.stack([j+pe,E],1));C_.append(np.tile(np.array([*c,0 if k[1] in LUZ else 255],np.uint8),(len(P),1)));T_.append(T+o);o+=len(P)
+    return dict(v=np.concatenate(V_),n=np.concatenate(N_),u=np.concatenate(U_).astype(np.float32),c=np.concatenate(C_),t=np.concatenate(T_),b=B,rz=len(K) if an else -1)
 def guarda(n,m,ex=None):
     """cabecera: nv, nt, ranuras, cuadros, largo del json"""
     B=m['b'].astype(np.float16);j=json.dumps(ex or {}).encode();r_=b''.join((m['v'].astype('<f4').tobytes(),m['n'].astype('<f4').tobytes(),m['u'].astype('<f4').tobytes(),m['c'].astype('<f4').tobytes(),m['t'].astype('<i4').tobytes(),B.tobytes()))
     z=zlib.compress(r_,9);os.makedirs(SAL,exist_ok=True);open(SAL+n+'.dat','wb').write(struct.pack('<6I',len(m['v']),len(m['t'])*3,B.shape[1]//3,B.shape[0],len(j),len(r_))+j+z);return len(m['v']),len(m['t']),B.shape,len(z)
-def filas(e):return[(e.M[int(l[1])-1],[float(x) for x in l]) for l in e.L if l[1]]
+def filas(e):
+    pt=getattr(e,'pt',None)
+    if not pt:return[(e.M[int(l[1])-1],[float(x) for x in l]) for l in e.L if l[1]]
+    o=[];c=[*pt];p=0
+    for i,l in enumerate(e.L):
+        while c and c[0][0]<=i:p=c.pop(0)[1]
+        if l[1]:o.append((e.M[int(l[1])-1],[float(x) for x in l],p))
+    return o
+def ancl(e,n):return[c for k,c in e.an if k==n][0]
 # ------------------------------------------------------------- quien es quien
 HE=('fran','jose','joserra','nacho','joaquin')
 RAMX=dict(bla_=R('d8d4dc f4f2f4 ffffff'),**ARM)
 def gente(n):
-    s=F[n];h=n in HE;A=anima(n) if h else anima_gente();ram={**s['ram'],**RAMX};o=[];arm=set(ARM)-{'esm','esr'}
-    Q_=[q for v in A.values() for q in v];CU=[filas(persona(s,{a:b for a,b in q.items() if a!='arma'})) for q in Q_];r_=guarda('p_'+n,arma_malla(CU,ram))
+    s=F[n];h=n in HE;A=anima(n) if h else anima_gente(n);ram={**s['ram'],**RAMX};arm=set(ARM)-{'esm','esr'};Q_=[];AN={}
+    for k,v in A.items():AN[k]=[len(Q_),len(v)];Q_+=v
+    L=[persona(s,{a:b for a,b in q.items() if a!='arma' or b[1]==0}) for q in Q_];an=([ancl(e,'cadera') for e in L],[ancl(e,'cuello') for e in L]);CU=[filas(e) for e in L];m=arma_malla(CU,ram,an=an);ex=dict(an=AN,rz=m['rz'],paso=paso(n));r_=guarda('p_'+n,m,ex)
     if h:
-        for l in range(4):CW=[filas(persona(s,q)) for k,v in anima(n,l+1).items() if k in('a1','a2','a3','car','maz') for q in v];guarda(f'w_{n}{l+1}',arma_malla(CW,ram,filtro=lambda m:m in arm))
+        for l in range(1,7):
+            for pre in('w','e'):
+                CW=[]
+                for q in Q_:
+                    q=dict(q);a=q.pop('arma',None)
+                    if pre=='w':
+                        d=a[0] if a else q.get('arma_d',(-.25,-.4,.88))
+                        if l>=5 and not(a and a[1]==0):d=(.62,-.30,.72);q.pop('agarre',None)
+                        q['arma']=(d,l,n)
+                    else:
+                        q.pop('agarre',None);q['espalda']=(l,n)
+                    e=persona(s,q);a0=q_arma(e);CW.append([(e.M[int(x[1])-1],[float(y) for y in x],2) for x in a0])
+                m=arma_malla(CW,ram,an=an);guarda(f'{pre}_{n}{l}',m,dict(rz=m['rz']))
     return n,r_
+def q_arma(e):return[x for x in e.L[e.ar0:e.ar1] if x[1]]
 HUM={};_h0=fauna.hum
 def hum_(e2,s,q):n0=len(e2.L);p=_h0(e2,s,q);HUM['x']=(n0,len(e2.L),[c for n,c in p.an if n=='cab'][0]);return p
 fauna.hum=hum_;jefes2.hum=hum_
@@ -165,15 +197,15 @@ def cabeza(FR): # lo que un monstruo con cuerpo de persona lleva en la cabeza, a
     si=set()
     def claves(f,h):
         n={};o=[]
-        for i,(m,l) in enumerate(f):k=(int(l[0]),m);j=n.get(k,0);n[k]=j+1;o.append(((*k,j),i>=h[1]))
+        for i,(m,l,*_) in enumerate(f):k=(int(l[0]),m);j=n.get(k,0);n[k]=j+1;o.append(((*k,j),i>=h[1]))
         return o
     f,h=FR[0];cb=h[2]
-    for (k,ex),(m,l) in zip(claves(f,h),f):
+    for (k,ex),(m,l,*_) in zip(claves(f,h),f):
         c=np.array(l[4:7]) if l[0]!=1 else(np.array(l[20:23])+np.array(l[23:26]))/2
         if ex and np.linalg.norm(c-cb)<12 and c[1]>cb[1]-4.5:si.add(k)
     for f,h in FR:
         cb=h[2]
-        for (k,ex),(m,l) in zip(claves(f,h),f):
+        for (k,ex),(m,l,*_) in zip(claves(f,h),f):
             if k in si:
                 z=.60
                 for i in range(3):
@@ -185,7 +217,7 @@ def serie(G,S_,n):
     for a,t in S_:HUM['x']=None;e=Esc();G[n](e,a,t);FR.append((filas(e),HUM['x']))
     return cabeza(FR)
 def mide(CU): # alto
-    return max(max(l[5]+max(l[16:19]) if l[0]!=1 else max(l[21],l[24])+l[16] for _,l in f) for f in CU)
+    return max(max(l[5]+max(l[16:19]) if l[0]!=1 else max(l[21],l[24])+l[16] for _,l,*_z in f) for f in CU)
 def bicho(n):CU=serie(fauna.B,SEQ,n);return n,guarda('b_'+n,arma_malla(CU,fauna.ram_de(n)),dict(esc=ESC.get(n,1.)*.92,alto=mide(CU)))
 def jefe(n):CU=serie(jefes2.J,jefes2.SEQJ,n);return n,guarda('j_'+n,arma_malla(CU,{**fauna.RA,**RH.get(n,{})}),dict(esc=jefes2.ESJ[n],alto=mide(CU)))
 def animal(n):

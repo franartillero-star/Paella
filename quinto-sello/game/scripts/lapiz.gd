@@ -30,17 +30,26 @@ func _nodo(k:String,me:Mesh)->MeshInstance3D:
 	var L:Array=U[k];var i:int=K.get(k,0);K[k]=i+1
 	if i<L.size():L[i].visible=true;return L[i]
 	var x:=MeshInstance3D.new();x.mesh=me;add_child(x);L.append(x);return x
-## figura animada: fa y fb son cuadros, mz la mezcla; des destello (rgb, fuerza)
-func fig(n:String,p:Vector2,z:float,yaw:float,fa:int,fb:int,mz:=1.,m:=Color.WHITE,des:=Vector4.ZERO,al:=1.,es:=1.)->void:
+## figura animada: fa y fb son cuadros, mz la mezcla; des destello (rgb, fuerza). ic: cuanto se vence el cuerpo (en el suelo, hacia donde)
+func fig(n:String,p:Vector2,z:float,yaw:float,fa:int,fb:int,mz:=1.,m:=Color.WHITE,des:=Vector4.ZERO,al:=1.,es:=1.,ic:=Vector2.ZERO,pe:=Vector4.ZERO)->void:
 	var F:=M3.lee(n)
 	if F.is_empty():return
+	_fi(n,F,p,z,yaw,Vector4(clampi(fa,0,F.nc-1),clampi(fb,0,F.nc-1),mz,F.esc*es),pe,Vector4.ZERO,Vector4(0,0,0,-1),m,des,al,ic)
+## figura con su Anim: piernas, tronco y cabeza por separado
+func cuerpo(n:String,p:Vector2,z:float,yaw:float,A:Anim,m:=Color.WHITE,des:=Vector4.ZERO,al:=1.,es:=1.,ic:=Vector2.ZERO)->void:
+	var F:=M3.lee(n)
+	if F.is_empty():return
+	_fi(n,F,p,z,yaw,Vector4(A.fa.x,A.fa.y,A.fa.z,F.esc*es),A.fp,A.fs,Vector4(A.ti.x,A.ti.y,A.ti.z,F.rz),m,des,al,ic)
+func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4,su:Vector4,to:Vector4,m:Color,des:Vector4,al:float,ic:Vector2)->void:
 	var x:=_nodo(n,F.m)
-	if x.material_override==null:var t:=ShaderMaterial.new();t.shader=sf;t.set_shader_parameter("hue",F.t);x.material_override=t
-	var t:ShaderMaterial=x.material_override;t.set_shader_parameter("cua",Vector4(clampi(fa,0,F.nc-1),clampi(fb,0,F.nc-1),mz,F.esc*es));t.set_shader_parameter("tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter("des",des);t.set_shader_parameter("alfa",al*m.a)
-	x.transform=Transform3D(Basis(Vector3.UP,yaw),v3(p,z));x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if al*m.a>.6 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if x.material_override==null:var t:=ShaderMaterial.new();t.shader=sf;t.set_shader_parameter(&"hue",F.t);x.material_override=t
+	var t:ShaderMaterial=x.material_override;t.set_shader_parameter(&"cua",cu);t.set_shader_parameter(&"pre",pe);t.set_shader_parameter(&"sup",su);t.set_shader_parameter(&"tor",to);t.set_shader_parameter(&"tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter(&"des",des);t.set_shader_parameter(&"alfa",al*m.a)
+	var b:=Basis(Vector3.UP,yaw);var L:=ic.length()
+	if L>.004:b=Basis(Vector3(ic.y,0.,-ic.x)/L,L)*b
+	x.transform=Transform3D(b,v3(p,z));x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if al*m.a>.6 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 static func alto(n:String)->float:var F:=M3.lee(n);return F.alto*F.esc if not F.is_empty() else 30.
 ## pieza fija (objetos o_, iconos i_ o mobiliario)
-func obj(n:String,p:Vector2,z:=0.,yaw:=0.,m:=Color.WHITE,es:=1.,incl:=0.)->void:
+func obj(n:String,p:Vector2,z:=0.,yaw:=0.,m:=Color.WHITE,es:=1.,incl:=0.,ladeo:=0.)->void:
 	if not M3.hay(n):
 		if M3.hay("o_"+n):n="o_"+n
 		elif M3.hay("i_"+n):n="i_"+n
@@ -51,6 +60,7 @@ func obj(n:String,p:Vector2,z:=0.,yaw:=0.,m:=Color.WHITE,es:=1.,incl:=0.)->void:
 		var t:ShaderMaterial=x.get_surface_override_material(0);t.set_shader_parameter("tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter("alfa",m.a)
 	var b:=Basis(Vector3.UP,yaw)
 	if incl!=0.:b=b*Basis(Vector3.RIGHT,incl)
+	if ladeo!=0.:b=b*Basis(Vector3.BACK,ladeo)
 	x.transform=Transform3D(b.scaled(Vector3.ONE*es),v3(p,z))
 ## mota: P en la escena, s tamano en pixeles de juego
 func mota(P:Vector3,s:float,m:Color,ti:=0,bri:=false)->void:

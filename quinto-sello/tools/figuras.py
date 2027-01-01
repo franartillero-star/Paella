@@ -14,9 +14,10 @@ def persona(s,q):
     Rt=Rc@ry(g('tor'))@rx(g('pecho'));Rh=Rt@ry(g('cy'))@rx(g('cx')-g('pecho')*.6-g('incl')*.7)@rz(g('cz'))
     co=C0;pe=C0+Rt@V(0,TO*.55,0);hb=C0+Rt@V(0,TO*.93,0);cb=hb+Rt@V(0,1.2,0)+Rh@V(0,5.6*cz,.5)
     w=2.5*an;ws=(4.6 if not mj else 3.9)*an
+    pt=e.pt=getattr(e,'pt',[]);e.ancla('cadera',co);e.ancla('cuello',hb)
     # piernas
     for sg,k in((1,'pd'),(-1,'pi')):
-        f=V(*q.get(k,(0,0,0)));pie=V(sg*w*1.05,1.1,0)+f+V(g('x')*0,0,0);cad=co+Rc@V(sg*w*.92,-.4,0);rod,tob=ik(cad,pie+V(0,1.0,-.2),5.2*kp*s.get('pi',1.),5.0*kp*s.get('pi',1.),V(sg*.12,0,1));fp=q.get(k+'g',0.)
+        f=V(*q.get(k,(0,0,0)));pie=V(sg*w*1.05,1.1,0)+f+V(g('x')*0,0,0);cad=co+Rc@V(sg*w*.92,-.4,0);rod,tob=ik(cad,pie+V(0,1.0,-.2),5.2*kp*s.get('pi',1.),5.0*kp*s.get('pi',1.),V(*q.get(k+'o',(.12,0,1)))*V(sg,1,1));fp=q.get(k+'g',0.)
         e.grupo();r=2.15*gr
         if not fal:e.cap(cad,rod,r*1.05,r*.9,'pan',.8);e.cap(rod,tob+V(0,.6,0),r*.9,r*.78,'pan',.8)
         else:e.cap(rod,tob+V(0,.6,0),r*.7,r*.6,'piel',.8)
@@ -24,6 +25,7 @@ def persona(s,q):
         if bo:e.cap(tob+V(0,bo,0),tob,r*.98,r*.95,'zap',.6)
         e.esf(tob+Rf@V(0,-.7,1.3),(1.75*gr,1.35,2.9),'zap',.7,Rf);e.caja(tob+Rf@V(0,-1.7,1.2),(1.7*gr,.42,2.85),'sue',.35,0,Rf)
     # tronco
+    pt.append((len(e.L),1))
     e.grupo();tw,td=ws*.86,2.9*gr
     e.esf(co+Rc@V(0,.3,0),(w*1.55+.5,2.3,td*.95),'pan',1.2,Rc)
     e.grupo();e.esf(co+Rt@V(0,TO*.30,.1+.5*s.get('panza',0)),(tw*.92,TO*.36,td*(1+.35*s.get('panza',0))),'cam',2.2,Rt);e.esf(co+Rt@V(0,TO*.68,0),(tw*1.06,TO*.36,td*1.02),'cam',2.2,Rt);e.cap(co+Rt@V(-ws*.72,TO*.84,0),co+Rt@V(ws*.72,TO*.84,0),1.7*gr,1.7*gr,'cam',2.)
@@ -54,17 +56,26 @@ def persona(s,q):
     if 'capucha' in ex:e.grupo();e.toro(co+Rt@V(0,TO*.92,-.6),2.7,1.5,'cam',.6,Rt@rx(-.25))
     if 'cadena' in ex:e.grupo();e.toro(co+Rt@V(0,TO*.80,.9),2.4,.5,'cor',0,Rt@rx(.9))
     # brazos
+    pt.append((len(e.L),2))
     for sg,k in((1,'md'),(-1,'mi')):
-        ho=co+Rt@V(sg*(ws+.3),TO*.83,0);m=q.get(k,(0.6,-8.0,.8));mano=ho+Rt@V(sg*m[0],m[1],m[2]);po=q.get(k+'p',(.5,-.35,-1.));cod,mu=ik(ho,mano,4.5*kb,4.4*kb,Rt@V(sg*po[0],po[1],po[2]));r=1.55*gr*(.86 if mj else 1);e.grupo();mg=s.get('manga','larga')
+        ho=co+Rt@V(sg*(ws+.3),TO*.83,0);m=q.get(k,(0.6,-8.0,.8));mano=ho+Rt@V(sg*m[0],m[1],m[2]);
+        if sg==1 and q.get('agarre'): # la otra mano, en el guardamanos
+            m2=q['mi'];d_=V(*q['arma'][0]);d_=d_/np.linalg.norm(d_);mano=co+Rt@V(-(ws+.3),TO*.83,0)+Rt@V(-m2[0],m2[1],m2[2])+d_*(q['agarre'][0]*1.25)+V(0,-q['agarre'][1],0)
+        po=q.get(k+'p',(.5,-.35,-1.));cod,mu=ik(ho,mano,4.5*kb,4.4*kb,Rt@V(sg*po[0],po[1],po[2]));r=1.55*gr*(.86 if mj else 1);e.grupo();mg=s.get('manga','larga')
         e.cap(ho,cod,r*1.12,r*.95,'man' if 'man' in s['ram'] else 'cam',.9)
         if mg=='larga':e.cap(cod,mu,r*.95,r*.84,'man' if 'man' in s['ram'] else 'cam',.9)
         else:e.cap(ho+(cod-ho)*.72,mu,r*.80,r*.74,'piel',.3)
         e.grupo();e.esf(mu+(mu-cod)/4.4*1.0,(1.2 if RE else 1.62)*(.9 if mj else 1),'gua' if 'guantes' in ex else 'piel',.5);e.ancla(k,mu+(mu-cod)/4.4*1.2)
-        if q.get('arma') and sg==-1:arma(e,mu+(mu-cod)/4.4*1.1,V(*q['arma'][0]),q['arma'][1],q['arma'][2])
+        if q.get('arma') and sg==-1 and q['arma'][1]:arma(e,mu+(mu-cod)/4.4*1.1,V(*q['arma'][0]),q['arma'][1],q['arma'][2])
+        if q.get('espalda') and sg==-1:
+            n_,qn=q['espalda']
+            if n_<5:arma(e,co+Rt@V(-3.4*an,TO*1.02,-td*1.05-1.1),Rt@V(.56,-.83,-.03),n_,qn)
+            else:arma(e,co+Rt@V(2.6*an,TO*.30,-td*1.05-1.3),Rt@V(-.50,.86,-.02),n_,qn)
         if q.get('escudo') and sg==1:escudo(e,mu+(mu-cod)/4.4*1.2,V(*q['escudo']))
         if 'hombrera' in ex and sg==1:e.grupo();e.esf(ho+Rt@V(sg*.4,.7,0),(2.3*gr,1.8,2.3*gr),'cin',0,Rt)
     # cuello y cabeza
-    e.grupo();e.cap(co+Rt@V(0,TO*.86,0),cb+Rh@V(0,-3.2,0),(1.3 if RE else 1.6),(1.3 if RE else 1.6),'piel',.5)
+    pt.append((len(e.L),2))
+    e.grupo();e.cap(co+Rt@V(0,TO*.86,0),cb+Rh@V(0,-3.2,0),(1.3 if RE else 1.6),(1.3 if RE else 1.6),'piel',.5);pt.append((len(e.L),3))
     e.pon(Rh*1.,cb);z=cz*1.17;e.grupo();cab=s.get('cara',(1.,1.));H=lambda *a:V(*a)*z
     e.esf(H(0,.4,0),H(5.0*cab[0],5.1,4.9),'piel',2.2);e.esf(H(0,-2.2,.9),H(3.7*cab[0],2.9*cab[1],3.4),'piel',2.2)
     for sg in(1,-1):e.esf(H(sg*4.9*cab[0],-.5,-.2),H(.9,1.5,1.1),'piel',.5)
@@ -216,9 +227,19 @@ def figura(s,q,d,W=48,H=54,ox=24,oy=48,pitch=.45,S=5):
 PESO=dict(heb=2.,cta=1.5,cor=1.3)
 
 ARM=dict(hoj=R('2c3450 4c5c80 7890b4 a8c4dc dcecf4 ffffff'),fil=R('8ca8c8 c4dcec ffffff'),emp=ramp('6e4424',5),gar=R('8c5c18 d09c30 f8dc78'),fle=R('8c8478 c4bcac ece4d0 ffffff'),mad=ramp('b07c44',6),lev=R('0c5c6c 189cb0 50d8dc b0fff0 ffffff'),qui=R('5c2090 9838d8 d070ff ffb8ff ffffff'),oro=R('8c5c18 d09c30 f8dc78 fff8c8'),esm=ramp('9c9cb4',6),esr=ramp('c83c40',6))
-def arma(e,p,d,n,quien):
+def arma(e,p,d,n,quien):e.ar0=len(e.L);arma_(e,p,d,n,quien);e.ar1=len(e.L)
+def arma_(e,p,d,n,quien):
     """n nivel 1..4: palo de fregona, sable del desvan, levantina, filo del quinto sello. Cada heroe la lleva a su medida"""
     d=d/np.linalg.norm(d);L,A={'fran':(17,1.5),'jose':(15,2.1),'joserra':(14,1.1),'nacho':(15,1.4),'joaquin':(13,1.)}.get(quien,(15,1.3));u=np.cross(d,V(0,1,0));u=u/(np.linalg.norm(u)+1e-6) if np.linalg.norm(u)>.1 else V(1,0,0);w=np.cross(u,d);e.grupo()
+    if n>=5: # 5: escopeta de corchos, 6: garbancera. El puno va en la empunadura; el canon, hacia d
+        up=w if w[1]>=0 else -w;up=up/np.linalg.norm(up);M=np.stack([u,up,d],1);ca=p+up*1.5
+        e.cap(p-up*.2,ca-d*.3,.8,.9,'emp',.3);e.grupo();e.cap(ca-d*.6,ca-d*6.4-up*1.5,1.05,1.5,'esr',.5);e.grupo();e.caja(ca+d*1.1,(1.05,1.25,2.2),'gar',.4,0,M)
+        if n==5:
+            for sg in(1,-1):e.grupo();e.cap(ca+d*2.6+u*.62*sg+up*.35,ca+d*14.6+u*.62*sg+up*.35,.78,.86,'hoj');e.grupo();e.cap(ca+d*14.4+u*.62*sg+up*.35,ca+d*15.9+u*.62*sg+up*.35,.72,.62,'mad')
+            e.grupo();e.cap(ca+d*5.6-up*.75,ca+d*10.2-up*.75,1.15,1.15,'esr',.4);e.grupo();e.esf(ca+d*1.1+u*1.1,(.35,.75,.75),'fle',0,M)
+        else:
+            e.grupo();e.cap(ca+d*2.6,ca+d*12.2,.95,.95,'esm');e.grupo();e.cil(ca+d*12.2,1.5,1.5,.8,'gar',0,np.stack([u,d,up],1));e.grupo();e.cil(ca+d*3.1+up*3.1,1.9,1.9,1.7,'esr',0,np.stack([u,d,up],1),.2);e.grupo();e.cil(ca+d*3.1+up*3.1,2.0,2.0,.5,'fle',0,np.stack([u,d,up],1),.1);e.grupo();e.cap(ca+d*6.-up*.8,ca+d*8.8-up*1.6,.9,.9,'emp',.3)
+        return
     if n==1:
         e.cap(p-d*4,p+d*L*.95,.75,.75,'mad');e.grupo();b=p+d*L
         for i in range(7):a=i*.9;e.cap(b,b+d*(3.2+(i%3))+u*np.cos(a)*2.4+w*np.sin(a)*2.4,1.,.9,'fle',.6)

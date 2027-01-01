@@ -8,7 +8,7 @@ func _ready()->void:
 	var l:=DirectionalLight3D.new();vp.add_child(l);l.look_at_from_position(Vector3.ZERO,Vector3(.75,-.75,-.9));l.light_color=Color(1.,.90,.62);l.light_energy=1.25;l.shadow_enabled=false
 	var sh:Shader=load("res://shaders/figura.gdshader")
 	for i in 5:
-		var h:String=Dat.HE[i];var d:=M3.lee("p_"+h);var x:=MeshInstance3D.new();x.mesh=d.m;var t:=ShaderMaterial.new();t.shader=sh;t.set_shader_parameter("hue",d.t);t.set_shader_parameter("propia",Vector4(.24,.26,.52,1.));x.material_override=t;x.position=Vector3((i-2)*CX/U_,0,0);vp.add_child(x);F[h]=[x,t,"idl",d.esc]
+		var h:String=Dat.HE[i];var d:=M3.lee("p_"+h);var x:=MeshInstance3D.new();x.mesh=d.m;var t:=ShaderMaterial.new();t.shader=sh;t.set_shader_parameter("hue",d.t);t.set_shader_parameter("propia",Vector4(.24,.26,.52,1.));x.material_override=t;x.position=Vector3((i-2)*CX/U_,0,0);vp.add_child(x);F[h]=[x,t,"idl",d.esc,Anim.new().de("p_"+h)]
 func pide(h:String,an:String)->Texture2D:F[h][2]=an;uso=3;return vp.get_texture()
 func cua(h:String)->Rect2:return Rect2(Dat.HE.find(h)*CX,0,CX,CY)
 func _process(_d:float)->void:
@@ -16,5 +16,5 @@ func _process(_d:float)->void:
 	if uso<=0:return
 	n+=1
 	for h in F:
-		var a:Array=F[h];var A:Array=Heroe.AN[a[2]];var q:=n/18.+Dat.HE.find(h)*1.3;var f0:int=A[0];var k:int=A[1];var ci:bool=a[2] in["idl","ens"];var x:=f0+(int(q)%k if ci else k-1);var y:=f0+((int(q)+1)%k if ci else k-1)
-		a[1].set_shader_parameter("cua",Vector4(x,y,fposmod(q,1.),a[3]));a[0].rotation.y=.35+.30*sin(n*.018+f0+Dat.HE.find(h))
+		var a:Array=F[h];var A:Anim=a[4];var i_:int=Dat.HE.find(h);var q:=n/20.+i_*1.3;A.pon(a[2],q if a[2]=="idl" else minf(q,A.lar(a[2])-1.),a[2]=="idl",12.);A.ti.y=.30*sin(n*.013+i_*2.)
+		a[1].set_shader_parameter("cua",Vector4(A.fa.x,A.fa.y,A.fa.z,a[3]));a[1].set_shader_parameter("pre",A.fp);a[1].set_shader_parameter("tor",Vector4(0,A.ti.y,0,A.rz));a[0].rotation.y=.35+.30*sin(n*.018+i_)

@@ -267,7 +267,7 @@ func _celda(id:String,q:Vector2,ic:String,on:bool,m:bool,cb:Callable)->void:
 	if on:T.ico(self,ic,r.get_center(),18.)
 	else:T.s(self,"·",r.get_center()+Vector2(0,3),Color(1,1,1,.25),0)
 func _p_moch(e:Dictionary)->void:
-	var h:Heroe=j.m.yo;T.s(self,"OBJETOS",Vector2(8,30),T.ORO);var I:=["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","bocata","termo","patinete"]
+	var h:Heroe=j.m.yo;T.s(self,"OBJETOS",Vector2(8,30),T.ORO);var I:=["escopeta","garbancera","petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida","bocata","termo","patinete"]
 	for i in 11:var k:String=I[i];_celda(k,Vector2(8+(i%5)*25,34+(i/5)*25) if i<10 else Vector2(133,34),k,e.inv.has(k),e.obj==k,func():if e.inv.has(k):j.m.pide(["obj",k]);Snd.sfx("mision",-6.));if e.inv.has(k) and k in["bocata","termo","petardos"]:T.s(self,str(int(e.pet) if k=="petardos" else int(e.inv[k])),Vector2(8+(i%5)*25+21,34+(i/5)*25+21),Color.WHITE,1)
 	T.s(self,"EQUIPO",Vector2(8,96),T.ORO)
 	for q in[["espada","esp",4,0,0],["escudo","esc",3,4,0],["ropa","ropa",3,0,1],["anillo","anillo",6,0,2]]:
@@ -289,7 +289,11 @@ func _p_mapa(e:Dictionary)->void:
 		var P:=func(q:Vector2)->Vector2:return R.position+(q-s.position)*mz
 		for z in e.zon:
 			if not m.map.js.has("zc"):_zc(m.map)
-			var q=m.map.js.zc.get(z);if q!=null and z!="mar":var o:Vector2=P.call(q);if R.has_point(o):T.s(self,Dat.RN[z] if m.map.id=="r" else Dat.RA[z],o,Color(1,1,1,.85),0)
+			var q=m.map.js.zc.get(z);if q!=null and z!="mar":var o:Vector2=P.call(q);if R.has_point(o):T.s(self,(Dat.RN[z] if m.map.id=="r" else Dat.RA[z]).to_upper() if mz<.45 else "",o,Color(1,1,1,.85),0)
+		for a in m.map.js.get("pos",[]): ## los sitios conocidos, con su nombre al acercarse
+			var o:Vector2=P.call(Vector2(a[2],a[3])/16.);if not R.grow(-4).has_point(o):continue
+			T.rombo(self,o,3.4,Color("0d1018"));T.rombo(self,o,2.3,Color("ffe9b0"))
+			if mz>=.45:T.s(self,a[0],o+Vector2(0,-4.5),Color(1,.95,.80),0)
 		var S:Dictionary=m.map.js.sitios
 		for k in S:
 			var o:Vector2=P.call(Vector2(S[k][0],S[k][1]));if not R.grow(-5).has_point(o):continue
@@ -303,8 +307,8 @@ func _p_mapa(e:Dictionary)->void:
 			var o:Vector2=P.call(g[1]/16.);var f:=R.grow(-7);var o2:=Vector2(clampf(o.x,f.position.x,f.end.x),clampf(o.y,f.position.y,f.end.y));T.ico(self,"marca",o2,16.)
 		var y:Vector2=P.call(m.yo.p/16.);if R.has_point(y):draw_circle(y,4.,Color("0d1018"));draw_circle(y,3.,Dat.H[m.yo.h].col.lightened(.3) if n%20<12 else Color.WHITE)
 		if m.otro:var q:Vector2=P.call(m.otro.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0d1018"));draw_circle(q,3.,Dat.H[m.otro.h].col)
-		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP.rotated(deg_to_rad(24.));draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
-		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.5,mz*.5))
+		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP;draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
+		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.125,mz*.5))
 		T.s(self,"Arrastra para moverte. Rojo: mazmorras. Azul: COA. Naranja: carrillos.",Vector2(6,size.y-6),T.GRI,-1,false)
 	elif m.map.js.has("salas"):
 		var S:Dictionary=m.map.js.salas;var pl:bool=e.plano.has(m.map.id) or m.map.id in["casas","des"];var br:bool=e.bruj.has(m.map.id);var mx:=Vector2.ZERO
@@ -371,7 +375,7 @@ func _p_sist(_e:Dictionary)->void:
 ## ================================================================ tienda, COA, cartel, derrota, creditos
 func p_tienda()->void:
 	fondo(.6);var k:String=str(j.m.ctx_o.d.k) if j.m.ctx_o is Cosa and j.m.ctx_o.t=="tienda" else arg_;arg_=k;var e:Dictionary=j.m.est;titulo("CARRILLO");T.s(self,"● %d duros"%int(e.duros),Vector2(size.x-8,13),T.CRE,1)
-	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,32),size.x-24,T.CRE,0);var I:=["bocata","termo","pet"]+([k] if Guion.TU.has(k) else [])+["patinete"]
+	T.ml(self,["Pipas no quedan. Milagros, alguno.","Aquí se fía a partir de los noventa años. Acompañado de los padres.","Tengo de todo. Y lo que no tengo, no lo necesitas, chatarra."][k.hash()%3],Vector2(size.x*.5,32),size.x-24,T.CRE,0);var I:=["bocata","termo","pet","mun"]+([k] if Guion.TU.has(k) else [])+["patinete"]
 	for i in I.size():
 		var q:String=I[i];var it:String=Guion.TI[q][1] if Guion.TI.has(q) else Guion.TU[k][0];var c:=Guion.precio(q);var ag:bool=Guion.TU.has(q) and e.fl.has("u_"+q);var nom:={caja="Caja de cañas",nervio1="Chute de nervio",petmax="Bolsa para petardos",pet="x"}.get(it,Dat.IT[it][0] if Dat.IT.has(it) else it) as String;var ok:bool=int(e.duros)>=c and not ag and(q!="pet" or e.inv.has("petardos"))
 		var r:=Rect2(size.x*.5-135,50+i*25,270,23);b("t"+q,r,"",func():j.m.pide(["compra",q]),ok,Color("44516e"));T.ico(self,{caja="barril",nervio1="nervio",petmax="petardos"}.get(it,it),r.position+Vector2(16,12.5),21.);T.s(self,nom if q!="pet" else "Cinco petardos",r.position+Vector2(32,16),Color.WHITE if ok else T.GRI);T.s(self,"AGOTADO" if ag else "%d ●"%c,Vector2(r.end.x-8,r.position.y+16),T.ORO if ok else Color("a05060"),1)

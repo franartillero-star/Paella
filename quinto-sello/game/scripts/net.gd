@@ -6,7 +6,7 @@ signal changed
 signal closed(why:String)
 signal go(d:Dictionary)
 signal aviso(a:Array)
-const VER:=1;const PORT:=47891;const ABC:="ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+const VER:=2;const PORT:=47891;const ABC:="ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const STUN:=[["stun.l.google.com",19302],["stun.cloudflare.com",3478]]
 enum{PING=1,PONG,REL,ACK,FOT,VOZ,BYE,REC}
 class Link:
@@ -299,7 +299,7 @@ func game(a:Array)->void: ## suceso que tiene que llegar
 	if role!="" and playing and link()!=null:rev(["g",a])
 func lote(a:Array)->void:if role!="" and playing:lot.append(a)
 const FT:=3 ## una foto cada tres pasos: veinte por segundo
-func _i16(b:PackedByteArray,v:float)->void:var i:=b.size();b.resize(i+2);b.encode_s16(i,clampi(roundi(v),-32768,32767))
+func _i16(b:PackedByteArray,v:float)->void:var i:=b.size();b.resize(i+2);b.encode_u16(i,clampi(roundi(v),0,65535))
 func _ang(v:Vector2)->int:return wrapi(roundi(v.angle()/TAU*256.),0,256)
 func foto(m:Mundo)->void:
 	M=m
@@ -309,7 +309,7 @@ func foto(m:Mundo)->void:
 	if lot.size()>0:rev(["g",["bal",lot]]);lot=[]
 	if m.n%FT!=0 or m.trans:return
 	fs=(fs+1)&0xffff;var h:=m.yo;var b:=PackedByteArray();b.resize(2);b.encode_u16(0,fs);b.append(MAP_.find(m.map.id))
-	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),0,(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),h.combo,maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0])
+	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),h.combo,maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0])
 	if role=="host" and m.otro:
 		var L:=[];for e in m.E.values():if e.p.distance_to(m.otro.p)<430. or e.jefe:L.append(e)
 		L.sort_custom(func(x,y):return x.p.distance_squared_to(m.otro.p)<y.p.distance_squared_to(m.otro.p) if x.jefe==y.jefe else x.jefe);L=L.slice(0,46);b.append(L.size())
@@ -324,7 +324,7 @@ func _foto_rx(b:PackedByteArray)->void:
 	if fr_>=0 and((s-fr_)&0xffff)>32768 or b.size()<19 or M.map==null or M.trans:return
 	fr_=s
 	if b[2]>=MAP_.size() or MAP_[b[2]]!=M.map.id or M.otro==null:return
-	var h:=M.otro;h.gan=Vector2(b.decode_s16(3),b.decode_s16(5))*.5;h.f=Vector2.from_angle(b[7]/256.*TAU);h.est=clampi(b[8],0,Heroe.FUE);h.k=b[9];h.pat=b[11]&4!=0;h.corre=b[11]&8!=0;h.cont=20 if b[11]&16 else 0;h.eje=h.f if b[11]&32 else Vector2.ZERO;h.aire=1 if b[11]&64 else 0;h.z=b[12]/4.;h.hp=b[13]/4.
+	var h:=M.otro;h.gan=Vector2(b.decode_u16(3),b.decode_u16(5))*.5;h.f=Vector2.from_angle(b[7]/256.*TAU);h.est=clampi(b[8],0,Heroe.FUE);h.k=b[9];h.apu=b[10]&1!=0;h.sen=b[10]&2!=0;h.mot=b[10]>>4;h.pat=b[11]&4!=0;h.corre=b[11]&8!=0;h.cont=20 if b[11]&16 else 0;h.eje=h.f if b[11]&32 else Vector2.ZERO;h.aire=1 if b[11]&64 else 0;h.z=b[12]/4.;h.hp=b[13]/4.
 	if b[14]<5 and Dat.HE[b[14]]!=h.h and role=="cl":pass
 	h.inv=b[15];h.combo=b[16]%3;h.ens=Dat.IT.keys()[b[17]%Dat.IT.size()];M.j.otro_ocupado=b[18]!=0
 	if role!="cl" or b.size()<20:return
@@ -334,7 +334,7 @@ func _foto_rx(b:PackedByteArray)->void:
 		var id:=b.decode_u16(i);var K:=b[i+2];var J:=K>=100;S[id]=1
 		if J and i+18>b.size():break
 		if not mue.has(id):
-			var e=M.E.get(id);var P_:=Vector2(b.decode_s16(i+3),b.decode_s16(i+5))*.5
+			var e=M.E.get(id);var P_:=Vector2(b.decode_u16(i+3),b.decode_u16(i+5))*.5
 			if e==null and not J and K<Dat.B.size():e=Bicho.new(Dat.B.keys()[K],P_);e.id=id;e.red=true;M.E[id]=e;M.fx("humo",P_)
 			if e:
 				e.gan=P_;e.z=b[i+7]*.5;e.fr=mini(b[i+8],13);e.st=b[i+9]&15;e.flash=maxi(e.flash,3) if b[i+9]&16 else e.flash;e.hijo=b[i+9]&32!=0;e.rem=b[i+9]&64!=0;e.hp=e.mx*b[i+10]/255.;e.alfa=b[i+11]/255.;e.f=Vector2.from_angle(b[i+12]/256.*TAU);e.k=b[i+13];e.res=0

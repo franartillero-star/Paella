@@ -42,7 +42,7 @@ func _lee_mapa(n:String)->void:
 	for i in int(js.np): ## piezas repartidas en cuadros de 128 px
 		var k:String=js.piezas[B[1].decode_s16(i*8)];var x:int=B[1].decode_s16(i*8+2);var y:int=B[1].decode_s16(i*8+4);var o:int=B[1].decode_s16(i*8+6);var q:=Vector2i(x>>7,y>>7)
 		if not PZ.has(q):PZ[q]=[]
-		PZ[q].append([k,Vector2(x,y)])
+		PZ[q].append([k,Vector2(x,y),o*.001 if ciudad else 0.])
 	if js.has("ent"):
 		for e in js.ent:if e.t=="hondo":hondo[Vector2i(int(e.x),int(e.y))]=1
 	for l in js.luces if ciudad else []:

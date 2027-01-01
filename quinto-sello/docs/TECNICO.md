@@ -20,7 +20,7 @@
 | `hud.gd`, `menu.gd`, `mando.gd`, `t.gd` | Marcadores, menús, controles táctiles y letra propia |
 | `robot.gd`, `jugador.gd` | Solo pruebas. No van en el APK |
 
-La lógica sigue siendo plana, en píxeles de juego (16 por casilla): solo la vista es en volumen. Un punto (x, y) del juego está en (x/16, altura/16, y/16) de la escena. La cámara mira girada 27° en la calle y 16° en interiores, y `vis.a_mundo()` gira la palanca para que «arriba» sea arriba en pantalla; lo que viaja por la red va ya en coordenadas del mundo.
+La lógica sigue siendo plana, en píxeles de juego (16 por casilla): solo la vista es en volumen. Un punto (x, y) del juego está en (x/16, altura/16, y/16) de la escena. En la ciudad una casilla son 2 m en el centro. La cámara mira girada 27° en la calle (más lo que gire el jugador) y 16° en interiores, y `vis.a_mundo()` gira la palanca para que «arriba» sea arriba en pantalla; lo que viaja por la red va ya en coordenadas del mundo.
 
 La escena se dibuja a unas 280, 350 o 400 líneas según la calidad y se amplía en píxeles enteros. Las luces de farolas, hogueras y dones van en un plano de luz de 256×256 que consultan todos los materiales: así no cuestan más por haber muchas. Solo el sol da sombra de verdad. Los menús usan una base de 320×180. 60 pasos por segundo.
 
@@ -28,7 +28,7 @@ Los enemigos de la calle viven en manchas (`_brota`, `hay_mancha` en `mundo.gd`)
 
 ## De dónde sale cada cosa
 Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
-- **Mapa**: `geo.py` descarga los datos abiertos (hacen falta internet y las bibliotecas `pyarrow` y `shapely`) y `mapa.py` los convierte: ya van hechos en `tools/geo/`, así que se puede empezar en `ciudad.py`. Parten de la planta real de Melilla en casillas de 6 m; `ciudad.py` levanta las dos ciudades (470×900 casillas); `lugares.py` coloca vecinos, cofres y puertas comprobando que se llega.
+- **Ciudad**: `plano0.py` reúne el plano real (calles, edificios, costa, árboles) en `tools/geo/plano.json.gz`, que ya va hecho. `plano.py` lo pasa a casillas (1234×1761); `casas3.py` levanta las fachadas sobre cada solar; `monum3.py` lleva los monumentos y las casas con nombre, modelados a partir de fotos; `ciudad3.py todo` escribe las dos ciudades y las postales, y `lugares3.py` (después) coloca vecinos, cofres y puertas comprobando que se llega. Las casas que quedan entre la cámara y el protagonista se agachan: cada cara lleva su solar y el sombreador `luz3.gdshaderinc` hace el resto. `geo.py`, `mapa.py`, `ciudad.py` y `lugares.py` son los de las versiones anteriores.
 - **Mazmorras**: `salas.py` (dibujo de cada sala y su solución) y `salones.py` (muebles y adornos). Después, `pruebas/saca_sol.py`.
 - **Volumen**: las figuras se describen con formas suaves en `figuras.py`, `poses.py`, `fichas.py` y `gente2.py` (personas), `fauna.py` (40 enemigos), `jefes2.py` (15 jefes) y `animales.py`; `malla.py todo` las convierte en modelos con todos sus movimientos (`game/m3/`). `piezas3.py`: árboles, coches, muebles, piezas y objetos (con `props.py`, `enseres.py`, `objetos.py`, `patin.py`). `mundo3.py todo`: la ciudad, la otra ciudad, las mazmorras y las casas.
 - **Pintura**: `texturas3.py` (suelos y muros a brochazos), `huecos3.py` (ventanas, puertas y rótulos), `bustos3.py` y `retratos3.py` (los 28 retratos), `logo3.py` (logotipo e iconos), `letra.py`. Todo dibujado por estos programas: no hay fotos ni imágenes de fuera.

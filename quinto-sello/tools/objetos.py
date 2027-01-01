@@ -196,6 +196,14 @@ ic('carta',1.6,.15,.3,0,.85)(lambda e:(e.grupo(),e.caja((0,0,0),(9,6,.7),'bla',.
 ic('foto',1.6,.1,.2,0,.85)(lambda e:(e.grupo(),e.caja((0,0,0),(7.4,8.6,.6),'bla',.3),e.grupo(),e.caja((0,1.4,.6),(5.8,5.4,.4),'azu',.1),e.grupo(),e.esf((-1.6,1.4,1.2),(1.7,2,.5),'tos'),e.grupo(),e.esf((2,1,1.2),(1.7,2,.5),'pie'),e.grupo(),e.caja((0,-2.6,1.1),(5.6,1.4,.3),'ver_',.1)))
 ic('pieza',1.6,.2,.3,0,.85)(lambda e:(e.grupo(),e.cil((0,0,0),5.8,5.8,1.7,'cob',0,rx(PI/2),.4),[(e.grupo(),e.caja((C(a)*7,S(a)*7,0),(1.7,1.5,1.5),'cob',.3,0,rz(a))) for a in np.arange(0,2*PI,PI/4)],e.grupo(),e.cil((0,0,1.4),2.4,2.4,.8,'neg',0,rx(PI/2),.2)))
 ic('hierba',1.6,0,.3,0,.85)(lambda e:([(e.grupo(),e.cap((0,-8,0),(C(a)*7,2+S(a)*7,0),1.1,.8,'ho2'),e.esf((C(a)*7,2+S(a)*7,0),(2.6,2.6,1.6),'ho1',.6)) for a in np.arange(.2,3.1,.55)],e.grupo(),e.toro((0,-6,0),1.7,.8,'roj')))
+def _arm(n):
+    def f(e):
+        import figuras as fg
+        K_.update({k:v for k,v in fg.ARM.items() if k not in K_});d=np.array((.0,.34,.94));fg.arma_(e,np.array((0.,-2.,-6.)),d,n,'nacho')
+    return f
+ic('escopeta',1.15,-1.15,.25,0,.95)(_arm(5))
+ic('garbancera',1.35,-1.15,.25,0,.95)(_arm(6))
+ic('corcho',1.9,.5,.4,0,.62)(lambda e:(e.grupo(),e.cil((0,0,0),3.6,4.4,5.2,'mad',0,None,.6),e.grupo(),e.toro((0,-3,0),3.7,.45,'caf')))
 ic('patinete',1.35,-.9,.35,11,.8)(lambda e:([(e.grupo(),e.cil((0,2.2,z),2.4,2.4,.8,'neg',0,rz(PI/2),.3)) for z in(-10,10)],e.grupo(),e.caja((0,3.6,-1.5),(2.6,1.,9),'tur',.4),e.grupo(),e.cap((0,3,9),(0,21,6.2),1.1,1.,'hie'),e.grupo(),e.cap((-5,21.4,6.),(5,21.4,6.),1.,1.,'hie')))
 SP_={**SP,'glo2':2.,'glo':1.6,'llm':1.2,'neg':1.2}
 def _o(n):

@@ -30,6 +30,8 @@ def palmera(e,s,h,cu):
 def _(e):palmera(e,1,50,.35)
 @pr('palmera2',72,72,36,64,1)
 def _(e):palmera(e,5,38,-.5)
+@pr('datilera',104,160,52,150,1)
+def _(e):palmera(e,13,104,.10)
 @pr('palmeron',72,102,36,94,1)
 def _(e):palmera(e,9,66,.15)
 def tronco(e,h,r_,ab=1,m='tco',ram=1):

@@ -41,4 +41,6 @@ m_hoyo={"type":"vec4","value":Vector4(0,-99,0,0)}
 m_amb={"type":"vec4","value":Vector4(0.25,0.28,0.55,0)}
 m_var={"type":"vec4","value":Vector4(0,0,0.4,0)}
 m_ojo={"type":"vec4","value":Vector4(0.3,0.77,0.56,0)}
+m_otra={"type":"float","value":0.0}
+m_cort={"type":"vec4","value":Vector4(0,0,0,1)}
 m_sala={"type":"vec4","value":Vector4(0,0,-1,0)}
