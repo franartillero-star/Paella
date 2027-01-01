@@ -104,9 +104,9 @@ func amigo(h:Heroe)->bool: ## true si a este amigo lo mueve el juego
 	return true
 func musica()->String:return {moto="moto",fut="f_feria",esc="vieja2"}.get(on,"")
 ## ================================================================ CARRERA
-var bo:=[];var lle:={};var pro:={};var R:PackedVector2Array;var tot:=0.;var vu_:=1;var malo:=0;var atas_:=0
+var bo:=[];var lle:={};var pro:={};var R:PackedVector2Array;var tot:=0.;var vu_:=1;var malo:=0;var atas_:=0;var resc:=-1
 func _i_moto()->void:
-	var c:Dictionary=J.cir[ix];R=c.q;vu_=int(c.v);tot=float(R.size()*vu_-(0 if c.cierra else 1));lle={};pro={};bo=[];malo=0;atas_=0;var d:=(R[2]-R[0]).normalized();var y:=atan2(d.x,d.y);var i:=0
+	var c:Dictionary=J.cir[ix];R=c.q;vu_=int(c.v);tot=float(R.size()*vu_-(0 if c.cierra else 1));lle={};pro={};bo=[];malo=0;atas_=0;resc=-1;var d:=(R[2]-R[0]).normalized();var y:=atan2(d.x,d.y);var i:=0
 	for h in eq():
 		var x:=heroe(h);var q:=R[0]-d*(10.+22.*(i/2))+d.orthogonal()*(-11. if i%2 else 11.);pro[h]=0.
 		if x.mod==2:i+=1;continue
@@ -132,7 +132,8 @@ func _t_moto()->void:
 			var d:Vector2=_en(pro[h])[1];malo=malo+1 if x.f.dot(d)<-.45 and absf(x.gas)>1. else 0
 			atas_=atas_+1 if absf(x.gas)<.9 or x.vel_.length()<.5 else 0 ## contra una pared un rato
 			if x.p.distance_to(R[posmod(int(pro[h]),n_)])>330. and t%20==0 or atas_>150:
-				atas_=0;x.p=R[posmod(int(pro[h]),n_)];x.der=atan2(d.x,d.y);x.gas=0.;x.vel_=Vector2.ZERO;M.hud.aviso("De vuelta al circuito.")
+				if int(pro[h])==resc:pro[h]=minf(tot,pro[h]+1.)
+				resc=int(pro[h]);atas_=0;x.p=R[posmod(int(pro[h]),n_)];x.der=atan2(d.x,d.y);x.gas=0.;x.vel_=Vector2.ZERO;M.hud.aviso("De vuelta al circuito.")
 	for b in bo:
 		if lle.has(b.h):b.v=move_toward(b.v,.02,.002);b.s+=b.v;continue
 		var d0:Vector2=_en(b.s)[1];var d1:Vector2=_en(b.s+2.4)[1];var cur:=absf(d0.angle_to(d1));var go:=clampf((mx-b.s)*.010,-.030+.008*float(G.cfg.dif),.020)*(.6+.4*float(G.cfg.dif))
@@ -142,7 +143,7 @@ func _t_moto()->void:
 	if M.manda():
 		if t%30==0 and bo.size()>0 and not M.ots.is_empty():Net.game(["jue","s",bo.map(func(b):return snappedf(b.s,.01))])
 		var hu:=eq().filter(humano);var fa:=hu.filter(func(h):return not lle.has(h)).size()
-		if fa==0 and(lle.size()==eq().size() or t%60==0) or lle.size()>0 and hu.size()>fa and t-int(lle[hu.filter(func(h):return lle.has(h))[0]])>1500 or t>18000:_f_moto()
+		if fa==0 and(lle.size()==eq().size() or t%60==0) or lle.size()>0 and hu.size()>fa and t-int(lle[hu.filter(func(h):return lle.has(h))[0]])>1500 or t>18000 or lle.size()==eq().size()-1 and t-int(lle.values().max())>2700:_f_moto()
 func _f_moto()->void:
 	var O:=puestos();var L:=[];var pr:=[25,15,10,6,4];var g:=0
 	for i in O.size():

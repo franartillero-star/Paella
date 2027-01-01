@@ -39,12 +39,14 @@ func _reparte(k:String)->void: ## lo decide quien manda
 		"cebo":var Q:=E_.filter(func(h):return h.mod==1) if M.ots.is_empty() else [M.yo]+M.ots;L=[Q[randi()%Q.size()].h]
 	Net.game(["jre",k,L]);cierra(k,L)
 func cierra(k:String,L:Array)->void:
+	if G.arg.has("robot"):print("REPARTO cierra ",t," ",k," ",L)
 	co=k;cok=0;hol=0;hp0=hp;los=[];ceb="";M.hud.aviso(TXR[k]);son("escudo");M.sacude(3.);M.fx("aro",p)
 	if k=="cebo":ceb=str(L[0])
 	else:for x in L:los.append({p=Vector2(x[0],x[1]),h=str(x[2]),t=0})
 	if M.j.charla:M.j.charla.pon("cebo" if k=="cebo" else "reparto",true)
 func abre_(avisa:=true)->void:
 	if co=="":return
+	if G.arg.has("robot"):print("REPARTO abre ",t," a los ",cok)
 	co="";los=[];ceb=""
 	if avisa:Net.game(["jro"]);hp=maxf(1.,hp-mx*.05)
 	st=ATUR;k=0;son("rompe");M.texto("¡ABIERTO!",p+Vector2(0,-70),Color("80ffd0"));M.sacude(5.);M.fx("aro",p)

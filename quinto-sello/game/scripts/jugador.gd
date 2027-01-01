@@ -181,6 +181,19 @@ func _jefes()->void: ## cada jefe en una sala vacia, con los cinco
 		M.est.ab["J:d1:anguila"]=1;M.va("d1",Vector2(20*16+160,110.));await tic(90);await espera();M._pon_jefe(q,M.yo.p+Vector2(0,-30),"H");await tic(5)
 		di("grupo %s com %d"%[M.est.grupo,M.com.size()]);await jefe();await tic(150);await espera()
 	di("FIN fallos=%d"%fallos.size());get_tree().quit()
+func _repar(b:Jefe)->bool: ## cerrado: a su losa o a la palanca mas cercana
+	if b.co=="" or b.co=="cebo" or b.los.is_empty():return false
+	var w_:=Vector2.ZERO
+	if b.co=="losas":for x in b.los:if x.h==M.yo.h:w_=x.p
+	if b.co=="palancas":
+		var md:=1e9
+		for i in b.los.size():
+			var x=b.los[i];var q_:float=x.p.distance_to(M.yo.p)
+			if M.ots.size()>0:q_=0. if i==(0 if Net.role=="host" else 1) else 9.
+			if q_<md:md=q_;w_=x.p
+		if M.yo.p.distance_to(w_)<20.:bo.eje=(w_-M.yo.p).normalized()*.3;await tic(3);bo.b=G.ATQ;await tic(2);bo.b=0;await tic(20);return true
+	if w_!=Vector2.ZERO:bo.b=0;bo.eje=(w_-M.yo.p).limit_length(1.) if w_.distance_to(M.yo.p)>5. else Vector2.ZERO;await tic();return true
+	return false
 func jefe()->void: ## pelea con el jefe que haya
 	co_=""
 	var b:Jefe=M.jefe;var n:=0;var u0:=0;var hp0:=M.yo.hp
@@ -200,17 +213,7 @@ func jefe()->void: ## pelea con el jefe que haya
 			if c=="empujon" and L<70.:u0=tk;await pon("jose");await mira(u);await pulsa(G.DON);continue
 			if c=="esprint" and L<110.:u0=tk;await pon("joaquin");bo.eje=u;bo.b=G.DON;await tic(30);apaga();continue
 			if c=="reflejo" and am.length()>.3:u0=tk-90;await pon("nacho");await mira(u);bo.b=G.DON;await tic(50);apaga();continue
-		if b.co!="" and b.co!="cebo" and b.los.size()>0: ## cerrado: a su losa o a la palanca mas cercana
-			var w_:=Vector2.ZERO
-			if b.co=="losas":for x in b.los:if x.h==M.yo.h:w_=x.p
-			if b.co=="palancas":
-				var md:=1e9
-				for i in b.los.size():
-					var x=b.los[i];var q_:float=x.p.distance_to(M.yo.p)
-					if M.ots.size()>0:q_=0. if i==(0 if Net.role=="host" else 1) else 9.
-					if q_<md:md=q_;w_=x.p
-				if M.yo.p.distance_to(w_)<20.:bo.eje=(w_-M.yo.p).normalized()*.3;await tic(3);bo.b=G.ATQ;await tic(2);bo.b=0;await tic(20);continue
-			if w_!=Vector2.ZERO:bo.b=0;bo.eje=(w_-M.yo.p).limit_length(1.) if w_.distance_to(M.yo.p)>5. else Vector2.ZERO;await tic();continue
+		if await _repar(b):continue
 		if b.st==Bicho.ACTUA and b.at=="embiste" and L<90. or am.length()>.75:
 			bo.eje=(am.normalized() if am.length()>.3 else u.orthogonal()*(1. if (n/200)%2 else -1.));if M.yo.cd<=0:bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0
 			await tic(4);continue
@@ -598,11 +601,49 @@ func _red()->void:
 	if G.arg.has("voz"):
 		var o:=load("res://audio/v/"+DirAccess.get_files_at("res://audio/v")[40 if G.arg.red=="host" else 400].get_basename().trim_suffix(".ogg")+".ogg") as AudioStreamOggVorbis;o.loop=true;Voz.fake=o;await Voz.turn_on();_oye()
 	if G.arg.has("gem"):await _gem2();return
+	if G.arg.has("jue"):await _juegos2();return
+	if G.arg.has("jefe"):await _jefe2();return
 	if G.arg.has("tipo") and G.arg.tipo=="des":await _des2()
 	elif G.arg.red=="host":await historia(int(G.arg.get("hasta","99")))
 	else:await acompana()
 	di("FIN RED "+foto_est()+" fallos %s"%[fallos]);await tic(120);if Net.role=="host":j.al_titulo();await tic(60)
 	get_tree().quit()
+func _jefe2()->void: ## --jefe=d1,d2 : quien manda entra en la sala del jefe y lo vencen entre todos
+	apaga();await tic(60)
+	for q in String(G.arg.jefe).split(","):
+		if G.arg.red=="host":
+			await espera();var S:Dictionary=Mapa.de(q).js.salas.H;M.va(q,Vector2(int(S.x)*16+160,int(S.y)*16+96));await tic(150);await espera()
+			if M.jefe==null:falla("no sale el jefe de "+q);continue
+			var n_:=0
+			while M.jefe and n_<60*75:n_+=1;await jefe()
+			if M.jefe:falla("no cae el jefe de "+q)
+			await tic(300)
+		else:
+			var n_:=0
+			while M.jefe==null and n_<900:n_+=1;await tic()
+			if M.jefe==null:falla("no llega el jefe de "+q);continue
+			acaba=false;n_=0
+			while M.jefe and n_<60*80:n_+=1;await _acompana1()
+			di("JEFE "+q+(" vencido" if M.jefe==null else " sigue"));apaga();await tic(120)
+	di("FIN RED jefes fallos=%d"%fallos.size());await tic(200);get_tree().quit()
+func _juegos2()->void: ## --jue=moto:1,fut:0,esc:0 : cada movil juega solo a cada juego y al final cuentan lo mismo
+	apaga();var host:bool=G.arg.red=="host";var n_:=0
+	while M.map.id!="r" and n_<1200:n_+=1;await tic()
+	await tic(120)
+	for x in String(G.arg.jue).split(","):
+		var k:=x.get_slice(":",0);var i:=int(x.get_slice(":",1));var w:=0
+		if host:M.pide(["juego",k,i])
+		while M.jue.on=="" and w<900:w+=1;await tic()
+		if M.jue.on=="":falla("no empieza "+x);continue
+		j.robot.auto=true;if k=="fut":M.jue.t=5400
+		w=0;var dist:=0.;var p0:=M.yo.p
+		while M.jue.on!="" and M.jue.fin_==0 and w<8400:w+=1;dist+=minf(20.,M.yo.p.distance_to(p0));p0=M.yo.p;await tic()
+		await tic(20);di("JUEGO %s acaba=%s tic=%d ando=%d gol=%s %s %s"%[x,M.jue.fin_>0,w,int(dist),M.jue.go,M.jue.ti,M.jue.res])
+		if w>=8400:falla("no acaba "+x)
+		j.robot.auto=false;apaga();w=0
+		while M.jue.on!="" and w<900:w+=1;await tic()
+		await tic(240)
+	di("FIN RED juegos fallos=%d"%fallos.size());await tic(60);get_tree().quit()
 func _corte()->void: ## --corte=segundo,duracion : se va la cobertura
 	if not G.arg.has("corte"):return
 	var a:PackedStringArray=String(G.arg.corte).split(",");await tic(int(a[0])*60);di("--- SE VA LA COBERTURA");Net.loss=1.;await tic(int(a[1])*60);Net.loss=0.;di("--- VUELVE")
@@ -616,27 +657,34 @@ func _cae()->void: ## --cae=segundo : cae y espera a que lo levanten
 func acompana()->void: ## el segundo jugador: sigue al otro, pelea, levanta
 	var n:=0
 	while Net.playing and not acaba and not(int(M.est.pas)>=int(G.arg.get("hasta","99")) and n>200):
-		n+=1
-		var gu:=M.de_pid(int(Net.P[0].pid)) if Net.P.size()>0 else null
-		if not libre() or gu==null:apaga();await tic();continue
-		var ca:Heroe=null;for o in M.ots:if o.caido() and o.k>20 and(ca==null or o.p.distance_to(M.yo.p)<ca.p.distance_to(M.yo.p)):ca=o
-		if ca!=null:
-			if M.ctx!="LEVANTAR" and M.yo.p.distance_to(ca.p)>14.:bo.eje=(ca.p-M.yo.p).normalized();bo.b=0
-			else:bo.eje=Vector2.ZERO;bo.b=G.ATQ
-			await tic();continue
-		var b:=M.cerca(M.yo.p,60.)
-		if b and not b.intocable() and not M.yo.caido():
-			if b.jefe:await _golpe_jefe(b);continue
-			await golpea(b);continue
-		if M.yo.p.distance_to(gu.p)>40.:
-			var r:=ruta(celda(),Mapa.ce(gu.p-Vector2(0,3)))
-			if r.size()>1:
-				for i in range(1,mini(r.size()-1,6)):
-					var q:=Mapa.px(r[i]);var k:=0
-					while M.yo.p.distance_to(q)>3. and k<40 and libre():k+=1;bo.eje=(q-M.yo.p).normalized();bo.b=0;await tic()
-			else:bo.eje=(gu.p-M.yo.p).normalized();await tic()
-		else:apaga();await tic()
+		n+=1;await _acompana1()
 	apaga()
+func _acompana1()->void:
+	var gu:=M.de_pid(int(Net.P[0].pid)) if Net.P.size()>0 else null
+	if not libre() or gu==null:apaga();await tic();return
+	var ca:Heroe=null;for o in M.ots:if o.caido() and o.k>20 and(ca==null or o.p.distance_to(M.yo.p)<ca.p.distance_to(M.yo.p)):ca=o
+	if ca!=null:
+		if M.ctx!="LEVANTAR" and M.yo.p.distance_to(ca.p)>14.:bo.eje=(ca.p-M.yo.p).normalized();bo.b=0
+		else:bo.eje=Vector2.ZERO;bo.b=G.ATQ
+		await tic();return
+	if M.jefe and not M.yo.caido() and M.jefe.co!="":
+		if await _repar(M.jefe):return
+	var b:=M.cerca(M.yo.p,60.)
+	if b and not b.intocable() and not M.yo.caido():
+		if b.jefe:
+			if b is Jefe and b.co!="" and b.co!="cebo":
+				if await _repar(b):return
+			if b is Jefe and b.co=="cebo" and b.ceb==M.yo.h:var v_:=(M.yo.p-b.p);bo.b=0;bo.eje=(v_.orthogonal().normalized()+(v_.normalized()*(1. if v_.length()<90. else -.6))).normalized();await tic();return
+			await _golpe_jefe(b);return
+		await golpea(b);return
+	if M.yo.p.distance_to(gu.p)>40.:
+		var r:=ruta(celda(),Mapa.ce(gu.p-Vector2(0,3)))
+		if r.size()>1:
+			for i in range(1,mini(r.size()-1,6)):
+				var q:=Mapa.px(r[i]);var k:=0
+				while M.yo.p.distance_to(q)>3. and k<40 and libre():k+=1;bo.eje=(q-M.yo.p).normalized();bo.b=0;await tic()
+		else:bo.eje=(gu.p-M.yo.p).normalized();await tic()
+	else:apaga();await tic()
 func _golpe_jefe(b:Bicho)->void:
 	var u:=(b.p-M.yo.p);var am:=amenaza();bo.eje=(-u.normalized()+am).normalized() if b.st in[Bicho.AVISO,Bicho.ACTUA] and u.length()<74. else(u.normalized()+am*.8).normalized();bo.b=0
 	if u.length()<M.yo.alcance()+14. and not b.st in[Bicho.AVISO,Bicho.ACTUA]:bo.eje=u.normalized();bo.b=G.ATQ if tk%5<2 else 0

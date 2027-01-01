@@ -16,7 +16,8 @@ def junto(p,r,R=26,t=(6,)):
                 q=(x-p[0])**2+(y-p[1])**2
                 if me is None or q<me[0]:me=(q,x,y)
     return me[1:] if me else None
-C=np.where(col==0,1+26./(dt**2+.6)+np.where(te==6,0,2.2),9999.)
+C=np.where(dt>=2.,1+26./(dt**2+.6)+np.where(te==6,0,2.2),np.where(col==0,160.,9999.)) # por los huecos de una casilla, ni de broma
+def hue(a,b):return min(dt[int(a[1]+(b[1]-a[1])*k/6),int(a[0]+(b[0]-a[0])*k/6)] for k in range(7)) # lo mas estrecho entre dos puntos
 def via(P,cierra):
     P=[junto(p,2.2) for p in P];assert all(P),P;S=[]
     for a,b in zip(P,P[1:]+(P[:1] if cierra else [])):
@@ -25,16 +26,19 @@ def via(P,cierra):
     if cierra:E=np.concatenate([S[-k:],S,S[:k]])
     else:E=np.concatenate([np.repeat(S[:1],k,0),S,np.repeat(S[-1:],k,0)])
     E=np.stack([nd.uniform_filter1d(E[:,i],7) for i in(0,1)],1)[k:-k]
-    s=np.r_[0,np.cumsum(np.hypot(*np.diff(E,axis=0).T))];n=int(s[-1]/3);u=np.linspace(0,s[-1],n,endpoint=not cierra);Q=np.stack([np.interp(u,s,E[:,i]) for i in(0,1)],1)
+    s=np.r_[0,np.cumsum(np.hypot(*np.diff(E,axis=0).T))];n=int(s[-1]/3);u=np.linspace(0,s[-1],n,endpoint=not cierra);Q=np.stack([np.interp(u,s,E[:,i]) for i in(0,1)],1);Q0=np.stack([np.interp(u,s,np.interp(np.arange(len(E)),np.arange(len(S)),S[:,i])) for i in(0,1)],1)
     for _ in range(12): # hacia el centro de la calle: cada punto sube por la distancia a las paredes y luego se alisa
         for i in range(len(Q)):
             x,y=int(Q[i,0]),int(Q[i,1]);v=dt[y-3:y+4,x-3:x+4]
             if dt[y,x]<4.5 and v.shape==(7,7):a,b=np.unravel_index(v.argmax(),v.shape);Q[i]+=np.array([b-3,a-3])*.22
         if cierra:Q=.5*Q+.25*(np.roll(Q,1,0)+np.roll(Q,-1,0))
         else:Q[1:-1]=.5*Q[1:-1]+.25*(Q[2:]+Q[:-2])
-    for i in range(len(Q)):
-        x,y=int(Q[i,0]),int(Q[i,1])
-        if dt[y,x]<1.5:j=junto((x,y),2.,8,(6,7,18));Q[i]=(j[0]+.5,j[1]+.5) if j else Q[i]
+    for _ in range(30): # donde el alisado recorta una esquina o se mete por un hueco, se vuelve al camino medido
+        mal=[i for i in range(len(Q)-(0 if cierra else 1)) if hue(Q[i],Q[(i+1)%len(Q)])<1.6]
+        if not mal:break
+        for i in mal:
+            for q in(i,(i+1)%len(Q)):Q[q]=.6*Q[q]+.4*Q0[q]
+    print('  tramos estrechos',len(mal),[[round(float(v)) for v in Q[i]] for i in mal][:6])
     return [[round(float(a),1),round(float(b),1)] for a,b in Q],round(float(s[-1])*2)
 s=js['sitios'];print({k:v for k,v in s.items()})
 J={'cir':[]}

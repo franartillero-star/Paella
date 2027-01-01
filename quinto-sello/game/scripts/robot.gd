@@ -58,6 +58,11 @@ func _physics_process(_d:float)->void:
 		"locales":_locales(a)
 		"auto":auto=a!="0";G.bot=bo
 		"jt":m.jue.t=int(a);m.jue.cu=mini(m.jue.cu,50)
+		"jup":
+			var y:Heroe=m.yo;var c_:=Mapa.ce(y.p);print("JUP p=",y.p/16.," vel=",y.vel_," gas=",y.gas," der=",rad_to_deg(y.der)," eje=",bo.eje," obj=",m.jue._en(m.jue.pro.get(y.h,0.)+1.1)[0]/16.," atas=",m.jue.atas_," est=",y.est," pat=",y.pat)
+			for yy in range(c_.y-6,c_.y+7):
+				var s_:="";for xx in range(c_.x-10,c_.x+11):s_+="Y" if c_==Vector2i(xx,yy) else("." if m.pasa(xx,yy,1,y) else("o" if m.map.oc.has(Vector2i(xx,yy)) else "#"))
+				print("   ",s_)
 		"jue":print("JUE ",a," on=",m.jue.on," t=",m.jue.t," fin=",m.jue.fin_," ",m.jue.ti," res=",m.jue.res," go=",m.jue.go," pro=",m.jue.pro," lle=",m.jue.lle," bus=",m.jue.bus," pil=",m.jue.pil," duros=",m.est.duros," mini=",j.mini.pts,"/",j.mini.fin_," ",j.mini.eti)
 		"s":_foto(a)
 		"nueva":j.nueva(a,1);t=60
