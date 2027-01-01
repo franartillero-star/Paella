@@ -71,7 +71,7 @@ func upd()->void:
 			p+=f*va
 func _delante(L:float,an:float)->Ent:
 	var o:=f.orthogonal()
-	for A in[[M.yo,M.otro],M.com,M.N,M.vida,M.E.values()]:
+	for A in[M.jugs(),M.com,M.N,M.vida,M.E.values()]:
 		for x in A:
 			if x==null or x==self or x.z>16. or x is Vida and not x.t in["coche","gato","perro"]:continue
 			var d:Vector2=x.p-p;var a:=d.dot(f);if a>0. and a<L+(20. if x is Vida and x.t=="coche" else 0.) and absf(d.dot(o))<an+(6. if x is Vida and x.t=="coche" else 0.):return x
@@ -98,7 +98,7 @@ func _coche()->void:
 		elif k%50==0:f=f.rotated(PI*.5);ha=f
 	if n%7==0 and va>.4 and G.cfg.cal>1 and randf()<.4:M.fx("humito",p-f*lar*.7+Vector2(0,-3))
 	apr=maxi(0,apr-1);blando-=1
-	for x in[M.yo,M.otro]: ## la chapa no se atraviesa
+	for x in M.jugs(): ## la chapa no se atraviesa
 		if x==null or x.z>14.:continue
 		var d:Vector2=x.p-p;var o:=f.orthogonal();var a:=d.dot(f);var b:=d.dot(o);var A:=lar-7.;var B:=13.
 		if absf(a)<A and absf(b)<B and blando<=0:
@@ -110,7 +110,7 @@ func _coche()->void:
 static var ale_:=0
 var esp_:=0;var apr:=0;var blando:=0
 func _susto(r:float)->Vector2:
-	for x in[M.yo,M.otro]:if x!=null and x.p.distance_to(p)<r*(1.7 if x.corre or x.est==Heroe.ATA or x.pat else 1.):return x.p
+	for x in M.jugs():if x!=null and x.p.distance_to(p)<r*(1.7 if x.corre or x.est==Heroe.ATA or x.pat else 1.):return x.p
 	for x in M.vida:if x.t in["coche","perro"] and x!=self and x.p.distance_to(p)<r*.9:return x.p
 	return Vector2.INF
 func _paloma()->void:

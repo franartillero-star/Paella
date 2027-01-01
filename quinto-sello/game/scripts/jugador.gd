@@ -540,7 +540,7 @@ func avanzada(e:Dictionary,n:int)->void: ## partida de alguien que ya va por el 
 	if e.inv.has("petardos"):e.pet=10
 	e.vmax=6+2*int(e.cap);e.nmax=8+int(e.cap)/2;e.fl.c0=1;var p:Vector2=Guion.cel("r","fuente_")+Vector2(0,30);e.mapa="r";e.x=p.x;e.y=p.y
 func foto_est()->String:
-	var e:Dictionary=M.est;return "pas %d cap %d duros %d inv %d obj %s mapa %s abiertos %d llaves %s | yo %s %s hp %.1f | otro %s | bichos %d jefe %s ping %d perd %s"%[e.pas,e.cap,e.duros,e.inv.size(),e.obj,M.map.id if M.map else "-",e.ab.size(),e.llaves,M.yo.h,M.yo.p.round(),M.yo.hp,("%s %s hp %.1f est %d"%[M.otro.h,M.otro.p.round(),M.otro.hp,M.otro.est]) if M.otro else "nadie",M.E.size(),("%s %d"%[M.jefe.t,int(M.jefe.hp)]) if M.jefe else "-",Net.ping(),Net.stat]
+	var e:Dictionary=M.est;return "pas %d cap %d duros %d inv %d obj %s mapa %s abiertos %d llaves %s | yo %s %s hp %.1f | otro %s | bichos %d jefe %s ping %d perd %s"%[e.pas,e.cap,e.duros,e.inv.size(),e.obj,M.map.id if M.map else "-",e.ab.size(),e.llaves,M.yo.h,M.yo.p.round(),M.yo.hp," ; ".join(M.ots.map(func(o):return "%s %s hp %.1f est %d%s"%[o.h,o.p.round(),o.hp,o.est," FUERA" if o.lejos else ""])) if M.ots.size()>0 else "nadie",M.E.size(),("%s %d"%[M.jefe.t,int(M.jefe.hp)]) if M.jefe else "-",Net.ping(),Net.stat]
 func _informa()->void:
 	while true:
 		await tic(int(G.arg.get("cada","300")))
@@ -555,9 +555,9 @@ func _red()->void:
 	_informa();var n:=0
 	while not Net.playing and n<60*40:
 		n+=1;await tic()
-		if n%60==30 and Net.P.size()==2 and not Net.P[Net.soy()].ok:di("sala: %s"%[Net.P.map(func(p):return p.name+" "+p.h)]);Net.di(["ok",true])
+		if n%60==30 and Net.P.size()==int(G.arg.get("sois","2")) and not Net.P[Net.soy()].ok:di("sala: %s"%[Net.P.map(func(p):return p.name+" "+p.h)]);Net.di(["ok",true])
 	if not Net.playing:di("SIN PAREJA "+Net.status);get_tree().quit();return
-	await tic(80);M=j.m;di("jugando con "+Net.otro_nombre());_corte();_cae()
+	await tic(80);M=j.m;di("jugando con "+Net.otros());_corte();_cae()
 	if G.arg.has("voz"):
 		var o:=load("res://audio/v/"+DirAccess.get_files_at("res://audio/v")[40 if G.arg.red=="host" else 400].get_basename().trim_suffix(".ogg")+".ogg") as AudioStreamOggVorbis;o.loop=true;Voz.fake=o;await Voz.turn_on();_oye()
 	if G.arg.has("gem"):await _gem2();return
@@ -580,22 +580,24 @@ func acompana()->void: ## el segundo jugador: sigue al otro, pelea, levanta
 	var n:=0
 	while Net.playing and not acaba and not(int(M.est.pas)>=int(G.arg.get("hasta","99")) and n>200):
 		n+=1
-		if not libre() or M.otro==null:apaga();await tic();continue
-		if M.otro.caido() and M.otro.k>20:
-			if M.ctx!="LEVANTAR" and M.yo.p.distance_to(M.otro.p)>14.:bo.eje=(M.otro.p-M.yo.p).normalized();bo.b=0
+		var gu:=M.de_pid(int(Net.P[0].pid)) if Net.P.size()>0 else null
+		if not libre() or gu==null:apaga();await tic();continue
+		var ca:Heroe=null;for o in M.ots:if o.caido() and o.k>20 and(ca==null or o.p.distance_to(M.yo.p)<ca.p.distance_to(M.yo.p)):ca=o
+		if ca!=null:
+			if M.ctx!="LEVANTAR" and M.yo.p.distance_to(ca.p)>14.:bo.eje=(ca.p-M.yo.p).normalized();bo.b=0
 			else:bo.eje=Vector2.ZERO;bo.b=G.ATQ
 			await tic();continue
 		var b:=M.cerca(M.yo.p,60.)
 		if b and not b.intocable() and not M.yo.caido():
 			if b.jefe:await _golpe_jefe(b);continue
 			await golpea(b);continue
-		if M.yo.p.distance_to(M.otro.p)>40.:
-			var r:=ruta(celda(),Mapa.ce(M.otro.p-Vector2(0,3)))
+		if M.yo.p.distance_to(gu.p)>40.:
+			var r:=ruta(celda(),Mapa.ce(gu.p-Vector2(0,3)))
 			if r.size()>1:
 				for i in range(1,mini(r.size()-1,6)):
 					var q:=Mapa.px(r[i]);var k:=0
 					while M.yo.p.distance_to(q)>3. and k<40 and libre():k+=1;bo.eje=(q-M.yo.p).normalized();bo.b=0;await tic()
-			else:bo.eje=(M.otro.p-M.yo.p).normalized();await tic()
+			else:bo.eje=(gu.p-M.yo.p).normalized();await tic()
 		else:apaga();await tic()
 	apaga()
 func _golpe_jefe(b:Bicho)->void:

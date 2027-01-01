@@ -5,12 +5,16 @@ const PES:=["MOCHILA","MAPA","DIARIO","PANDILLA","AJUSTES"]
 func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILTER_IGNORE
 func abierto()->bool:return pag!=""
 func abre(p:String,a:="")->void:
+	if pag=="gramola" and p!=pag:_calla_gra()
+	if pag=="estudio" and p!=pag:j.estu.cierra()
 	pag=p;arg_=a;pb=65535;n=0;sel="";scr=0.;conf="";fic=0
 	if p=="mapa":pag="mochila";pest=1
 	elif p=="mochila":pest=0
 	if pag=="mochila":Snd.sfx("abre")
 	mof=Vector2.ZERO;j.cambia_ocu()
-func cierra()->void:pag="";W=[];Snd.sfx("cierra");j.cambia_ocu()
+func cierra()->void:
+	if pag=="gramola":_calla_gra()
+	pag="";W=[];Snd.sfx("cierra");j.cambia_ocu()
 func atras()->void:
 	if conf!="":conf="";return
 	match pag:
@@ -25,6 +29,13 @@ func atras()->void:
 		"sala":conf="¿Salir de la sala?"
 		"mochila","tienda","coa","cartel":cierra()
 		"mandos":j.mando.ed=false;abre("opciones")
+		"gramola":vuelve_()
+		"estudio":
+			if j.estu.q!="":j.estu.sale()
+			else:vuelve_()
+func vuelve_()->void: ## a Ajustes, vengas de donde vengas
+	if j.jugando:abre("mochila");pest=4
+	else:abre("opciones")
 ## ---------------------------------------------------------------- piezas
 func b(id:String,r:Rect2,t:String,cb:Callable,act:=true,co:=Color("44516e"),ic:="",z:=0)->void:
 	W.append([id,r,cb,act]);var s:=sel==id;var c:=co if act else Color("2b2e37");
@@ -124,7 +135,7 @@ func p_titulo()->void:
 	T.s(self,"v"+G.VER,Vector2(size.x-3,10),Color(1,1,1,.5),1)
 func p_principal()->void:
 	_cielo();var X:=clampf(size.x*.23,92.,120.);var a:=Color(.02,.02,.05,.70);var o:=Color(.02,.02,.05,0.);draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(X*2.9,0),Vector2(X*2.3,size.y),Vector2(0,size.y)]),PackedColorArray([a,o,o,a]))
-	lz_=.56;logo(6,X);var L:=[["ranuras","AVENTURA","marca"],["linea","EN PAREJA, EN LÍNEA","flecha"],["marcas","LA AZOTEA DEL TIEMPO","anillo5"],["opciones","AJUSTES","guantes"],["creditos","CRÉDITOS","carta"]]
+	lz_=.56;logo(6,X);var L:=[["ranuras","AVENTURA","marca"],["linea","JUNTOS, EN LÍNEA","flecha"],["marcas","LA AZOTEA DEL TIEMPO","anillo5"],["opciones","AJUSTES","guantes"],["creditos","CRÉDITOS","carta"]]
 	for i in L.size():
 		var q:=Rect2(X-80,size.y-107+i*20.5,160,17.5);b(L[i][0],q,L[i][1],func():abre(L[i][0]),true,Color("2b3751"),L[i][2])
 	if sel=="":sel="ranuras"
@@ -160,11 +171,11 @@ func _ok_elige(q:String)->void:
 		"join":nuevo.h=q;cod=str(G.cfg.ult);abre("teclas")
 ## ================================================================ en linea
 func p_linea()->void:
-	_cielo();fondo(.72);titulo("EN PAREJA, EN LÍNEA");var x:=size.x*.5-120;var e=j.par
-	T.ml(self,"Dos móviles, la misma aventura y un micro para echaros la culpa. Uno abre la sala y le pasa el código al otro.",Vector2(size.x*.5,32),260,T.CRE,0)
+	_cielo();fondo(.72);titulo("JUNTOS, EN LÍNEA");var x:=size.x*.5-120;var e=j.par
+	T.ml(self,"De dos a cinco móviles, la misma aventura y un micro para echaros la culpa. Uno abre la sala y pasa el código a los demás.",Vector2(size.x*.5,32),260,T.CRE,0)
 	b("nom",Rect2(x,56,240,18),"NOMBRE: "+Net.nombre(),func():nom_=str(G.cfg.name);abre("nombre"),true,Color("3a455e"))
 	b("ab",Rect2(x,79,240,18),"ABRIR SALA: AVENTURA NUEVA",func():
-		if e:conf="¿Empezar de nuevo? Se borra la aventura en pareja que tenéis guardada."
+		if e:conf="¿Empezar de nuevo? Se borra la aventura en línea que tenéis guardada."
 		else:_elige({tipo="host",nueva=true}),true,Color("44516e"))
 	b("se",Rect2(x,102,240,18),"ABRIR SALA: SEGUIR (CAP. %d, %s)"%[int(e.cap),j.reloj(float(e.t))] if e else "ABRIR SALA: SEGUIR",func():_elige({tipo="host",nueva=false}),e!=null,Color("44516e"))
 	b("de",Rect2(x,125,240,18),"ABRIR SALA: LA AZOTEA DEL TIEMPO",func():_elige({tipo="host",des=true}),true,Color("44516e"))
@@ -192,21 +203,23 @@ func p_sala()->void:
 	_cielo();fondo(.75);titulo("SALA")
 	if Net.role=="host":
 		T.s(self,"CÓDIGO",Vector2(size.x*.5,34),T.GRI,0);T.s(self," ".join(Net.code.split("")),Vector2(size.x*.5,56),T.ORO,0,true,2);b("cp",Rect2(size.x-86,26,78,18),"COPIAR",func():DisplayServer.clipboard_set("¡Damos un rule! Mi sala en Las Crónicas del Quinto Sello: "+Net.code);j.avisa("Copiado. Pégalo en el chat."))
-	T.s(self,{nueva="Aventura nueva",sigue="Aventura en pareja, capítulo %d"%int(Net.sala.get("cap",1)),des="La Azotea del Tiempo"}.get(Net.sala.get("t",""),Net.status),Vector2(size.x*.5,70),T.CRE,0)
-	for i in 2:
-		var x:=size.x*.5-128+i*132;var r:=Rect2(x,78,124,58);T.marco(self,r,Color("2b3347"))
+	T.s(self,{nueva="Aventura nueva",sigue="Seguimos en el capítulo %d"%int(Net.sala.get("cap",1)),des="La Azotea del Tiempo"}.get(Net.sala.get("t",""),Net.status),Vector2(size.x*.5,70),T.CRE,0)
+	var w:=minf(72.,(size.x-14.)/5.)
+	for i in Net.MAXJ:
+		var r:=Rect2(size.x*.5-w*2.5+i*w+2,78,w-4,60);var mia:bool=i<Net.P.size() and int(Net.P[i].pid)==Net.pid;T.marco(self,r,Color("3a4462") if mia else Color("2b3347"),T.ORO if mia else Color("7c6ca8"))
 		if i<Net.P.size():
-			var p:Dictionary=Net.P[i];cara(p.h,r.position+Vector2(6,6),46.,2 if p.ok else 0);T.s(self,p.name,r.position+Vector2(58,17),Dat.H[p.h].col.lightened(.4));T.s(self,Guion.NOM[p.h].get_slice(" ",0),r.position+Vector2(58,30),T.CRE);T.s(self,"¡LISTO!" if p.ok else "Eligiendo…",r.position+Vector2(58,43),Color("60e090") if p.ok else T.GRI)
-			if Net.mics.get(p.pid,false):T.s(self,"● voz",r.position+Vector2(58,53),Color("ff6050") if Voz.talking(p.pid) else Color("60c0b0"))
-		else:T.s(self,"Esperando"+".".repeat(int(n/20.)%4),r.get_center()+Vector2(-26,4),T.GRI)
+			var p:Dictionary=Net.P[i];cara(p.h,Vector2(r.get_center().x-16,r.position.y+3),32.,2 if p.ok else 0);T.s(self,Net.nombre_de(int(p.pid)).left(10),Vector2(r.get_center().x,r.position.y+44),Dat.H[p.h].col.lightened(.4),0);T.s(self,"¡LISTO!" if p.ok else Dat.H[p.h].n,Vector2(r.get_center().x,r.position.y+54),Color("60e090") if p.ok else T.GRI,0,false)
+			if Net.mics.get(int(p.pid),false):draw_circle(r.position+Vector2(6,7),3.,T.NOC);draw_circle(r.position+Vector2(6,7),2.2,Color("ff6050") if Voz.talking(int(p.pid)) else Color("60c0b0"))
+		else:T.s(self,"…".substr(0,1) if int(n/25.)%2 else "·",r.get_center()+Vector2(0,3),T.GRI,0);T.s(self,"libre",Vector2(r.get_center().x,r.position.y+54),T.GRI,0,false)
 	var y:=size.y-36.
-	if Net.P.size()==2:
+	if Net.P.size()>=2:
 		var yo:Dictionary=Net.P[Net.soy()];b("ot",Rect2(size.x*.5-128,y,80,22),"OTRO AMIGO",func():
 			var h:String=yo.h
 			for i in 5:
-				h=Dat.HE[(Dat.HE.find(h)+1)%5];if h!=Net.P[1-Net.soy()].h:break
-			Net.di(["pick",h]),not yo.ok)
+				h=Dat.HE[(Dat.HE.find(h)+1)%5];if not Net.P.any(func(p):return p.h==h):break
+			Net.di(["pick",h]),not yo.ok and Net.P.size()<5)
 		b("mi",Rect2(size.x*.5-42,y,84,22),"MICRO: "+("SÍ" if Voz.mic else "NO"),Voz.toggle,true,Color("2c6048") if Voz.mic else Color("44516e"));b("li",Rect2(size.x*.5+48,y,80,22),"¡VAMOS!" if not yo.ok else "ESPERA",func():Net.di(["ok",not yo.ok]),true,Color("7c4020"))
+		T.s(self,"Empieza cuando estéis todos listos. Si alguien llega tarde, puede entrar a mitad.",Vector2(size.x*.5,size.y-5),T.GRI,0,false)
 		if sel=="":sel="li"
 	else:T.ml(self,"Funciona sin servidor propio: los móviles se buscan solos y luego hablan directamente entre ellos. Con wifi va mejor." if Net.role=="host" else Net.status,Vector2(size.x*.5,y+4),size.x-40,T.GRI,0)
 ## ================================================================ marcas y desafio
@@ -246,10 +259,32 @@ func _opc(y:float)->void:
 	var x:=size.x*.5;for i in 4:b("ot%d"%i,Rect2(x-140+i*70.5,y-2,68.5,15),OT[i],func():otab=i,true,Color("8a5a1c") if otab==i else Color("3a455e"))
 	y+=20.;var SN:=["NO","SÍ"]
 	match otab:
-		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+74,"Charlas por el camino","sub",SN)
+		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+72,"Charlas por el camino","sub",SN);b("gra",Rect2(x-140,y+91,138,16),"LA GRAMOLA",func():abre("gramola"),true,Color("7c4020"),"");b("est",Rect2(x+2,y+91,138,16),"GRABAR VUESTRAS VOCES",func():abre("estudio"),true,Color("2c6048"),"")
 		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("gi_",y+54,"La cámara gira sola","gicam",SN);_eli("sh",y+72,"Temblor en los golpes","shake",SN);_eli("fl",y+90,"Destellos","flash",SN)
 		2:_eli("di",y,"Dificultad","dif",["PASEO","MELILLA","LEVANTE"]);_eli("cl",y+18,"Bichos por la calle","calle",["CASI NINGUNO","LOS JUSTOS","MUCHOS"]);_eli("co",y+36,"Correr sin pulsar nada","cor",SN);_eli("au",y+54,"Apuntar solo","auto",SN);T.s(self,["Para disfrutar de la historia.","Como está pensado.","Para quien no se corta con el levante."][int(G.cfg.dif)],Vector2(x,y+86),T.GRI,0)
 		3:_bar("op",y,"Brillo de los botones","op");_bar("bs",y+18,"Tamaño de los botones","bs");_eli("vi",y+36,"Vibración","vib",SN);b("mb",Rect2(x-140,y+58,138,17),"MOVER LOS BOTONES",func():j.mando.ed=true;abre("mandos"));b("rb",Rect2(x+2,y+58,138,17),"BOTONES DE FÁBRICA",func():G.cfg.pos={};G.cfg.bs=1.;G.cfg.op=.6;G.save();j.avisa("Botones en su sitio."))
+func _calla_gra()->void:
+	if j.jugando:Snd.music("");j.musica()
+	else:Snd.music("titulo")
+func p_gramola()->void:
+	fondo(.94);titulo("LA GRAMOLA");var Y0:=46.;var Y1:=size.y-3.;var h:=24.;var L:=Dat.GRA;scm=maxf(0.,L.size()*h-(Y1-Y0));var x:=size.x*.5;var w:=minf(size.x-16.,330.);var x0:=x-w*.5
+	T.s(self,"Toca una para oírla. Las que te gusten suenan más; las de FUERA, nunca.",Vector2(x,33),T.GRI,0,false)
+	for i in L.size():
+		var y:=Y0+i*h-scr;if y<Y0-h*.5 or y>Y1-h*.4:continue
+		var g:Array=L[i];var v:=int(G.cfg.vot.get(g[0],0));var on:bool=Snd.now==g[0];var r:=Rect2(x0,y,w-108,h-2.)
+		b("g"+g[0],r,"",func():Snd.music(g[0] if Snd.now!=g[0] else ""),true,Color("7c4020") if on else Color("2b3751"))
+		var q:=Vector2(x0+11,y+h*.5-1.)
+		if on:for k in 3:var a:=3.+3.5*absf(sin(n*.13+k*1.7));draw_rect(Rect2(q+Vector2(-4.+k*3.4,4.-a),Vector2(2.2,a)),T.ORO)
+		else:draw_colored_polygon(PackedVector2Array([q+Vector2(-3,-4),q+Vector2(4,0),q+Vector2(-3,4)]),T.ORO if v>=0 else T.GRI)
+		T.s(self,g[1],Vector2(x0+22,y+10.),T.CRE if v>=0 else T.GRI);T.s(self,g[2],Vector2(x0+22,y+19.),Color(.62,.66,.80) if v>=0 else Color(.4,.42,.5),-1,false)
+		b("s"+g[0],Rect2(x0+w-105,y,52,h-2.),"ME GUSTA",_vota.bind(g[0],1),true,Color("2c6048") if v>0 else Color("2b3347"));b("n"+g[0],Rect2(x0+w-50,y,50,h-2.),"FUERA",_vota.bind(g[0],-1),true,Color("84303c") if v<0 else Color("2b3347"))
+	if scm>0.:var hh:=(Y1-Y0);draw_rect(Rect2(size.x-4,Y0+hh*scr/(scm+hh),2,hh*hh/(scm+hh)),T.ORO)
+	if sel=="":sel="g"+L[0][0]
+func _vota(k:String,v:int)->void:
+	if int(G.cfg.vot.get(k,0))==v:G.cfg.vot.erase(k)
+	else:G.cfg.vot[k]=v
+	G.save()
+func p_estudio()->void:j.estu.dib(self)
 func p_mandos()->void:
 	fondo(.55);T.ml(self,"Arrastra cada botón y la palanca adonde te venga bien.",Vector2(size.x*.5,48),size.x*.6,T.CRE,0);b("hecho",Rect2(size.x*.5-40,size.y*.5-10,80,22),"HECHO",func():j.mando.ed=false;G.save();abre("opciones"),true,Color("2c6048"))
 ## ================================================================ mochila
@@ -306,7 +341,7 @@ func _p_mapa(e:Dictionary)->void:
 		if g.size()>1 and g[1]!=null and n%30<22:
 			var o:Vector2=P.call(g[1]/16.);var f:=R.grow(-7);var o2:=Vector2(clampf(o.x,f.position.x,f.end.x),clampf(o.y,f.position.y,f.end.y));T.ico(self,"marca",o2,16.)
 		var y:Vector2=P.call(m.yo.p/16.);if R.has_point(y):draw_circle(y,4.,Color("0d1018"));draw_circle(y,3.,Dat.H[m.yo.h].col.lightened(.3) if n%20<12 else Color.WHITE)
-		if m.otro:var q:Vector2=P.call(m.otro.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0d1018"));draw_circle(q,3.,Dat.H[m.otro.h].col)
+		for w in m.ots:var q:Vector2=P.call(w.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0d1018"));draw_circle(q,3.,Dat.H[w.h].col);T.s(self,w.dat.n,q+Vector2(0,-6),w.dat.col.lightened(.4),0)
 		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP;draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
 		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.125,mz*.5))
 		T.s(self,"Arrastra para moverte. Rojo: mazmorras. Azul: COA. Naranja: carrillos.",Vector2(6,size.y-6),T.GRI,-1,false)
@@ -360,8 +395,8 @@ func _p_diario(e:Dictionary)->void:
 func _p_pand(e:Dictionary)->void:
 	var m:Mundo=j.m
 	for i in 5:
-		var h:String=Dat.HE[i];var r:=Rect2(6+(i%2)*(size.x-8)*.5,22+(i/2)*46,(size.x-16)*.5,42);var d:Dictionary=Dat.H[h];var on:bool=m.yo.h==h;var ot:bool=m.otro!=null and m.otro.h==h
-		b("h_"+h,r,"",_cambia.bind(h,on or ot),not ot,d.col.darkened(.55));cara(h,r.position+Vector2(5,5),32.,0);T.s(self,d.n+("  (tú)" if on else(" (pareja)" if ot else "")),r.position+Vector2(42,14),d.col.lightened(.4));T.s(self,d.k+" · "+d.don,r.position+Vector2(42,25),T.CRE,-1,false);T.s(self,"Fuerza %d  Vel. %d"%[int(d.atk*10),int(d.vel/10)],r.position+Vector2(42,36),T.GRI,-1,false)
+		var h:String=Dat.HE[i];var r:=Rect2(6+(i%2)*(size.x-8)*.5,22+(i/2)*46,(size.x-16)*.5,42);var d:Dictionary=Dat.H[h];var on:bool=m.yo.h==h;var oh:=m.ots.filter(func(o):return o.h==h);var ot:bool=oh.size()>0
+		b("h_"+h,r,"",_cambia.bind(h,on or ot),not ot,d.col.darkened(.55));cara(h,r.position+Vector2(5,5),32.,0);T.s(self,d.n+("  (tú)" if on else("  (%s)"%Net.nombre_de(oh[0].pid).capitalize().left(9) if ot else "")),r.position+Vector2(42,14),d.col.lightened(.4));T.s(self,d.k+" · "+d.don,r.position+Vector2(42,25),T.CRE,-1,false);T.s(self,"Fuerza %d  Vel. %d"%[int(d.atk*10),int(d.vel/10)],r.position+Vector2(42,36),T.GRI,-1,false)
 	T.ml(self,Dat.H[sel.substr(2)].txt if sel.begins_with("h_") else "Elige quién va delante. Los demás os siguen y opinan.",Vector2(size.x*.5+6,126),size.x*.5-26,T.CRE)
 func _cambia(h:String,no:bool)->void:
 	if no:return
@@ -393,7 +428,7 @@ func p_cartel()->void:
 func p_derrota()->void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color(.08,.0,.05,minf(.86,n*.02)));T.h(self,"HASTA AQUÍ HEMOS LLEGADO",Vector2(size.x*.5,48),Color("ff6070"),0,17.);muneco(j.m.yo.h,Vector2(size.x*.5,96),"cai",1.);T.ml(self,arg_,Vector2(size.x*.5,114),size.x-60,T.CRE,0)
 	if n<50:return
-	if Net.role=="cl":T.s(self,"Tu pareja decide…",Vector2(size.x*.5,size.y-20),T.GRI,0);W.append(["x",Rect2(0,0,1,1),func():pass,true]);return
+	if Net.role=="cl":T.s(self,"Decide quien abrió la sala…",Vector2(size.x*.5,size.y-20),T.GRI,0);W.append(["x",Rect2(0,0,1,1),func():pass,true]);return
 	b("re",Rect2(size.x*.5-125,size.y-34,120,22),"¡OTRA RONDA!",func():j.reintenta(),true,Color("7c4020"));b("sa",Rect2(size.x*.5+5,size.y-34,120,22),"AL TÍTULO",func():j.al_titulo(),true)
 	if sel=="":sel="re"
 const CRE_:=["LAS CRÓNICAS DEL QUINTO SELLO","","Una aventura original en Melilla","","PROTAGONISTAS","Fran · José Polisia · Joserra","Nacho · Joaquín","","CON","Mohamed, Karim, don Anselmo,","doña Remedios y su gato Interventor","","IDEA","Fran y la pandilla","","HISTORIA, GRÁFICOS, MÚSICA Y CÓDIGO","Hechos a medida para este juego","","MAPA","La planta de la ciudad sale de datos de","Overture Maps Foundation y de los","colaboradores de OpenStreetMap (ODbL).","Lo que pasa dentro es mentira. Casi todo.","","HABLA MELILLENSE","Con las expresiones de la pandilla.","Las voces amazigh y del dariya están","pendientes de revisar con hablantes.","","HERRAMIENTAS","Godot Engine · FluidSynth","Orquesta: MuseScore General (S. C. Collins,","F. Wen y otros; MIT y CC0, con cuerdas","de Versilian Studios)","Voces sintéticas: Piper y SVOX Pico","Letras: Jersey 20 y Bungee (OFL)","","Los personajes son de broma.","La amistad, no.","","A los que faltan en la foto.","","","¡WEIO!"]

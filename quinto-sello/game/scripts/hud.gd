@@ -52,20 +52,25 @@ func _draw()->void:
 	# la fila de amigos
 	var i0:=0
 	for q in e.grupo:
-		if q==h.h or M.otro and q==M.otro.h:continue
+		if M.lleva(q):continue
 		T.disco(self,q,Vector2(11+i0*15,56),5.6,Dat.H[q].col,0,Color(1,1,1,.92));i0+=1
 	if not G.used_touch and e.obj!="":
 		pild(Rect2(V.x-28,5,23,23),.8)
 		if e.obj!="":
 			ico(e.obj,Vector2(V.x-16.5,16.5),Color.WHITE,19.);var c:=M.cuantos(e.obj);if c!=1:T.s(self,str(c),Vector2(V.x-5,28),Color.WHITE,1)
 	_plano(V,e)
-	# lo del otro jugador
-	if M.otro:
-		var o2:=M.otro;var q:=Vector2(19,74);T.disco(self,o2.h,q,8.5,o2.dat.col,2 if o2.hp<=0. else 0);T.s(self,Net.otro_nombre(),q+Vector2(13,-1),o2.dat.col.lightened(.45));T.barra(self,Rect2(q.x+13,q.y+2,46,3.4),clampf(o2.hp/float(e.vmax),0,1),Color("58d068") if o2.hp>2 else Color("f05050"))
-		if Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
+	# lo de los demas jugadores
+	if M.ots.size()>0:
+		var y0:=74. if i0>0 else 58.
+		for i in M.ots.size():
+			var o2:=M.ots[i];var q:=Vector2(13+(i%2)*64,y0+(i/2)*19) if M.ots.size()>1 else Vector2(19,y0);var R:=7. if M.ots.size()>1 else 8.5;var an:=36. if M.ots.size()>1 else 46.
+			var l:Net.Link=Net.links.get(o2.pid);var mu:=l!=null and l.mudo>90
+			T.disco(self,o2.h,q,R,o2.dat.col,2 if o2.hp<=0. else 0,Color(.5,.5,.55) if mu or o2.lejos else Color.WHITE);T.s(self,Net.nombre_de(o2.pid).left(8 if M.ots.size()>1 else 12),q+Vector2(R+3,-1),o2.dat.col.lightened(.45));T.barra(self,Rect2(q.x+R+3,q.y+2,an,3.2),clampf(o2.hp/float(e.vmax),0,1),Color("58d068") if o2.hp>2 else Color("f05050"))
+			if Voz.talking(o2.pid):draw_arc(q,R+1.6,0,TAU,20,Color("60ffd0"),1.2,true)
+		if Net.role=="cl" and Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
 	if ot<330 and not M.quieto() and jf==null and M.map.id!="des":
-		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(50. if G.used_touch else 0.)));var w:=0.
+		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(84. if G.used_touch else 0.)));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
 		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11+6);if r.position.x<46+W:r.position.x=46+W
 		T.caja(self,r,Color(0.070,0.092,0.144,.82*a),Color(1,.8,.35,.55*a),5.,3.);T.rombo(self,Vector2(r.position.x,r.get_center().y),5.,Color(0.049,0.066,0.108,a));T.rombo(self,Vector2(r.position.x,r.get_center().y),3.6,Color(1,.8,.3,a))
@@ -136,7 +141,7 @@ func _plano(V:Vector2,e:Dictionary)->void:
 	draw_colored_polygon(pm,Color.WHITE if M.map.id=="r" else Color(.82,.64,1.),pu,t);draw_arc(o,r-.6,0,TAU,40,Color(0.015,0.024,0.045,.35),1.4,true)
 	var P:=func(q:Vector2)->Vector2:return o+((q-c)*r/R).rotated(gi)
 	for k in e.par:var sq=M.map.js.sitios.get(k);if sq!=null:var q:Vector2=P.call(Vector2(sq[0],sq[1]));if q.distance_to(o)<r-3:draw_circle(q,1.8,T.NOC);draw_circle(q,1.2,Color("58b8f0"))
-	if M.otro:var q:Vector2=P.call(M.otro.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,M.otro.dat.col)
+	for w in M.ots:if not w.lejos:var q:Vector2=P.call(w.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,w.dat.col)
 	var no:=o+Vector2(0,-r-.5).rotated(gi);draw_circle(no,4.4,T.NOC,true,-1.,true);T.s(self,"N",no+Vector2(0,3.4),Color("ffb0a0"),0,false)
 	var g:=Guion.meta()
 	if g.size()>1 and g[1]!=null:
@@ -144,7 +149,7 @@ func _plano(V:Vector2,e:Dictionary)->void:
 		if f:var d:=roundi(g[1].distance_to(M.yo.p)/16.);T.s(self,"%d m"%d,o+Vector2(0,r+10),T.CRE,0)
 	var d2:Vector2=(M.yo.f.normalized() if M.yo.f.length()>.1 else Vector2.DOWN).rotated(gi);draw_colored_polygon(PackedVector2Array([o+d2*4.4,o+d2.rotated(2.45)*3.8,o+d2.rotated(-2.45)*3.8]),T.NOC);draw_colored_polygon(PackedVector2Array([o+d2*3.2,o+d2.rotated(2.45)*2.6,o+d2.rotated(-2.45)*2.6]),Color.WHITE)
 func _quien(k:String): ## el personaje que habla, si esta a la vista
-	for h in[M.yo,M.otro]+M.com:
+	for h in M.jugs()+M.com:
 		if h!=null and h.h==k:
 			var o:Vector2=M.vis.a_pan(h.p);var V:=size;return h if o.x>8. and o.x<V.x-8. and o.y>34. and o.y<V.y-4. else null
 	return null

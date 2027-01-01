@@ -1,6 +1,7 @@
 """Voces originales: sintesis neuronal libre (Piper, voz 'carlfm' de dominio publico) y SVOX Pico para mujeres y crios; cada personaje con su timbre (WORLD).
 uso: voces.py [quien...]   crea audio/v/*.ogg, audio/g_*.ogg y mapa/voces.json"""
-import sys,os,subprocess,hashlib,tempfile,json,re,warnings,numpy as np,pyworld as pw
+import os;os.environ.setdefault('OMP_NUM_THREADS','1');os.environ.setdefault('OPENBLAS_NUM_THREADS','1') # si no, los hilos se pelean entre procesos y no acaba nunca
+import sys,subprocess,hashlib,tempfile,json,re,warnings,numpy as np,pyworld as pw
 warnings.filterwarnings('ignore')
 from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,resample_poly,fftconvolve
@@ -14,6 +15,11 @@ jose=dict(ata=['¡Hum!','¡Venga!'],car=['¡Con todo el cuerpo!','¡Ahí te va!'
 joserra=dict(ata=['¡Hop!','¡Zas!'],car=['¡Vueltecita!','¡Mira qué arte!'],don=['¡No me ves!','¡Me escaqueo!'],dol=['¡Oye!','¡Que duele!'],rel=['Total, ya que estoy.','¡Ahora sí!']),
 nacho=dict(ata=['¡Fuera!','¡Toma obra!'],car=['¡A nivel!','¡Cuidado, andamio!'],don=['¡Parapeto!','De aquí no pasa.'],dol=['¡Uf!','¡Me agrieto!'],rel=['Detrás de mí.','Yo me encargo.']),
 joaquin=dict(ata=['¡Ya!','¡Zas, zas!'],car=['¡A mil por hora!','¡Rayo!'],don=['¡Corre, corre!','¡Que llego!'],dol=['¡Ay, ay!','¡Au!'],rel=['¡Por fin, tío!','¡Venga, venga, venga!']))
+for _h,_g in dict(fran=dict(ris=['¡Ja, ja, ja, ja, ja!','¡Ja, ja! ¡Qué bueno!'],sal=['¡Eh, buenas!','¡Qué pasa, máquina!'],que=['¡Pero bueno!','¡Esto es un cachondeo!'],bai=['¡Dale caña!','¡Sube eso!'],chc=['¡Choca esos cinco!','¡Ahí está!'],vic=['¡Otra ronda!','¡Y a cobrar!'],ind=['¡Mira, mira!','¡Por ahí!']),
+jose=dict(ris=['Jo, jo, jo.','Je, je. Muy bueno.'],sal=['Buenas.','Circulen. Hola.'],que=['Así no se puede.','Yo ya lo dije.'],bai=['Uno, dos. Ya está.','Que conste que no quería.'],chc=['Venga, choca.','Sin correr.'],vic=['Caso cerrado.','Y ahora, a sentarse.'],ind=['Allí. Creo.','Eso de ahí.']),
+joserra=dict(ris=['¡Ja, ja, ja! ¡Ay!','¡Ji, ji, ji, ji!'],sal=['¡Hola, hola!','¡Aquí estamos!'],que=['¡Venga ya!','¿Otra vez?'],bai=['¡Arsa!','¡Y otra vuelta!'],chc=['¡Dame esa!','¡Toma ya!'],vic=['¡Arte puro!','¡Ni me han tocado!'],ind=['¡Allí, allí!','¡Eso!']),
+nacho=dict(ris=['Ja, ja, ja.','Je. Tiene gracia.'],sal=['Buenos días.','Muy buenas.'],que=['Esto no está a nivel.','¿Y quién firma esto?'],bai=['Con cabeza, ¿eh?','Uno, dos, tres.'],chc=['Bien hecho.','Choca, compañero.'],vic=['Obra terminada.','Y recogido.'],ind=['Ahí lo tienes.','Mira eso.']),
+joaquin=dict(ris=['¡Ja, ja, ja, ja, ja, ja!','¡Que me meo, tío!'],sal=['¡Ey, ey, ey!','¡Hola, hola, hola!'],que=['¡Jo, tío!','¡Qué rollo!'],bai=['¡Vamos, vamos, vamos!','¡Temazo!'],chc=['¡Choca, choca!','¡Más fuerte!'],vic=['¡Toma, toma, toma!','¡Otra, otra!'],ind=['¡Ahí, ahí, ahí!','¡Mira, tío!'])).items():G[_h].update(_g)
 V=None
 def tts(t,b):
     global V
@@ -58,6 +64,7 @@ def trabajos():
     for k,v in X['vec'].items():[add(k,x) for x in v]
     I={k:q[:3]+hashlib.md5(k.encode()).hexdigest()[:7] for k,(q,t) in T.items()};assert len(set(I.values()))==len(I);json.dump(I,open(A+'/../game/mapa/voces.json','w'),ensure_ascii=False,indent=0)
     for k,(q,t) in T.items():J.append((f'{OUT}/v/{I[k]}.ogg',q,t,.12 if '¡' in t else 0.))
+    json.dump({h:g for h,g in G.items()},open(A+'/../game/mapa/gritos.json','w'),ensure_ascii=False)
     for h,g in G.items():
         for k,L in g.items():
             for i,t in enumerate(L):J.append((f'{OUT}/g_{h}_{k}{i}.ogg',h,t,.8 if k!='rel' else .4))

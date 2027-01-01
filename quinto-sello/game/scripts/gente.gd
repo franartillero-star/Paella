@@ -1,12 +1,18 @@
 class_name Gente extends Ent
 ## Vecinos: los fijos (con historia o misiones) y los que pasean
 var id_:="";var sp:="";var nom:="";var fijo:=true;var habla:="";var f:=Vector2.DOWN;var d:=Vector2.ZERO;var k:=0;var fr:=0;var boc:="";var bt:=0;var qi:="";var marca:=false;var ini:=Vector2.ZERO;var alf:=1.;var ult:=-1;var pd:=0.;var ulp_:=Vector2.ZERO;var mie:=0
-var vg:=Vector2.ZERO;var qn_:=-1
+var vg:=Vector2.ZERO;var qn_:=-1;var ge_:="";var gk_:=0;var gn_:=0
+func responde(g:String,h:Heroe,esp:int)->void: ## alguien le hace un gesto: contesta como le sale
+	ge_={sal="sal",ris="ris",bai="bai",que="que",ind="idl",chc="apl"}.get(g,"idl");gk_=-esp;gn_=160 if g!="bai" else 420;f=h.p-p
+	if randf()<.62 and bt<=0:var L:Array=Guion.GS.get(g,[]);if L.size()>0:boc=L[randi()%L.size()];bt=170+esp
 func anda_(w:Vector2)->Vector2: ## coge y pierde velocidad poco a poco
 	vg=vg.move_toward(w,.07 if mie<=0 else .30);return mueve(vg,AND) if vg.length()>.03 else Vector2.ZERO
 func _init(i:="",s:="",q:=Vector2.ZERO,fij:=true)->void:id_=i;sp=s;p=q;ini=q;fijo=fij;habla=i;hw=4;hh=5;t="gente";k=randi()%100
 func upd()->void:
 	n+=1;if bt>0:bt-=1
+	if ge_!="":
+		gk_+=1;if gk_>gn_ or mie>0:ge_=""
+		elif gk_>=0:d=Vector2.ZERO;anda_(d);return
 	if fijo:
 		if M.yo and M.yo.p.distance_to(p)<40. and bt<=0:f=M.yo.p-p
 		elif n%180==0:f=[Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT][randi()%3]
@@ -53,6 +59,7 @@ func dib(e:Lapiz)->void:
 		if qn_!=M.n or M.quieto():
 			qn_=M.n;zanca(p-ulp_,f,false);ulp_=p;var mo:=mar in["and","tro","cor"]
 			if mo:A.pon("tro" if mar!="and" else "and",A.cic("tro" if mar!="and" else "and"),true,10.)
+			elif ge_!="" and gk_>=0:A.pon(ge_,gk_/7.,true,9.)
 			elif mie>0:A.pon("sus",n/7.,true,6.)
 			elif mar=="pas":A.pon("pas",A.cic("pas"),true,8.)
 			elif bt>0:A.pon("hab",n/10.,true,12.)

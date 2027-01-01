@@ -149,10 +149,14 @@ func dice(quien:String,t:String)->void: ## la voz de una frase, si esta grabada
 	if mudo:return
 	var k=V.get(quien+"|"+t)
 	if k==null:vo.stop();return
-	var s:=st("v/"+str(k));if s:vo.stream=s;vo.play()
+	var s:=Estudio.mia(str(k));if s==null:s=st("v/"+str(k))
+	if s:vo.stream=s;vo.play()
 func hablando()->bool:return vo.playing
 func calla()->void:vo.stop()
 func grito(h:String,k:String)->void:
 	if mudo or gr.playing or vo.playing and k=="ata":return
-	var s:=st("g_%s_%s%d"%[h,k,randi()%2]);if s:gr.stream=s;gr.pitch_scale=randf_range(.97,1.04);gr.play()
+	var i:=randi()%2;var s:AudioStream=null
+	for a in 2:s=Estudio.mia("g_%s_%s%d"%[h,k,(i+a)%2]);if s:break
+	var mi:=s!=null;if not mi:s=st("g_%s_%s%d"%[h,k,i])
+	if s:gr.stream=s;gr.pitch_scale=randf_range(.97,1.04) if not mi else 1.;gr.play()
 func estado()->String:return "touch=%d "%G.touch+"%s:%s peligro %.1f melodia %.1f efectos %d voz %s sitio %s amb %s"%[now,mus[cur].playing,pel,mel,pool.filter(func(p):return p.playing).size()+poo2.filter(func(p):return p.playing).size(),vo.playing,sitio,ambq]

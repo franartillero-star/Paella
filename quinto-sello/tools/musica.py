@@ -61,6 +61,7 @@ COL={48:[(31,49,0,1,1),(41,49,-12,.6,1),(26,49,12,.45,1)],49:[(31,49,0,1,1),(26,
 OTRO={73:71,71:73,68:60,56:60,60:56,57:56,24:40,25:22,22:73,21:22,66:56,11:73,75:40,40:68,48:56,49:48,111:24,107:73,9:11,10:71,62:56,80:62,58:57,70:71,69:60,77:75,47:48,52:60,79:73,12:71,6:40,14:73,19:56,13:68,109:71,78:73,8:79,74:73}
 PLUCK=(24,25,15,107,11,46,9,8,10,13,6,12,45,108,104,105)
 def familia(s):
+    if getattr(s,'fam',''):return s.fam
     b={x['d']['bat'] for x in s.SEC}
     if b&{'jefe','final','rapido','heroe','galope','seisj'}:return 'epi'
     if b&{'rumba','tangos','moro','paseo','bossa','bao','seis'}:return 'ori'
@@ -204,7 +205,7 @@ def mezcla(s,dos=1,nom=''):
     ca={'a':0,'b':0};es={'a':0,'b':0}
     for k,N in P.items():
         if k in('kit','plato'):
-            if k=='kit':x=toca([y for y in N if fam!='orq' or y[2] not in(K,SN,CR)],128,{'epi':16,'orq':8,'fun':8,'ori':0}[fam],s.bpm,sec)+(1.4*toca([(t,d,57 if q==CR else q,w_) for t,d,q,w_ in N if q in(K,SN,CR)],128,48,s.bpm,sec) if fam=='orq' else 0);x=comp(x/max(1e-6,np.abs(x).max())*.8,.22,3.,.006,.10)
+            if k=='kit':x=toca([y for y in N if fam!='orq' or y[2] not in(K,SN,CR)],128,getattr(s,'kit',{'epi':16,'orq':8,'fun':8,'ori':0}[fam]),s.bpm,sec)+(1.4*toca([(t,d,57 if q==CR else q,w_) for t,d,q,w_ in N if q in(K,SN,CR)],128,48,s.bpm,sec) if fam=='orq' else 0);x=comp(x/max(1e-6,np.abs(x).max())*.8,.22,3.,.006,.10)
             else:x=toca([(t,d,57 if q==CR else q,w_) for t,d,q,w_ in N],128,48,s.bpm,sec) # en el kit orquestal 41-53 son timbales: los platos son 57 y 59
             x=ancho(tono(x,2.5,'alta',7000),1.15);ni=NIV[k]+20*np.log10(s.vol.get('bat',1)+1e-6)*.5;g='b';w=.16 if k=='kit' else .3
         elif k=='mano':x=pega(N,s.bpm,sec);x=comp(x*.6,.25,2.5,.008,.12);ni=NIV[k]+(3 if fam=='epi' else 0);g='b';w=.14
@@ -444,6 +445,7 @@ def hazlo(n):
     return n,round(len(x)/SR),'%-12s %3ds LUFS %.1f pico %.2f cresta %.1f dB  bandas %s  estereo %.2f  a/b %.1f'%(n,len(x)/SR,lufs(x),np.abs(x).max(),20*np.log10(np.abs(x).max()/np.sqrt((x**2).mean())),' '.join('%4.0f'%(q-m) for q in ba),co,lufs(a)-lufs(b))
 if __name__=='__main__':
     from multiprocessing import Pool
+    import musica,musica2;TE=musica.TE;hazlo=musica.hazlo # la segunda cara se apunta en el modulo importado
     os.makedirs(OUT,exist_ok=True);N=sys.argv[1:] or list(TE)
     with Pool(int(os.environ.get('PROC','2'))) as p:
         t=0

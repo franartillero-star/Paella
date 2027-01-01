@@ -1,7 +1,7 @@
 class_name Heroe extends Ent
 ## Uno de los cinco. mod: 0 jugador de este movil, 1 amigo que sigue, 2 jugador del otro movil
 enum{LIB,ATA,CAR,DON,ESQ,DOL,OBJ,ENS,GAN,CAI,MUE,FUE}
-var h:="fran";var mod:=0;var f:=Vector2.DOWN;var est:=LIB;var k:=0;var b:=0;var pb:=0;var eje:=Vector2.ZERO;var hp:=6.;var nv:=8.;var combo:=0;var buf:=0;var inv:=0;var carga:=0;var paso:=0.;var cd:=0;var dat:Dictionary;var ens:="";var gan:=Vector2.ZERO;var seg:=Vector2.ZERO;var rast:=[];var ix:=0;var gol:={};var cont:=0;var sobre:=false;var para:=0;var corre:=false;var agua:=false;var aire:=0;var emp:=0;var empd:=Vector2i.ZERO;var susto:=0;var fuera:=0;var nom:="";var fr:=0;var fl:=false;var fila:=0;var ulp:=Vector2.ZERO;var hielo:=0;var rev:=0.;var red_f:=0;var lento:=0;var tq:=0;var vel_:=Vector2.ZERO;var pd:=0.;var perf:=0;var bufe:=0;var psu:=0.;var pie:=0;var pat:=false
+var h:="fran";var mod:=0;var pid:=0;var lejos:=false;var f:=Vector2.DOWN;var est:=LIB;var k:=0;var b:=0;var pb:=0;var eje:=Vector2.ZERO;var hp:=6.;var nv:=8.;var combo:=0;var buf:=0;var inv:=0;var carga:=0;var paso:=0.;var cd:=0;var dat:Dictionary;var ens:="";var gan:=Vector2.ZERO;var seg:=Vector2.ZERO;var rast:=[];var ix:=0;var gol:={};var cont:=0;var sobre:=false;var para:=0;var corre:=false;var agua:=false;var aire:=0;var emp:=0;var empd:=Vector2i.ZERO;var susto:=0;var fuera:=0;var nom:="";var fr:=0;var fl:=false;var fila:=0;var ulp:=Vector2.ZERO;var hielo:=0;var rev:=0.;var red_f:=0;var lento:=0;var tq:=0;var vel_:=Vector2.ZERO;var pd:=0.;var perf:=0;var bufe:=0;var psu:=0.;var pie:=0;var pat:=false
 var apu:=false;var man:=false;var tap_:=0;var cdf:=0;var dis:=99;var fue_:=0;var des:=0;var lar_:="esp";var sen:=false;var reg:=0;var abu:=0;var fid:=-1;var sit:=Vector2.ZERO;var sitk:=0;var tra:=0;var atas:=0;var cob:=false;var mot:=0;var paq:=-1;var gas:=0.;var vira:=0.;var der:=0.;var bot_:=0. ## apunta, dispara, desenvaina, se sienta, rebusca, se aburre… y moto
 func _init(quien:="fran",m:=0)->void:pon(quien);mod=m;hw=5;hh=7
 func pon(q:String)->void:h=q;dat=Dat.H[q];var A0:=A;A=Anim.new().de("p_"+q);if A0:A.ph=A0.ph
@@ -451,7 +451,22 @@ func _al_fuego(J:Heroe)->void: ## cada uno a su sitio alrededor de la hoguera
 	if sen:vel_=Vector2.ZERO;f=(o-p).normalized();return
 	if d.length()<3. or k>260:p=q if cabe(q,AND) and d.length()<40. else p;sen=true;vel_=Vector2.ZERO;return
 	vel_=vel_.move_toward(d.normalized()*minf(1.1,d.length()*.1),.12);f=d.normalized();if mueve(vel_,AND,true)!=Vector2.ZERO and k%30==29:sen=d.length()<30.
-func _red()->void: ## el otro jugador: se acerca a la ultima posicion recibida
+var ges:="";var gek:=0;var fija:="";var fijaq:=0. ## ges: gesto en marcha; gek: por donde va (negativo: se lo esta pensando)
+const GD:={sal=[9.,100,true],ris=[6.,130,true],bai=[6.5,960,true],ind=[16.,110,true],que=[10.,150,true],apl=[6.,120,true],chc=[6.,42,false],vic=[9.,110,false]} ## pasos por cuadro, cuanto dura, se repite
+func gesto(g:String,esp:=0)->void:
+	if GD.has(g):ges=g;gek=-esp;sen=false;fid=-1
+func _gesto(mo:bool)->bool: ## true si manda el gesto
+	if ges=="":return false
+	gek+=1
+	if gek<0:return false
+	var D_:Array=GD[ges]
+	if est!=LIB or agua or pat or reg>0 or apu or mo and gek>6 or gek>int(D_[1]):ges="";return false
+	if mo:return false
+	des=0;A.pon(ges,gek/float(D_[0]),D_[2],9. if ges!="chc" else 3.);A.ti.z=lerpf(A.ti.z,0.,.2)
+	if ges=="bai" and gek%26==0 and M.near_(p,260.):M.nota_mus(p+Vector2(randf_range(-8,8),0))
+	if gek==2 and not M.quieto():Snd.grito(h,ges if ges!="apl" else "ris")
+	return true
+func _red()->void: ## otro jugador: se acerca a la ultima posicion recibida
 	p=p.lerp(gan,.35) if p.distance_to(gan)<70. else gan;pd+=minf(8.,p.distance_to(ulp))
 	if inv>0:inv-=1
 	if M.cerca(p,110.)!=null:des=maxi(des,60)
@@ -466,11 +481,16 @@ func _cuerpo()->void: ## que hacen las piernas, el tronco y la cabeza en este pa
 	if pat:_pose_moto(mv);return
 	zanca(mv,f,corre)
 	if gi:yaw+=.42
-	elif est in[ESQ,DON,CAR,ATA] and sv.length()<.5 or est==ESQ or est==DON and h!="nacho":var g_:=angle_difference(yaw,atan2(f.x,f.y));yaw+=g_*(.45 if est!=CAR else .2);A.ti.x*=.5
+	elif est==ATA and combo==2 and h=="joserra" and k>4 and k<4+15:yaw+=TAU/15.
+	elif est in[ESQ,DON,CAR,ATA] and sv.length()<.5 or est==ESQ or est==DON and h!="nacho":
+		var g_:=angle_difference(yaw,atan2(f.x,f.y));yaw+=g_*(.45 if est!=CAR else .2);A.ti.x*=.5
 	var mo:=mar!="" and mar!="pas";var ar:="";var aq:=0.;var ab:=false;var aw:=1.;var ad:=6.
+	if fija!="":A.pon(fija,fijaq,true,0.);A.uw=0.;A.fs.w=0.;return
+	var gs:=_gesto(mo)
 	match est:
 		LIB:
-			if sen:A.pon("sen",n/34.,true,14.)
+			if gs:pass
+			elif sen:A.pon("sen",n/34.,true,14.)
 			elif reg>0:A.pon("reg",n/8.,true)
 			elif agua:A.pon("nad",n/5.,true,10.)
 			elif susto>0 and mod==1 and not mo:A.pon("sus",n/7.,true)
@@ -484,7 +504,7 @@ func _cuerpo()->void: ## que hacen las piernas, el tronco y la cabeza en este pa
 				if fid>=0:
 					fid+=1;A.pon("fid",fid/22.,false,12.);if fid>190:fid=-1
 				else:A.pon("idl",(n+ix*37)/21.,true,12.)
-			if not agua and not sen and reg<=0 and emp<=5:
+			if not agua and not sen and reg<=0 and emp<=5 and not gs:
 				if apu or dis<46:
 					var arma:bool=lar_=="gun"
 					if arma:

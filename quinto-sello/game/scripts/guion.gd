@@ -3,6 +3,7 @@ class_name Guion
 static var TX:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/textos.json"))
 static var LU:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/lugares.json"))
 const CAP:=["","LA NOCHE DEL SELLO","LOS SÍMBOLOS PERDIDOS","LA MELILLA OCULTA","EL PUERTO OLVIDADO","LOS SECRETOS DE LA FORTALEZA","LA CIUDAD AL OTRO LADO","LA TRAICIÓN","LOS CINCO GUARDIANES","EL ORIGEN DEL QUINTO SELLO","EL ÚLTIMO UMBRAL"]
+const GS:={sal=["¡Buenas!","¡Hombre, tú por aquí!","¡Feliz año!","¡Adiós, adiós!","¡Ay, qué alegría!","¿Nos conocemos?"],ris=["Jajaja, ¿de qué nos reímos?","¡Calla, que me da!","Ya están los cinco.","¡Ay, qué risa más tonta!"],bai=["¡Olé!","¡Eso es arte, hombre!","¡Que no decaiga!","Ni en la Feria, vamos.","Dale ahí, dale."],que=["A mí no me mires.","Di que sí, hijo.","Eso, en ventanilla.","Pues anda que yo…"],ind=["¿Dónde?","Allí no hay na.","Eso lleva así desde el 97.","¿El qué? ¿Eso?"],chc=["¡Choca!","¡Míralos, qué apañados!"]}
 const NOM:={fran="FRAN",jose="JOSÉ POLISIA",joserra="JOSERRA",nacho="NACHO",joaquin="JOAQUÍN",mohamed="MOHAMED",karim="KARIM",anselmo="DON ANSELMO",abuela="DOÑA REMEDIOS",yamina="YAMINA",abdel="ABDEL",raquel="RAQUEL",vijay="VIJAY",samuel="DON SAMUEL",pescador="EL PESCADOR",legion="EL LEGIONARIO",chaval="CHAVAL",chavala="CHAVALA",senor="UN SEÑOR AL SOL",taxista="TAXISTA",enfermera="ENFERMERA",N="",colono="EL QUE LLEGÓ EN BARCO",panadera="LA PANADERA",nina="LA NIÑA DE LA TIZA",sereno="EL SERENO",torero="EL DE LA TARDE DEL 47",aguador="EL AGUADOR"}
 const SP:Dictionary={}
 ## pasos de la historia: capitulo, objetivo, mapa, sitio, tipo, clave, escena al cumplirlo, premios
@@ -55,7 +56,7 @@ senor=["Examen de melillense","quiz","",1,"duros80","Tres preguntas junto al tem
 abuela=["Un gato llamado Interventor","gato","",1,"anillo2","El gato mira palomas en el Parque Hernández."],
 olvidados=["Los olvidados","olv","",6,"nervio1","Seis vecinos de la otra Melilla quieren que alguien se acuerde de ellos."]}
 const QUIZ:=[["¿Cómo le decimos aquí al quiosco?",["Carrillo","Puestecillo","Kioskón"],0],["¿Cuántos días duró el sitio de 1774 a 1775?",["Treinta","Cien","Un fin de semana"],1],["¿Qué arquitecto llenó el centro de casas modernistas?",["Gaudí","Mi cuñado","Enrique Nieto"],2]]
-## solo en pareja: losas gemelas. "dos": los dos a la vez encima. "guarda": uno aguanta en una losa y el otro despeja
+## solo en linea: losas gemelas. "dos": los dos a la vez encima. "guarda": uno aguanta en una losa y el otro despeja
 static var PAR:Dictionary=_par() ## losas gemelas: mapa, casilla, tipo y premio
 static func _par()->Dictionary:
 	var o:={};var q:={g1=["r","dos","caja"],g2=["r","guarda","nervio1"],g3=["r","guarda","petmax"],g4=["r","dos","caja"],g5=["a","guarda","duros200"]}
@@ -64,7 +65,7 @@ static func _par()->Dictionary:
 const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"],mun=[10,"corcho"]}
 const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220],patinete=["patinete",90]}
 static func nueva(h:String)->Dictionary:
-	return{v=1,mv=2,hero=h,act=h,act2="jose" if h!="jose" else "fran",grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,mun=24,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={}}
+	return{v=1,mv=2,hero=h,act=h,act2="jose" if h!="jose" else "fran",red={},grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,mun=24,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={}}
 static func M()->Mundo:return Ent.M
 static func e()->Dictionary:return Ent.M.est
 static func paso()->Array:return H[mini(int(e().pas),H.size()-1)]
@@ -271,7 +272,7 @@ static func da(q:String,h:Heroe,callado:=false)->void:
 		if q=="petardos":es.pet=es.petmax
 		if q in["escopeta","garbancera"]:es.mun=maxi(int(es.mun),24)
 		if es.obj=="" and q in["petardos","chancla","tirachinas","cana_p","farol","levante","poniente","torcida"] or q in["escopeta","garbancera","farol","chancla","petardos","tirachinas","cana_p","poniente","levante","torcida"]:es.obj=q
-	m.toca_est();var quien:=0 if h==m.yo else 1;Net.game(["con",ic,n,x,quien,callado]);m.j.consigue(ic,n,x,h,callado)
+	m.toca_est();Net.game(["con",ic,n,x,h.pid if h!=m.yo else Net.pid,callado]);m.j.consigue(ic,n,x,h,callado)
 static func precio(k:String)->int:return TI[k][0] if TI.has(k) else(TU[k][1] if TU.has(k) else 9999)
 static func compra(k:String,h:Heroe)->void:
 	var es:=e();var c:=precio(k)
@@ -316,8 +317,8 @@ static func tick(m:Mundo)->void:
 		for c in m.C:
 			if c.t=="parada" and c.p.distance_to(m.yo.p)<60. and not c.d.k in es.par:m.pide(["parada",c.d.k]);m.hud.aviso("Parada del COA apuntada: "+nom_coa(c.d.k));Snd.sfx("mision")
 	if not m.manda():return
-	var p:=paso();var H2:=[m.yo.p]+([m.otro.p] if m.otro else [])
-	if m.otro and m.map.ciudad:gemelas(m)
+	var p:=paso();var H2:=m.jugs().map(func(h):return h.p)
+	if m.ots.size()>0 and m.map.ciudad:gemelas(m)
 	match p[4]:
 		"intro":if id=="casas":cumple()
 		"calle":if id=="r":cumple()
@@ -335,7 +336,7 @@ static func tick(m:Mundo)->void:
 					for w in H2:
 						if w.distance_to(q)<52. and m.arena.is_empty():
 							m.arena=[q,112.];Net.game(["are",q.x,q.y,112.])
-							for h in[m.yo,m.otro]:if h and h.p.distance_to(q)>96.:h.p=q+Vector2(0,40)
+							for h in m.jugs():if h.p.distance_to(q)>96.:h.p=q+Vector2(0,40)
 							Net.game(["tel",q.x,q.y+40]);m.j.escena("g_"+g,func():var b:=m._pon_jefe(g,q+Vector2(0,-40),"");b.cen=q)
 	if m.n%60==0:
 		for i in["taxista","chavala"]:_cuenta(i)
@@ -353,13 +354,13 @@ static func gemelas(m:Mundo)->void: ## puzles de dos: solo los mueve quien manda
 	for g in PAR:
 		var a:Array=PAR[g];if a[0]!=m.map.id or m.est.fl.has(g):continue
 		var A:=Vector2(a[1]*16+8,a[2]*16+10);var B:=A+Vector2(112,0);var cen:=(A+B)*.5
-		if m.yo.p.distance_to(cen)>190. or m.otro.p.distance_to(cen)>190.:
+		if m.jugs().filter(func(h):return h.p.distance_to(cen)<190.).size()<2:
 			if m.gem.get("g","")==g:_gem_fin(m)
 			continue
 		if m.gem.get("g","")!=g:m.gem={g=g,k=0,ol=0};avisa("Losas gemelas: una para cada uno, a la vez." if a[3]=="dos" else "Uno que no se mueva de la losa. El otro, a repartir.")
 		var P:=[false,false]
 		for i in 2:
-			for h in[m.yo,m.otro]:if not h.caido() and h.p.distance_to([A,B][i])<13.:P[i]=true
+			for h in m.jugs():if not h.caido() and h.p.distance_to([A,B][i])<13.:P[i]=true
 			var c:Cosa=m.CK.get("%d,%dgemela"%[a[1]+i*7,a[2]])
 			if c and c.s!=int(P[i]):c.s=int(P[i]);Net.game(["cos",c.clave+c.t,c.s,c.c.x,c.c.y,0]);Snd.sfx("clic" if P[i] else "no",-6.)
 		if a[3]=="dos":

@@ -2,7 +2,7 @@ class_name Mundo extends Node2D
 ## El mundo en marcha: mapa, personajes, bichos, piezas y reglas. En linea manda el jugador 1.
 static var CO:={};static var TC:Texture2D
 var gem:={}
-var j:Node;var hud:Node;var est:Dictionary;var map:Mapa;var yo:Heroe;var otro:Heroe=null;var com:=[];var E:={};var P:=[];var X:=[];var N:=[];var C:=[];var CK:={};var nid:=1;var n:=0;var cong:=0;var sala:="";var act:={};var pin:=false;var hielo:={};var apagon:=0;var golpeador:="fran";var jefe:Jefe=null;var cerrada:="";var arena:=[];var prisa_t:=0;var dr:={};var est_t:=0;var est_s:=false;var cierre:=0;var cor:={};var pel:=0;var LC:={};var ctx:="";var ctx_o=null;var foco=null;var zona_n:="";var calle_n:="";var mat:={};var hist_cel:=Vector2i(-1,-1);var lluv:=0.;var rel:=0;var usado:={};var trans:=false;var congel:=false;var seg_map:="";var ult_ent:={};var toque:=0
+var j:Node;var hud:Node;var est:Dictionary;var map:Mapa;var yo:Heroe;var ots:Array[Heroe]=[];var com:=[];var E:={};var P:=[];var X:=[];var N:=[];var C:=[];var CK:={};var nid:=1;var n:=0;var cong:=0;var sala:="";var act:={};var pin:=false;var hielo:={};var apagon:=0;var golpeador:="fran";var jefe:Jefe=null;var cerrada:="";var arena:=[];var prisa_t:=0;var dr:={};var est_t:=0;var est_s:=false;var cierre:=0;var cor:={};var pel:=0;var LC:={};var ctx:="";var ctx_o=null;var foco=null;var zona_n:="";var calle_n:="";var mat:={};var hist_cel:=Vector2i(-1,-1);var lluv:=0.;var rel:=0;var usado:={};var trans:=false;var congel:=false;var seg_map:="";var ult_ent:={};var toque:=0
 var vis:Vista;var cam:Vector2:
 	get:return vis.cf
 var moja:=0.;var rayo:=0;var hue:=[];var vida:=[];var lento_:=0;var lluq:=0.
@@ -10,32 +10,61 @@ func _init()->void:
 	Ent.M=self
 	if CO.is_empty():CO=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/cosas.json"));TC=G.tex("cosas")
 func _ready()->void:vis=Vista.new(self);add_child(vis)
+var otro:Heroe: ## el jugador de otro movil que tengo mas cerca (o nadie)
+	get:
+		var o:Heroe=null;var L:=1e12
+		for h in ots:var d:=h.p.distance_squared_to(yo.p)+(1e9 if h.lejos else 0.);if d<L:L=d;o=h
+		return o
+func jugs()->Array:return [yo]+ots ## todos los que lleva una persona
+func de_pid(p:int)->Heroe:
+	if p==Net.pid:return yo
+	for h in ots:if h.pid==p:return h
+	return null
+func lleva(h:String)->bool: ## ese amigo ya lo lleva alguien?
+	return yo.h==h or ots.any(func(o):return o.h==h)
 func vista()->Vector2:return vis.W ## lo que se ve, en pixeles de juego
 func manda()->bool:return Net.role!="cl"
-func solo()->bool:return Net.role=="" or otro==null
+func solo()->bool:return Net.role=="" or ots.is_empty()
 var foto:={};const FT:=200 ## postal: la primera vez que llegas a un sitio conocido, la camara te ensena su fachada
 func quieto()->bool:return j.ocupado() or trans or not foto.is_empty()
 func _postal()->void:
-	if not foto.is_empty() or otro!=null or trans or j.ocupado() or jefe!=null or arena.size()>0 or G.bot!=null or yo.est!=Heroe.LIB or yo.mod!=0 or not map.js.has("pos"):return
+	if not foto.is_empty() or not ots.is_empty() or trans or j.ocupado() or jefe!=null or arena.size()>0 or G.bot!=null or yo.est!=Heroe.LIB or yo.mod!=0 or not map.js.has("pos"):return
 	for i in map.js.pos.size():
 		var a:Array=map.js.pos[i];var k:="v_"+map.id+str(i)
 		if est.fl.has(k) or yo.p.distance_to(Vector2(a[2],a[3]))>float(a[7])*16. or cerca(yo.p,150.)!=null:continue
 		est.fl[k]=1;ve_foto(i);return
 func ve_foto(i:int)->void:var a:Array=map.js.pos[i];foto={n=0,nom=a[0],lin=a[1],c=Vector2(a[2],a[3]),g=deg_to_rad(float(a[4])),al=float(a[5]),y=float(a[6]),pi=deg_to_rad(float(a[8]) if a.size()>8 else 29.)}
 func quita_foto()->void:if not foto.is_empty() and foto.n>24:foto.n=maxi(foto.n,FT-44)
-func dureza()->float:return (1.+.13*(int(est.cap)-1))*(1.25 if not solo() else 1.)
+func dureza()->float:return (1.+.13*(int(est.cap)-1))*(1.+.25*ots.size())
 func fiereza()->float:return 1.+.11*(int(est.cap)-1)
-func dureza_j()->float:return (1.5 if not solo() else 1.)*[.75,1.,1.25][int(G.cfg.dif)]
+func dureza_j()->float:return (1.+.45*ots.size())*[.75,1.,1.25][int(G.cfg.dif)]
 # ==================================================================== carga de mapas
 func empieza()->void: ## crea a los personajes segun la partida
-	est=j.est;yo=Heroe.new(est.act if Net.role!="cl" else est.act2,0);otro=null
-	if Net.role!="":otro=Heroe.new(est.act2 if Net.role=="host" else est.act,2);otro.nom=""
-	_amigos();yo.hp=vmax_();yo.nv=yo.nmax()
+	est=j.est;ots=[];yo=Heroe.new(quien_lleva(Net.pid),0);sincro()
+	yo.hp=vmax_();yo.nv=yo.nmax()
+func quien_lleva(p:int)->String: ## que amigo lleva cada jugador
+	if Net.role=="" or Net.P.size()>0 and p==int(Net.P[0].pid):return est.act
+	var h:=str(est.red.get(str(p),Net.quien(p).get("h","")));return h if h in Dat.HE else str(est.act2)
+func sincro()->void: ## los demas jugadores, segun quien hay en la sala
+	if Net.role=="":ots=[]
+	else:
+		var v:={};var q:Array[Heroe]=[]
+		for o in ots:v[o.pid]=o
+		for p in Net.P:
+			if int(p.pid)==Net.pid:continue
+			var h:=quien_lleva(int(p.pid));var o:Heroe=v.get(int(p.pid))
+			if o==null:o=Heroe.new(h,2);o.pid=int(p.pid);o.p=yo.p;o.gan=yo.p
+			elif o.h!=h:o.pon(h)
+			q.append(o)
+		ots=q
+		for o in ots:o.nom=Net.nombre_de(o.pid).capitalize() if ots.size()>1 else ""
+	var K:=Dat.HE.filter(func(h):return h in est.grupo and not lleva(h))
+	if com.size()!=K.size() or com.any(func(c):return not c.h in K):_amigos()
 func vmax_()->float:return float(est.vmax)
 func _amigos()->void:
 	com=[]
 	for h in Dat.HE:
-		if h==yo.h or otro and h==otro.h or not h in est.grupo:continue
+		if lleva(h) or not h in est.grupo:continue
 		var c:=Heroe.new(h,1);c.ix=com.size();c.p=yo.p;com.append(c)
 func va(id:String,q:Vector2,puerta:=false)->void: ## cambio de mapa (lo decide quien manda)
 	if manda():
@@ -50,19 +79,22 @@ func monta(id:String,q:Vector2)->void:
 	for h_ in[yo]+com:h_.pat=false;h_.mot=0;h_.sen=false;h_.sit=Vector2.ZERO;h_.gas=0.
 	if map.id=="r":for q_ in map.PZ:for a_ in map.PZ[q_]:if a_[0]=="moto":motos.append([a_[1]+Vector2(0,-1),fposmod(a_[1].x*.37+a_[1].y*.11,TAU)])
 	yo.p=q;yo.seg=q;yo.rast=[];yo._a(Heroe.LIB);yo.inv=maxi(yo.inv,50)
-	if otro: ## en pareja, uno al lado del otro: quien se une aparece a la derecha
-		var w2:=q+Vector2(18,8);if not yo.cabe(w2,Ent.AND):w2=q+Vector2(8,0)
-		if Net.role=="cl":yo.p=w2;yo.seg=w2;otro.p=q
-		else:otro.p=w2
-		otro.gan=otro.p;otro.rast=[]
+	if ots.size()>0: ## cada jugador en su hueco, el mismo en todos los moviles
+		for i in Net.P.size():
+			var h:=de_pid(int(Net.P[i].pid));if h==null:continue
+			var w2:Vector2=q+[Vector2.ZERO,Vector2(18,8),Vector2(-18,6),Vector2(30,-8),Vector2(-30,-8)][i%5]
+			if i>0 and not yo.cabe(w2,Ent.AND):w2=q+Vector2(8 if i%2 else -8,0);if not yo.cabe(w2,Ent.AND):w2=q
+			h.p=w2;h.gan=w2;h.rast=[];h.lejos=false
+			if h==yo:yo.seg=w2
 	_piezas()
 	for i in com.size():
-		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+([Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)] if otro==null else [Vector2(-18,6),Vector2(-30,-8),Vector2(34,-6),Vector2(0,-10)])[i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
+		com[i].est=Heroe.LIB;com[i].p=q;com[i].f=Vector2.DOWN;var w:Vector2=q+([Vector2(-18,6),Vector2(18,8),Vector2(-30,-8),Vector2(31,-6)] if ots.is_empty() else [Vector2(0,-12),Vector2(14,-16),Vector2(-14,-16),Vector2(0,20)])[i%4];if com[i].cabe(w,Ent.AND):com[i].p=w
 	if map.ciudad: ## una partida de otra version puede haber guardado donde ahora hay una casa
 		var h_:=_hueco(yo.p,carga)
 		carga=false
 		if h_!=yo.p:
-			yo.p=h_;yo.seg=h_;if otro:otro.p=h_
+			yo.p=h_;yo.seg=h_
+			for o in ots:o.p=h_;o.gan=h_
 			for c in com:c.p=h_
 	Guion.puebla(self);_sala();vis.monta();j.musica()
 	if map.ciudad:est.dim=id
@@ -152,8 +184,8 @@ func sala_de(q:Vector2)->String:
 	return ""
 func obj(q:Vector2)->Heroe:
 	var o:Heroe=null;var L:=1e9
-	for h in[yo,otro]:
-		if h and not h.caido():
+	for h in jugs():
+		if not h.caido() and not h.lejos:
 			var d:float=h.p.distance_to(q);if d<L:L=d;o=h
 	return o
 func cerca(q:Vector2,r:float)->Bicho:
@@ -165,7 +197,9 @@ func cerca(q:Vector2,r:float)->Bicho:
 func tajo(h:Heroe)->void:
 	_estela(h)
 	if h==yo:Net.game(["taj",h.f.x,h.f.y,h.combo])
-func _estela(h:Heroe)->void:var e:=Efe.new("tajo",h.p+Vector2(0,-13));e.giro=h.f.angle();e.se=1. if h.combo%2==0 else -1.;e.ra=h.alcance();e.du=int(h.dat.t);e.due=h;e.col=[Color(1,.96,.85),Color(1,.96,.85),Color(.75,.92,1.),Color(.6,1.,.9),Color(1.,.82,.45)][h.eq("esp")];X.append(e)
+func _estela(h:Heroe)->void:
+	var e:=Efe.new("tajo",h.p+Vector2(0,-13));e.giro=h.f.angle();e.se=1. if h.combo%2==0 else -1.;e.ra=h.alcance();e.du=int(h.dat.t);e.due=h;if h.combo==2:e.ti_={fran="v",jose="h",joserra="o",nacho="u",joaquin="t"}[h.h];e.du+=5;e.ra+=8.
+	e.col=[Color(1,.96,.85),Color(1,.96,.85),Color(.75,.92,1.),Color(.6,1.,.9),Color(1.,.82,.45)][h.eq("esp")];X.append(e)
 func pega(h:Heroe,q:Vector2,r:float,arco:float,dn:float,tipo:String,emp:float)->void:
 	for b in E.values():
 		if h.gol.has(b.id) or b.hp<=0.:continue
@@ -189,9 +223,18 @@ func golpea(b:Bicho,dn:float,emp:Vector2,tipo:String,h:Heroe)->void:
 		if h!=null and h.mod==0:
 			var fu:=tipo in["remate","mazazo","giro"];cong=maxi(cong,(4 if not fu else 8)+(3 if b.hp<=0. else 0));sacude(1.6 if not fu else 4.5);G.vib(12 if not fu else 28)
 			if h.perf>0:h.perf=0
-		fx("chispa",b.p+Vector2(randf_range(-4,4),-10-(18 if b.jefe else 0)));Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2),.05,b.p)
+		var fu_:=tipo in["remate","mazazo","giro","empujon","escopeta","bomba"] or b.hp<=0.;fx("zas" if fu_ else "chispa",b.p+Vector2(randf_range(-4,4),-12-(18 if b.jefe else 0)),h.dat.col.lightened(.45) if h else Color.WHITE)
+		if fu_ and n-ono>26:ono=n;X.append(Efe.new("ono",b.p+Vector2(randf_range(-6,6),-34-(24 if b.jefe else 0)),_onoma(tipo,h),Color("fff0a0") if b.hp>0. else Color("ffb040")))
+		Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2),.05,b.p)
 		if dn>=9.:sacude(2.)
 		if tipo in["remate","mazazo","giro","bomba"]:tinta(b.p,emp.normalized() if emp.length()>.1 else Vector2.DOWN,3)
+var ono:=-99
+const ONO:={fran=["¡ZASCA!","¡TOMA!","¡BRUUUM!"],jose=["¡PUM!","¡MULTA!","¡QUIETO!"],joserra=["¡ZAS!","¡FIIIU!","¡REVUELO!"],nacho=["¡CLONC!","¡PLAS!","¡ORDEN!"],joaquin=["¡ZIS!","¡TOMAYÁ!","¡PIUM!"]}
+func _onoma(t:String,h:Heroe)->String:
+	if t in["escopeta","bomba"]:return["¡PUUUM!","¡CATAPLUM!"][randi()%2]
+	if t=="mazazo":return["¡CATAPLÁN!","¡PATAPUM!"][randi()%2]
+	if t=="giro":return["¡MOLINETE!","¡FUUUSH!"][randi()%2]
+	return ONO[h.h if h else "fran"][randi()%3]
 func nota_golpe(b:Bicho)->void:fx("chispa",b.p+Vector2(0,-8));Snd.sfx("chispazo",0.,1.,.05,b.p)
 func explota(q:Vector2,r:float,dn:float,de:String,romper:=true)->void:
 	fx("boom",q+Vector2(0,-6));sacude(5.);Snd.sfx("boom" if r>24. else "piedra",-2.,1.,.05,q)
@@ -256,7 +299,7 @@ func apunta(h:Heroe,f:Vector2,m:=.62)->Vector2: ## punteria ayudada
 	return o
 # ==================================================================== turnos: no se te echan todos encima
 var tur_:={}
-func max_turnos()->int:return 1 if int(est.cap)<=1 else(2 if int(est.cap)<7 else 3)+(1 if not solo() else 0)
+func max_turnos()->int:return 1 if int(est.cap)<=1 else(2 if int(est.cap)<7 else 3)+ots.size()
 func coge_turno(b:Bicho)->bool:
 	for i in tur_.keys():if not E.has(i) or E[i].tur<=0:tur_.erase(i)
 	if tur_.has(b.id):return true
@@ -283,6 +326,7 @@ func muere(b:Bicho,premio:=true)->void:
 		for i in mini(6,b.robado/5+1):suelta("duro",b.p)
 	elif premio:azar(b.p,.55 if not b.hijo else .2)
 	Guion.mata(b);nota("mata",yo)
+	if map.ciudad or sala!="":_celebra()
 	if randf()<.05:j.charla.pon("mata")
 func cae_(b:Bicho)->void: ## el cuerpo sale despedido, rueda, se queda y se deshace en tinta
 	Snd.sfx("muere",-3.,clampf(1.3-b.mx*.03,.6,1.3),.05,b.p)
@@ -314,6 +358,49 @@ func nota(ev:String,h:Heroe)->void:if j.charla:j.charla.nota(ev,h)
 func difunde(a:Array)->void:Net.game(["dif",a]);_dif(a)
 func _dif(a:Array)->void:
 	if a[0]=="lento":yo.lento=int(a[1]);fx("aro",yo.p)
+# ==================================================================== gestos: saludar, reir, bailar... y que te contesten
+func near_(q:Vector2,r:float)->bool:return yo!=null and yo.p.distance_to(q)<r
+func nota_mus(q:Vector2)->void:X.append(Efe.new("nota",q+Vector2(0,-38),"",[Color("ffd860"),Color("80e8ff"),Color("ff90b0"),Color("a8f080")][randi()%4]))
+func gesto(g:String)->bool: ## lo hace el que llevas
+	if yo==null or yo.est!=Heroe.LIB or yo.agua or yo.pat or yo.reg>0 or j.dlg.act:return false
+	Net.game(["ges",g]);_gesto(yo,g);return true
+func _gesto(h:Heroe,g:String)->void:
+	if not Heroe.GD.has(g):return
+	h.gesto(g);var ot_:Heroe=null;var L:=70.
+	for x in com+ots+[yo]:
+		if x==null or x==h or x.est!=Heroe.LIB:continue
+		if x.p.distance_to(h.p)<L:L=x.p.distance_to(h.p);ot_=x
+	match g:
+		"chc":
+			if ot_:
+				h.f=(ot_.p-h.p).normalized();ot_.f=-h.f;if ot_.mod==1:ot_.gesto("chc");ot_.sit=h.p+h.f*19.;ot_.sitk=120
+				var m_:=(h.p+ot_.p)*.5;despues(14,func():Snd.sfx("palma",0.,1.,.05,m_);fx("zas",m_+Vector2(0,-30),Color(1,.95,.7)))
+			else:h.gesto("sal")
+		"bai":for i in com.size():if com[i].est==Heroe.LIB and com[i].p.distance_to(h.p)<110.:com[i].gesto("bai",30+i*34+randi()%20)
+		"ris":for i in com.size():if com[i].est==Heroe.LIB and com[i].p.distance_to(h.p)<90. and randf()<.7:com[i].gesto("ris",24+i*22)
+		"sal":if ot_ and ot_.mod==1:ot_.gesto("sal",26)
+		"que":if ot_ and ot_.mod==1:ot_.gesto("ris" if randf()<.5 else "apl",46)
+	var c_:=0
+	for x in N:
+		if x.p.distance_to(h.p)>96. or x.sp=="gato" or x.mie>0:continue
+		x.responde(g,h,18+c_*16);c_+=1
+		if c_>=6:break
+	if g in["que","ind"] and manda(): ## a los bichos tambien se les puede llamar la atencion
+		for b in E.values():if b is Bicho and not b.jefe and not b.despi and b.p.distance_to(h.p)<130. and not b.intocable():b.sos=1.;break
+var des_:=[]
+func despues(k:int,c:Callable)->void:des_.append([n+k,c])
+func _despues()->void:
+	for x in des_:if n>=int(x[0]):x[1].call()
+	des_=des_.filter(func(x):return n<int(x[0]))
+var gan_:=0
+func _celebra()->void: ## cae el ultimo de la cuadrilla: cada uno lo celebra a su manera
+	if n-gan_<1500 or jefe!=null:return
+	for b in E.values():if b is Bicho and b.hp>0. and b.despi and b.p.distance_to(yo.p)<260.:return
+	gan_=n;if solo():lento_=36
+	despues(50,func():
+		for b in E.values():if b is Bicho and b.hp>0. and b.despi and b.p.distance_to(yo.p)<260.:return
+		for i in com.size():if com[i].est==Heroe.LIB:com[i].gesto("vic" if (i+n)%3!=2 else "apl",i*13)
+		if yo.est==Heroe.LIB and yo.sv.length()<.3:yo.gesto("vic"))
 # ==================================================================== lo que piden los jugadores
 func pide(a:Array)->void:
 	if manda():_haz(a,yo)
@@ -342,15 +429,20 @@ func _haz(a:Array,h:Heroe)->void: ## solo se ejecuta en quien manda
 		"eq":est.eq[a[1]]=a[2];toca_est()
 		"obj":est.obj=a[1];toca_est()
 		"act":
-			var K:="act" if h==yo else "act2";var o:="act2" if h==yo else "act"
-			if a[1] in est.grupo and(solo() or est[o]!=a[1]):est[K]=a[1];toca_est();_relevo(h,a[1])
+			if a[1] in est.grupo and h.h!=a[1] and not lleva(str(a[1])):
+				if h==yo:est.act=a[1]
+				else:est.red[str(h.pid)]=a[1]
+				toca_est();_relevo(h,a[1])
 		"dim":_dim(h)
 		"parada":if not a[1] in est.par:est.par.append(a[1]);toca_est()
 		"coa":Guion.coa(str(a[1]))
 		"entra":Guion.entra(str(a[1]),h)
 		"sale":Guion.sale(h,str(a[1]) if a.size()>1 else "")
 		"zona":if not a[1] in est.zon:est.zon.append(a[1]);toca_est()
-		"levanta":if otro and h!=otro or h==otro:var o:=yo if h==otro else otro;o.rev=1.;if o==otro:Net.game(["arriba"])
+		"levanta":
+			var o:=de_pid(int(a[1]))
+			if o==yo:yo.rev=1.
+			elif o!=null:Net.a_uno(o.pid,["arriba"])
 func duros(q:int)->void:est.duros=maxi(0,mini(9999,int(est.duros)+q));toca_est()
 func marca(k:String)->void:est.ab[k]=1;toca_est()
 func _cosa(c:Cosa,ac:String,a:Array,h:Heroe)->void:
@@ -427,7 +519,7 @@ func empuja(h:Heroe,D:Vector2i)->void: ## lleva un rato apretando contra algo
 func contexto()->void: ## que haria el boton de atacar aqui delante
 	ctx="";ctx_o=null
 	if quieto() or yo.caido():return
-	if otro and otro.caido() and otro.p.distance_to(yo.p)<26.:ctx="LEVANTAR";ctx_o=otro;return
+	for o in ots:if o.caido() and not o.lejos and o.p.distance_to(yo.p)<26.:ctx="LEVANTAR";ctx_o=o;return
 	var q:=yo.p+yo.f*13.+Vector2(0,-4);var L:=25.
 	var pelea:=cerca(yo.p,46.)!=null ## con un bicho encima el boton pega, no saluda
 	for g in N if not pelea else []:
@@ -579,7 +671,7 @@ func relevo(d:int)->void:
 	rel=n;var i:int=est.grupo.find(yo.h)
 	for q in est.grupo.size():
 		i=wrapi(i+d,0,est.grupo.size());var h:String=est.grupo[i]
-		if h!=yo.h and not(otro and otro.h==h):
+		if not lleva(h):
 			pide(["act",h])
 			if not manda():_relevo(yo,h)
 			return
@@ -589,7 +681,7 @@ func _relevo(h:Heroe,q:String)->void:
 	if h==yo:
 		Snd.sfx("relevo",-3.);fx("aro",h.p+Vector2(0,-10));voz(q,"rel",.5);texto(Dat.H[q].n,h.p+Vector2(0,-36),Dat.H[q].col.lightened(.3))
 	for c in com:if c.h==q:c.pon(a)
-	if est.grupo.size()-(1 if otro else 0)-1!=com.size() or otro and com.any(func(c):return c.h==otro.h or c.h==yo.h):_amigos()
+	sincro()
 func _dim(h:Heroe)->void:
 	if not map.ciudad or est.cap<3 or cerrada!="" or arena.size()>0:return
 	var o:=Mapa.de("a" if map.id=="r" else "r");var g:=map;var c0:=Mapa.ce(h.p-Vector2(0,3));var mejor=null
@@ -606,18 +698,19 @@ func _physics_process(dt:float)->void:
 	if map==null or yo==null or not j.jugando:return
 	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else(G.eje() if G.bot!=null else vis.a_paso(G.eje()))
 	if j.pausado():return
+	if des_.size()>0:_despues()
 	if not foto.is_empty():
 		foto.n+=1;if foto.n>FT:foto={}
 	vis.cam();if rayo>0:rayo-=1
 	if cong>0:cong-=1;return
 	if lento_>0:
 		lento_-=1;if lento_%3!=0:return
-	congel=j.ocupado() or not foto.is_empty() or otro!=null and j.otro_ocupado
+	congel=j.ocupado() or not foto.is_empty() or j.ocupados()>ots.size()/2 ## con uno de dos basta para esperar; con mas, hace falta la mitad
 	est.t=float(est.t)+dt
 	if yo.sen:cans+=1
-	if not congel:est.hora=fmod(float(est.hora)+dt/26.*(1. if not yo.sen or cans<70 or otro else 26.),24.)
+	if not congel:est.hora=fmod(float(est.hora)+dt/26.*(1. if not yo.sen or cans<70 or ots.size()>0 else 26.),24.)
 	yo.upd()
-	if otro:otro.upd()
+	for o in ots:o.upd()
 	for c in com:c.upd()
 	for g in N:g.upd()
 	Vida.tick()
@@ -638,11 +731,12 @@ func _physics_process(dt:float)->void:
 	if manda():_reglas()
 	if not trans:Guion.tick(self)
 	if n%4==0:contexto()
-	if ctx=="LEVANTAR" and G.bits()&G.ATQ:
-		otro.rev=minf(1.,otro.rev+.011);if otro.rev>=1.:otro.rev=0.;pide(["levanta"])
+	if ctx=="LEVANTAR" and ctx_o is Heroe and G.bits()&G.ATQ:
+		ctx_o.rev=minf(1.,ctx_o.rev+.011);if ctx_o.rev>=1.:ctx_o.rev=0.;pide(["levanta",ctx_o.pid])
 	if est_s and n-est_t>12:est_s=false;est_t=n;Net.game(["est",est])
 	Net.foto(self)
 	if n%1800==0 and not quieto():j.guarda()
+	if n%40==0 and j.menu.pag=="":j.musica()
 func _choca(b:Bicho)->void:
 	var d:=b.toca_dano();if d<=0. or yo.mod!=0:return
 	var r:=20. if b.jefe else 9.;var q:=yo.p-b.p
@@ -703,7 +797,7 @@ func _reglas()->void:
 			Snd.sfx("no")
 	if map.js.has("salas") and map.id!="casas":
 		var S:={}
-		for h in[yo,otro]:if h:S[sala_de(h.p)]=1
+		for h in jugs():if not h.lejos:S[sala_de(h.p)]=1
 		for s in act.keys():
 			if not S.has(s):
 				act.erase(s);for b in E.values():if b.sala==s and not b.jefe:E.erase(b.id);Net.game(["mue",b.id,1])
@@ -715,7 +809,7 @@ func _reglas()->void:
 			for e in map.js.ent:
 				if e.t=="jefe" and S.has(e.s) and not ab("J:%s:%s"%[map.id,e.k]):
 					var o:Dictionary=map.js.salas[e.s];var R:=Rect2(int(o.x)*16+40,int(o.y)*16+40,240,100)
-					if (R.has_point(yo.p) or otro and R.has_point(otro.p) and sala_de(otro.p)==e.s) and not quieto() and not Guion.antes(str(e.k)):_pon_jefe(str(e.k),Vector2(int(e.x)*16+16,int(e.y)*16+22),str(e.s))
+					if jugs().any(func(h):return R.has_point(h.p) and sala_de(h.p)==e.s) and not quieto() and not Guion.antes(str(e.k)):_pon_jefe(str(e.k),Vector2(int(e.x)*16+16,int(e.y)*16+22),str(e.s))
 	elif map.ciudad:
 		if n%24==0 and not quieto():_brota()
 func _abre_sala(s:String)->void:
@@ -753,7 +847,7 @@ func _mira_sala(s:String)->void:
 				if c.sala!=s or not c.t in["placa","placag"]:continue
 				var pi:=false
 				for x in C:if x.sala==s and(x.t=="bloque" and c.t=="placa" or x.t=="bloqueg" and c.t=="placag") and x.c==c.c:pi=true
-				if c.t=="placa":for h in[yo,otro]:if h and Mapa.ce(h.p-Vector2(0,3))==c.c:pi=true
+				if c.t=="placa":for h in jugs():if Mapa.ce(h.p-Vector2(0,3))==c.c:pi=true
 				if pi!=(c.s==1):c.s=1 if pi else 0;Snd.sfx("clic",-6.);Net.game(["cos",CK.find_key(c),c.s,c.c.x,c.c.y,0])
 				ok=ok and pi
 	if ok:resuelve(s)
@@ -816,7 +910,7 @@ func _brota()->void:
 	for s in gua.keys(): ## manchas que quedan lejos se guardan
 		var g:Dictionary=gua[s]
 		if g.has("hor"):for i in g.b:if E.has(i):g.p=E[i].p;break
-		var L:float=yo.p.distance_to(g.p);if otro:L=minf(L,otro.p.distance_to(g.p))
+		var L:=1e9;for h in jugs():L=minf(L,h.p.distance_to(g.p))
 		if L>vista().x*.9+160.:
 			for i in g.b:if E.has(i):E.erase(i);Net.game(["mue",i,1])
 			gua.erase(s);continue
@@ -825,8 +919,7 @@ func _brota()->void:
 			if viv==0:g.hecha=true;limp["%s%d,%d"%[map.id,s.x,s.y]]=float(est.t)+540.;_limpia(g)
 	if arena.size()>0 or trans:return
 	_horda()
-	for h in[yo,otro]:
-		if h==null:continue
+	for h in jugs():
 		var c0:=Mapa.ce(h.p)/GU
 		for y in range(-2,3):
 			for x in range(-2,3):
@@ -880,8 +973,9 @@ func _tiempo()->void:
 		for x in hue:x[1]-=12.
 		hue=hue.filter(func(x):return x[1]>0.)
 # ==================================================================== mensajes del otro movil
-func rec(a:Array)->void:
-	var h:=manda()
+func rec(a:Array,w:=0)->void: ## w: quien lo ha hecho
+	var h:=manda();var otro:=de_pid(w)
+	if otro==yo or h and otro==null:return
 	match a[0]:
 		"pide" when h:_haz(a[1],otro)
 		"gol" when h:var b=E.get(int(a[1]));if b:golpea(b,clampf(float(a[2]),0.,60.),Vector2(a[3],a[4]).limit_length(12.),str(a[5]),otro);golpeador=str(a[6])
@@ -896,14 +990,16 @@ func rec(a:Array)->void:
 			var pr:=Proy.new(a[3],Vector2(a[1],a[2]),Vector2(a[4],a[5]),0.,110);pr.de=2;pr.ref=true;P.append(pr)
 		"lev":pass
 		"dif":_dif(a[1])
-		"ocu":j.otro_ocupado=bool(a[1])
+		"ocu":j.ocu_[w]=bool(a[1])
+		"ges":if otro:_gesto(otro,str(a[1]))
 	if h:return
 	match a[0]:
 		"va":_va(str(a[1]),Vector2(a[2],a[3]),false,a.size()>4)
 		"est":
 			var viejo:=est;est=a[1];j.est=est
-			if yo and est.act2!=yo.h:_relevo(yo,est.act2)
-			elif yo:_amigos_ok()
+			if yo:
+				var mi:=quien_lleva(Net.pid);if mi!=yo.h:_relevo(yo,mi)
+				sincro()
 			if viejo.get("cap",0)!=est.cap:j.musica()
 		"cos":
 			var c=CK.get(a[1]);if c==null:return
@@ -929,15 +1025,11 @@ func rec(a:Array)->void:
 		"jca":var b=E.get(int(a[1]));if b:_jcae(b)
 		"jmu":Net.mue[int(a[1])]=1;E.erase(int(a[1]));_jmu()
 		"arriba":yo.rev=1.
+		"cura1":yo.cura(float(a[1]))
 		"cal":est.cal[str(a[1])]=int(a[4]);_haz_calma(str(a[1]),Vector2(a[2],a[3]))
 		"man":pass
 		"avi":hud.aviso(str(a[1]))
 		"tel":yo.p=Vector2(a[1],a[2]);yo.rast=[]
 		_:j.rec(a)
-func _amigos_ok()->void:
-	if otro:otro.pon(est.act)
-	var m:=0
-	for h in est.grupo:if h!=yo.h and not(otro and otro.h==h):m+=1
-	if m!=com.size() or com.any(func(c):return c.h==yo.h or otro and c.h==otro.h):_amigos()
 func avisa_gan()->void:pass
 func avisa_ref(x:Proy)->void:Net.game(["ref",x.p.x,x.p.y,x.t,x.v.x,x.v.y])

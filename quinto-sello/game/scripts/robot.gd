@@ -75,6 +75,12 @@ func _physics_process(_d:float)->void:
 		"no":j.dlg.salta()
 		"sol_":m.est.fl.erase("tormenta");m.lluv=0.;m.lluq=0.;m.moja=0.
 		"paz":m.gua={};m.limp={};m.E.clear();j.hud.av=[];for yy in 400:for xx in 400:m.limp["%s%d,%d"%[m.map.id,xx,yy]]=1e9
+		"ges":m.gesto(a)
+		"micro":j.estu.fake=Snd.st(a);j.estu.q="graba";j.estu.empieza()
+		"micro?":print("estudio grabando=%s muestras=%d msg=%s hay=%s"%[j.estu.rec,j.estu.S.size(),j.estu.msg,Estudio.HAY.keys()])
+		"zipa":j.estu._paquete("user://p.zip");Estudio.HAY={};print("trae ",j.estu.mete("user://p.zip")," ",j.estu.msg)
+		"cal":G.cfg.cal=int(a);G.cfg.cala=false;if m:m.vis.mide()
+		"pose":for h_ in[m.yo]+m.com:h_.fija=q[0] if q[0]!="0" else "";h_.fijaq=float(q[1]) if q.size()>1 else 0.
 		"limpia":j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
 		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO
 		"mudo":mudo=a=="1"

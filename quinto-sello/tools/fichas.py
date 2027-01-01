@@ -34,3 +34,4 @@ panadera=dict(an=1.06,gr=1.08,mujer=1,falda=1.1,pelo='mono',ceja=1,ex=('delantal
 colono=dict(an=1.05,gr=1.02,pelo='corto',barba='bigote',ex=('sombrero','chaleco'),ram=ram(0,OSC,'d8ccb0','6c5438','4a3020',cha='5c6c48',gor='c8a058',vis='7c3828')),
 sereno=dict(an=1.05,gr=1.02,pelo='corto',barba='bigote',ex=('gorra','abrigo'),ram=ram(0,GRI,'34384c','2c2c40','201c24',abr='3c4870',gor='2c3454',vis='101420')),
 sombra=dict(an=.98,gr=.95,pelo='largo',ex=(),ram={**ram(1,r('4a3a88'),'443080','382870','241c4c'),'piel':r('5c4aa0',7,1.),'nar':r('5c4aa0',7,1.),'ojo':R('8cfff0 d8fffc'),'boc':r('2c2058',3,1.)}))
+for _h in('fran','jose','joserra','nacho','joaquin'):F[_h]['cab']=.60 # la cabeza de los cinco, mas grande: se les reconoce de lejos

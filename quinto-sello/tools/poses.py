@@ -86,7 +86,73 @@ def anima(quien,n=1):
     A['mon']=[dict(y=-3.9,z=-1.2,incl=.12,pecho=.06,lado=.14*k,cz=-.12*k,cx=-.10,pd=(-.5,3.1,3.6),pi=(.5,3.1,3.6),md=(-.1,-3.9,6.5),mi=(-.1,-3.9,6.5),mdp=(.9,-.6,-.4),mip=(.9,-.6,-.4),coz=-2.4) for k in(0,1,-1)]
     A['paq']=[dict(y=-3.5,z=-1.4,incl=.06,cx=-.04,cy=.2,pd=(1.4,3.4,3.0),pi=(-1.4,3.4,3.0),md=(-1.5,-4.9,5.0),mi=(-1.5,-4.9,5.0),mdp=(.9,-.6,-.4),mip=(.9,-.6,-.4),coz=-2.4)]
     A['hab']=[dict(reposo(i*2,8,m),md=(.2+.8*S(P*i/2),-4.2-1.2*C(P*i/2),4.4),boca=1. if i%2 else 0.,cy=.08*S(P*i/2),cx=.05*(i%2)) for i in range(4)] # habla con las manos
-    A['fid']=mania(quien,m);return A
+    A['fid']=mania(quien,m);A.update(gestos(quien,m));A['a3']=remate(quien,T,A['a3']);return cara_de(A)
+def cara_de(A): # la cara acompana: se enfada al pegar, grita al rematar, sonrie al ganar
+    for k,v in A.items():
+        for i,q in enumerate(v):
+            if k in('a1','a2','car','emb','com','apu','dis','hon','lan'):q.setdefault('enf',.9 if k!='com' else .6)
+            if k in('a3','maz'):q.setdefault('enf',1.);q['boca']=1. if 1<i<6 else .5
+            if k in('a1','a2') and 1<i<5:q['boca']=.6
+            if k=='ens':q['risa']=1.
+            if k=='sus':q['enf']=-1.
+            if k=='sen':q['risa']=.5
+            if k=='dol':q['enf']=-.6
+    return A
+def remate(h,T,a3): # el tercer golpe es de cada uno
+    g=P/180
+    if h=='jose': # batazo de abajo arriba con todo el cuerpo
+        return [T(-150*g,-.25,-1.05,.10,-2.8,3.2,-2.2,alza=-3.4),T(-172*g,-.15,-1.30,.06,-3.2,3.4,-2.9,alza=-3.2,cox=2.),T(-120*g,-.20,-.80,.16,2.0,-1.,-2.6,alza=-3.,z=1.),T(-35*g,.05,.10,.20,5.4,-4.0,-2.5,r=8.,z=2.2),T(60*g,.45,1.00,.02,5.6,-4.2,-2.2,r=8.4,z=2.4,alza=-.6),T(135*g,.75,1.35,-.12,5.2,-4.0,-1.8,z=2.,alza=1.4),T(140*g,.60,1.05,-.05,4.0,-3.,-1.4,z=1.2,alza=.6)]
+    if h=='joserra': # trompo en el aire: la vuelta la da el cuerpo entero
+        return [T(-150*g,.30,-1.0,.10,-1.6,1.6,-2.6),T(-110*g,.20,-.7,.05,1.,-1.,-1.,salto=2.,pdg=.5,pig=.6),T(-80*g,.05,-.3,.05,.6,-.8,.2,salto=6.,r=8.4,pdg=.7,pig=.8,otra=(4.6,-2.,-1.)),T(-80*g,0,-.3,.08,.4,-1.2,.3,salto=7.4,r=8.6,pdg=.7,pig=.9,otra=(5.,-1.4,-1.)),T(-80*g,-.05,-.3,.12,1.4,-1.8,-.4,salto=4.,r=8.6,pdg=.5,pig=.7,otra=(4.6,-2.,-1.)),T(-20*g,-.2,.2,.24,4.4,-3.6,-2.8,z=1.4),T(60*g,-.1,.5,.14,3.4,-2.6,-1.8,z=.8)]
+    if h=='nacho': # primero el hombro y luego hacia arriba
+        return [T(-160*g,-.35,-.7,.14,-1.4,1.8,-2.4,alza=-4.4,otra=(-.6,-3.,3.)),T(-130*g,-.60,-.9,.22,2.6,-2.6,-3.2,alza=-5.0,otra=(-.4,-2.4,6.6)),T(-60*g,-.55,-.4,.24,4.0,-3.,-3.0,alza=-4.6,otra=(.6,-3.4,6.),z=1.4),T(0,.25,.2,.0,3.6,-2.8,-1.,alza=-.4,r=8,z=2.,salto=1.),T(10*g,1.15,.5,-.20,2.2,-2.4,.2,alza=4.4,r=7.6,z=2.2,salto=3.4,pdg=.5,pig=.8),T(10*g,1.45,.5,-.24,2.2,-2.4,.0,alza=5.0,z=2.2,salto=2.2,pdg=.4,pig=.7),T(0,.8,.3,.02,2.4,-2.2,-1.4,alza=1.6,z=1.2)]
+    if h=='joaquin': # estocada volando
+        return [T(-165*g,.05,-.8,-.05,-2.6,2.4,-2.4,alza=-1.4,r=5.),T(-172*g,.05,-1.0,-.02,-3.0,2.8,-3.2,alza=-1.2,r=5.,cox=1.5),T(-20*g,.02,.1,.30,2.4,-4.4,-1.2,alza=-.6,r=8,salto=2.4,z=1.6,pig=.9),T(0,0,.45,.46,5.6,-6.2,-2.6,alza=.2,r=9.4,salto=1.6,z=3.2,pig=1.,otra=(1.2,-3.,-4.6)),T(0,-.04,.5,.50,6.4,-6.6,-3.4,alza=.2,r=9.6,z=4.,pig=1.,otra=(1.2,-2.6,-5.)),T(0,-.04,.45,.46,6.2,-6.4,-3.3,alza=.1,r=9.2,z=3.8,pig=.9,otra=(1.2,-2.8,-4.6)),T(-20*g,.05,.2,.22,4.,-3.6,-2.2,alza=-1.,z=1.8)]
+    return a3
+def gestos(h,m): # para saludar, reir, bailar, quejarse... con los demas
+    A={};E=[]
+    for i in range(8):
+        b=S(P*i/4);q=reposo(i,8,m);q.update(mi=(2.3+1.7*b,6.6-.5*abs(b),1.2),mip=(1,.2,-.2),cz=-.10+.05*b,cy=.05,lado=.03*b,risa=1.,boca=.5+.3*(b>0),y=-.3-.3*abs(b));E.append(q)
+    A['sal']=E;E=[]
+    for i in range(8):
+        b=abs(S(P*i/4));q=reposo(i,8,m);q.update(incl=.10+.26*b,cx=.18-.42*b,md=(-2.4,-5.2+.3*b,3.6),mi=(-2.4,-4.6+.3*b,3.9),mdp=(1,-.5,0),mip=(1,-.5,0),y=-1.1-.7*b,pd=(1.,0,.8),pi=(-1.,0,-.6),risa=1.,boca=.5+.5*b,ojos=0,lado=.05*S(P*i/4));E.append(q)
+    A['ris']=E;E=[]
+    for i in range(8):
+        b=S(P*i/4);t=max(0.,S(P*i/2));q=reposo(i,8,m);q.update(md=(-.2,-7.0,.2),mi=(-.2,-7.0,.2),mdp=(1,-.1,-.1),mip=(1,-.1,-.1),cy=.30*b,cx=.05,cz=.05*b,pd=(.8,.2+1.1*t,1.),pdg=-.45*t,enf=1.,boca=.7*(i%2),pecho=.08);E.append(q)
+    A['que']=E
+    A['ind']=[dict(est(2.2,-1.8,-.9-.1*S(P*i/2),tor=-.55,cy=.50,incl=.06,mi=(.1,.3+.3*S(P*i/2),8.9),mip=(1,-.3,0),md=(-.1,-7.,.3),mdp=(1,-.1,-.1)),boca=.7*(i%2),enf=.3) for i in range(4)]
+    A['apl']=[dict(reposo(i*2,8,m),md=(-3.4+1.9*(i%2),-1.6,5.0),mi=(-3.4+1.9*(i%2),-1.6,5.0),mdp=(1,-.6,0),mip=(1,-.6,0),risa=1.,boca=.6) for i in range(4)]
+    # el choque: coge carrerilla con el brazo y palma arriba
+    A['chc']=[dict(est(-.8,1.,-1.6,tor=-.5,cy=.4),mi=(2.2,-3.6,-4.4),risa=.6),dict(est(1.2,-1.4,-.4,tor=-.1,salto=1.2,pig=.5),mi=(.8,3.,1.),risa=1.,boca=.6),dict(est(2.2,-2.4,.2,tor=.45,incl=.10,cy=-.3,salto=3.2,pdg=.4,pig=.8),mi=(-.5,5.4,6.4),risa=1.,boca=1.),dict(est(2.2,-2.,-.6,tor=.40,incl=.08,cy=-.25,salto=1.),mi=(-.4,5.0,6.2),risa=1.,boca=1.),dict(est(1.2,-1.,-.8,tor=.1),mi=(1.4,1.,3.),risa=1.)]
+    # bailar: cada uno como le sale
+    E=[]
+    for i in range(16):
+        w=2*P*i/16;b=S(w);c=C(w);d=S(2*w);q=reposo(i%8,8,m);q.update(risa=.8,boca=.3)
+        if h=='fran': # guitarra al aire y melena
+            q.update(md=(1.8,.6,5.2),mi=(-.8,-4.6+1.5*S(4*w),4.2),mdp=(1,-.4,0),mip=(1,-.3,-.3),incl=.10+.20*abs(b),cx=.10+.46*d,pd=(2.2,0,2.4),pi=(-2.0,0,-1.8),y=-2.-.9*abs(b),tor=-.25,coz=-2.*d,cox=2.*c,boca=.9*(i%4<2),enf=.5)
+        elif h=='jose': # lo justo: un paso a cada lado y los dedos
+            q.update(x=1.5*b,lado=.07*b,pd=(1.+.6*max(0,b),.7*max(0,-d),.3),pi=(-1.+.6*min(0,b),.7*max(0,d),.3),md=(1.6,-5.0+.6*d,2.8),mi=(1.6,-5.0-.6*d,2.8),mdp=(1,-.6,-.3),mip=(1,-.6,-.3),cz=.12*b,risa=.25,boca=0.,y=-.8-.4*abs(d))
+        elif h=='joserra': # por sevillanas
+            q.update(md=(1.2+1.4*b,6.4+1.*c,1.2),mi=(1.2-1.4*b,-1.+5.6*max(0,-c),2.+1.5*c),mdp=(1,.1,-.3),mip=(1,-.2,-.3),tor=.35*b,giro=.25*c,lado=.10*b,cz=-.16*b,cy=.25*b,pd=(.4,1.6*max(0,d),1.2),pi=(-.4,1.6*max(0,-d),-.8),y=-1.-.5*abs(d),x=.8*b)
+        elif h=='nacho': # el robot
+            k=int(i/2)%4;q.update(md=((.6,-1.,6.),(.6,-7.,2.),(3.6,-.6,3.),(.4,2.2,4.6))[k],mi=((.6,-7.,2.),(.6,-1.,6.),(.4,2.2,4.6),(3.6,-.6,3.))[k],mdp=(1,-.4,-.4),mip=(1,-.4,-.4),cy=(.4,-.4,.2,-.2)[k],tor=(.25,-.25,0,0)[k],lado=(.06,-.06,.08,-.08)[k],x=(.6,-.6,1.,-1.)[k],y=-1.,risa=.1,boca=0.)
+        else: # joaquin: botes y punos arriba
+            e=abs(S(2*w));q.update(md=(.8,2.+5.2*max(0,S(2*w)),2.2),mi=(.8,2.+5.2*max(0,-S(2*w)),2.2),mdp=(1,-.2,0),mip=(1,-.2,0),salto=3.*e,pd=(.9,1.4*e,.6),pi=(-.9,1.4*e,-.4),pdg=.6*e,pig=.6*e,y=-1.6+1.2*e,tor=.2*b,cx=-.1,boca=.9)
+        E.append(q)
+    A['bai']=E
+    # ganar: la pose de cada uno
+    p0=est(1.2,-1.2,-1.8,incl=.16,cx=.2,md=(.6,-5.,2.),mi=(.6,-5.,2.))
+    fin=dict(fran=dict(mi=(.6,7.8,.4),md=(-.2,-7.,.3),mdp=(1,-.1,-.1),pecho=-.14,cx=-.22,y=-.2),jose=dict(md=(4.4,1.2,.8),mi=(4.4,1.2,.8),mdp=(1,-1.,0),mip=(1,-1.,0),y=-1.4,cx=-.05),joserra=dict(mi=(1.6,6.8,2.),md=(4.6,-3.4,-.6),cz=.16,lado=-.08,y=-.6,cx=-.1),nacho=dict(md=(-.4,-2.2,6.8),mi=(-.4,-7.,.2),mip=(1,-.1,-.1),tor=.25,cy=-.15,cx=.06,y=-.4),joaquin=dict(md=(1.6,7.4,.6),mi=(1.6,7.4,.6),pecho=-.10,cx=-.2,y=-.1,salto=3.2,pdg=.8,pig=.8))[h if h in('fran','jose','joserra','nacho','joaquin') else 'fran']
+    E=[p0]
+    for i in range(7):
+        b=S(P*i/3);q=est(1.4,-1.2,-.6);q.update(fin);q['risa']=1.;q['boca']=.9 if i<5 else .3;q['y']=fin['y']-.35*abs(b)
+        if h=='joaquin':q['salto']=(3.4,5.2,2.4,0.,3.0,1.2,0.)[i];q['pdg']=q['pig']=.7*(q['salto']>1)
+        if h=='jose':q['md']=(4.4,1.2+.9*b,.8);q['mi']=(4.4,1.2+.9*b,.8)
+        if h=='nacho':q['md']=(-.4,-2.2+.5*b,6.8)
+        if h=='fran':q['mi']=(.6,7.8+.5*b,.4);q['salto']=max(0.,1.6-i*.6)
+        if h=='joserra':q['mi']=(1.6+1.2*b,6.8,2.);q['lado']=-.08*C(P*i/3)
+        E.append(q)
+    A['vic']=E;return A
 def mania(h,m): # lo que hace cada uno cuando se aburre
     o=[]
     for i in range(8):
@@ -102,5 +168,7 @@ def mania(h,m): # lo que hace cada uno cuando se aburre
 def anima_gente(n=''):
     A={};B=anima(n);m=modo(n)
     for k in('idl','and','tro','pas','hab','sus','ens','dol','cai','sen'):A[k]=B[k]
+    G_=gestos('joaquin' if n in('chaval','karim','nina','samuel') else('jose' if n in('senor','abuela','anselmo','pescador','sereno','taxista') else 'joserra'),m)
+    for k in('sal','ris','bai','que','apl'):A[k]=G_[k]
     A['bra']=[dict(reposo(i*4+1,8,m),md=(-2.6,-4.4,3.9),mi=(-2.6,-4.9,4.4),mdp=(1,-.5,0),mip=(1,-.5,0)) for i in range(2)] # brazos cruzados
     return A

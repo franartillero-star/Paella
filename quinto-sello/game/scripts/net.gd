@@ -1,18 +1,19 @@
 extends Node
-## Conexion entre dos moviles sin servidor propio: UDP directo (red local, IPv6 o IPv4 con apertura de NAT por STUN).
+## Conexion entre dos y cinco moviles sin servidor propio: UDP directo (red local, IPv6 o IPv4 con apertura de NAT por STUN).
 ## Quien crea la sala es el jugador 1 y manda en el mundo: bichos, puertas, cofres e inventario comun. Cada movil mueve a su heroe.
+## Forma de estrella: cada invitado habla solo con quien abre la sala, y este reparte a los demas lo que hace cada uno (posiciones, golpes y voz).
 ## Dos caminos: mensajes que tienen que llegar (REL) y fotos de posicion que se pueden perder (FOT).
 signal changed
 signal closed(why:String)
 signal go(d:Dictionary)
 signal aviso(a:Array)
-const VER:=2;const PORT:=47891;const ABC:="ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+const VER:=3;const MAXJ:=5;const PORT:=47891;const ABC:="ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const STUN:=[["stun.l.google.com",19302],["stun.cloudflare.com",3478]]
 enum{PING=1,PONG,REL,ACK,FOT,VOZ,BYE,REC}
 class Link:
-	var so:PacketPeerUDP=null;var xs:=[];var ps:=false;var bt:=0;var pi:="";var pid:=0;var ip:="";var port:=0;var ok:=false;var cand:={};var born:=0;var seen:=0;var png:=0;var rtt:=80.
+	var so:PacketPeerUDP=null;var xs:=[];var ps:=false;var bt:=0;var pi:="";var pid:=0;var ip:="";var port:=0;var ok:=false;var cand:={};var born:=0;var seen:=0;var png:=0;var rtt:=80.;var mudo:=0
 	var out:=[];var sq:=0;var rq:=0;var oo:={};var buf:=PackedByteArray()
-var role:="";var code:="";var pid:=0;var playing:=false;var mics:={};var M:Mundo=null;var lot:=[];var fs:=0;var fr_:=-1;var mue:={};var mudo_:=0;var recon:=false;var ses:="";var P:=[];var sala:={};var firma:=0
+var role:="";var code:="";var pid:=0;var playing:=false;var mics:={};var M:Mundo=null;var lot:=[];var fs:=0;var fr_:={};var ult_:={};var mue:={};var mudo_:=0;var recon:=false;var ses:="";var P:=[];var sala:={};var firma:=0
 var sock:PacketPeerUDP=null;var links:={};var sig:Sig=null;var key:=PackedByteArray();var room:=0;var t_join:=0;var pub:={};var stq:=[];var st_t:=0;var lan_t:=0;var sg_t:=0;var status:="";var rdy:={};var idos:={}
 var lagq:=[];var lag:=0;var loss:=0.;var stat:={tx=0,rx=0,lost=0,perd=0}
 func _ready()->void:
@@ -26,9 +27,18 @@ static func _azar()->int:return(Crypto.new().generate_random_bytes(4).decode_u32
 func now()->int:return Time.get_ticks_msec()
 func nombre()->String:return str(G.cfg.name) if str(G.cfg.name)!="" else "JUGADOR"
 func yo()->Dictionary:return{pid=pid,name=nombre(),h=str(sala.get("mio","fran")),ses=ses,ok=false}
-func otro_nombre()->String:var o:=otro();return str(o.get("name","PAREJA"))
-func soy()->int:return 0 if role=="host" else 1
-func otro()->Dictionary:return P[1-soy()] if P.size()==2 else {}
+func soy()->int: ## mi sitio en la lista de la sala
+	for i in P.size():if P[i].pid==pid:return i
+	return 0 if role=="host" else 1
+func quien(p:int)->Dictionary:
+	for q in P:if q.pid==p:return q
+	return {}
+func nombre_de(p:int)->String: ## si no se ha puesto nombre, el del amigo que lleva
+	var q:=quien(p);if q.is_empty():return "ALGUIEN"
+	return str(q.name) if str(q.name)!="JUGADOR" else str(Dat.H[q.h].n).to_upper()
+func otros()->String: ## los demas, para leerlos seguidos
+	var o:=[];for q in P:if q.pid!=pid:o.append(nombre_de(q.pid))
+	return ", ".join(o)
 func link()->Link:
 	for l in links.values():
 		if l.ok:return l
@@ -65,7 +75,7 @@ func leave(why:="",quiet:=false)->void: ## salir o quedarse sin sala
 	for l in links.values():
 		if l.ok:for i in 3:_to(l,_pk(BYE,_u32(l.pid)))
 		_xs(l)
-	_flush_lag();role="";playing=false;P=[];links={};mics={};rdy={};recon=false;lot=[];mue={};stq=[];pub={};idos={}
+	_flush_lag();role="";playing=false;P=[];links={};mics={};rdy={};recon=false;lot=[];mue={};fr_={};ult_={};stq=[];pub={};idos={}
 	if sig:sig.stop();sig.queue_free();sig=null
 	if sock:sock.close();sock=null
 	Voz.stop();lagq=[]
@@ -108,7 +118,7 @@ func _brute(l:Link,n:int)->void: ## uno abre muchas puertas y el otro llama a mu
 	elif n-l.bt>100:l.bt=n;for i in 28:_tx(l.pi,randi_range(1024,65535),_pk(PING,_u32(n)))
 func _link(p:int)->Link:
 	if links.has(p):return links[p]
-	if role=="host" and links.size()>=3 or role=="cl" and links.size()>=1:return null
+	if role=="host" and links.size()>=9 or role=="cl" and links.size()>=1:return null
 	var l:=Link.new();l.pid=p;l.born=now();l.seen=now();links[p]=l;return l
 # ================================================================ paquetes
 func _pk(t:int,b:=PackedByteArray())->PackedByteArray:
@@ -154,6 +164,7 @@ func _process(dt:float)->void:
 				if n-o[2]>maxf(110.,l.rtt*1.7):o[2]=n;o[3]+=1;_to(l,o[1])
 			if n-l.png>400:l.png=n;_to(l,_pk(PING,_u32(n)))
 			if n-l.seen>(8000 if playing else 10000):_gone(l.pid);return
+			l.mudo=0 if n-l.seen<700 else l.mudo+1
 		else:
 			_brute(l,n)
 			if n-l.png>140:
@@ -167,7 +178,7 @@ func _meet(n:int)->void: ## buscarse: servicio publico y, a la vez, red local
 		if G.arg.has("local"):A.append("127.0.0.1")
 		if not G.arg.has("nolan"):for a in A:for i in 3:_tx(a,PORT+i,_pk(PING,_u32(n)))
 	if n-sg_t>2000 and sig.ready_n()>0 and (stq.size()==0 or pub.size()>0 and n-t_join>900 or n-t_join>2500):sg_t=n;sig.send({t="j",p=pid,c=_cands(),v=VER,s=sym()})
-	if n-t_join>(35000 if not recon else 90000):leave("Se ha perdido la conexión con tu pareja y no he podido volver. La partida está guardada en los dos móviles." if recon else "No encuentro la sala. Comprueba el código y que los dos tengáis internet. Si alguien va con datos móviles, prueba con wifi." if links.is_empty() else "He encontrado la sala, pero vuestras redes no dejan conectar directamente. Probad los dos con wifi, o uno compartiendo internet con el otro.")
+	if n-t_join>(35000 if not recon else 90000):leave("Se ha perdido la conexión con la sala y no he podido volver. La partida está guardada en todos los móviles." if recon else "No encuentro la sala. Comprueba el código y que tengáis internet. Si alguien va con datos móviles, prueba con wifi." if links.is_empty() else "He encontrado la sala, pero vuestras redes no dejan conectar directamente. Probad con wifi, o uno compartiendo internet con el otro.")
 func _stun(n:int)->void: ## preguntar cual es nuestra direccion vista desde fuera
 	if n-st_t<700:return
 	st_t=n
@@ -236,18 +247,20 @@ func _rx(p:PackedByteArray,ip:String,port:int,so:PacketPeerUDP)->void:
 					elif role=="cl":_c_msg(a)
 				if role=="":return
 		ACK:if b.size()==4:var s:=b.decode_u32(0);while l.out.size()>0 and l.out[0][0]<s:l.out.pop_front()
-		FOT:if b.size()>8 and playing and M:_foto_rx(b)
+		FOT:if b.size()>8 and playing and M:_foto_rx(f,b)
 		VOZ:_voz_in(l,b)
 		BYE:
 			_gone(l.pid,true)
-func _gone(p:int,adios:=false)->void: ## la pareja se va o se pierde
+func _gone(p:int,adios:=false)->void: ## alguien se va o se pierde
 	if links.has(p) and links[p].so and links[p].so!=sock:links[p].so.close()
 	if role=="host" and playing:idos[p]=1
-	links.erase(p);mics.erase(p);Voz.drop(p);var jug:bool=P.size()==2 and P[1-soy()].pid==p
+	links.erase(p);mics.erase(p);Voz.drop(p);fr_.erase(p);ult_.erase(p);var q:=quien(p)
 	if role=="cl":
-		if adios or not playing:leave("Tu pareja ha cerrado la sala. La partida queda guardada en los dos móviles." if playing else "Tu pareja ha cerrado la sala.");return
+		if adios or not playing:leave("Quien abrió la sala la ha cerrado. La partida queda guardada en todos los móviles." if playing else "Han cerrado la sala.");return
 		recon=true;links={};t_join=now();sg_t=0;pid=_azar();status="Reconectando…";aviso.emit(["corte"]);changed.emit() ## vuelve a llamar a la misma sala
-	elif jug:P=[P[0]];P[0].ok=false;aviso.emit(["fuera",adios]);changed.emit()
+	elif not q.is_empty():
+		var nm:=nombre_de(p);P.erase(q);if not playing:P[0].ok=false
+		_lob();aviso.emit(["fuera",adios,nm,p]);changed.emit()
 # ================================================================ mensajes
 func _lob()->void:if role=="host":rev(["sala",P,sala,mics])
 static func limpia(d:Dictionary)->Dictionary: ## nunca fiarse de lo que llega de fuera
@@ -257,42 +270,60 @@ func _h_msg(l:Link,a:Array)->void:
 	match a[0]:
 		"hi":
 			if a.size()<4 or a[1]!=VER or a[2]!=firma or not a[3] is Dictionary:_rsend(l,["no","Tenéis versiones distintas del juego. Instalad los dos la misma."]);return
-			var q:=limpia(a[3]);q.pid=l.pid
-			if P.size()>1 and P[1].pid!=l.pid:
-				if P[1].ses!=q.ses:_rsend(l,["no","En esta sala ya hay dos personas."]);return
-				links.erase(P[1].pid);P=[P[0]]
-			if P.size()<2:
-				if q.h==P[0].h:q.h=Dat.HE[(Dat.HE.find(q.h)+1)%5]
-				P.append(q);aviso.emit(["llega"])
+			var q:=limpia(a[3]);q.pid=l.pid;var z:={}
+			for x in P:if x.pid!=pid and(x.pid==l.pid or x.ses==q.ses):z=x
+			if not z.is_empty(): ## el mismo de antes, que vuelve
+				if z.pid!=l.pid:links.erase(z.pid);mics.erase(z.pid);Voz.drop(z.pid);aviso.emit(["cambia",z.pid,l.pid])
+				q.h=z.h;P.erase(z)
+			if P.size()>=MAXJ:_rsend(l,["no","En esta sala ya estáis los cinco."]);return
+			var H:=P.map(func(x):return x.h)
+			if q.h in H:
+				for h in Dat.HE:if not h in H:q.h=h;break
+			P.append(q);if not playing:aviso.emit(["llega",l.pid])
 			_lob();changed.emit()
-			if playing:aviso.emit(["reentra"]) ## vuelve a mitad de partida
-		_:_msg(1,a)
+			if playing:aviso.emit(["reentra",l.pid]) ## entra (o vuelve) a mitad de partida
+		_:_msg(l.pid,a)
 func _c_msg(a:Array)->void:
 	match a[0]:
 		"sala":
 			if a.size()<4 or not a[1] is Array or not a[2] is Dictionary:return
 			var n:=P.size();P=[];for q in a[1]:var ok:=bool(q.get("ok",false));var z:=limpia(q);z.ok=ok;P.append(z)
-			var mio=sala.get("mio","jose");sala=a[2];sala.mio=P[1].h if P.size()>1 else mio;mics=a[3]
-			if n<2:aviso.emit(["llega"])
+			var mio=sala.get("mio","jose");sala=a[2];sala.mio=str(quien(pid).get("h",mio));mics=a[3]
+			if playing:aviso.emit(["sala"])
+			elif n<P.size():aviso.emit(["llega",0])
 			changed.emit()
 		"no":leave(str(a[1]))
-		"go":if a.size()>1 and a[1] is Dictionary and a[1].get("est") is Dictionary:playing=true;recon=false;fr_=-1;mue={};go.emit(a[1])
-		_:_msg(0,a)
-func _msg(q:int,a:Array)->void: ## q: quien lo manda
+		"go":if a.size()>1 and a[1] is Dictionary and a[1].get("est") is Dictionary:playing=true;recon=false;fr_={};mue={};go.emit(a[1])
+		"G":if M and playing and a.size()>2 and a[2] is Array and a[2].size()>0:M.rec(a[2],int(a[1]));return ## lo ha hecho otro invitado
+		_:_msg(int(P[0].pid) if P.size()>0 else 0,a)
+const REPARTE:=["taj","tir","pro","mata","hie","ref","ocu","ges"]
+func _msg(w:int,a:Array)->void: ## w: quien lo manda
 	match a[0]:
-		"g":if M and playing and a.size()>1 and a[1] is Array and a[1].size()>0:M.rec(a[1]);return
-		"pick":if a.size()>1 and q<P.size() and not playing and str(a[1]) in Dat.HE and(P.size()<2 or P[1-q].h!=str(a[1])):P[q].h=str(a[1]);P[q].ok=false
-		"ok":if q<P.size() and not playing:P[q].ok=bool(a[1])
-		"mic":if q<P.size():mics[P[q].pid]=bool(a[1])
+		"g":
+			if M and playing and a.size()>1 and a[1] is Array and a[1].size()>0:
+				if role=="host" and a[1][0] in REPARTE: ## que lo vean tambien los demas
+					for l in links.values():if l.ok and l.pid!=w:_rsend(l,["G",w,a[1]])
+				M.rec(a[1],w)
+			return
+		"pick":if a.size()>1 and not playing and str(a[1]) in Dat.HE and not P.any(func(x):return x.pid!=w and x.h==str(a[1])):
+				var q:=quien(w);if not q.is_empty():q.h=str(a[1]);q.ok=false
+		"ok":
+			var q:=quien(w);if not q.is_empty() and not playing:q.ok=bool(a[1])
+		"mic":mics[w]=bool(a[1])
 	if role=="host":
 		if a[0] in["pick","ok","mic"]:_lob()
-		if a[0]=="ok" and P.size()==2 and P[0].ok and P[1].ok and not playing:aviso.emit(["listos"])
+		if a[0]=="ok" and P.size()>=2 and P.all(func(x):return x.ok) and not playing:aviso.emit(["listos"])
 	changed.emit()
-func di(a:Array)->void: ## aplica aqui y avisa al otro
-	rev(a);_msg(soy(),a)
-func lanza(d:Dictionary)->void: ## empieza (o vuelve a entrar) la pareja con esta partida
-	playing=true;fr_=-1;for p in P:p.ok=false
-	rev(["go",d])
+func di(a:Array)->void: ## aplica aqui y avisa a los demas
+	if role=="cl":rev(a)
+	_msg(pid,a)
+func lanza(d:Dictionary,p:=0)->void: ## empieza la partida para todos, o solo para quien entra a mitad (p)
+	playing=true;if p==0:fr_={}
+	else:fr_.erase(p)
+	for q in P:q.ok=false
+	if p==0:rev(["go",d])
+	elif links.has(p):_rsend(links[p],["go",d])
+func a_uno(p:int,a:Array)->void:if playing and links.has(p) and links[p].ok:_rsend(links[p],["g",a])
 func mic_state()->void:if role!="":di(["mic",Voz.mic])
 # ================================================================ el mundo por la red
 func game(a:Array)->void: ## suceso que tiene que llegar
@@ -301,35 +332,55 @@ func lote(a:Array)->void:if role!="" and playing:lot.append(a)
 const FT:=3 ## una foto cada tres pasos: veinte por segundo
 func _i16(b:PackedByteArray,v:float)->void:var i:=b.size();b.resize(i+2);b.encode_u16(i,clampi(roundi(v),0,65535))
 func _ang(v:Vector2)->int:return wrapi(roundi(v.angle()/TAU*256.),0,256)
+func _mio(m:Mundo)->PackedByteArray: ## como estoy: 17 bytes
+	var h:=m.yo;var b:=PackedByteArray();b.append(MAP_.find(m.map.id) if not m.trans else 255)
+	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),h.combo,maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0]);return b
+const TM:=17
 func foto(m:Mundo)->void:
 	M=m
 	if role=="" or not playing:return
-	var l:=link();mudo_=0 if l and now()-l.seen<700 else mudo_+1
-	if l==null:lot=[];return
+	var l0:=link();mudo_=l0.mudo if l0 else mudo_+1
+	if l0==null:lot=[];return
 	if lot.size()>0:rev(["g",["bal",lot]]);lot=[]
 	if m.n%FT!=0 or m.trans:return
-	fs=(fs+1)&0xffff;var h:=m.yo;var b:=PackedByteArray();b.resize(2);b.encode_u16(0,fs);b.append(MAP_.find(m.map.id))
-	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),h.combo,maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0])
-	if role=="host" and m.otro:
-		var L:=[];for e in m.E.values():if e.p.distance_to(m.otro.p)<430. or e.jefe:L.append(e)
-		L.sort_custom(func(x,y):return x.p.distance_squared_to(m.otro.p)<y.p.distance_squared_to(m.otro.p) if x.jefe==y.jefe else x.jefe);L=L.slice(0,46);b.append(L.size())
-		for e in L:
-			var i:=b.size();b.resize(i+2);b.encode_u16(i,e.id&0xffff);b.append(Dat.B.keys().find(e.t) if not e.jefe else 100+Dat.J.keys().find(e.t));_i16(b,e.p.x*2);_i16(b,e.p.y*2)
-			b.append_array([int(clampf(e.z*2,0,255)),e.fr,e.st|(16 if e.flash>0 else 0)|(32 if e.hijo else 0)|(64 if e.rem else 0),int(clampf(e.hp/e.mx,0,1)*255) if e.hp<=0. or not e.jefe else maxi(1,int(e.hp/e.mx*255)),int(clampf(e.alfa,0,1)*255),_ang(e.f),mini(e.k,255)])
-			if e.jefe:b.append_array([_ang(e.dir),e.ojo_,e.cop,mini(e.mu,255)])
-	_to(l,_pk(FOT,_u32(l.pid)+b))
+	fs=(fs+1)&0xffff;var yo_:=_mio(m);var n:=now()
+	for l in links.values():
+		if not l.ok or quien(l.pid).is_empty():continue
+		var b:=PackedByteArray();b.resize(2);b.encode_u16(0,fs);b.append(MAP_.find(m.map.id));var L:=[[pid,yo_]]
+		if role=="host":for w in ult_:if w!=l.pid and not quien(w).is_empty() and n-ult_[w][1]<1500:L.append([w,ult_[w][0]])
+		b.append(L.size())
+		for q in L:b.append_array(_u32(q[0]));b.append_array(q[1])
+		if role=="host":
+			var ot:=m.de_pid(l.pid)
+			if ot!=null:_bichos(m,ot,b)
+		_to(l,_pk(FOT,_u32(l.pid)+b))
+func _bichos(m:Mundo,ot:Heroe,b:PackedByteArray)->void: ## los que tiene cerca quien va a recibir la foto
+	var L:=[];for e in m.E.values():if e.p.distance_to(ot.p)<430. or e.jefe:L.append(e)
+	L.sort_custom(func(x,y):return x.p.distance_squared_to(ot.p)<y.p.distance_squared_to(ot.p) if x.jefe==y.jefe else x.jefe);L=L.slice(0,46);b.append(L.size())
+	for e in L:
+		var i:=b.size();b.resize(i+2);b.encode_u16(i,e.id&0xffff);b.append(Dat.B.keys().find(e.t) if not e.jefe else 100+Dat.J.keys().find(e.t));_i16(b,e.p.x*2);_i16(b,e.p.y*2)
+		b.append_array([int(clampf(e.z*2,0,255)),e.fr,e.st|(16 if e.flash>0 else 0)|(32 if e.hijo else 0)|(64 if e.rem else 0),int(clampf(e.hp/e.mx,0,1)*255) if e.hp<=0. or not e.jefe else maxi(1,int(e.hp/e.mx*255)),int(clampf(e.alfa,0,1)*255),_ang(e.f),mini(e.k,255)])
+		if e.jefe:b.append_array([_ang(e.dir),e.ojo_,e.cop,mini(e.mu,255)])
 const MAP_:=["r","a","casas","d1","d2","d3","d4","d5","d6","d7","d8","s1","s2","s3","s4","des"]
-func _foto_rx(b:PackedByteArray)->void:
+func _estado_rx(w:int,b:PackedByteArray)->void: ## asi esta otro jugador
+	var h:=M.de_pid(w);if h==null:return
+	h.lejos=b[0]>=MAP_.size() or MAP_[b[0]]!=M.map.id
+	if h.lejos:return
+	h.gan=Vector2(b.decode_u16(1),b.decode_u16(3))*.5;h.f=Vector2.from_angle(b[5]/256.*TAU);h.est=clampi(b[6],0,Heroe.FUE);h.k=b[7];h.apu=b[8]&1!=0;h.sen=b[8]&2!=0;h.mot=b[8]>>4;h.pat=b[9]&4!=0;h.corre=b[9]&8!=0;h.cont=20 if b[9]&16 else 0;h.eje=h.f if b[9]&32 else Vector2.ZERO;h.aire=1 if b[9]&64 else 0;h.z=b[10]/4.;h.hp=b[11]/4.
+	h.inv=b[13];h.combo=b[14]%3;h.ens=Dat.IT.keys()[b[15]%Dat.IT.size()];M.j.ocu_[w]=b[16]!=0
+func _foto_rx(w:int,b:PackedByteArray)->void:
 	var s:=b.decode_u16(0)
-	if fr_>=0 and((s-fr_)&0xffff)>32768 or b.size()<19 or M.map==null or M.trans:return
-	fr_=s
-	if b[2]>=MAP_.size() or MAP_[b[2]]!=M.map.id or M.otro==null:return
-	var h:=M.otro;h.gan=Vector2(b.decode_u16(3),b.decode_u16(5))*.5;h.f=Vector2.from_angle(b[7]/256.*TAU);h.est=clampi(b[8],0,Heroe.FUE);h.k=b[9];h.apu=b[10]&1!=0;h.sen=b[10]&2!=0;h.mot=b[10]>>4;h.pat=b[11]&4!=0;h.corre=b[11]&8!=0;h.cont=20 if b[11]&16 else 0;h.eje=h.f if b[11]&32 else Vector2.ZERO;h.aire=1 if b[11]&64 else 0;h.z=b[12]/4.;h.hp=b[13]/4.
-	if b[14]<5 and Dat.HE[b[14]]!=h.h and role=="cl":pass
-	h.inv=b[15];h.combo=b[16]%3;h.ens=Dat.IT.keys()[b[17]%Dat.IT.size()];M.j.otro_ocupado=b[18]!=0
-	if role!="cl" or b.size()<20:return
-	var i:=20;var S:={}
-	for q in b[19]:
+	if fr_.has(w) and((s-int(fr_[w]))&0xffff)>32768 or b.size()<8+TM or M.map==null:return
+	fr_[w]=s;var m:=mini(b[3],MAXJ);var i:=4
+	if role=="host":ult_[w]=[b.slice(8,8+TM),now()] ## para repartirla a los demas
+	if M.trans:return
+	for q in m:
+		if i+4+TM>b.size():return
+		var p_:=b.decode_u32(i);if p_!=pid and(role=="cl" or p_==w):_estado_rx(p_,b.slice(i+4,i+4+TM))
+		i+=4+TM
+	if role!="cl" or i>=b.size() or b[2]>=MAP_.size() or MAP_[b[2]]!=M.map.id:return
+	var nb:=b[i];i+=1;var S:={}
+	for q in nb:
 		if i+14>b.size():break
 		var id:=b.decode_u16(i);var K:=b[i+2];var J:=K>=100;S[id]=1
 		if J and i+18>b.size():break
@@ -351,5 +402,6 @@ func _vz(who:int,b:PackedByteArray)->PackedByteArray: ## quien habla + sonido, c
 func _voz_in(l:Link,b:PackedByteArray)->void:
 	if b.size()!=16+256:return
 	var a:=AESContext.new();a.start(AESContext.MODE_CBC_DECRYPT,key,b.slice(0,16));var p:=a.update(b.slice(16));a.finish();var who:=p.decode_u32(0)
-	if not P.any(func(x):return x.pid==who) or who==pid or who!=l.pid:return
+	if not P.any(func(x):return x.pid==who) or who==pid or role=="host" and who!=l.pid:return
+	if role=="host":for o in links.values():if o.ok and o.pid!=who:_to(o,_pk(VOZ,b)) ## la reparte tal cual llega, cifrada
 	Voz.voice_in(who,p.slice(4,248))

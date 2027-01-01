@@ -1,10 +1,10 @@
 extends Node
 ## Director: arranca, guarda, cambia de pantalla y junta el mundo con los menus y la red
-var m:Mundo;var est:Dictionary;var jugando:=false;var hud:Hud;var dlg:Dlg;var menu:Menu;var mando:Mando;var charla:Charla=null;var cor:ColorRect;var des_r:ColorRect;var ui:Control;var ran:=[null,null,null];var par=null;var slot:="";var des:={};var otro_ocupado:=false;var ocu:=false;var av_:="";var avt:=0;var robot:Node=null;var bn:=0
+var m:Mundo;var est:Dictionary;var jugando:=false;var hud:Hud;var dlg:Dlg;var menu:Menu;var estu:Estudio;var mando:Mando;var charla:Charla=null;var cor:ColorRect;var des_r:ColorRect;var ui:Control;var ran:=[null,null,null];var par=null;var slot:="";var des:={};var ocu_:={};var ocu:=false;var av_:="";var avt:=0;var robot:Node=null;var bn:=0
 func _ready()->void:
 	get_tree().auto_accept_quit=false;randomize();var c0:=CanvasLayer.new();c0.layer=0;add_child(c0);m=Mundo.new();m.j=self;c0.add_child(m)
 	var c1:=CanvasLayer.new();c1.layer=1;add_child(c1);cor=_rect("cortina");c1.add_child(cor);cor.visible=false;var c2:=CanvasLayer.new();c2.layer=2;add_child(c2);ui=Control.new();ui.mouse_filter=Control.MOUSE_FILTER_IGNORE;c2.add_child(ui)
-	hud=Hud.new();hud.j=self;hud.M=m;m.hud=hud;mando=Mando.new();mando.j=self;dlg=Dlg.new();dlg.j=self;menu=Menu.new();menu.j=self
+	hud=Hud.new();hud.j=self;hud.M=m;m.hud=hud;mando=Mando.new();mando.j=self;dlg=Dlg.new();dlg.j=self;menu=Menu.new();menu.j=self;estu=Estudio.new();estu.j=self;add_child(estu)
 	for x in[hud,mando,dlg,menu]:ui.add_child(x)
 	des_r=ColorRect.new();des_r.color=Color(1,1,1,0);des_r.set_anchors_preset(Control.PRESET_FULL_RECT);des_r.mouse_filter=Control.MOUSE_FILTER_IGNORE;c2.add_child(des_r)
 	charla=Charla.new(m);add_child(charla);get_viewport().size_changed.connect(_mide);_mide();lee_ranuras()
@@ -35,7 +35,7 @@ func _sana(d): ## completa partidas de otra version y descarta las rotas
 func nueva(h:String,s:int)->void:_lanza(Guion.nueva(h),"partida%d"%s)
 func continua(s:int)->void:_lanza(ran[s-1].duplicate(true),"partida%d"%s)
 func _lanza(e:Dictionary,s:String)->void:
-	est=e;slot=s;des={};otro_ocupado=false;hud.con=[];hud.av=[];charla.calla()
+	est=e;slot=s;des={};ocu_={};hud.con=[];hud.av=[];charla.calla()
 	if est.mapa=="des":est.mapa="r"
 	var id:String=est.mapa;var q:=Vector2(float(est.x),float(est.y));var M_:=Mapa.de(id)
 	if id=="r" and est.cap==0:pass
@@ -67,6 +67,10 @@ func _notification(w:int)->void:
 		if menu.abierto():menu.atras()
 		elif jugando and not dlg.act:menu.abre("mochila")
 ## ---------------------------------------------------------------- estados
+func ocupados()->int:
+	var k:=0
+	for p in ocu_:if ocu_[p] and not Net.quien(p).is_empty():k+=1
+	return k ## cuantos de los demas estan en un menu o leyendo
 func ocupado()->bool:return dlg.act or menu.abierto() or Net.recon
 func pausado()->bool:return menu.abierto() and Net.role==""
 func cambia_ocu()->void:
@@ -95,7 +99,7 @@ func _physics_process(_d:float)->void:
 		if not m.foto.is_empty() and p:m.quita_foto()
 		elif p&G.GIR:m.vis.gira(PI/4.);Snd.sfx("tac",-10.)
 		elif p&G.GII:m.vis.gira(-PI/4.);Snd.sfx("tac",-10.)
-		if m.otro and m.manda() and m.yo.caido() and m.otro.caido() and m.yo.k>90 and m.otro.k>90:derrota()
+		if m.ots.size()>0 and m.manda() and m.jugs().all(func(h):return h.caido() and h.k>90 or h.lejos and h!=m.yo):derrota()
 	cambia_ocu()
 var avl:Label=null
 func _aviso_ui()->void:
@@ -104,7 +108,7 @@ func _aviso_ui()->void:
 	if avt>0:avl.text=av_;avl.size=Vector2(minf(ui.size.x-40,maxf(60.,T.w(av_)+14)),0);avl.position=Vector2(roundf(ui.size.x*.5-avl.size.x*.5),24)
 ## ---------------------------------------------------------------- escenas y premios
 func escena(id:String,cb:Callable)->void:Net.game(["esc",id]);charla.calla();dlg.pon(id,cb)
-func quiz(Q:Array,cb:Callable)->void:Net.game(["avi","Tu pareja está respondiendo al examen."]);dlg.quiz(Q,cb)
+func quiz(Q:Array,cb:Callable)->void:Net.game(["avi","Están examinando a uno de vosotros."]);dlg.quiz(Q,cb)
 func lee_cartel(t:String)->void:menu.abre("cartel",t)
 func consigue(ic:String,nm:String,tx:String,h:Heroe,callado:=false)->void:
 	if tx!="" or not callado:hud.consigue(ic,nm,tx)
@@ -125,10 +129,30 @@ func musica()->void:
 	elif not m.map.ciudad:n=Dat.TEMA.get(m.map.js.tema,"secreto")
 	elif est.fl.has("tormenta"):n="tormenta"
 	elif m.map.id=="a":n="alterada"
-	else:n=m.zona_n if m.zona_n!="" and m.zona_n!="mar" else(Snd.now if Snd.now in Dat.REG else "centro")
+	elif m.yo and m.yo.mot>0 and m.yo.pat and gusta("moto"):n="moto"
+	else:n=_disco(m.zona_n if m.zona_n!="" and m.zona_n!="mar" else(dz if dz!="" else "centro"))
+	if m.map.id=="casas":n=str(m.map.js.salas.get(m.sala,{}).get("mus","casa"))
+	if not gusta(n):n=_otra(n)
 	Snd.music(n)
+## la gramola: cada barrio tiene dos canciones (y la de madrugada) y se van turnando; las que no gustan no vuelven a sonar
+var dz:="";var dn:="";var dt0:=-99999;var dix:={};const TURNO:=11400
+func gusta(x:String)->bool:return int(G.cfg.vot.get(x,0))>=0
+func _disco(z:String)->String:
+	var t:=m.n;var L:=[z,z+"2"] if not m.noche() else [z,"noche",z+"2"];L=L.filter(gusta)
+	for x in L.duplicate():if int(G.cfg.vot.get(x,0))>0:L.append(x) ## las que gustan salen el doble
+	if L.is_empty():dz=z;return _otra(z)
+	if z==dz and dn in L and t-dt0<TURNO and t>=dt0:return dn
+	dix[z]=(int(dix[z])+1)%L.size() if dix.has(z) else L.size()-1
+	if L[dix[z]]==dn and z==dz:dix[z]=(dix[z]+1)%L.size()
+	dz=z;dn=L[dix[z]];dt0=t;return dn
+func _otra(x:String)->String: ## sustituta para una cancion vetada: primero de las que gustan, despues cualquiera que no este vetada
+	if x.begins_with("j_") or x in["victoria","derrota"]:return x
+	for p_ in[1,0]:
+		var L:=Dat.GRA.filter(func(g):return int(G.cfg.vot.get(g[0],0))==p_ and not g[0].begins_with("d_") and not g[0] in["titulo","creditos","casa","tienda"])
+		if L.size()>0:return L[absi(x.hash())%L.size()][0]
+	return ""
 func creditos()->void:
-	var L:Array=G.best.get("hist",[]);L.append([float(est.t),(Guion.NOM[est.hero] as String).capitalize()+("" if Net.role=="" else " y pareja")]);L.sort_custom(func(a,b):return a[0]<b[0]);G.best.hist=L.slice(0,7);G.guarda("marcas",G.best);menu.abre("creditos");Snd.music("creditos")
+	var L:Array=G.best.get("hist",[]);L.append([float(est.t),(Guion.NOM[est.hero] as String).capitalize()+("" if Net.role=="" else " y "+Net.otros().capitalize())]);L.sort_custom(func(a,b):return a[0]<b[0]);G.best.hist=L.slice(0,7);G.guarda("marcas",G.best);menu.abre("creditos");Snd.music("creditos")
 ## ---------------------------------------------------------------- derrota
 const DER:=["Fran asegura que iba ganando. Nadie más lo ha visto así.","José ya está tumbado. Dice que aprovecha.","Joserra ha caído el último. Como siempre que hay que pagar.","Nacho avisó. No sirve de nada, pero avisó.","Joaquín ya ha empezado otra vez. No os ha esperado.","El monstruo ha pedido otra ronda. Paga él.","Esto con veinte años no pasaba. Con veinte años ni veníamos.","Apunta: no volver a hacer eso."]
 func derrota()->void:
@@ -166,12 +190,12 @@ func des_tick()->void:
 	if o%5==0:
 		var L:=["ladron","perro","toro","farero","prisa","percebe","coronel","reflejo","anguila","marea"];m.est.ab.erase("J:des:"+L[(o/5-1)%10]);m._pon_jefe(L[(o/5-1)%10],Vector2(160,80),"")
 	else:
-		var K:=Dat.B.keys().filter(func(k):return not Dat.B[k][4] in["entierra"]);for i in mini(9,2+int(o*.55)+(1 if m.otro else 0)):
+		var K:=Dat.B.keys().filter(func(k):return not Dat.B[k][4] in["entierra"]);for i in mini(9,2+int(o*.55)+m.ots.size()*2):
 			var q:=Vector2(randf_range(56,264),randf_range(56,150));if q.distance_to(m.yo.p)<60:q=Vector2(320-m.yo.p.x,60)
 			if m.map.c(int(q.x)>>4,int(q.y)>>4)==0:m.cria(K[randi()%mini(K.size(),10+o*3)],q)
 	Net.game(["des",des])
 func _fin_des()->void:
-	des.fin=true;var L:Array=G.best.get("des",[]);var nm:String=(Guion.NOM[est.hero] as String).capitalize()+("" if Net.role=="" else " y "+Net.otro_nombre().capitalize());var r:=[int(des.ola),snappedf(des.t,.01),nm];L.append(r);L.sort_custom(func(a,b):return a[0]>b[0] or a[0]==b[0] and a[1]<b[1]);var pu:=L.find(r)+1;G.best.des=L.slice(0,7);G.guarda("marcas",G.best);menu.res={ola=r[0],t=r[1],pu=pu};menu.abre("findes");Snd.music("derrota")
+	des.fin=true;var L:Array=G.best.get("des",[]);var nm:String=(Guion.NOM[est.hero] as String).capitalize()+("" if Net.role=="" else " y "+Net.otros().capitalize());var r:=[int(des.ola),snappedf(des.t,.01),nm];L.append(r);L.sort_custom(func(a,b):return a[0]>b[0] or a[0]==b[0] and a[1]<b[1]);var pu:=L.find(r)+1;G.best.des=L.slice(0,7);G.guarda("marcas",G.best);menu.res={ola=r[0],t=r[1],pu=pu};menu.abre("findes");Snd.music("derrota")
 	if m.manda():Net.game(["fde",des])
 func des_otra()->void:
 	if Net.role=="host":_empieza_red("des")
@@ -179,17 +203,19 @@ func des_otra()->void:
 ## ---------------------------------------------------------------- en linea
 func _av_red(a:Array)->void:
 	match a[0]:
-		"llega":Snd.sfx("mision");avisa("¡Ya estáis los dos!")
+		"llega":Snd.sfx("mision");var q:=Net.nombre_de(int(a[1])) if int(a[1])!=0 else "";avisa("%s está en la sala. Sois %d."%[q.capitalize() if q!="" else "Ha entrado gente",Net.P.size()] if Net.P.size()>1 else "Ya estás dentro.")
 		"listos":_empieza_red(str(Net.sala.get("t","nueva")))
 		"fuera":
 			if jugando:
-				avisa("Tu pareja se ha desconectado. Sigues solo; puede volver con el mismo código." if not a[1] else "Tu pareja ha salido. Puede volver con el código "+Net.code+".");m.otro=null;otro_ocupado=false;m._amigos();for g in m.com:g.p=m.yo.p
+				avisa(("%s se ha desconectado. Seguís sin parar; puede volver con el mismo código."%str(a[2]).capitalize()) if not a[1] else "%s ha salido. Puede volver con el código %s."%[str(a[2]).capitalize(),Net.code]);est.red.erase(str(a[3]));ocu_.erase(int(a[3]));m.sincro();m.toca_est()
+		"cambia": ## vuelve con otro numero de telefono, por decirlo asi
+			if jugando and est.red.has(str(a[1])):est.red[str(a[2])]=est.red[str(a[1])];est.red.erase(str(a[1]));ocu_.erase(int(a[1]))
+		"sala":if jugando and m.map:m.sincro()
 		"reentra":
 			if jugando:
-				est.act2=Net.P[1].h if Net.P[1].h!=est.act else Dat.HE[(Dat.HE.find(est.act)+1)%5];_otro_dentro();Net.lanza({est=est,mapa=m.map.id,x=m.yo.p.x,y=m.yo.p.y,des=des,jefe=_foto_jefe(),C=_cosas()});avisa("¡Tu pareja ha vuelto!")
+				var p:=int(a[1]);var h:=str(Net.quien(p).h);if m.ots.any(func(o):return o.h==h and o.pid!=p) or h==m.yo.h:for k in Dat.HE:if not m.lleva(k):h=k;break
+				est.red[str(p)]=h;Net.quien(p).h=h;Net._lob();m.sincro();m.toca_est();Net.lanza({est=est,mapa=m.map.id,x=m.yo.p.x,y=m.yo.p.y,des=des,jefe=_foto_jefe(),C=_cosas()},p);avisa("¡%s está dentro!"%Net.nombre_de(p).capitalize())
 		"corte":avisa("Se ha cortado. Reconectando…")
-func _otro_dentro()->void:
-	m.otro=Heroe.new(est.act2,2);m.otro.p=m.yo.p;m.otro.gan=m.yo.p;m._amigos()
 func _foto_jefe()->Array:return [m.jefe.id,m.jefe.t,m.jefe.p.x,m.jefe.p.y,m.jefe.sala] if m.jefe else []
 func _cosas()->Array:
 	var o:=[];for c in m.C:if c.s!=0 or c.c!=c.ini:o.append([m.CK.find_key(c),c.s,c.c.x,c.c.y,0])
@@ -201,14 +227,16 @@ func _empieza_red(t:String)->void:
 		"sigue":e=par.duplicate(true) if par else Guion.nueva(Net.P[0].h)
 		"des":e=Guion.nueva(Net.P[0].h);_kit(e)
 		_:e=Guion.nueva(Net.P[0].h)
-	e.act=Net.P[0].h;e.act2=Net.P[1].h;var q:=Vector2(float(e.x),float(e.y))
+	e.act=Net.P[0].h;e.act2=Net.P[1].h;e.red={}
+	for p in Net.P.slice(1):e.red[str(p.pid)]=p.h
+	var q:=Vector2(float(e.x),float(e.y))
 	if t=="des":q=Vector2(160,140)
 	elif not e.mapa in["r","a","casas"]:var M_:=Mapa.de(e.mapa);q=Vector2(int(M_.js.ini[0])*16,int(M_.js.ini[1])*16+8)
 	est=e;Net.lanza({est=e,mapa=e.mapa,x=q.x,y=q.y,des={ola=0,t=0.,esp=150,fin=false} if t=="des" else {},jefe=[],C=[]});_entra_red(e,e.mapa,q,{ola=0,t=0.,esp=150,fin=false} if t=="des" else {})
 func _go(d:Dictionary)->void: ## el que se une recibe la partida entera
 	_entra_red(d.est,str(d.mapa),Vector2(d.x,d.y),d.get("des",{}),d.get("jefe",[]),d.get("C",[]))
 func _entra_red(e:Dictionary,id:String,q:Vector2,ds:Dictionary,jf:=[],C_:=[])->void:
-	est=e;slot="" if not ds.is_empty() else "pareja";des=ds;menu.cierra();dlg.act=false;dlg.L=[];dlg.cola=[];otro_ocupado=false;m.empieza();jugando=true;m.trans=false;hud.con=[];await cortina(1,true,Vector2.ZERO,.01);m.monta(id,q)
+	est=e;slot="" if not ds.is_empty() else "pareja";des=ds;menu.cierra();dlg.act=false;dlg.L=[];dlg.cola=[];ocu_={};m.empieza();jugando=true;m.trans=false;hud.con=[];await cortina(1,true,Vector2.ZERO,.01);m.monta(id,q)
 	for c in C_:m.rec(["cos"]+c)
 	if jf.size()>0:m.rec(["jef"]+jf)
 	hud.obj();await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)))
@@ -221,7 +249,7 @@ func _fin_red(why:String)->void:
 func rec(a:Array)->void: ## sucesos que no son del mundo
 	match a[0]:
 		"esc":charla.calla();dlg.pon(str(a[1]),Callable())
-		"con":consigue(str(a[1]),str(a[2]),str(a[3]),m.yo if int(a[4])==1 else m.otro,bool(a[5]))
+		"con":consigue(str(a[1]),str(a[2]),str(a[3]),m.de_pid(int(a[4])),bool(a[5]))
 		"cap":capitulo(int(a[1]))
 		"cre":est.fl.fin=1;creditos()
 		"fra":Guion.frase(str(a[1]))
