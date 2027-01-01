@@ -69,6 +69,23 @@ static func mete(m:ArrayMesh,d:PackedByteArray,o:int,nv:int,ni:int,uv:bool,ma:St
 	if so:A[Mesh.ARRAY_INDEX]=indi(ni)
 	else:A[Mesh.ARRAY_INDEX]=d.slice(o,o+ni*4).to_int32_array();o+=ni*4
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},FC|(FC1 if so else 0));m.surface_set_material(m.get_surface_count()-1,mat(ma));return o
+## lo mismo, en rebanadas de unas 4500 caras: se preparan en otro hilo y entran de una en una para no dar tirones
+static func rebana(d:PackedByteArray)->Array:
+	var R:=[];var o:=0;const MX:=4500
+	for s in 2:
+		if o>=d.size():break
+		var n:=d.decode_u32(o);o+=4;var uv:=s==1;var nv:=n*4;var i:=0
+		while i<n:
+			var k:=mini(MX,n-i);var a:=i*4;var b:=(i+k)*4;var A:=[];A.resize(Mesh.ARRAY_MAX);var p:=o
+			A[Mesh.ARRAY_VERTEX]=d.slice(p+a*12,p+b*12).to_vector3_array();p+=nv*12
+			A[Mesh.ARRAY_NORMAL]=d.slice(p+a*12,p+b*12).to_vector3_array();p+=nv*12
+			A[Mesh.ARRAY_CUSTOM0]=d.slice(p+a*16,p+b*16).to_float32_array();p+=nv*16
+			A[Mesh.ARRAY_CUSTOM1]=d.slice(p+a*16,p+b*16).to_float32_array();p+=nv*16
+			if uv:A[Mesh.ARRAY_TEX_UV]=d.slice(p+a*8,p+b*8).to_vector2_array()
+			A[Mesh.ARRAY_INDEX]=indi(k*6);R.append([A,"muro" if s==0 else "hueco"]);i+=k
+		o+=nv*(64 if uv else 56)
+	return R
+static func pon_reb(m:ArrayMesh,r:Array)->void:m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,r[0],[],{},FC|FC1);m.surface_set_material(m.get_surface_count()-1,mat(r[1]))
 ## un trozo ya descomprimido de la ciudad
 static func trozo(d:PackedByteArray,so:=false)->ArrayMesh:
 	var m:=ArrayMesh.new();var o:=0

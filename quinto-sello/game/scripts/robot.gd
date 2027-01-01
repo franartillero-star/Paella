@@ -3,7 +3,7 @@ extends Node
 var j:Node;var L:=[];var t:=0;var b:=0;var eje:=Vector2.ZERO;var dir:="/opt/q/shots/";var R:Node=null
 class Bot:
 	var b:=0;var eje:=Vector2.ZERO;var mira:=Vector2.ZERO
-var bo:=Bot.new()
+var bo:=Bot.new();var ir:=[];var irn:=0
 func _ready()->void:
 	process_priority=-100
 	if G.arg.has("foto"):L=Array(String(G.arg.foto).split(";",false));dir=G.arg.get("dir",dir);G.used_touch=G.arg.has("touch")
@@ -12,6 +12,13 @@ var mudo:=false
 func _physics_process(_d:float)->void:
 	if mudo and j.dlg and j.dlg.act:j.dlg.salta()
 	if L.is_empty():return
+	if ir.size()>0: ## camino por puntos, para grabar paseos
+		var h:Heroe=j.m.yo;var d:Vector2=ir[0]-h.p
+		if d.length()<(22. if ir.size()>1 else 9.):ir.pop_front();irn=0
+		else:bo.eje=d.normalized();irn+=1
+		if irn>240:ir=[]
+		if ir.is_empty():bo.eje=Vector2.ZERO
+		RenderingServer.render_loop_enabled=true;return
 	if t>0:
 		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") or G.arg.has("pinta") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
 		if t==0:bo.b=0;bo.eje=Vector2.ZERO
@@ -22,6 +29,7 @@ func _physics_process(_d:float)->void:
 		"s":_foto(a)
 		"nueva":j.nueva(a,1);t=60
 		"des":j.desafio(a);t=60
+		"sigue":j.continua(int(a));t=90
 		"menu":j.menu.abre(q[0],q[1] if q.size()>1 else "")
 		"pest":j.menu.pest=int(a);j.menu.sel=""
 		"tab":j.menu.ntab=int(a)
@@ -37,6 +45,7 @@ func _physics_process(_d:float)->void:
 		"esp":m.est.eq={esp=int(a),esc=2,ropa=1,anillo=0}
 		"b":G.bot=bo;bo.b=int(q[0]);t=int(q[1])
 		"e":G.bot=bo;bo.eje=Vector2(float(q[0]),float(q[1]));t=int(q[2])
+		"ir":G.bot=bo;irn=0;for i in q.size()/2:ir.append(Vector2(float(q[i*2])*16.,float(q[i*2+1])*16.))
 		"f":m.yo.f=Vector2(float(q[0]),float(q[1]))
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))

@@ -745,7 +745,6 @@ func _gem2()->void: ## los puzles de dos
 		await espera();M.yo.inv=99999;var g:="";for k in Guion.PAR:if Guion.PAR[k][0]==M.map.id and not M.est.fl.has(k) and M.yo.p.distance_to(Vector2(Guion.PAR[k][1]*16+64,Guion.PAR[k][2]*16+8))<150.:g=k
 		var b:=M.cerca(M.yo.p,130.)
 		if g=="":
-			if M.otro and M.otro.p.distance_to(M.yo.p)>70.:await ve(Mapa.ce(M.otro.p)+Vector2i(3,1))
 			await tic(5)
 		elif Guion.PAR[g][3]=="dos":await ve(Vector2i(Guion.PAR[g][1]+7,Guion.PAR[g][2]));await tic(30)
 		elif b:await golpea(b);await tic()

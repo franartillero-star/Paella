@@ -25,7 +25,7 @@ func monta(m:Mapa)->void:
 	for k in mm:mm[k].queue_free()
 	mm={};tro={};map=m;kmm=Vector2i(-999,-999)
 	for t in pend.values():WorkerThreadPool.wait_for_task_completion(t)
-	pend={};hechos=[]
+	pend={};hechos=[];reb=[];M3.indi(27000)
 	sb=FileAccess.get_file_as_bytes("res://mapa/%s_s.dat"%m.id);var w:=sb.decode_u32(0);var h:=sb.decode_u32(4);var lj:=sb.decode_u32(8);snx=sb.decode_u32(12);capas=JSON.parse_string(sb.slice(16,16+lj).get_string_from_utf8());sny=ceili(h/128.);var q0:=16+lj;var q1:=q0+snx*sny*8;six=sb.slice(q0,q1).to_int32_array();sbo=q1;stz={};sor=Vector2i(-999,-999);ventana()
 	var T_:Array=JSON.parse_string(FileAccess.get_file_as_string("res://gfx3/capas.json")).suelos;var ca:=PackedInt32Array();ca.resize(24)
 	for i in capas.size():ca[i]=T_.find(capas[i])
@@ -57,15 +57,25 @@ func _lee(q:Vector2i)->PackedByteArray:
 	var i:=(q.y*nt.x+q.x)*3
 	if ix[i+1]==0:return PackedByteArray()
 	var f:=FileAccess.open(ruta,FileAccess.READ);f.seek(ix[i]);return f.get_buffer(ix[i+1]).decompress(ix[i+2],FileAccess.COMPRESSION_ZSTD if map.ciudad else FileAccess.COMPRESSION_DEFLATE)
+var reb:=[] ## rebanadas por poner: [trozo, datos]
 func _tarea(q:Vector2i)->void:
-	var d:=_lee(q);ce.lock();hechos.append([q,d]);ce.unlock()
-func _mete(q:Vector2i,d:PackedByteArray)->void:
+	var d=_lee(q)
+	if map.ciudad:d=M3.rebana(d)
+	ce.lock();hechos.append([q,d]);ce.unlock()
+func _mete(q:Vector2i,d)->void:
 	if d.is_empty():tro[q]=null;return
-	var x:=MeshInstance3D.new();x.mesh=M3.trozo(d,map.ciudad);nod.add_child(x);tro[q]=x
+	var x:=MeshInstance3D.new();nod.add_child(x);tro[q]=x
+	if d is PackedByteArray:x.mesh=M3.trozo(d,map.ciudad);return
+	x.mesh=ArrayMesh.new();for a in d:reb.append([x,a])
 func trozos(ya:=false)->void:
 	ce.lock();var H:=hechos.slice(0,1 if not ya else hechos.size());hechos=hechos.slice(H.size());ce.unlock()
 	for x in H:
 		WorkerThreadPool.wait_for_task_completion(pend[x[0]]);pend.erase(x[0]);_mete(x[0],x[1])
+	while not reb.is_empty(): ## una por fotograma; al entrar en un mapa, todas
+		var a:Array=reb.pop_front()
+		if is_instance_valid(a[0]) and not a[0].is_queued_for_deletion():
+			M3.pon_reb(a[0].mesh,a[1])
+			if not ya:break
 	var c:=Vector2(cen.x,cen.z);var r:=Rect2(c-Vector2(25,25)-Vector2(ojo.x,ojo.z)*5.,Vector2(50,50)).grow(12. if lej>.05 else 0.)
 	for y in range(maxi(0,int(r.position.y)/32),mini(nt.y-1,int(r.end.y)/32)+1):
 		for x in range(maxi(0,int(r.position.x)/32),mini(nt.x-1,int(r.end.x)/32)+1):

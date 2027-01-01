@@ -9,7 +9,7 @@ import casas3 as cs;import monum3 as mo
 Z=lambda n:REG.index(n)
 # ------------------------------------------------------------- sitios de la historia, en metros sobre el plano real
 SIT=dict(faro=(536,-176),ayto=(104,22),templo=(-150,-196),toros=(-300,352),kiosco=(-205,58),fuente=(33,62),santiago=(312,-128),marina=(352,-62),d1=(374,-108),d2=(-262,92),d3=(396,-262),d5=(122,-432),s1=(-560,-2480),s2=(-1640,-1180),d4=(150,330),d6=(-84,1700),d7=(-186,-120),d8=(33,10))
-CARR=[(-96,18),(-85,690),(-640,-470),(-60,1540),(232,-40),(-1180,-560)]
+CARR=[(-96,18),(-44,672),(-640,-470),(-60,1540),(232,-40),(-1180,-560)]
 COA=[(-30,92),(236,8),(-330,470),(-390,-90),(-60,820),(-360,1640),(-700,-560),(60,-640),(-800,-1040),(-1500,-1900),(-1000,300),(560,-20)]
 def libre(S,x,y,r=1):
     return 4<=x-r and 4<=y-r and x+r<W-4 and y+r<H-4 and not S.sol[y-r:y+r+1,x-r:x+r+1].any() and not S.occ[y-r:y+r+1,x-r:x+r+1].any()
@@ -180,7 +180,7 @@ def amuebla(S):
             if t[int(y),int(x)]==JAR:pon(S,n,x,y)
         if a%3==0:x,y=fx+np.cos(a*np.pi/12)*10.5,fy+np.sin(a*np.pi/12)*10.5;pon(S,'banco' if a%2 else 'farola3',x,y,np.pi/2-a*np.pi/12+np.pi,luz=0 if a%2 else 2)
     # calles: farolas, arbolado y coches aparcados, siguiendo el eje
-    lit={}
+    lit={};vi_=list(S.via);arb_=shapely.STRtree([q[0] for q in vi_]);apar_=[]
     for g,c,n,br,w in S.via:
         if c in('footway','path','track','cycleway','steps','service','unknown','trunk') or g.length<4:continue
         L=g.length;xy=lambda d:(lambda p,q:(p.x,p.y,np.arctan2(q.y-p.y,q.x-p.x)))(g.interpolate(d),g.interpolate(min(L,d+.4)) if d+.4<=L else g.interpolate(L))
@@ -203,11 +203,15 @@ def amuebla(S):
                     x,y,a=xy(d);r=h(x,y,12)
                     if r<.5:pon(S,('macetero','banco','terraza0','terraza1','papelera','quiosco_p')[int(r*12)],x-np.sin(a)*1.3,y+np.cos(a)*1.3,a,True,(2,1,a))
             continue
-        for s_ in((1,-1) if w>5 else (lado,)): # coches, pegados al bordillo
-            for d in np.arange(3.,L-3.,3.5):
+        for s_ in((1,-1) if w>5 else (lado,)): # coches, pegados al bordillo y fuera de los cruces
+            for d in np.arange(4.4,L-4.4,4.5):
                 x,y,a=xy(d);X,Y=x-np.sin(a)*(w/2-.78)*s_,y+np.cos(a)*(w/2-.78)*s_;r=h(X*2,Y*2,10)
                 if r<.42 and 5<X<W-5 and 5<Y<H-5 and t[int(Y),int(X)]==CAR:
                     if w-1.9<2.4:continue
+                    pt_=Point(X,Y);ve_=[vi_[j] for j in arb_.query(pt_.buffer(7))]
+                    if any(g2 is not g and g2.distance(pt_)<w2/2+1.5 and(g2.distance(Point(g.coords[0]))>.3 and g2.distance(Point(g.coords[-1]))>.3 or min(d,L-d)<w2/2+3.2) for g2,c2,_,_,w2 in ve_ if c2 not in('footway','path','track','cycleway','steps')):continue
+                    if any((X-u)**2+(Y-v)**2<16.8 for u,v in apar_):continue
+                    apar_.append((X,Y))
                     di=a if s_>0 else a+np.pi;n_=COCHES[int(h(X*3,Y*3,11)*9)]
                     if r<.028:pon(S,'moto',X,Y,-di+np.pi/2,False)
                     else:pon(S,n_,X,Y,-di+np.pi/2,True,(2.7,1.15,a))
