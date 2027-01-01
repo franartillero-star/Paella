@@ -11,5 +11,5 @@ void fragment(){
 	if(ver>.5&&tapa(wp,FRAGCOORD.xy)) discard;
 	if(alfa<.99&&bay(FRAGCOORD.xy)>=alfa) discard;
 	vec3 n=normalize(wn); float k=floor(ct.a*255.0+.5); bool luz=k>190.0; vec3 tx=luz?vec3(.5):texture(mur,vec3(uv2_,k)).rgb; vec3 c=lin(clamp(ct.rgb*tx*2.0,0.0,1.0))*tin.rgb;
-	float fu=fuera(wp); ALBEDO=sal(c*fu); float no=m_amb.w; EMISSION=sal((c*(m_amb.rgb*(.72+.28*n.y)+lucecitas(wp,n))+(luz?c*mix(.35,1.7,no):vec3(0.0)))*fu);
+	float fu=fuera(wp); ALBEDO=sal(c*fu); float no=m_amb.w; EMISSION=sal((c*(sombra(wp,n)+lucecitas(wp,n))+(luz?c*mix(.35,1.7,no):vec3(0.0)))*fu);
 }

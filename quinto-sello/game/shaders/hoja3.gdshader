@@ -8,5 +8,5 @@ void vertex(){ ct=CUSTOM0.rgb/255.0; wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; vec
 void fragment(){
 	vec4 t=texture(hoj,UV); if(t.a<.42||tapa(wp,FRAGCOORD.xy)) discard;
 	vec3 n=normalize(wn); vec3 c=lin(clamp(ct*t.r*1.72,0.0,1.0))*tin.rgb; ROUGHNESS=.45; NORMAL=normalize((VIEW_MATRIX*vec4(n,0.0)).xyz);
-	float fu=fuera(wp); ALBEDO=sal(c*fu); EMISSION=sal(c*(m_amb.rgb*(.66+.34*n.y)+lucecitas(wp,n))*fu);
+	float fu=fuera(wp); ALBEDO=sal(c*fu); EMISSION=sal(c*(sombra(wp,vec3(0.0,n.y,0.0))*.95+lucecitas(wp,n))*fu);
 }

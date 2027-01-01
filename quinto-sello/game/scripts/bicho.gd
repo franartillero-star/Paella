@@ -297,7 +297,7 @@ func _volando(ch_:Vector2)->void:
 	for o in M.E.values():
 		if o==self or o.hp<=0. or o.intocable() or lay.has(o.id) or o.p.distance_to(p)>15.+(16. if o.jefe else 0.):continue
 		lay[o.id]=1;M.golpea(o,(h.ata() if h else 2.)*1.3,v.normalized()*(5. if not(h and h.mej("j1")) else 9.),"choque" if not(h and h.mej("j1")) else "remate",h);son("golpe3",-4.)
-	if ch_!=Vector2.ZERO and v.length()>3. and hp>0.:lan=0;M.sacude(3.);son("golpe3",-2.,.8);M.fx("polvo2",p);hp-=(h.ata() if h else 2.)*.9;v=-v*.3;flash=6;if hp<=0.:M.muere(self,true)
+	if ch_!=Vector2.ZERO and v.length()>3. and hp>0.:lan=0;M.rom.golpe(p+ch_*10.,12.,"cuerpo");M.sacude(3.);son("golpe3",-2.,.8);M.fx("polvo2",p);hp-=(h.ata() if h else 2.)*.9;v=-v*.3;flash=6;if hp<=0.:M.muere(self,true)
 	if lan<=0:lay={}
 ## recibe un golpe (solo donde manda). Devuelve si ha hecho dano
 func golpe(q:float,emp:Vector2,tipo:String)->bool:

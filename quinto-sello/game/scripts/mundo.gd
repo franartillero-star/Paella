@@ -2,14 +2,14 @@ class_name Mundo extends Node2D
 ## El mundo en marcha: mapa, personajes, bichos, piezas y reglas. En linea manda el jugador 1.
 static var CO:={};static var TC:Texture2D
 var gem:={};var cine:Cine=Cine.new();var fiesta:Fiesta=null;var jue:Juegos=null;var levq:=0.
-var j:Node;var hud:Node;var est:Dictionary;var map:Mapa;var yo:Heroe;var ots:Array[Heroe]=[];var com:=[];var E:={};var P:=[];var X:=[];var N:=[];var C:=[];var CK:={};var nid:=1;var n:=0;var cong:=0;var sala:="";var act:={};var pin:=false;var hielo:={};var apagon:=0;var golpeador:="fran";var jefe:Jefe=null;var cerrada:="";var arena:=[];var prisa_t:=0;var dr:={};var est_t:=0;var est_s:=false;var cierre:=0;var cor:={};var pel:=0;var LC:={};var ctx:="";var ctx_o=null;var foco=null;var zona_n:="";var calle_n:="";var mat:={};var hist_cel:=Vector2i(-1,-1);var lluv:=0.;var rel:=0;var usado:={};var trans:=false;var congel:=false;var seg_map:="";var ult_ent:={};var toque:=0
+var j:Node;var hud:Node;var est:Dictionary;var map:Mapa;var yo:Heroe;var ots:Array[Heroe]=[];var com:=[];var E:={};var P:=[];var X:=[];var N:=[];var C:=[];var CK:={};var nid:=1;var n:=0;var cong:=0;var sala:="";var act:={};var pin:=false;var hielo:={};var apagon:=0;var golpeador:="fran";var jefe:Jefe=null;var cerrada:="";var arena:=[];var prisa_t:=0;var dr:={};var est_t:=0;var est_s:=false;var cierre:=0;var cor:={};var pel:=0;var LC:={};var ctx:="";var ctx_o=null;var foco=null;var zona_n:="";var calle_n:="";var mat:={};var hist_cel:=Vector2i(-1,-1);var lluv:=0.;var rel:=0;var usado:={};var rom:Rotos;var trans:=false;var congel:=false;var seg_map:="";var ult_ent:={};var toque:=0
 var vis:Vista;var cam:Vector2:
 	get:return vis.cf
 var moja:=0.;var rayo:=0;var hue:=[];var vida:=[];var lento_:=0;var fin_:=0;var baj_:=[];var fic_:=-9999;var lluq:=0.;var levante:=0.
 func _init()->void:
 	Ent.M=self
 	if CO.is_empty():CO=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/cosas.json"));TC=G.tex("cosas")
-func _ready()->void:vis=Vista.new(self);add_child(vis)
+func _ready()->void:rom=Rotos.new(self);vis=Vista.new(self);add_child(vis)
 var otro:Heroe: ## el jugador de otro movil que tengo mas cerca (o nadie)
 	get:
 		var o:Heroe=null;var L:=1e12
@@ -75,7 +75,7 @@ func _va(id:String,q:Vector2,puerta:=false,dim:=false)->void:
 	trans=true;est.mapa=id;est.x=q.x;est.y=q.y
 	await j.cortina(3 if dim else 1,true,vis.a_pan(yo.p+Vector2(0,-16)));monta(id,q);await j.cortina(3 if dim else 1,false,vis.a_pan(yo.p+Vector2(0,-16)));trans=false
 func monta(id:String,q:Vector2)->void:
-	hud.jefe(null);map=Mapa.de(id);map.oc={};est.mapa=id;gem={};E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foto={};foco=null;cor={};usado={};ctx="";ctx_o=null
+	hud.jefe(null);map=Mapa.de(id);map.oc={};est.mapa=id;gem={};E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foto={};foco=null;cor={};usado={};rom.limpia();ctx="";ctx_o=null
 	hor_=maxi(hor_,1800);hue=[];vida=[];rayo=0;gua={};tur_={};man=[];mani=0;motos=[];reb={};vis.manchado=true
 	for h_ in[yo]+com:h_.pat=false;h_.mot=0;h_.sen=false;h_.sit=Vector2.ZERO;h_.gas=0.
 	if map.id=="r":for q_ in map.PZ:for a_ in map.PZ[q_]:if a_[0]=="moto":motos.append([a_[1]+Vector2(0,-1),fposmod(a_[1].x*.37+a_[1].y*.11,TAU)])
@@ -174,7 +174,7 @@ func _vacia(s:String,ruido:=true)->void: ## se va el agua
 # ==================================================================== paso y colisiones
 func pasa(x:int,y:int,mo:int,e:Ent)->bool:
 	var q:=map.c(x,y);var K:=Vector2i(x,y)
-	if q==1:return mo&8!=0 and map.den(x,y)
+	if q==1:return mo&8!=0 and map.den(x,y) or rom.lib.has(K)
 	var ce:="A" if map.id=="des" else cerrada ## la azotea no tiene salida: la puerta es de adorno
 	if ce!="" and e is Heroe:
 		var o:Dictionary=map.js.salas[ce];if x<int(o.x)+2 or x>int(o.x)+17 or y<int(o.y)+2 or y>int(o.y)+9:return false
@@ -323,6 +323,7 @@ func explota(q:Vector2,r:float,dn:float,de:String,romper:=true)->void:
 			if b.p.distance_to(q)<r+(22. if b.jefe else 0.):golpea(b,6.+int(est.cap)*.8 if de!="bicho" else 3.,(b.p-q).normalized()*6.,"bomba",yo)
 	if romper:rompe(q,r,"bomba")
 func rompe(q:Vector2,r:float,tipo:String)->void: ## vasijas, matas, rocas, interruptores…
+	rom.golpe(q,r,tipo)
 	for c in C:
 		var ce_:Vector2=c.p+Vector2(0,-c.b*8.)
 		if absf(ce_.x-q.x)<r+c.a*7. and absf(ce_.y-q.y)<r+c.b*7. and c.s!=1 or c.t in["inter","palanca"] and absf(ce_.x-q.x)<r+7 and absf(ce_.y-q.y)<r+7:
@@ -822,7 +823,7 @@ func _physics_process(dt:float)->void:
 	Vida.tick()
 	for c in C:c.upd()
 	for x in X:x.upd()
-	X=X.filter(func(x):return not x.fin)
+	X=X.filter(func(x):return not x.fin);rom.upd()
 	if not congel and not trans:
 		for i in E.keys():
 			var b=E.get(i)
@@ -1097,6 +1098,7 @@ func rec(a:Array,w:=0)->void: ## w: quien lo ha hecho
 		"tir":if otro:otro.f=Vector2(a[2],a[3]);otro.dis=0;otro.lar_="gun";otro.des=200;_fogon(otro,str(a[1]),otro.f)
 		"pro":
 			var pr:=Proy.new(a[1],Vector2(a[2],a[3]),Vector2(a[4],a[5]),0.,int(a[6]));pr.de=2;pr.due=otro;P.append(pr)
+		"rot":rom.llega(a.slice(1))
 		"mata":usado[Vector2i(int(a[1]),int(a[2]))]=n;fx("humo",Vector2(a[1]*16+8,a[2]*16+8),Color(.6,1,.5))
 		"hie":hielo[Vector2i(int(a[1]),int(a[2]))]=n+560
 		"ref":

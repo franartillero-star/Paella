@@ -12,5 +12,5 @@ void fragment(){
 	float ao=abs(n.y)<.5?mix(.60,1.0,smoothstep(0.0,1.1,wp.y)):1.0; c*=mix(1.0,.86+.14*step(.5,fract(ma*7.0)),.35);
 	if(n.y>.5) c*=1.0-.30*m_var.y;
 	c*=.80; c=c/(1.0+max(max(c.r,c.g),c.b)*.26);
-	float fu=fuera(wp); ALBEDO=sal(c*fu); EMISSION=sal(c*(m_amb.rgb*(.74+.26*n.y)*ao+lucecitas(wp,n))*fu);
+	float fu=fuera(wp); ALBEDO=sal(c*fu); EMISSION=sal(c*(sombra(wp,n)*ao+lucecitas(wp,n))*fu);
 }

@@ -15,7 +15,9 @@ func upd()->void:
 		z=0.;v*=.86
 	if v.length()>.12:
 		var c_:=mueve(v,AND|VUELA|NADA)
-		if c_!=Vector2.ZERO:v*=-.25;M.sacude(1.) if k<14 else null
+		if c_!=Vector2.ZERO:
+			if v.length()>1.6:M.rom.golpe(p+c_*10.,12.,"cuerpo")
+			v*=-.25;M.sacude(1.) if k<14 else null
 		if z<=.1 and k%3==0 and v.length()>1.:M.mancha(p,randf_range(2.,4.))
 	yaw+=gi*minf(1.,v.length()*.4);ca=minf(PI*.5,ca+vc) if ca<PI*.5 else ca
 	if k==390:M.mancha(p,clampf(al_*.36,6.,15.),randi()%2)

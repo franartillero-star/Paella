@@ -69,6 +69,8 @@ func obj(n:String,p:Vector2,z:=0.,yaw:=0.,m:=Color.WHITE,es:=1.,incl:=0.,ladeo:=
 	if incl!=0.:b=b*Basis(Vector3.RIGHT,incl)
 	if ladeo!=0.:b=b*Basis(Vector3.BACK,ladeo)
 	x.transform=Transform3D(b.scaled(Vector3.ONE*es),v3(p,z))
+func obj_b(n:String,p:Vector2,z:float,b:Basis)->void: ## con un giro cualquiera
+	if M3.hay(n):_nodo(n,M3.pieza(n)).transform=Transform3D(b,v3(p,z))
 ## mota: P en la escena, s tamano en pixeles de juego
 func mota(P:Vector3,s:float,m:Color,ti:=0,bri:=false)->void:
 	var k:=s*.0625;var e:=w.ojo;var i:=int(bri)

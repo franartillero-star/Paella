@@ -34,7 +34,7 @@ func mide()->void: ## pixeles enteros: la escena se amplia x2, x3, x4…
 	qk=int(G.cfg.cal);var H:=float(get_window().size.y) if DisplayServer.get_name()!="headless" else 720.;var k:=maxi(1,roundi(H/[280.,350.,525.,1050.][clampi(qk,0,3)]));var v:=Vector2(ceilf(H/k*R.x/R.y),ceilf(H/k))
 	if v.y<200. or v.y>1600.:v=Vector2(ceilf(360.*R.x/R.y),360.)
 	V=v;if vp.size!=Vector2i(v):vp.size=Vector2i(v)
-	pan.size=R;pan.position=Vector2.ZERO;w3.hierba([0,1,2][clampi(qk,0,2)]);w3.sun.shadow_enabled=qk>0 or true;RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072][clampi(qk,0,2)],true)
+	pan.size=R;pan.position=Vector2.ZERO;w3.hierba([0,1,2][clampi(qk,0,2)]);w3.sun.shadow_enabled=qk>0 or true;RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072,4096][clampi(qk,0,3)],true);RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,RenderingServer.SHADOW_QUALITY_SOFT_LOW,RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,RenderingServer.SHADOW_QUALITY_SOFT_HIGH][clampi(qk,0,3)]);w3.aire([0,0,2,3][clampi(qk,0,3)]);lz.size=Vector2i(1,1)*(256 if qk<2 else 512)
 func a_pan(q:Vector2)->Vector2:return w3.cam.unproject_position(Lapiz.v3(q+Vector2(0,16),16.))*(R.y/V.y) ## del mundo a la pantalla
 var gp:=0.;var ep:=Vector2.ZERO ## rumbo del mando: mientras lo sostienes no cambia porque la camara se asome
 func a_paso(e:Vector2)->Vector2:
@@ -198,7 +198,8 @@ func _process(_dt:float)->void:
 		mp=M.map;_am();P=Vector3(M.yo.p.x/16.,.85+M.yo.z/16.,M.yo.p.y/16.);moj=M.moja
 	w3.env.background_color=Color(.03,.04,.10).lerp(Color(.60,.79,.90),dia).lerp(Color(.98,.60,.38),clampf(scol.x-scol.y-.30,0.,.5)*dia) if ciu and M.map and M.map.id=="r" or por else(Color(.16,.08,.30) if ciu else Color(.02,.02,.05))
 	w3.alto=alz;w3.mira(Vector3((ce.x+pat_.x)/16.,yv,(ce.y+pat_.y)/16.));var te:=tem*.012*alz/18. if tem>.3 and G.cfg.shake else 0.;w3.cam.h_offset=sin(t*71.)*te;w3.cam.v_offset=cos(t*83.)*te
-	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));hoy=lerpf(hoy,1.6,.10)
+	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));w3.sun.light_angular_distance=0.;var so_:=sene*maxf(0.,-sdir.y)*dia if ciu else 0.;_globo("m_sol",Vector4(scol.x*so_,scol.y*so_,scol.z*so_,so_));M3.mat("aire").set_shader_parameter("den",(.030+.055*smoothstep(-.95,-.45,sdir.y)+.03*clampf(moj,0.,1.))*(dia*.85+.15) if ciu else 0.);for x_ in w3.air:x_.visible=ciu and sene>.05
+	_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));hoy=lerpf(hoy,1.6,.10)
 	if not por and M.cine.on:hoy=clampf(alz*1.25,1.5,8.);P=Vector3(ce.x/16.,yv,ce.y/16.)
 	_globo("m_hoyo",Vector4(P.x,P.y,P.z,hoy))
 	_globo("m_cort",Vector4(0,0,1. if ciu and not por else 0.,0))
@@ -246,11 +247,13 @@ var GUI_:=[]
 func _visibles()->void: ## mobiliario y arboles de alrededor
 	var k:=Vector3i(int(ce.x)>>6,int(ce.y)>>6,roundi(giro*7.) if ciu else 0)
 	if k==visk and M.usado.size()==usn:return
-	usn=M.usado.size();visk=k;LL=[];var P:=[];var me:=(clampf(alz*29.,440.,720.) if not M.cine.on else 720.) if ciu else 440.;var g:=Rect2(ce-Vector2(me,me)-Vector2(sin(giro),cos(giro))*70.,Vector2(me,me)*2.);var uf:=Vector2(-sin(giro),-cos(giro))
+	usn=M.usado.size();visk=k;LL=[];LN=[];var P:=[];var me:=(clampf(alz*29.,440.,720.) if not M.cine.on else 720.) if ciu else 440.;var g:=Rect2(ce-Vector2(me,me)-Vector2(sin(giro),cos(giro))*70.,Vector2(me,me)*2.);var uf:=Vector2(-sin(giro),-cos(giro))
 	for y in range(int(g.position.y)>>7,(int(g.end.y)>>7)+1):
 		for x in range(int(g.position.x)>>7,(int(g.end.x)>>7)+1):
-			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]) and(a[0]!="moto" or por) and(not ciu or _cabe(a[1]-ce,uf)):P.append(a if a[0]!="moto" else["vespino",a[1],a[2]])
-			for a in mp.LA.get(Vector2i(x,y),[]):LL.append([a[0],a[1],a[2],1. if por or M.map==null or M.map.id!="r" else float(Barrio.animo(M,Dat.REG[mp.re(int(a[0])>>4,int(a[1])>>4)]))])
+			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]) and(por or not M.rom.falta(a[1])) and(a[0]!="moto" or por) and(not ciu or _cabe(a[1]-ce,uf)):P.append(a if a[0]!="moto" else["vespino",a[1],a[2]])
+			if ciu:for a in Mundo3.vidrios().r.get(Vector2i(x,y),[]):if g.has_point(a[0]) and a[2]<5. and not(a[5] and mp.id=="a"):LN.append([a[0]+a[1]*13.,19.+a[3]*5.,Mundo3.vidrios().c[a[4]],.62 if a[4]%4!=3 else .34])
+			if ciu:for a in Mundo3.vidrios().e.get(Vector2i(x,y),[]):if a[5]%2==0 and g.has_point(a[0]) and not(a[6] and mp.id=="a"):LN.append([a[0]+a[1]*15.,22.,Color(1.,.74,.44),.40])
+			for a in mp.LA.get(Vector2i(x,y),[]):if por or not M.rom.apa.has(Vector2i(int(a[0]),int(a[1])+34)):LL.append([a[0],a[1],a[2],1. if por or M.map==null or M.map.id!="r" else float(Barrio.animo(M,Dat.REG[mp.re(int(a[0])>>4,int(a[1])>>4)]))])
 	if ciu and not por: ## los matorrales que se siegan (y esconden cosas)
 		var n_:="o_mata_a" if M.map.id=="a" else "o_mata";var a0:=Mapa.ce(ce)-Vector2i(20,19);var a1:=a0+Vector2i(39,35)
 		for y in range(a0.y,a1.y+1):
@@ -262,6 +265,7 @@ func _junta(g:Rect2)->void:
 	L=[];var osc:=noc;var no:=noc if ciu else 0.;var P_:=func(q:Vector2,rx:float,ry:float,c:Color,w:float):if w>.02 and g.has_point(q):L.append([q,rx,ry,c,w])
 	var A:=M.map.id=="a"
 	if ciu and no>.05 and M.apagon<=0:_farolas(no)
+	if ciu:M.rom.luces(L,no)
 	if M.yo and osc>.35:var f:bool=M.est.inv.has("farol");P_.call(M.yo.p,(124. if f else 78.),(124. if f else 78.),Color(1,.82,.58),(osc-.2)*(1.05 if f else .75))
 	if osc>.35:for o_ in M.ots:P_.call(o_.p,86.,86.,Color(1,.84,.6),osc*.8)
 	if A and ciu: ## en la otra Melilla los vivos llevan luz calida: se ven de un vistazo
@@ -294,8 +298,10 @@ func _junta(g:Rect2)->void:
 		elif b.jefe:P_.call(b.p,120.,110.,Color(.95,.75,.7),.35)
 	for x in M.vida:if x.t=="coche" and no>.2:P_.call(x.p+x.f*58,62.,62.,Color(1,.92,.7),no*.9)
 	if L.size()>72:L.resize(72)
+var LN:=[] ## rotulos y escaparates encendidos
 func _farolas(no:float)->void:
 	var A:=mp.id=="a";var g:=Rect2(ce-Vector2(576,576),Vector2(1152,1152))
+	var nl:=smoothstep(.45,.75,no)*(.35 if A else 1.);if nl>.02:for l in LN:if g.has_point(l[0]):L.append([l[0],l[1],l[1],l[2],l[3]*nl*(1. if fmod(l[0].x*.37+l[0].y*.11,7.)>.5 or sin(n*.9+l[0].x)*sin(n*.13+l[0].y)<.3 else .25)])
 	for l in LL:
 		var q:=Vector2(l[0],l[1])
 		if not g.has_point(q):continue
@@ -307,7 +313,7 @@ func _halos(e:Lapiz,no:float)->void:
 	for l in LL:if l[2]==2:e.halo(Vector2(l[0],l[1]+34),44.,26.+sin(n*.05+l[0]),Color(co.r,co.g,co.b,.42*no))
 func _luz(c:CanvasItem)->void:
 	if not por and lis and M.map and M.yo:_linternas(c)
-	var o:=ce-Vector2(576,576);var k:=256./1152.
+	var o:=ce-Vector2(576,576);var k:=lz.size.x/1152.
 	for l in L:c.draw_texture_rect(gra,Rect2((l[0]-o-Vector2(l[1],l[2]))*k,Vector2(l[1],l[2])*2.*k),false,Color(l[3].r*l[4]*.72,l[3].g*l[4]*.72,l[3].b*l[4]*.72))
 func _linternas(c:CanvasItem)->void: ## de noche, cada uno alumbra lo que mira; los cuerpos y las paredes cortan el haz
 	if noc<.3 or M.apagon>0 and false:return
@@ -321,7 +327,7 @@ func _linternas(c:CanvasItem)->void: ## de noche, cada uno alumbra lo que mira; 
 		else:_haz(c,h.p,h.yaw+h.A.ti.x+h.A.ti.y*.35,.40,176. if ciu else 140.,Color(1,.93,.76),(noc-.25)*(.95 if ciu else .55)*x[1],h)
 const NR:=30
 func _haz(c:CanvasItem,q:Vector2,yaw:float,ab:float,L:float,co:Color,w:float,due:Heroe)->void:
-	var o:=ce-Vector2(576,576);var k:=256./1152.;var S:=[]
+	var o:=ce-Vector2(576,576);var k:=lz.size.x/1152.;var S:=[]
 	for A in [M.E.values(),M.N]:for x in A:if x.p.distance_squared_to(q)<L*L and x.p.distance_to(q)>10.:S.append(x.p-q)
 	var P:=PackedVector2Array();var D:=PackedFloat32Array();var a0:=Vector2(sin(yaw),cos(yaw)).angle()
 	for i in NR+1:
@@ -366,6 +372,7 @@ func _dibuja(c:CanvasItem)->void:
 		for l in M.map.js.get("luces",[]):
 			var q:=Vector2(l[0],l[1]-2);if not g.has_point(q) or M.sala!="" and M.sala_de(q+Vector2(0,16))!=M.sala:continue
 			var co:=(Color(1,.5,.2) if l[2]<3 else(Color(.3,.7,1.) if l[2]==3 else Color(.7,.3,1.)));e.obj("o_antorcha%d"%(int(n/6.+l[0])%4),q+Vector2(0,8),12.,0.,Color.WHITE,.8);e.halo(q+Vector2(0,10),34.,26.,Color(co.r,co.g,co.b,.40+.06*sin(n*.27+l[0])))
+	if ciu and not por:M.rom.dib(e)
 	if M.fiesta:M.fiesta.dib(e)
 	if M.jue and not M.cine.on:M.jue.dib(e)
 	_motas(e);if not M.cine.on and M.posa==null:Guion.flecha(M,e)

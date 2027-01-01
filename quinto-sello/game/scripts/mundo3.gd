@@ -45,10 +45,42 @@ func ventana()->void: ## el suelo se sube a la tarjeta por ventanas de 192x192 c
 			if not stz.has(q):var i:=(q.y*snx+q.x)*2;stz[q]=Image.create_from_data(128,128,false,Image.FORMAT_RG8,sb.slice(sbo+six[i],sbo+six[i]+six[i+1]).decompress(32768,FileAccess.COMPRESSION_DEFLATE))
 			cls.blit_rect(stz[q],Rect2i(0,0,128,128),Vector2i(x,y)*128)
 	for q in stz.keys():if absi(q.x-c.x-3)>6 or absi(q.y-c.y-3)>6:stz.erase(q)
-	_seca()
+	_seca();_cielo(c)
 	if clt:clt.update(cls)
 	else:clt=ImageTexture.create_from_image(cls)
 	var o:=Vector2(sor*128);for k in["suelo","hierba"]:M3.mat(k).set_shader_parameter("cls",clt);M3.mat(k).set_shader_parameter("org",o)
+## cuanto cielo ve cada rincon (tools/cielo7.py): tres planos grises apilados, por ventanas como el suelo
+static var cb_:=PackedByteArray();static var VI:={} ## VI: rotulos y escaparates por cuadros de 128 px
+var cig:Image;var cit:ImageTexture
+func _cielo(c:Vector2i)->void:
+	RenderingServer.global_shader_parameter_set("m_cier",Vector4(c.x*32.,c.y*32.,1./(VN*32.),1. if map.ciudad else 0.))
+	if not map.ciudad:return
+	if cb_.is_empty():cb_=FileAccess.get_file_as_bytes("res://mapa/r_c.dat")
+	var nx:=cb_.decode_u32(0);var ny:=cb_.decode_u32(4);var T_:=VN*64;cig=Image.create_empty(T_,T_*3,false,Image.FORMAT_L8);cig.fill_rect(Rect2i(0,0,T_,T_*2),Color.WHITE)
+	for y in VN:
+		for x in VN:
+			var q:=c+Vector2i(x,y);if q.x<0 or q.y<0 or q.x>=nx or q.y>=ny:continue
+			var i:=8+(q.y*nx+q.x)*8;var l:=cb_.decode_u32(i+4);if l==0:continue
+			var o:=cb_.decode_u32(i);var g:=Image.new();if g.load_webp_from_buffer(cb_.slice(o,o+l))!=OK:continue
+			g.convert(Image.FORMAT_L8);for k in 3:cig.blit_rect(g,Rect2i(0,k*64,64,64),Vector2i(x*64,y*64+k*T_))
+	if cit:cit.update(cig)
+	else:cit=ImageTexture.create_from_image(cig);RenderingServer.global_shader_parameter_set("m_cie",cit)
+static func vidrios()->Dictionary:
+	if VI.is_empty():
+		var b:=FileAccess.get_file_as_bytes("res://mapa/r_v.dat");var J:Dictionary=JSON.parse_string(b.slice(4).decompress(b.decode_u32(0),FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8());VI={c=J.c.map(func(c):return Color(c[0],c[1],c[2])),r={},e={}}
+		for a in J.r:
+			var g:=deg_to_rad(a[3]);var q:=Vector2i(int(a[0]*.16)>>7,int(a[1]*.16)>>7)
+			if not VI.r.has(q):VI.r[q]=[]
+			VI.r[q].append([Vector2(a[0],a[1])*.16,Vector2(sin(g),cos(g)),a[2]*.01,a[4]*.01,int(a[5]),int(a[6])])
+		for i in J.e.size():
+			var a:Array=J.e[i];var g:=deg_to_rad(a[2]);var q:=Vector2i(int(a[0]*.16)>>7,int(a[1]*.16)>>7)
+			if not VI.e.has(q):VI.e[q]=[]
+			VI.e[q].append([Vector2(a[0],a[1])*.16,Vector2(sin(g),cos(g)),a[3]*.01,a[4]*.01,a[5]*.01,i,int(a[6])])
+	return VI
+var air:=[]
+func aire(k:int)->void: ## capas finas de aire que dibujan los rayos de sol entre las casas
+	while air.size()>k:air.pop_back().queue_free()
+	while air.size()<k:var x:=MeshInstance3D.new();var pm:=PlaneMesh.new();pm.size=Vector2(72,72);x.mesh=pm;x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;x.material_override=M3.mat("aire");x.sorting_offset=20.;add_child(x);air.append(x)
 func _seca()->bool: ## suelos puestos sobre la marcha: agua que se vacia
 	var ok:=false
 	for q in map.par:
@@ -142,6 +174,7 @@ func mira(c:Vector3,te:=Vector3.ZERO)->void:
 	cen=c;ojo=Vector3(sin(giro)*cos(pica),sin(pica),cos(giro)*cos(pica));cam.look_at_from_position(c+te+ojo*(alto*.5/tan(deg_to_rad(cam.fov*.5))),c+te)
 	sue.position=Vector3(roundf(c.x-ojo.x*10.),0,roundf(c.z-ojo.z*10.));ventana();if hie:hie.position=Vector3(roundf((c.x-ojo.x*3.5)/.34)*.34,0,roundf((c.z-ojo.z*3.5)/.34)*.34)
 	sun.directional_shadow_max_distance=alto*.5/tan(deg_to_rad(cam.fov*.5))+alto*1.3
+	for i in air.size():air[i].position=Vector3(c.x-ojo.x*6.,[1.1,2.6,4.4][i],c.z-ojo.z*6.)
 	RenderingServer.global_shader_parameter_set("m_ojo",Vector4(ojo.x,ojo.y,ojo.z,0))
 func sol(d:Vector3,c:Color,e:float)->void:
 	sun.look_at_from_position(Vector3.ZERO,d if d.length()>.1 else Vector3.DOWN,Vector3.UP if absf(d.normalized().y)<.98 else Vector3.BACK);sun.light_color=c;sun.light_energy=e;sun.visible=e>.02

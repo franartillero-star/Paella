@@ -154,6 +154,12 @@ func _physics_process(_d:float)->void:
 		"zoom":G.cfg.zoom=int(a)
 		"cal":G.cfg.cal=int(a)
 		"ot":j.menu.otab=int(a)
+		"rom": ## rom:tipo[,golpe]: el mas cercano de ese tipo; "vidrio" para un escaparate
+			var me_=null;var L_:=1e9
+			for c_ in m.map.PZ:for x_ in m.map.PZ[c_]:if str(x_[0]).begins_with(q[0]) and not m.rom.rot.has(x_[1]) and x_[1].distance_to(m.yo.p)<L_:L_=x_[1].distance_to(m.yo.p);me_=x_[1]
+			if q[0]=="vidrio":for c_ in Mundo3.vidrios().e:for x_ in Mundo3.vidrios().e[c_]:if not m.rom.vid.has(x_[5]) and x_[0].distance_to(m.yo.p)<L_:L_=x_[0].distance_to(m.yo.p);me_=x_[0]+x_[1]*6.
+			if me_!=null:print("rom ",q[0]," a ",L_);if q.size()>2:m.yo.p=me_+Vector2(0,26)
+			if me_!=null:m.rom.golpe(me_+Vector2(-4,3),8.,q[1] if q.size()>1 else "bomba")
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"lin":j.dlg.i=mini(int(q[0]),j.dlg.L.size()-1);j.dlg.k=999.;j.dlg._voz();t=int(q[1]) if q.size()>1 else 50
 		"ya":j.dlg.k=999.

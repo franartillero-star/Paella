@@ -55,7 +55,7 @@ static func mat(n:String)->ShaderMaterial: ## un material por uso, compartido
 	match n:
 		"suelo":m.set_shader_parameter("sue",suelo_t());m.set_shader_parameter("mur",muro_t())
 		"muro","pieza":m.set_shader_parameter("mur",muro_t())
-		"hueco":m.set_shader_parameter("atl",img("huecos"));m.set_shader_parameter("atll",img("huecos_l"))
+		"hueco":m.set_shader_parameter("atl",img("huecos"));m.set_shader_parameter("atll",img("huecos_l"));var J_=JSON.parse_string(FileAccess.get_file_as_string("res://gfx3/huecos.json"));m.set_shader_parameter("neo",Vector3(J_.nc,J_.nf,J_.c.rs0[1]*J_.nc+J_.c.rs0[0]))
 		"hoja":m.set_shader_parameter("hoj",img("hojas"))
 	MT[n]=m;return m
 ## ---------------------------------------------------------------- piezas

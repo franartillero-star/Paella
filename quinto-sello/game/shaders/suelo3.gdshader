@@ -56,5 +56,5 @@ void fragment(){
 		}
 	}
 	col=col/(1.0+max(max(col.r,col.g),col.b)*.34);
-	float fu=fuera(wp); ALBEDO=sal(col*sol*fu); EMISSION=sal((col*(m_amb.rgb+lucecitas(wp,vec3(0.0,1.0,0.0)))*amb+em)*fu);
+	float fu=fuera(wp); ALBEDO=sal(col*sol*fu); EMISSION=sal((col*((dentro<.5?sombra(wp,vec3(0.0,1.0,0.0)):m_amb.rgb)+lucecitas(wp,vec3(0.0,1.0,0.0)))*amb+em)*fu);
 }

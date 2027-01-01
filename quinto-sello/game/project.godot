@@ -44,3 +44,6 @@ m_ojo={"type":"vec4","value":Vector4(0.3,0.77,0.56,0)}
 m_otra={"type":"float","value":0.0}
 m_cort={"type":"vec4","value":Vector4(0,0,0,1)}
 m_sala={"type":"vec4","value":Vector4(0,0,-1,0)}
+m_cie={"type":"sampler2D","value":""}
+m_cier={"type":"vec4","value":Vector4(0,0,1,0)}
+m_sol={"type":"vec4","value":Vector4(0,0,0,0)}

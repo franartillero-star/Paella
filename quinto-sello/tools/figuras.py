@@ -255,7 +255,9 @@ def arma_(e,p,d,n,quien):
         return
     if n==1:
         e.cap(p-d*4,p+d*L*.95,.75,.75,'mad');e.grupo();b=p+d*L
-        for i in range(7):a=i*.9;e.cap(b,b+d*(3.2+(i%3))+u*np.cos(a)*2.4+w*np.sin(a)*2.4,1.,.9,'fle',.6)
+        e.cap(b-d*.9,b+d*.9,1.25,1.05,'esr',.2)
+        for i in range(13): # los flecos, uno a uno
+            a=i*2.4;q=1.9*np.sqrt((i+.6)/13.);r_=u*np.cos(a)+w*np.sin(a);m=b+d*(2.3+.5*(i%2))+r_*q*1.05;e.grupo();e.cap(b+d*.6+r_*q*.45,m,.42,.46,'fle',.1);e.cap(m,b+d*(4.6+1.3*((i*7)%5)/4.)+r_*(q*1.15+.25*(i%3)),.46,.34,'fle',.25)
         return
     e.cap(p-d*2.4,p+d*1.2,.85,.85,'emp');e.esf(p-d*3,1.1,'gar');e.grupo();e.cap(p+d*1.6-u*2.6,p+d*1.6+u*2.6,.8,.8,'gar');m={2:'hoj',3:'lev',4:'qui'}[n];L+=(n-2)*1.6
     M=np.stack([u,w,d],1);cu=.9 if n==2 else 0

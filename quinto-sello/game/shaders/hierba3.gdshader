@@ -16,4 +16,4 @@ void vertex(){
 	wp=vec3(o.x+v.x*step(.001,h),y*h,o.z+v.z*step(.001,h)); if(h<=0.0) wp=vec3(o.x,-5.0,o.z); VERTEX=(inverse(MODEL_MATRIX)*vec4(wp,1.0)).xyz; NORMAL=normalize(vec3((r1-.5)*.6,1.0,(r2-.5)*.6+.2));
 	vec3 a=k==12?vec3(.66,.58,.30):(k==4||k==15?vec3(.40,.50,.20):(k==13?vec3(.38,.44,.20):(k==14?vec3(.56,.54,.25):vec3(.64,.55,.30)))); a=mix(a,vec3(.72,.62,.32),step(.72,r2)*.55); co=a*(.62+.78*y)*(.84+.36*r3);
 }
-void fragment(){ vec3 c=lin(co)*tin.rgb; ROUGHNESS=.5; if(tapa(wp,FRAGCOORD.xy)) discard; ALBEDO=sal(c); EMISSION=sal(c*(m_amb.rgb*.95+lucecitas(wp,vec3(0.0,1.0,0.0)))); }
+void fragment(){ vec3 c=lin(co)*tin.rgb; ROUGHNESS=.5; if(tapa(wp,FRAGCOORD.xy)) discard; ALBEDO=sal(c); EMISSION=sal(c*(sombra(wp,vec3(0.0,1.0,0.0))*.95+lucecitas(wp,vec3(0.0,1.0,0.0)))); }

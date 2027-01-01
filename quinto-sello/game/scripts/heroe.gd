@@ -149,7 +149,7 @@ func _patin()->void: ## en patinete: rapido, con inercia y sin pegar
 	if vel_.length()>.2:
 		f=vel_.normalized();var ch:=mueve(vel_,AND,true)
 		if ch!=Vector2.ZERO:
-			if vel_.length()>2.6:M.sacude(3.);son("golpe3",-6.);M.fx("chispa",p+ch*7+Vector2(0,-8));G.vib(30)
+			if vel_.length()>2.6:M.sacude(3.);son("golpe3",-6.);M.rom.golpe(p+f*10.+Vector2(0,-4),10.,"choque");M.fx("chispa",p+ch*7+Vector2(0,-8));G.vib(30)
 			if ch.x!=0.:vel_.x*=-.25
 			if ch.y!=0.:vel_.y*=-.25
 		if n%9==0 and vel_.length()>2.2:M.fx("polvo",p-f*8)
@@ -223,7 +223,7 @@ func _moto()->void: ## pesa, resbala y se tumba en las curvas
 		if n%26==0:son("frena",-9.)
 	var ch:=mueve(vel_,AND,true)
 	if ch!=Vector2.ZERO:
-		if vel_.length()>2.4:M.sacude(4.);son("golpe3",-4.);M.fx("chispa",p+ch*9.+Vector2(0,-8));G.vib(35);bot_=3.
+		if vel_.length()>2.4:M.sacude(4.);son("golpe3",-4.);M.rom.golpe(p+d*11.+Vector2(0,-4),13.,"moto");M.fx("chispa",p+ch*9.+Vector2(0,-8));G.vib(35);bot_=3.
 		gas*=-.22 if absf(ch.dot(d))>.6 else .7
 		if ch.x!=0.:vel_.x*=-.2
 		if ch.y!=0.:vel_.y*=-.2
