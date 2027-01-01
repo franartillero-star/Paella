@@ -74,11 +74,12 @@ func dib(e:Lapiz)->void:
 		e.cuerpo("p_"+sp,p,0.,yaw,A,Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf,1.,inc)
 		H=e.alto("p_"+sp)
 	if marca:e.obj("o_marca",p,H+13.+sin(n*.12)*2.,n*.05)
-	if bt>0 and boc!="":globo(e.c,e.q(p,H+4.),boc)
+	if bt>0 and boc!="":globo(e.c,e.q(p,H+4.),boc,e.q(M.yo.p,12.))
 	elif not fijo and cha!=null and int(n/70.+k)%2==0:e.obj("o_bocadillo",p,H+9.+sin(n*.1),e.w.giro)
-static func globo(c:CanvasItem,q:Vector2,t_:String)->void: ## bocadillo
+static func globo(c:CanvasItem,q:Vector2,t_:String,yo:=Vector2(-999,-999))->void: ## bocadillo; se aparta a un lado si iba a tapar al protagonista
 	var L:=T.lines(t_,112.);var w:=0.
 	for l in L:w=maxf(w,T.w(l)*.834)
 	var r:=Rect2(q+Vector2(-w*.5-6,-L.size()*9.-10.),Vector2(w+12,L.size()*9.+6.));var V_:=c.get_viewport_rect().size;r.position.x=clampf(r.position.x,3.,maxf(3.,V_.x-r.size.x-3.));r.position.y=maxf(3.,r.position.y)
+	if r.grow_individual(8,12,8,14).has_point(yo):r.position.x=yo.x+10. if (yo.x<=q.x or yo.x-10.-r.size.x<3.) and yo.x+10.+r.size.x<V_.x-3. else yo.x-10.-r.size.x
 	T.caja(c,r,Color(1.,.975,.92,.97),Color("2a1c38"),4.,2.5);var x:=clampf(q.x,r.position.x+8.,r.end.x-8.);c.draw_colored_polygon(PackedVector2Array([Vector2(x-4,r.end.y-.6),Vector2(x+4,r.end.y-.6),Vector2(x,r.end.y+4.6)]),Color("2a1c38"));c.draw_colored_polygon(PackedVector2Array([Vector2(x-2.8,r.end.y-1.2),Vector2(x+2.8,r.end.y-1.2),Vector2(x,r.end.y+2.8)]),Color(1.,.975,.92))
 	for i in L.size():T.s(c,L[i],r.position+Vector2(6,9.4+i*9.),Color("302040"),-1,false)

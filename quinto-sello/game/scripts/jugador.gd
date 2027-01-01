@@ -441,9 +441,14 @@ func _junto_agua(c:Vector2i)->bool: ## metido en un rincon de una o dos casillas
 func orilla()->void: ## con el flotador se puede acabar en el agua: volver a tierra
 	var n:=0
 	while M.map.ciudad and (M.map.c(celda().x,celda().y)!=0 or n>0 and not _firme(celda().x,celda().y) or n==0 and _junto_agua(celda())) and n<300:
-		n+=1;var c:=celda();var L:=99.;var q:=Vector2.ZERO
-		for y in range(-12,13):for x in range(-12,13):if Vector2(x,y).length()<L and _firme(c.x+x,c.y+y):L=Vector2(x,y).length();q=Vector2(x,y)
-		bo.eje=q.normalized();await tic()
+		n+=1;var c:=celda();var A:={c:c};var Q:=[c];var k:=0;var fin:=c
+		while k<Q.size(): ## por tierra o nadando, pero rodeando vallas
+			var u:Vector2i=Q[k];k+=1
+			if u!=c and _firme(u.x,u.y):fin=u;break
+			for d in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var w:Vector2i=u+d;if not A.has(w) and maxi(absi(w.x-c.x),absi(w.y-c.y))<15 and M.pasa(w.x,w.y,M.yo.modo(),M.yo):A[w]=u;Q.append(w)
+		while A[fin]!=c and fin!=c:fin=A[fin]
+		bo.eje=(Vector2(fin*16)+Vector2(8,8)-M.yo.p).normalized() if fin!=c else Vector2.ZERO;await tic()
 	apaga()
 func ve2(d:String,b:Vector2i)->bool: ## a un punto de una de las dos ciudades, cruzando si hace falta
 	if M.map.id=="casas" or not M.map.ciudad:await sal()

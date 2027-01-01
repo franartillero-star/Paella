@@ -135,6 +135,8 @@ func cam(ya:=false)->void: ## un paso de camara
 	else:q=q.clamp(Vector2(120,90),Vector2(M.map.w*16-120,M.map.h*16-90))
 	if M.j and M.j.dlg and M.j.dlg.act and M.j.dlg.L.size()>0:q+=Vector2(sin(giro),cos(giro))*alz*16.*.15 ## que el texto no tape a nadie
 	if M.map.ciudad and M.foco==null:q-=Vector2(sin(gb),cos(gb))*alb*1.9 ## el protagonista, algo por debajo del centro: se ven mas fachadas
+	if M.map.ciudad and M.foco==null and M.arena.is_empty() and not yo.pat: ## corriendo calle arriba no se queda en el borde de abajo, donde van los dialogos y los botones
+		var u:=Vector2(sin(gb),cos(gb));var d:=(yo.p-q).dot(u)-alb*16.*.15/maxf(.4,sin(pib));if d>0.:q+=u*d
 	if ya or cb.distance_to(q)>W.x*1.2:
 		cb=q
 		if not ya and M.map.ciudad and M.foto.is_empty() and M.foco==null:_asoma(true);gb=deg_to_rad(-27.)+gm;giro=gb

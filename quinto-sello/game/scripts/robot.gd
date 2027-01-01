@@ -13,7 +13,7 @@ func _ready()->void:
 var mudo:=false
 func _physics_process(_d:float)->void:
 	if mudo and j.dlg and j.dlg.act:j.dlg.salta()
-	if G.arg.has("ojo") and Engine.get_physics_frames()%10==0 and j.m and j.m.yo and j.jugando:print("OJO %d %.1f %.1f %d %d %d %d"%[Engine.get_physics_frames(),rad_to_deg(j.m.vis.giro),rad_to_deg(j.m.vis.pica),int(j.m.vis.w3.oculto(j.m.yo.p)),j.m.yo.p.x/16.,j.m.yo.p.y/16.,_faltan()])
+	if G.arg.has("ojo") and Engine.get_physics_frames()%10==0 and j.m and j.m.yo and j.jugando:print("OJO %d %.1f %.1f %d %d %d %d %.2f"%[Engine.get_physics_frames(),rad_to_deg(j.m.vis.giro),rad_to_deg(j.m.vis.pica),int(j.m.vis.w3.oculto(j.m.yo.p)),j.m.yo.p.x/16.,j.m.yo.p.y/16.,_faltan(),.5+(j.m.yo.p-j.m.vis.ce).dot(Vector2(sin(j.m.vis.giro),cos(j.m.vis.giro)))*sin(j.m.vis.pica)/16./j.m.vis.alz])
 	if G.arg.has("cada") and Engine.get_physics_frames()%int(G.arg.cada)==0:_foto(str(Engine.get_physics_frames()/int(G.arg.cada)))
 	if L.is_empty():return
 	if ir.size()>0: ## camino por puntos, para grabar paseos

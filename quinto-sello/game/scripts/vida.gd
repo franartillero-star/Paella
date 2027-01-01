@@ -155,7 +155,7 @@ func dib(e:Lapiz)->void:
 			gira(f,.5);e.obj("busf" if sp=="bus" else sp+str(esp)+"f",p,.6 if int(pie/9.)%2 and va>.3 else 0.,yaw);e.sombra(p,20. if sp!="bus" else 30.,.35);var u:=f.normalized();var o:=u.orthogonal();var la:=27. if sp=="coche" else(32. if sp!="bus" else 58.);var no:float=M.vis.noc
 			if va<.3 or est==1:for s in[-8.,8.]:e.halo(p-u*la+o*s,8.,12.,Color(1,.15,.08,.9))
 			if no>.25:for s in[-8.,8.]:e.halo(p+u*la+o*s,8.,18.,Color(1,.92,.7,no));e.mota(Lapiz.v3(p+u*(la+.6)+o*s,8.),4.,Color(1,.97,.85),1)
-			if bt>0:Gente.globo(e.c,e.q(p,34.),boc)
+			if bt>0:Gente.globo(e.c,e.q(p,34.),boc,e.q(M.yo.p,12.))
 		"barca":
 			e.obj(sp,p,sin(n*.04+k)*.9,atan2(-f.y,f.x))
 			for i in 3:for s in[-1.,1.]:var q:=p-f*(16.+i*9);e.cinta(Lapiz.v3(q+f.orthogonal()*s*(3.+i*2.),.8),Lapiz.v3(q-f*9+f.orthogonal()*s*(5.+i*2.),.8),1.3,Color(.85,.97,1.,(.6-.16*i)*minf(1.,va*5.)))
