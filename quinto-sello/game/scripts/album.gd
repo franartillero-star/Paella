@@ -1,6 +1,6 @@
 class_name Album
 ## Album de cromos de Melilla, sobres, ropa y motos que se ganan. Es del movil, no de la partida: vale para todas
-const PAG:=["SITIOS","VECINOS","BICHOS","JEFES","LOS CINCO"]
+const PAG:=["SITIOS","VECINOS","BICHOS","JEFES","CINCO"]
 const GEN:=["mohamed","karim","anselmo","abuela","yamina","abdel","raquel","vijay","samuel","pescador","legion","chaval","chavala","senor","taxista","enfermera","paco","encarni","mimuna","hamed","pepe","toni","marga","salomon","pura","loli","piston","nora","dani","yas","ruben","colono","panadera","nina","sereno","torero","aguador"]
 const ROP:=["DE DIARIO","DE GALA","DE FERIA","DE PLAYA","DEL BARRIO"]
 const MOT:=["ROJA","AZUL","NEGRA","ROSA","DORADA","VERDE"]

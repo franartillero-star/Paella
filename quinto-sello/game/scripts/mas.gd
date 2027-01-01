@@ -155,7 +155,7 @@ func p_foto(m:Menu)->void:
 func _bt(m:Menu,i:String,r:Rect2,t:String,cb:Callable)->void:
 	m.W.append([i,r,cb,true]);T.caja(m,r,Color(.09,.12,.20,.80),T.ORO if m.sel==i else Color(1,1,1,.20),4.,1.);T.s(m,t,Vector2(r.get_center().x,r.get_center().y+4),T.ORO if m.sel==i else T.CRE,0)
 ## ------------------------------------------------------------------ reto del dia
-const RET:={gig=["GIGANTES","Pocos, pero como armarios de tres puertas."],mini=["A MILLARES","Chiquititos y por docenas. Como los sobrinos."],cris=["DE CRISTAL","Pegáis el doble. Os rompéis con nada."],tra=["TRACA FINAL","Petardos sin fondo. Lo demás, a puñetazos."],jef=["SOLO JEFES","Uno detrás de otro. Más flojos, pero jefes."],don=["DON A DISCRECIÓN","El nervio no se acaba. Los dones, tampoco."],rel=["A RELEVOS","En cada oleada le toca a otro. Quiera o no."],sin=["A PELO","Ni escopeta, ni petardos, ni chancla. Manos."],rap=["CON PRISA","Minuto y medio. Cada oleada regala veinte segundos."],duo=["DE DOS EN DOS","La fuerza de dos se llena sola."],osc=["SE FUE LA LUZ","La compañía dice que están en ello."]}
+const RET:={gig=["GIGANTES","Pocos, pero como armarios de tres puertas."],mini=["A MILLARES","Chiquititos y por docenas. Como los sobrinos."],cris=["DE CRISTAL","Pegáis el doble. Os rompéis con nada."],tra=["TRACA FINAL","Petardos sin fondo. Y la espada vieja, por si acaso."],jef=["SOLO JEFES","Uno detrás de otro. Más flojos, pero jefes."],don=["DON A DISCRECIÓN","El nervio no se acaba. Los dones, tampoco."],rel=["A RELEVOS","En cada oleada le toca a otro. Quiera o no."],sin=["A PELO","Ni escopeta, ni petardos, ni chancla. Espada y gracias."],rap=["CON PRISA","Minuto y medio. Cada oleada regala veinte segundos."],duo=["DE DOS EN DOS","La fuerza de dos se llena sola."],osc=["SE FUE LA LUZ","La compañía dice que están en ello."]}
 const MED:=["BRONCE","PLATA","ORO"];const COM:=[Color("c87c48"),Color("c8d0dc"),Color("ffd048")]
 static func dia()->int:
 	if G.arg.has("dia"):return int(G.arg.dia)
@@ -185,7 +185,7 @@ func _al_reto()->void:
 	if "cris" in R.mod:e.vmax=5
 	if "sin" in R.mod or "tra" in R.mod:
 		for k in["escopeta","garbancera","chancla","tirachinas","farol","levante","petardos"]:e.inv.erase(k)
-		e.obj="";if "tra" in R.mod:e.inv.petardos=1;e.obj="petardos";e.eq.esp=0;e.petmax=10
+		e.obj="";if "tra" in R.mod:e.inv.petardos=1;e.obj="petardos";e.eq.esp=1;e.petmax=10
 	await j._lanza_des(e);j.des.mod=R.mod;j.des.ret=R;j.des.lim=90.;j.hud.aviso(" y ".join(R.mod.map(func(k):return RET[k][0])).capitalize()+".")
 func mod(k:String)->bool:return not j.des.is_empty() and k in j.des.get("mod",[])
 func _reto_paso(m:Mundo)->void:
