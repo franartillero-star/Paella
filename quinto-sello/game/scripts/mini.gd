@@ -230,7 +230,7 @@ func _draw()->void:
 			T.s(self,"Hay que llegar a %d"%J[3],Vector2(V.x*.5+44,122),T.GRI)
 		"punto":
 			_estampa(Vector2(V.x*.5,62))
-			var R:=Rect2(V.x*.5-130,104,260,18);draw_rect(R.grow(2),Color.BLACK);draw_rect(R,Color("b04038"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an*1.9),R.position.y,R.size.x*o.an*3.8,18),Color("e0a030"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an),R.position.y,R.size.x*o.an*2.,18),Color("48b060"));draw_rect(Rect2(R.position,Vector2(260,6)),Color(1,1,1,.16))
+			var R:=Rect2(V.x*.5-130,104,260,18);draw_rect(R.grow(2),Color.BLACK);draw_rect(R,Color("b04038"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an*1.9),R.position.y,R.size.x*o.an*3.8,18).intersection(R),Color("e0a030"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an),R.position.y,R.size.x*o.an*2.,18).intersection(R),Color("48b060"));draw_rect(Rect2(R.position,Vector2(260,6)),Color(1,1,1,.16))
 			var x:float=R.position.x+R.size.x*o.a;draw_colored_polygon(PackedVector2Array([Vector2(x,102),Vector2(x-6,92),Vector2(x+6,92)]),Color.WHITE);draw_line(Vector2(x,102),Vector2(x,124),Color.WHITE,2.)
 			if o.has("u") and n-o.u[0]<34:T.h(self,"¡CLAVADO!" if o.u[1] else "UY…",Vector2(V.x*.5+88,66),Color("80f0a0") if o.u[1] else Color("ff9080"),0,15.)
 			for i in 6:draw_circle(Vector2(V.x*.5-50+i*20,141),5.,Color("48b060") if i<pts else(Color("804038") if i<o.k else Color(1,1,1,.18)))
@@ -258,7 +258,7 @@ func _draw()->void:
 			_pie("EN SU PUNTO %d"%pts,"HACEN FALTA %d"%J[3],o.t/2400.)
 		"cae":
 			for x in o.f:
-				if x[1]<34. or x[1]>150.:continue
+				if x[1]<50. or x[1]>150.:continue
 				var c:=Vector2(x[0],x[1])
 				if q=="goteras" and x[2]!=5:_bola(c,5.5,Color("60b8f0"));draw_colored_polygon(PackedVector2Array([c+Vector2(-4,-4),c+Vector2(4,-4),c+Vector2(0,-13)]),Color("60b8f0"))
 				elif x[2]==5:draw_rect(Rect2(c-Vector2(9,3),Vector2(18,7)),Color("6a4030"));draw_rect(Rect2(c-Vector2(9,9),Vector2(8,8)),Color("6a4030"))

@@ -542,7 +542,7 @@ func habla(quien:String)->void:
 		await espera();var g:Gente=null;for x in M.N:if x.id_==quien:g=x
 		if g==null:falla("no esta "+quien);return
 		var c:=Mapa.ce(g.p-Vector2(0,3));var h:=false
-		for d in[Vector2i(0,1),Vector2i(1,0),Vector2i(-1,0),Vector2i(0,-1),Vector2i(0,2)]:
+		for d in[Vector2i(0,1),Vector2i(1,0),Vector2i(-1,0),Vector2i(0,-1),Vector2i(0,2),Vector2i(0,3),Vector2i(1,2),Vector2i(-1,2),Vector2i(1,3),Vector2i(-1,3),Vector2i(2,1),Vector2i(-2,1),Vector2i(2,2),Vector2i(-2,2),Vector2i(0,-2),Vector2i(1,-2),Vector2i(-3,0),Vector2i(0,-3),Vector2i(3,0)]:
 			var q:Vector2i=c+d;if _solida(q.x,q.y,Vector2i(-1,-1)) or ruta(celda(),q).is_empty() and celda()!=q:continue
 			await ve(q);await mira((g.p-M.yo.p).normalized());await pulsa(G.ATQ);await tic(6)
 			if j.dlg.act:h=true
