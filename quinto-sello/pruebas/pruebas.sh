@@ -17,5 +17,5 @@ grupo(){ local n=$1 c=$2 N=$3 i e; local S="--limpio --local --robot=historia --
  timeout ${T:-60} godot --headless --path . -- $S --red=host --yo=A$n $4 > $O/$n.1.txt 2>&1 &
  for i in $(seq 2 $N); do sleep .4; e="$5"; [ $i = $N ] && e="$5 $6"; timeout ${T:-60} godot --headless --path . -- $S --red=join --yo=B$i$n --heroe=${H[$i]} $e > $O/$n.$i.txt 2>&1 & done; wait
  local q=$(cat $O/$n.?.txt | grep -c 'jugando con') f=$(cat $O/$n.?.txt | grep -c 'SCRIPT ERROR'); echo "$n: entran $q de $N, vuelve $(grep -c reentra $O/$n.1.txt), errores $f"; [ $q -ge $N ] && [ $f = 0 ] || M=1; }
-cinco(){ grupo cinco5 TRWQPL 5 "--desde=9 --hasta=10 --dios=1" "--hasta=10"; grupo corte3 MNHJKL 3 "--desde=9 --hasta=10 --dios=1" "--hasta=10" "--corte=8,14"; }
+cinco(){ grupo cinco5 TRWQPK 5 "--desde=9 --hasta=10 --dios=1" "--hasta=10"; grupo corte3 MNHJKP 3 "--desde=9 --hasta=10 --dios=1" "--hasta=10" "--corte=8,14"; }
 case ${1:-todo} in revisa)revisa;; historia)historia;; extras)extras;; pareja)pareja;; cinco)cinco;; todo)revisa;historia;extras;pareja;cinco;; esac; exit $M

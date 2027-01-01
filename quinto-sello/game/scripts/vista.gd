@@ -57,7 +57,10 @@ func _tapa(q:Vector2,ex:=false)->PackedFloat32Array: ## cuanto tapan las casas d
 	if not ex and vc_.has(k):return vc_[k]
 	if vc_.size()>1500:vc_.clear()
 	var o:=PackedFloat32Array();o.resize(RU);var c:=Vector2(k.x*2+1,k.y*2+1);if ex or M.map.c(int(c.x),int(c.y))!=0:c=q
-	var t0:=tan(deg_to_rad(PIB));var t1:=tan(deg_to_rad(PIM));for i in RU:var a:=i*TAU/RU;o[i]=_mal(w3.pende(c,.5,Vector2(sin(a),cos(a))),t0,t1)
+	var t0:=tan(deg_to_rad(PIB));var t1:=tan(deg_to_rad(PIM));for i in RU:
+		var u:=Vector2(sin(i*TAU/RU),cos(i*TAU/RU));var p:=w3.pende(c,.5,u)
+		if ex and p<t1:var l:=Vector2(u.y,-u.x)*.45;p=maxf(p,maxf(w3.pende(c+l,.5,u),w3.pende(c-l,.5,u))) ## que se vea entero, no medio hombro detras de un mirador
+		o[i]=_mal(p,t0,t1)
 	if not ex:vc_[k]=o
 	return o
 func _sigue_()->Array: ## por donde parece que va a seguir, doblando con la calle

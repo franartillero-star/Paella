@@ -10,7 +10,7 @@ uniform vec4 tin=vec4(1.0); // tinte
 uniform vec4 des=vec4(0.0); // destello rgb y fuerza
 uniform float alfa=1.0;
 uniform vec4 propia=vec4(0.0); // luz propia para los menus (w=1)
-varying vec3 wp; varying vec3 wn; varying vec3 lo; varying vec4 ct;
+varying vec3 wp; varying vec3 wn; varying vec3 lo; varying vec4 ct; varying float pr_;
 vec4 hu(int s,vec4 q){ return mix(texelFetch(hue,ivec2(s,int(q.x+.5)),0),texelFetch(hue,ivec2(s,int(q.y+.5)),0),q.z); }
 vec4 ba(int s){ vec4 a=hu(s,cua); return pre.w>.004?mix(a,hu(s,pre),pre.w):a; }
 void vertex(){
@@ -44,5 +44,9 @@ void fragment(){
 	if(alfa<.99&&bay(FRAGCOORD.xy)>=alfa) discard;
 	vec3 c=lin(ct.rgb); float h=fract(sin(dot(floor(lo*1.3+.5),vec3(12.98,78.23,37.71)))*43758.5); c*=.90+.20*h; c*=tin.rgb; c=mix(c,des.rgb,des.w);
 	vec3 n=normalize(wn); float lum=1.0-ct.a;
-	float ao=.62+.38*smoothstep(0.0,10.0,lo.y); bool pr=propia.w>.5; float fu=pr?1.0:fuera(wp); vec3 am=pr?propia.rgb:m_amb.rgb; vec3 lu=pr?vec3(0.0):lucecitas(wp,n); ALBEDO=sal(c*fu); EMISSION=sal(fu*c*(am*(.62+.38*n.y)*ao+lu)+fu*(c*lum*1.3+des.rgb*des.w*.6));
+	float ao=.62+.38*smoothstep(0.0,10.0,lo.y); bool pr=propia.w>.5; float fu=pr?1.0:fuera(wp); pr_=pr?0.0:1.0; vec3 am=pr?propia.rgb:m_amb.rgb*1.18; vec3 lu=pr?vec3(0.0):lucecitas(wp,n); ALBEDO=sal(c*fu); EMISSION=sal(fu*c*(am*(.62+.38*n.y)*ao+lu)+fu*(c*lum*1.3+des.rgb*des.w*.6));
+}
+void light(){ // a la sombra de una casa, luz de relleno del lado de la camara y un filo claro: que nunca se pierdan en la calle
+	float a=clamp(dot(NORMAL,LIGHT),0.0,1.0)*ATTENUATION; float v=clamp(dot(NORMAL,VIEW),0.0,1.0); float r=1.0-v; r*=r*r;
+	DIFFUSE_LIGHT+=(a+pr_*(1.0-a)*(.10+.16*v+.34*r*clamp(NORMAL.y+.35,0.0,1.0)))*LIGHT_COLOR/PI;
 }
