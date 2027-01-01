@@ -31,6 +31,8 @@ func monta(m:Mapa)->void:
 	for i in capas.size():ca[i]=T_.find(capas[i])
 	var de:=0. if m.ciudad else 1.;var s:=M3.mat("suelo");s.set_shader_parameter("capa",ca);s.set_shader_parameter("dentro",de);M3.mat("hueco").set_shader_parameter("dentro",de);M3.mat("muro").set_shader_parameter("dentro",de)
 	if hie:hie.visible=m.ciudad
+	hh=PackedByteArray()
+	if m.ciudad:var b_:=FileAccess.get_file_as_bytes("res://mapa/%s_h.dat"%m.id);hw=b_.decode_u32(0);hz=b_.decode_u32(4);hh=b_.slice(12).decompress(hw*hz,FileAccess.COMPRESSION_DEFLATE)
 	ruta="res://mapa/%s_m.dat"%(m.id if m.id!="a" else "r");RenderingServer.global_shader_parameter_set("m_otra",1. if m.id=="a" else 0.);var f:=FileAccess.open(ruta,FileAccess.READ);nt=Vector2i(f.get_32(),f.get_32());ix=f.get_buffer(nt.x*nt.y*12).to_int32_array()
 var lej:=0.;var sb:=PackedByteArray();var six:=PackedInt32Array();var sbo:=0;var snx:=0;var sny:=0;var stz:={};var sor:=Vector2i(-999,-999);const VN:=6
 func ventana()->void: ## el suelo se sube a la tarjeta por ventanas de 192x192 casillas alrededor de la camara
@@ -53,6 +55,24 @@ func _seca()->bool: ## suelos puestos sobre la marcha: agua que se vacia
 		if map.par[q]!="seco":continue
 		ok=true;cls.fill_rect(Rect2i(q*4-sor*128,Vector2i(4,4)),Color8(8,0,0))
 	return ok
+var hh:=PackedByteArray();var hw:=0;var hz:=0 ## alto de los tejados, en octavos de casilla
+## pendiente minima con la que hay que mirar para ver el punto q (en casillas, a y de alto) desde el rumbo u: 0 si no hay nada delante
+func pende(q:Vector2,y:float,u:Vector2,tope:=1.)->float:
+	var t:=0.;var s:=.7
+	if hh.is_empty() or q.x<0. or q.y<0. or q.x>=hw or q.y>=hz:return 0.
+	var h0:=hh[int(q.y)*hw+int(q.x)] ## el alero o el toldo que tiene encima no cuenta
+	while s*maxf(t,tope)<22.-y:
+		var x:=int(q.x+u.x*s);var z:=int(q.y+u.y*s)
+		if x<0 or z<0 or x>=hw or z>=hz:break
+		var h:=hh[z*hw+x]
+		if h>0 and(h>h0 or s>2.2):t=maxf(t,(h*.125-y)/s)
+		s+=.7 if s<8. else 1.
+	return t
+var calla:=false ## en las postales no hay siluetas
+func oculto(p:Vector2)->bool: ## le tapa una casa al que esta aqui? (en pixeles de juego)
+	if hh.is_empty() or calla:return false
+	var q:=p*.0625;var d:=Vector3(cam.position.x-q.x,cam.position.y-.3,cam.position.z-q.y);var l:=Vector2(d.x,d.z).length()
+	return pende(q,.3,Vector2(d.x,d.z)/maxf(l,.01),d.y/maxf(l,.01))>d.y/maxf(l,.01)
 func _lee(q:Vector2i)->PackedByteArray:
 	var i:=(q.y*nt.x+q.x)*3
 	if ix[i+1]==0:return PackedByteArray()
@@ -76,21 +96,22 @@ func trozos(ya:=false)->void:
 		if is_instance_valid(a[0]) and not a[0].is_queued_for_deletion():
 			M3.pon_reb(a[0].mesh,a[1])
 			if not ya:break
-	var c:=Vector2(cen.x,cen.z);var r:=Rect2(c-Vector2(25,25)-Vector2(ojo.x,ojo.z)*5.,Vector2(50,50)).grow(12. if lej>.05 else 0.)
+	var c:=Vector2(cen.x,cen.z)-Vector2(ojo.x,ojo.z).normalized()*5.;var ra:=maxf(37.,alto*1.75)+(28. if lej>.02 else 8.);var r:=Rect2(c-Vector2(ra,ra),Vector2(ra,ra)*2.)
 	for y in range(maxi(0,int(r.position.y)/32),mini(nt.y-1,int(r.end.y)/32)+1):
 		for x in range(maxi(0,int(r.position.x)/32),mini(nt.x-1,int(r.end.x)/32)+1):
 			var q:=Vector2i(x,y)
-			if tro.has(q):continue
+			if tro.has(q) or _lejos(q,c)>ra:continue
 			if ya:
 				if pend.has(q):WorkerThreadPool.wait_for_task_completion(pend[q]);pend.erase(q);hechos=hechos.filter(func(a):return a[0]!=q)
 				_mete(q,_lee(q))
 			elif not pend.has(q):pend[q]=WorkerThreadPool.add_task(_tarea.bind(q))
-	if tro.size()>(12 if lej<.05 else 20):
+	if tro.size()>16:
 		for q in tro.keys():
-			if (Vector2(q)+Vector2(.5,.5)).distance_to(c/32.)>(2.3 if lej<.05 else 3.2):
+			if _lejos(q,c)>ra+22.:
 				if tro[q]:tro[q].queue_free()
 				tro.erase(q)
 const ARB:=["pino","pino2","ficus","platano","naranjo","jacaranda","palmera","palmera2","palmeron","datilera","cipres","arbusto","adelfa","buganvilla","chumbera_p","pita","roca0","roca1"]
+static func _lejos(q:Vector2i,c:Vector2)->float:return c.distance_to(c.clamp(Vector2(q)*32.,Vector2(q)*32.+Vector2(32,32)))
 func cambia()->void:if _seca():clt.update(cls)
 func piezas(L_:Array,otra:=false)->void: ## L_: [nombre, posicion en pixeles]
 	var D:={}
@@ -109,7 +130,7 @@ func piezas(L_:Array,otra:=false)->void: ## L_: [nombre, posicion en pixeles]
 			var i:=MultiMeshInstance3D.new();i.multimesh=MultiMesh.new();i.multimesh.transform_format=MultiMesh.TRANSFORM_3D;i.multimesh.mesh=me;add_child(i);mm[n]=i
 		var u:MultiMesh=mm[n].multimesh;var k:int=D[n].size()/12
 		if u.instance_count<k:u.instance_count=k+6
-		D[n].resize(u.instance_count*12);u.buffer=D[n];u.visible_instance_count=k;mm[n].custom_aabb=AABB(cen-Vector3(40,2,40),Vector3(80,14,80))
+		D[n].resize(u.instance_count*12);u.buffer=D[n];u.visible_instance_count=k;mm[n].custom_aabb=AABB(cen-Vector3(48,2,48),Vector3(96,16,96))
 var mam:MultiMeshInstance3D=null
 func manchas(L_:Array)->void: ## [sitio, radio, giro, dibujo]: tinta 0-3, rodada 4
 	if mam==null:

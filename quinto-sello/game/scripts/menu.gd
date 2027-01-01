@@ -247,7 +247,7 @@ func _opc(y:float)->void:
 	y+=20.;var SN:=["NO","SÍ"]
 	match otab:
 		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+74,"Charlas por el camino","sub",SN)
-		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("sh",y+54,"Temblor en los golpes","shake",SN);_eli("fl",y+72,"Destellos","flash",SN)
+		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("gi_",y+54,"La cámara gira sola","gicam",SN);_eli("sh",y+72,"Temblor en los golpes","shake",SN);_eli("fl",y+90,"Destellos","flash",SN)
 		2:_eli("di",y,"Dificultad","dif",["PASEO","MELILLA","LEVANTE"]);_eli("cl",y+18,"Bichos por la calle","calle",["CASI NINGUNO","LOS JUSTOS","MUCHOS"]);_eli("co",y+36,"Correr sin pulsar nada","cor",SN);_eli("au",y+54,"Apuntar solo","auto",SN);T.s(self,["Para disfrutar de la historia.","Como está pensado.","Para quien no se corta con el levante."][int(G.cfg.dif)],Vector2(x,y+86),T.GRI,0)
 		3:_bar("op",y,"Brillo de los botones","op");_bar("bs",y+18,"Tamaño de los botones","bs");_eli("vi",y+36,"Vibración","vib",SN);b("mb",Rect2(x-140,y+58,138,17),"MOVER LOS BOTONES",func():j.mando.ed=true;abre("mandos"));b("rb",Rect2(x+2,y+58,138,17),"BOTONES DE FÁBRICA",func():G.cfg.pos={};G.cfg.bs=1.;G.cfg.op=.6;G.save();j.avisa("Botones en su sitio."))
 func p_mandos()->void:

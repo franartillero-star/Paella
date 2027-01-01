@@ -256,9 +256,9 @@ def _(o,S):
     for b in S.ed:
         q=E_.get(b['n'])
         if not q:continue
-        g=b['g'];c,bl,pi,H,ro=q;c,bl=tinte(S,c),tinte(S,bl);caras(o,g,H,c,pisos=pi,corn=[p[1]-.3 for p in pi[1:]],paso=2.3,bl=bl,pil=bl if len(pi)==3 else None);cs.tapas(o,g,H+.02,tinte(S,'c8b49c'),'azotea')
+        g=b['g'];c,bl,pi,H,ro=q;c,bl=tinte(S,c),tinte(S,bl);caras(o,g,H,c,pisos=pi,corn=[p[1]-.3 for p in pi[1:]],paso=2.3,bl=bl,pil=bl if len(pi)==3 else None);cs.azotea(o,g,H,tinte(S,'c8b49c'),c,bl)
         if ro=='rot0':
-            te=tinte(S,'d08048');q_,n,L=cara_a(g,(-.45,.89),6);F=Marco(o,q_[0],q_[1],n).sub(L/2);F.caja(-4.,-.3,-.6,4.,H+.8,.5,c,'revoco');F.caja(-1.9,3.9,.5,1.9,4.2,1.4,bl);F.h('bar4',0,4.2,3.8,2.4,1.36,rec=(0,0,1,.45))
+            te=tinte(S,'d08048');q_,n,L=cara_a(g,(.63,-.78),6);F=Marco(o,q_[0],q_[1],n).sub(L/2);F.caja(-4.,-.3,-.6,4.,H+.8,.5,c,'revoco');F.caja(-1.9,3.9,.5,1.9,4.2,1.4,bl);F.h('bar4',0,4.2,3.8,2.4,1.36,rec=(0,0,1,.45))
             for i in range(9):a0,a1=i/9*np.pi,(i+1)/9*np.pi;f=lambda a,r:(-np.cos(a)*r,6.+np.sin(a)*r*.95,.56);F.cara([f(a0,2.15),f(a1,2.15),f(a1,2.5),f(a0,2.5)],te);F.cara([(-np.cos(a0)*4.,H+.8,.5),(-np.cos(a1)*4.,H+.8,.5),(-np.cos(a1)*4.,H+.8+np.sin(a1)*1.9,.5),(-np.cos(a0)*4.,H+.8+np.sin(a0)*1.9,.5)],c,'revoco');F.cara([(-np.cos(a1)*4.,H+.8+np.sin(a1)*1.9,-.5),(-np.cos(a0)*4.,H+.8+np.sin(a0)*1.9,-.5),(-np.cos(a0)*4.,H+.8+np.sin(a0)*1.9,.6),(-np.cos(a1)*4.,H+.8+np.sin(a1)*1.9,.6)],te,'liso',1)
             [F.h('ay_t',u,4.3,1.15,3.2,.55,210) for u in(-1.2,0,1.2)];F.h('ay_o',0,6.,3.4,2.,.57,220);F.h('rot0',0,H-2.3,4.6,1.1,.58,240);[F.h('m_ven3',u,H-1.,.7,1.1,.55,150) for u in(-2.4,-1.2,0,1.2,2.4)];[F.h('gar0',u,0,1.9,2.9,.55) for u in(-2.1,0,2.1)]
             for u in(-4.,4.):F.caja(u-.5,-.3,-.6,u+.5,H+1.6,.75,c,'revoco');F.caja(u-.6,H+1.5,-.7,u+.6,H+1.8,.85,te);piramide(F,u,.05,.6,H+1.8,H+2.9,te,n=6)

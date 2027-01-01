@@ -35,7 +35,14 @@ def cerca(S,x,y,r=1,k=40,ok=None): # casilla despejada mas cercana
         if b and b[0]<=d*d:return b[1:]
     return b[1:] if b else None
 def prepara(al):
-    S=pl.carga(al);S.Z=Z;t=mayoria(S.sue);S.sue_t=t;S.mur=[];cob=S.cob>=.46
+    S=pl.carga(al);ed_=[b['g'] for b in S.ed];ar_=shapely.STRtree(ed_)
+    def baja(b): # una caseta suelta no tiene cinco pisos, y un solar estrecho no es una torre
+        g=b['g']
+        if b['st']=='S' or b['n_']<2 or g.area>34:return
+        r=g.minimum_rotated_rectangle.exterior.coords;m=min(np.hypot(r[1][0]-r[0][0],r[1][1]-r[0][1]),np.hypot(r[2][0]-r[1][0],r[2][1]-r[1][1]));pe=g.exterior.length if g.geom_type=='Polygon' else g.length
+        pega=sum(g.boundary.intersection(ed_[j].buffer(.3)).length for j in ar_.query(g.buffer(.3)) if ed_[j] is not g)/max(pe,.1)
+        n=b['n_'];mx=(1 if g.area<13 else 2 if g.area<24 else 3) if pega<.22 else max(1,int(m*1.05+.6));k=min(n,mx);b['H']-=(n-k)*cs.ALT[b['st']][1];b['n_']=k
+    S.Z=Z;t=mayoria(S.sue);S.sue_t=t;S.mur=[];cob=S.cob>=.46
     # murallas de Melilla la Vieja y de los fuertes: lineas del plano con su almenado
     rod=[v for v in S.via if v[1] not in('footway','path','cycleway','track')];paso=unary_union([v[0].buffer(v[4]/2+.3,cap_style=2) for v in rod]+[v[0].buffer(1.2) for v in S.via if v[1]=='footway'])
     for r in S.D['infra']:
@@ -52,9 +59,11 @@ def prepara(al):
     # alturas y estilo de cada casa
     HB=np.zeros(len(S.ed)+1,np.float32);r=np.random.default_rng(5)
     for i,b in enumerate(S.ed):
-        p=b['g'].representative_point();b['z']=int(S.reg[min(H-1,max(0,int(p.y))),min(W-1,max(0,int(p.x)))]);b['st'],b['n_'],b['H']=cs.alto(b,b['z']);mo.ajusta(b)
+        p=b['g'].representative_point();b['z']=int(S.reg[min(H-1,max(0,int(p.y))),min(W-1,max(0,int(p.x)))]);b['st'],b['n_'],b['H']=cs.alto(b,b['z']);baja(b);mo.ajusta(b)
         if not b['k'] and not b['n'] and b['g'].area<46 and r.random()<.15:b['ruina']=1 # en la otra Melilla estan caidas
         HB[i+1]=b['H']
+    for i,b in enumerate(S.ed): # el plano trae trozos de edificio dentro de otros: se dibuja solo el de fuera
+        b['den']=not(b['k'] and b['k']!='S') and not b.get('mon') and any(j!=i and ed_[j].area>b['g'].area*1.2 and ed_[j].intersection(b['g']).area>.5*b['g'].area for j in ar_.query(b['g']))
     S.HB=HB
     if al:altera(S)
     return S
@@ -280,7 +289,7 @@ def _tz(a):
 def mallas(S,solo=None):
     global _S;_S=S;D={};o=Obra();mo.todo(o,S);print('monumentos',sum(len(t.q[0])+len(t.q[1]) for t in o.t.values()))
     for i,b in enumerate(S.ed):
-        if b['k'] and b['k']!='S' or b.get('mon'):continue
+        if b['k'] and b['k']!='S' or b.get('mon') or b['den']:continue
         x0,y0,x1,y1=b['g'].bounds
         if max(x1-x0,y1-y0)>15.:cs.casa(o,b,i,S,S.al);continue # las muy grandes se reparten cara a cara entre los trozos que pisan
         p=b['g'].representative_point();D.setdefault((int(p.x)//CH,int(p.y)//CH),[]).append(i)
@@ -298,10 +307,10 @@ POS=[('Plaza de España','El corazón de Melilla. Si te pierdes, vuelve aquí.',
 ('Parque Hernández','Un pasillo de palmeras de punta a punta.',(-215,56),(-.5,.87),2.,26,14),
 ('Sagrado Corazón','Dos torres que se ven desde medio centro.','sagrado',(-.5,.86),11.,28,15),
 ('La Reconquista','Unos almacenes con dos torres. Hoy los harían con chapa.','Grandes Almacenes La Reconquista',(.2,1),9.,22,10),
-('Teatro Kursaal','Cine, teatro y palomitas en la solapa.','Gran Teatro Kursaal',(-.45,.89),8.,22,12),
+('Teatro Kursaal','Cine, teatro y palomitas en la solapa.','Gran Teatro Kursaal',(.63,-.78),8.,22,12),
 ('Monumental Cinema Sport','El cine de toda la vida.','Monumental Cinema Sport',(-.45,.89),9.,23,10),
 ('Mezquita Central','Arcos de herradura, torres y silencio.','mezquita',(-.45,.89),9.,25,14),
-('Mercado Central','Ahora se estudia música donde se vendían boquerones.','Mercado Central',(-.45,.89),5.,23,16),
+('Mercado Central','Ahora se estudia música donde se vendían boquerones.','Mercado Central',(.88,.47),5.,23,16),
 ('Torres V Centenario','Dos torres y un platillo que nadie ha visto volar.','torres',(-.6,.8),12.,33,16),
 ('Cargadero de mineral','Por aquí bajaba el hierro del Rif hasta los barcos.',(160,362),(-.6,.8),4.,27,14),
 ('Estación Marítima','Seis horas de barco y una manta que pica.',(470,128),(-.28,.96),4.,27,20),
@@ -310,7 +319,7 @@ POS=[('Plaza de España','El corazón de Melilla. Si te pierdes, vuelve aquí.',
 ('La Purísima Concepción','La iglesia más vieja de Melilla.','concepcion',(.42,.91),8.,22,12),
 ('Faro de Melilla','Lleva toda la vida guiñando el ojo.',(548,-202),(-.45,.89),7.,22,13),
 ('Hospital del Rey','Hoy guarda legajos. Antes, legionarios con paludismo.','Hospital del Rey',(-.45,.89),4.,20,13),
-('Mercado del Mantelete','Arcos, sombra y alguien regateando.','mantelete',(-.7,.7),3.,20,12),
+('Mercado del Mantelete','Arcos, sombra y alguien regateando.','mantelete',(-.7,-.7),3.,20,12),
 ('Ensenada de los Galápagos','Un trozo de mar metido en la muralla.',(349,-225),(-.3,.95),2.,24,12),
 ('Fuerte de Victoria Grande','Desde aquí se marcó el límite a cañonazos.','Fuerte de Victoria Grande',(-.45,.89),5.,26,20),
 ('Playa de San Lorenzo','Arena, toallas y levante.',(100,600),(-.6,.8),1.,28,14),

@@ -6,11 +6,13 @@ class Bot:
 var bo:=Bot.new();var ir:=[];var irn:=0
 func _ready()->void:
 	process_priority=-100
+	if G.arg.has("aj"):var k_:=0;for x in String(G.arg.aj).split(","):Vista.AJ[k_]=float(x);Vista.PIM=Vista.AJ[7];Vista.PIB=Vista.AJ[8];k_+=1
 	if G.arg.has("foto"):L=Array(String(G.arg.foto).split(";",false));dir=G.arg.get("dir",dir);G.used_touch=G.arg.has("touch")
 	elif ResourceLoader.exists("res://scripts/jugador.gd"):R=load("res://scripts/jugador.gd").new();R.j=j;R.bo=bo;G.bot=bo;add_child(R)
 var mudo:=false
 func _physics_process(_d:float)->void:
 	if mudo and j.dlg and j.dlg.act:j.dlg.salta()
+	if G.arg.has("ojo") and Engine.get_physics_frames()%10==0 and j.m and j.m.yo and j.jugando:print("OJO %d %.1f %.1f %d %d %d %d"%[Engine.get_physics_frames(),rad_to_deg(j.m.vis.giro),rad_to_deg(j.m.vis.pica),int(j.m.vis.w3.oculto(j.m.yo.p)),j.m.yo.p.x/16.,j.m.yo.p.y/16.,_faltan()])
 	if L.is_empty():return
 	if ir.size()>0: ## camino por puntos, para grabar paseos
 		var h:Heroe=j.m.yo;var d:Vector2=ir[0]-h.p
@@ -123,3 +125,15 @@ func _pt(p:Vector2)->Vector2:
 	if p.y<0:p.y+=V.y
 	return get_viewport().get_screen_transform()*p
 func _toca(i:int,p:Vector2,on:bool)->void:var ev:=InputEventScreenTouch.new();ev.index=i;ev.position=_pt(p);ev.pressed=on;Input.parse_input_event(ev)
+
+func _faltan()->int: ## trozos de ciudad que entran en el cuadro y aun no estan puestos
+	var w:Mundo3=j.m.vis.w3;var F:=w.cam.get_frustum();var n:=0
+	for y in w.nt.y:for x in w.nt.x:
+		var q:=Vector2i(x,y)
+		if w.ix[(y*w.nt.x+x)*3+1]==0 or Vector2(x*32.+16.-w.cen.x,y*32.+16.-w.cen.z).length()>110.:continue
+		var a:=Vector3(x*32.,0,y*32.);var ok:=true
+		for p in F:
+			var v:=Vector3(a.x if p.normal.x>0 else a.x+32.,0. if p.normal.y>0 else 14.,a.z if p.normal.z>0 else a.z+32.)
+			if p.is_point_over(v):ok=false;break
+		if ok and(not w.tro.has(q) or w.tro[q]!=null and w.reb.any(func(r):return r[0]==w.tro[q])):n+=1
+	return n

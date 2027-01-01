@@ -2,7 +2,7 @@ class_name Vista extends Node2D
 ## Todo lo que se ve del mundo: camara, luz, sombras, clima y quien sale en cada cuadro.
 ## La escena es un mundo en volumen que se pinta en pixeles limpios y luego se amplia sin perder nitidez.
 var M:Mundo;var vp:SubViewport;var lz:SubViewport;var pan:TextureRect;var V:=Vector2(640,360);var W:=Vector2(512,370);var R:=Vector2(320,180);var w3:Mundo3;var lap:Lapiz;var cl:Capa;var cli:Capa;var let:Capa;var pm:ShaderMaterial
-var cf:=Vector2.ZERO;var ce:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var dia:=1.;var L:=[];var LL:=[];var visk:=Vector2i(-99,-99);var usn:=0;var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var viento:=.4;var ciu:=true;var qv:=Vector4.ZERO;var alz:=18.;var giro:=0.;var pica:=0.;var qk:=-1
+var cf:=Vector2.ZERO;var ce:=Vector2.ZERO;var mira:=Vector2.ZERO;var tem:=0.;var zo:=1.;var zoq:=1.;var dia:=1.;var L:=[];var LL:=[];var visk:=Vector3i(-99,-99,0);var usn:=0;var n:=0;var rojo:=0.;var gris:=0.;var raro:=0.;var gra:GradientTexture2D;var viento:=.4;var ciu:=true;var qv:=Vector4.ZERO;var alz:=18.;var giro:=0.;var pica:=0.;var qk:=-1
 var amb:=Vector3.ONE;var scol:=Vector3.ONE;var sene:=1.;var sdir:=Vector3(-.9,-.8,-.6);var noc:=0.;var lis:=false
 class Capa extends Node2D:
 	var f:Callable
@@ -32,17 +32,66 @@ func mide()->void: ## pixeles enteros: la escena se amplia x2, x3, x4…
 	V=v;if vp.size!=Vector2i(v):vp.size=Vector2i(v)
 	pan.size=R;pan.position=Vector2.ZERO;w3.hierba([0,1,2][clampi(qk,0,2)]);w3.sun.shadow_enabled=qk>0 or true;RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072][clampi(qk,0,2)],true)
 func a_pan(q:Vector2)->Vector2:return w3.cam.unproject_position(Lapiz.v3(q+Vector2(0,16),16.))*(R.y/V.y) ## del mundo a la pantalla
+var gp:=0.;var ep:=Vector2.ZERO ## rumbo del mando: mientras lo sostienes no cambia porque la camara se asome
+func a_paso(e:Vector2)->Vector2:
+	if e.length()<.2 or n<gman+40:ep=Vector2.ZERO;gp=giro
+	elif ep==Vector2.ZERO or absf(ep.angle_to(e))>.55:ep=e;gp=giro
+	return e.rotated(-gp)
 func a_mundo(e:Vector2)->Vector2:return e.rotated(-giro) ## de la cruceta al suelo: arriba es hacia el fondo de la imagen
 func monta()->void: ## mapa nuevo
-	mp=M.map;ciu=M.map.ciudad;visk=Vector2i(-99,-99);zo=1.;zoq=1.;gris=0.;gb=deg_to_rad(-27.)+gm if ciu else deg_to_rad(16.);giro=gb;pib=deg_to_rad(40. if ciu else 55.);pica=pib;w3.giro=giro;w3.pica=pica;lap.limpia();w3.monta(M.map);M.map.sucio=true
+	mp=M.map;ciu=M.map.ciudad;visk=Vector3i(-99,-99,0);zo=1.;zoq=1.;gris=0.;gb=deg_to_rad(-27.)+gm if ciu else deg_to_rad(16.);giro=gb;pib=deg_to_rad(PIB if ciu else 55.);pica=pib;w3.giro=giro;w3.pica=pica;lap.limpia();w3.monta(M.map);M.map.sucio=true
 	var A:=M.map.id=="a";var s:=M3.mat("suelo");s.set_shader_parameter("ag1",Color("123a54") if not A else Color("1a0d44"));s.set_shader_parameter("ag2",Color("2a6478") if not A else Color("402684"));s.set_shader_parameter("ag3",Color("5c9c9c") if not A else Color("8a50c4"))
 	for x in["hoja","hierba"]:M3.mat(x).set_shader_parameter("tin",Vector4(1,1,1,1) if not A else Vector4(.62,.72,1.35,1))
 	s.set_shader_parameter("pared",Color(PAR.get(str(M.map.js.get("tema","")),"6b5c52")));cam(true);_am(true);w3.mira(Vector3(ce.x/16.,0,ce.y/16.));w3.trozos(true);lis=true
 const PAR:={aljibe="5c7470",raices="5c4838",cueva="5c4a40",barco="6c4c30",fuerte="745c50",inundada="4c6c7c",espejo="5c3c70",sello="40386c",faro="6c5848"}
 var gm:=0.;var gb:=0.;var pib:=.7;var cb:=Vector2.ZERO;var alb:=18.;var yv:=0.;var pw:=0. ## gm: lo que ha girado el jugador la camara; *b: camara normal, sin postal
-func gira(d:float)->void:if ciu:gm=wrapf(gm+d,-PI,PI)
+func gira(d:float)->void:if ciu:gm=wrapf(gm+d,-PI,PI);gman=n;gv=0.;gob=INF
+## ---- las casas no se mueven: es la camara la que se asoma. Mira de donde se ve mejor la calle y va hacia alli sin prisa
+static var PIB:=54.;const RU:=24
+static var PIM:=63.;static var AJ:Array[float]=[4.,1.,1.4,.03,.9,.45,.8,63.,54.] ## cuanto se adelanta, aguante, velocidad, subida, pereza, ventaja, peso de lo que viene
+var gman:=-999;var gv:=0.;var gob:=INF;var no_:=PackedFloat32Array();var ri:=0;var nec:=0.
+func _nota(g:float)->float: ## 0 se ve todo, mas de 1 no se ve al protagonista
+	var u:=Vector2(sin(g),cos(g));var q:=M.yo.p*.0625;var t0:=tan(deg_to_rad(PIB));var t1:=tan(deg_to_rad(PIM));var a:=M.yo.vel_*60.*.0625
+	var s:=1.1*_mal(w3.pende(q,.9,u),t0,t1)
+	if a.length()>1.:s+=AJ[6]*_mal(w3.pende(q+a.limit_length(AJ[0]),.9,u),t0,t1)
+	var k:=0;var b:=0.
+	for i in 6:
+		var z:=q+Vector2.from_angle(i*TAU/6.+.3)*(3.2 if i%2==0 else 5.5)
+		if M.map.c(int(z.x),int(z.y))!=0:continue
+		k+=1;b+=_mal(w3.pende(z,.9,u),t0,t1)
+	return s+(.9*b/k if k>0 else 0.)
+static func _mal(t:float,t0:float,t1:float)->float:return 1. if t>t1 else .30*smoothstep(t0,t1,t)
+func _asoma(ya:bool)->void:
+	if no_.size()<RU:no_.resize(RU);ya=true
+	if ya:
+		for i in RU:no_[i]=_nota(i*TAU/RU)
+	else:
+		for i in 2:ri=(ri+1)%RU;no_[ri]=_nota(ri*TAU/RU)
+	var g:=deg_to_rad(-27.)+gm
+	if ya or n%4==0:
+		var u:=Vector2(sin(giro),cos(giro));var q:=M.yo.p*.0625;var a:=M.yo.vel_*60.*.0625;var lim:=tan(deg_to_rad(PIM+8.));nec=w3.pende(q,.5,u)
+		if a.length()>1.:for k in[.5,1.]:var t:=w3.pende(q+a.limit_length(AJ[0])*k,.5,u);if t<lim:nec=maxf(nec,t)
+	if not G.cfg.gicam:gob=INF
+	elif(ya or n%8==0) and n>gman+150:
+		var s:=_nota(g);var d:=INF;var m:=s-AJ[5]
+		if gob!=INF and _nota(gob)>1.:gob=INF
+		if s>AJ[1] and gob==INF:
+			for i in RU:
+				var a:=i*TAU/RU;var c:=no_[i]+AJ[4]*absf(angle_difference(g,a))/PI
+				if c<m:m=c;d=a
+			if d!=INF:gob=d
+	if gob!=INF:
+		var f:=angle_difference(g,gob)
+		if ya:gm=wrapf(gm+f,-PI,PI);gob=INF;gv=0.
+		else:
+			gv=lerpf(gv,clampf(f*2.4,-AJ[2],AJ[2]),.07);gm=wrapf(gm+gv/60.,-PI,PI)
+			if absf(f)<.03:gob=INF
+	elif gv!=0.:gv=lerpf(gv,0.,.12);gm=wrapf(gm+gv/60.,-PI,PI);if absf(gv)<.01:gv=0.
+	var pt:=clampf(rad_to_deg(atan(nec))+3.,PIB,PIM) if nec<tan(deg_to_rad(PIM+8.)) else minf(PIB+8.,PIM)
+	pib=deg_to_rad(pt) if ya else lerpf(pib,deg_to_rad(pt),AJ[3] if deg_to_rad(pt)>pib else .018)
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
+	if M.map.ciudad and M.foco==null and M.foto.is_empty():_asoma(ya)
 	var gq:=deg_to_rad(-27.)+gm if M.map.ciudad else deg_to_rad(16.);gb=gq if ya else lerp_angle(gb,gq,.14);giro=gb;pica=pib
 	var yo:=M.yo;var q:=yo.p
 	var a:=yo.vel_*(.34 if yo.corre or yo.est==Heroe.DON else .22)*60. if yo.est in[Heroe.LIB,Heroe.DON,Heroe.CAR] else Vector2.ZERO
@@ -59,12 +108,14 @@ func cam(ya:=false)->void: ## un paso de camara
 	else:q=q.clamp(Vector2(120,90),Vector2(M.map.w*16-120,M.map.h*16-90))
 	if M.j and M.j.dlg and M.j.dlg.act and M.j.dlg.L.size()>0:q+=Vector2(sin(giro),cos(giro))*alz*16.*.15 ## que el texto no tape a nadie
 	if M.map.ciudad and M.foco==null:q-=Vector2(sin(gb),cos(gb))*alb*1.9 ## el protagonista, algo por debajo del centro: se ven mas fachadas
-	if ya or cb.distance_to(q)>W.x*1.2:cb=q
+	if ya or cb.distance_to(q)>W.x*1.2:
+		cb=q
+		if not ya and M.map.ciudad and M.foto.is_empty() and M.foco==null:_asoma(true);gb=deg_to_rad(-27.)+gm;giro=gb
 	else:cb=cb.lerp(q,.13 if M.map.ciudad else .15)
 	zoq=(.86 if yo.pat and yo.mot>0 and absf(yo.gas)>2.6 else(1.22 if yo.sen and M.cans>40 else 1.)) if M.map.ciudad and G.bot==null else zoq;zo=lerpf(zo,zoq,.07 if not yo.pat and not yo.sen else .025) if absf(zo-zoq)>.002 else zoq;alb=alto_()/zo if ya else lerpf(alb,alto_()/zo,.12);ce=cb;alz=alb;yv=0.;pw=0.
 	if not M.foto.is_empty():
-		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.));var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,deg_to_rad(29.),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
-	w3.giro=giro;w3.pica=pica;w3.lej=pw
+		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.));var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,float(f.get("pi",.506)),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
+	w3.giro=giro;w3.pica=pica;w3.lej=pw;w3.calla=pw>.25
 	W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.;cf=ce-W*.5
 	if tem>0.:tem=maxf(0.,tem-.32)
 	rojo=lerpf(rojo,0.,.06);raro=lerpf(raro,.0016 if M.map.id=="a" else 0.,.05);gris=lerpf(gris,.75 if yo.caido() else(.35 if M.lento_>0 else 0.),.08)
@@ -107,8 +158,7 @@ func _process(_dt:float)->void:
 	w3.env.background_color=Color(.03,.04,.10).lerp(Color(.60,.79,.90),dia).lerp(Color(.98,.60,.38),clampf(scol.x-scol.y-.30,0.,.5)*dia) if ciu and M.map and M.map.id=="r" or por else(Color(.16,.08,.30) if ciu else Color(.02,.02,.05))
 	w3.alto=alz;w3.mira(Vector3((ce.x+pat_.x)/16.,yv,(ce.y+pat_.y)/16.));var te:=tem*.012*alz/18. if tem>.3 and G.cfg.shake else 0.;w3.cam.h_offset=sin(t*71.)*te;w3.cam.v_offset=cos(t*83.)*te
 	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));hoy=lerpf(hoy,1.6,.10);_globo("m_hoyo",Vector4(P.x,P.y,P.z,hoy))
-	var pv:Vector2=M.foco[0] if not por and M.foco else Vector2(P.x,P.z)*16.;if pw>0. and not por:pv=pv.lerp(M.foto.get("c",pv),pw)
-	cort=pv/16. if cort.distance_to(pv/16.)>60. else cort.lerp(pv/16.,.16 if M.foco else 1.);_globo("m_cort",Vector4(cort.x,cort.y,1. if ciu and not por else 0.,tan(pica)))
+	_globo("m_cort",Vector4(0,0,1. if ciu and not por else 0.,0))
 	var qs:=Vector4(0,0,-1,0)
 	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var u:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(u.x),int(u.y),20,12)
 	qv=qs if qv.z<1. or qs.z<1. else qv.lerp(qs,.16);_globo("m_sala",qv)
@@ -119,7 +169,7 @@ func _process(_dt:float)->void:
 	if por:L=[];_farolas(noc);_luz_portada()
 	else:_junta(Rect2(ce-Vector2(576,576),Vector2(1152,1152)))
 	cl.queue_redraw();let.queue_redraw();cli.queue_redraw()
-var cort:=Vector2.ZERO;var pat_:=Vector2.ZERO;var manchado:=true;var hoy:=1.7;var len_:=0;var tu:=0;var lan:=0;var ldt:=0
+var pat_:=Vector2.ZERO;var manchado:=true;var hoy:=1.7;var len_:=0;var tu:=0;var lan:=0;var ldt:=0
 func _apura()->void: ## si el movil no llega, baja solo un escalon de graficos (se puede fijar a mano en Ajustes)
 	var t:=Time.get_ticks_msec();var d:=t-tu;tu=t
 	if G.arg.size()>0 or n<300 or d>4000:len_=0;return
@@ -127,17 +177,12 @@ func _apura()->void: ## si el movil no llega, baja solo un escalon de graficos (
 	if len_<5:return
 	if lan>0 and ldt>lan*.92:G.cfg.cal=mini(2,int(G.cfg.cal)+1);G.cfg.cala=false;G.save();return ## bajar no ha servido: el tope es de la pantalla, no del juego
 	if int(G.cfg.cal)>0:lan=ldt;G.cfg.cal=int(G.cfg.cal)-1;len_=-3;G.save()
-func _tapado()->bool: ## hay una casa entre el protagonista y la camara?
-	var q:=M.yo.p-Vector2(0,4);var u:=Vector2(sin(giro),cos(giro))
-	for i in range(1,11):
-		for s in[-10.,0.,10.]:var c:=Mapa.ce(q+u*i*7.+Vector2(u.y,-u.x)*s);if M.map.c(c.x,c.y)==1 and M.map.te(c.x,c.y)==8:return true
-	return false
 static func _globo(k:String,v:Variant)->void:RenderingServer.global_shader_parameter_set(k,v)
 ## ---------------------------------------------------------------- la portada: los cinco al fuego, junto al puerto, de noche
 var pof:=Vector2(0,-62);var por:=false;var pdo:=false;var mp:Mapa=null;static var PF:=Vector2(float(Guion.LU.fuego[0])*16.+8.,float(Guion.LU.fuego[1])*16.+8.)
 func _portada(t:float)->void:
 	if not pdo:
-		pdo=true;mp=Mapa.de("r");ciu=true;visk=Vector2i(-99,-99);qv=Vector4(0,0,-1,0);lap.limpia();w3.monta(mp);ce=PF;cf=ce-W*.5;w3.trozos(true);tem=0.;lis=false
+		pdo=true;mp=Mapa.de("r");ciu=true;visk=Vector3i(-99,-99,0);qv=Vector4(0,0,-1,0);lap.limpia();w3.monta(mp);ce=PF;cf=ce-W*.5;w3.trozos(true);tem=0.;lis=false
 	giro=deg_to_rad(float(Guion.LU.fuego[2])+5.*sin(t*.07));pica=deg_to_rad(21.+1.5*sin(t*.05));w3.giro=giro;w3.pica=pica;yv=2.2;alz=15.5+.6*sin(t*.06);var q_:=Vector2(0,-62.) if M.j.menu.pag!="principal" else Vector2(-74.,-26.);pof=pof.lerp(q_,.05);ce=PF+a_mundo(pof);W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.
 	var H:=hora(21.8);scol=H[0];sene=H[1]*1.15;amb=H[2]*1.1;noc=1.;dia=0.;sdir=Vector3(.62,-.9,-.55).normalized()
 func _luz_portada()->void:
@@ -153,13 +198,14 @@ func _dib_portada(e:Lapiz)->void:
 		else:A.pon("idl",n/21.+i*1.7,true,14.)
 		A.ti.y=lerpf(A.ti.y,.55*sin(n*.006+i*1.9)*float(sin(n*.0023+i)>-.2),.05);e.cuerpo("p_"+h,q,0.,atan2(d.x,d.y),A);e.sombra(q,7.,.4)
 var PA_:={}
+func _cabe(d:Vector2,u:Vector2)->bool:var f:=d.dot(u);return f>-alz*14.-90. and absf(d.dot(Vector2(u.y,-u.x)))<alz*(18.+f*.016)+120. ## entra en lo que ve la camara, con margen
 func _visibles()->void: ## mobiliario y arboles de alrededor
-	var k:=Vector2i(int(ce.x)>>6,int(ce.y)>>6)
+	var k:=Vector3i(int(ce.x)>>6,int(ce.y)>>6,roundi(giro*7.) if ciu else 0)
 	if k==visk and M.usado.size()==usn:return
-	usn=M.usado.size();visk=k;LL=[];var P:=[];var g:=Rect2(ce-Vector2(440,440)-Vector2(sin(giro),cos(giro))*70.,Vector2(880,880))
+	usn=M.usado.size();visk=k;LL=[];var P:=[];var me:=clampf(alz*29.,440.,720.) if ciu else 440.;var g:=Rect2(ce-Vector2(me,me)-Vector2(sin(giro),cos(giro))*70.,Vector2(me,me)*2.);var uf:=Vector2(-sin(giro),-cos(giro))
 	for y in range(int(g.position.y)>>7,(int(g.end.y)>>7)+1):
 		for x in range(int(g.position.x)>>7,(int(g.end.x)>>7)+1):
-			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]) and(a[0]!="moto" or por):P.append(a if a[0]!="moto" else["vespino",a[1],a[2]])
+			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]) and(a[0]!="moto" or por) and(not ciu or _cabe(a[1]-ce,uf)):P.append(a if a[0]!="moto" else["vespino",a[1],a[2]])
 			for a in mp.LA.get(Vector2i(x,y),[]):LL.append(a)
 	if ciu and not por: ## los matorrales que se siegan (y esconden cosas)
 		var n_:="o_mata_a" if M.map.id=="a" else "o_mata";var a0:=Mapa.ce(ce)-Vector2i(20,19);var a1:=a0+Vector2i(39,35)

@@ -2,9 +2,10 @@ class_name Lapiz extends Node3D
 ## Dibuja en volumen todo lo que se mueve. Cada cuadro se vuelve a pedir entero y los nodos se reutilizan.
 ## Las posiciones van en pixeles de juego (p = pies, z = altura): 16 px son una unidad de la escena
 var w:Mundo3;var c:CanvasItem;var esc:=Vector2.ONE;var U:={};var K:={};var mb:=[];var bu:=[PackedFloat32Array(),PackedFloat32Array()];var cv:=[PackedVector3Array(),PackedVector3Array()];var cc:=[PackedColorArray(),PackedColorArray()];var ci:=[];var dr:=Vector3.RIGHT;var da:=Vector3.UP;var luz:=1.;var sf:Shader;var sp:Shader
+var ss:Shader
 func _init(m:Mundo3)->void:w=m
 func _ready()->void:
-	sf=load("res://shaders/figura.gdshader");sp=load("res://shaders/pieza3.gdshader")
+	ss=load("res://shaders/silueta.gdshader");sf=load("res://shaders/figura.gdshader");sp=load("res://shaders/pieza3.gdshader")
 	for i in 2:
 		var q:=QuadMesh.new();q.size=Vector2.ONE;var u:=MultiMeshInstance3D.new();u.multimesh=MultiMesh.new();u.multimesh.transform_format=MultiMesh.TRANSFORM_3D;u.multimesh.use_colors=true;u.multimesh.use_custom_data=true;u.multimesh.mesh=q;u.multimesh.instance_count=420;u.multimesh.visible_instance_count=0;u.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;var t:=ShaderMaterial.new();t.shader=load("res://shaders/chispa3%s.gdshader"%["","b"][i]);t.render_priority=i+1;u.material_override=t;u.custom_aabb=AABB(Vector3(-9999,-99,-9999),Vector3(19999,199,19999));add_child(u);mb.append(u)
 		var x:=MeshInstance3D.new();x.mesh=ArrayMesh.new();x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;t=ShaderMaterial.new();t.shader=load("res://shaders/cinta3%s.gdshader"%["","b"][i]);t.render_priority=i;x.material_override=t;x.custom_aabb=AABB(Vector3(-9999,-99,-9999),Vector3(19999,199,19999));add_child(x);ci.append(x)
@@ -44,6 +45,12 @@ func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4
 	var x:=_nodo(n,F.m)
 	if x.material_override==null:var t:=ShaderMaterial.new();t.shader=sf;t.set_shader_parameter(&"hue",F.t);x.material_override=t
 	var t:ShaderMaterial=x.material_override;t.set_shader_parameter(&"cua",cu);t.set_shader_parameter(&"pre",pe);t.set_shader_parameter(&"sup",su);t.set_shader_parameter(&"tor",to);t.set_shader_parameter(&"tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter(&"des",des);t.set_shader_parameter(&"alfa",al*m.a)
+	var si:bool=al*m.a>.6 and w.map!=null and w.map.ciudad and w.hh.size()>0 and n.left(2)!="v_" and w.oculto(p)
+	if si:
+		var s:ShaderMaterial=t.next_pass
+		if s==null:s=ShaderMaterial.new();s.shader=ss;s.render_priority=3;s.set_shader_parameter(&"hue",F.t);t.next_pass=s
+		s.set_shader_parameter(&"cua",cu);s.set_shader_parameter(&"pre",pe);s.set_shader_parameter(&"sup",su);s.set_shader_parameter(&"tor",to);s.set_shader_parameter(&"sil",Color(1.,.30,.26,.80) if n.left(2)=="b_" else(Color(.20,.95,1.,1.) if n.left(2) in["w_","e_"] or n.substr(2) in Dat.HE else Color(.92,.92,1.,1.)))
+	elif t.next_pass:t.next_pass=null
 	var b:=Basis(Vector3.UP,yaw);var L:=ic.length()
 	if L>.004:b=Basis(Vector3(ic.y,0.,-ic.x)/L,L)*b
 	x.transform=Transform3D(b,v3(p,z));x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if al*m.a>.6 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -21,7 +21,7 @@ func _postal()->void:
 		var a:Array=map.js.pos[i];var k:="v_"+map.id+str(i)
 		if est.fl.has(k) or yo.p.distance_to(Vector2(a[2],a[3]))>float(a[7])*16. or cerca(yo.p,150.)!=null:continue
 		est.fl[k]=1;ve_foto(i);return
-func ve_foto(i:int)->void:var a:Array=map.js.pos[i];foto={n=0,nom=a[0],lin=a[1],c=Vector2(a[2],a[3]),g=deg_to_rad(float(a[4])),al=float(a[5]),y=float(a[6])}
+func ve_foto(i:int)->void:var a:Array=map.js.pos[i];foto={n=0,nom=a[0],lin=a[1],c=Vector2(a[2],a[3]),g=deg_to_rad(float(a[4])),al=float(a[5]),y=float(a[6]),pi=deg_to_rad(float(a[8]) if a.size()>8 else 29.)}
 func quita_foto()->void:if not foto.is_empty() and foto.n>24:foto.n=maxi(foto.n,FT-44)
 func dureza()->float:return (1.+.13*(int(est.cap)-1))*(1.25 if not solo() else 1.)
 func fiereza()->float:return 1.+.11*(int(est.cap)-1)
@@ -604,7 +604,7 @@ func _dim(h:Heroe)->void:
 # ==================================================================== bucle
 func _physics_process(dt:float)->void:
 	if map==null or yo==null or not j.jugando:return
-	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else(G.eje() if G.bot!=null else vis.a_mundo(G.eje()))
+	n+=1;yo.b=0 if quieto() else G.bits();yo.eje=Vector2.ZERO if quieto() else(G.eje() if G.bot!=null else vis.a_paso(G.eje()))
 	if j.pausado():return
 	if not foto.is_empty():
 		foto.n+=1;if foto.n>FT:foto={}

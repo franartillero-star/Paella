@@ -1,6 +1,6 @@
 """Version 3.1: casas levantadas sobre su solar real, con fachada en cada cara que da a la calle."""
 import numpy as np,shapely
-from shapely.geometry import Polygon,Point;from shapely.geometry.polygon import orient
+from shapely.geometry import Polygon,Point,LineString;from shapely.geometry.polygon import orient
 from mundo3 import T,hsh,hx
 RN_=['mar','vieja','centro','parque','puerto','paseo','real','rastro','fuertes','acantilados','rio','cabrerizas']
 class Marco:
@@ -130,6 +130,69 @@ def mirador(F,u,w,y0,y1,hf,c,bl,lz): # cuerpo acristalado que vuela sobre la cal
         for s_ in(-1,1):G=F.sub(u+s_*w/2,y,v/2,90*s_);G.h('mir',0,0,v,hf-.06,.02,lz,rec=(0,0,.5,1))
     F.caja(u-w/2-.08,y1,0,u+w/2+.08,y1+.16,v+.10,bl,sin='N')
 TOL=[('b04034','f0e8d4'),('2c7860','f0ecdc'),('d8a030','f4ecd0'),('3470a0','f0f0e8'),('845484','f0e4d8'),('c05c34','f0e4cc')]
+def trastos(o,g,H,ca,hh,c,m,bl,st='M',mg=.75): # lo que hay en las azoteas; en las grandes, mucho mas
+    ar=g.area
+    gi=g.buffer(-mg,join_style=2)
+    if gi.is_empty or gi.area<2.5:return
+    e=max(ca,key=lambda a:a[2]);base=e[1];X0,Y0,X1,Y1=gi.bounds;hechos=[]
+    def sitio(k,w,d):
+        for t in range(9):
+            X=X0+hh(60+k*9+t)*(X1-X0);Z=Y0+hh(90+k*7+t*3)*(Y1-Y0);q=Point(X,Z).buffer(max(w,d)*.62,quad_segs=1)
+            if gi.contains(q) and not any(q.intersects(r) for r in hechos):hechos.append(q);return Marco(o,X,Z,base,H+.02)
+    def d1(t,k):
+        if t==0:
+            F=sitio(k,1.7,1.6)
+            if F:F.caja(-.85,0,-.8,.85,2.1,.8,T(c,1.03),m,ca=bl);F.h('r_pue%d'%int(hh(k)*4),0,-.1,1.2,2.,.82);F.caja(-.95,2.1,-.9,.95,2.22,.9,bl)
+        elif t==1:
+            F=sitio(k,1.,1.)
+            if F:F.cil(0,0,.5,.3,1.3,('4c88b0','e4e0d8','d8d4cc')[int(hh(k)*3)],'metal',8);F.caja(-.4,0,-.4,.4,.3,.4,'807c80')
+        elif t==2:
+            F=sitio(k,1.,.7)
+            if F:F.caja(-.5,0,-.3,.5,.75,.3,'dcd8d0','metal');F.caja(-.36,.14,.3,.2,.62,.33,'585864',sin='N')
+        elif t==3:
+            F=sitio(k,2.8,.6)
+            if F:[F.caja(a-.04,0,-.04,a+.04,1.7,.04,'8c8480') for a in(-1.3,1.3)];F.h('ropa%d'%int(hh(k)*2),0,.15,2.55,2.5,0.);F.sub(0,0,0,180).h('ropa%d'%int(hh(k)*2),0,.15,2.55,2.5,0.)
+        elif t==4:
+            F=sitio(k,1.5,1.2)
+            if F:F.cara([(-.75,.25,.5),(.75,.25,.5),(.75,1.1,-.45),(-.75,1.1,-.45)],'30486c','metal',1);F.cil(0,-.55,.24,.9,1.0,'e8e4dc','metal',6);F.caja(-.7,.95,-.72,.7,1.35,-.42,'e4e0d8','metal')
+        elif t==5:
+            F=sitio(k,.6,.6)
+            if F:F.caja(-.04,0,-.04,.04,2.4,.04,'706c74');[F.caja(-.5+a*.08,1.5+a*.26,-.02,.5-a*.08,1.55+a*.26,.02,'7c7880') for a in range(3)]
+        elif t==7: # claraboya
+            F=sitio(k,2.4,1.7)
+            if F:F.caja(-1.1,0,-.75,1.1,.42,.75,T(c,.95),m,ca=bl);[F.cara([(-1.,.42,s_*.68),(1.,.42,s_*.68),(.8,.95,0),(-.8,.95,0)] if s_>0 else[(1.,.42,-.68),(-1.,.42,-.68),(-.8,.95,0),(.8,.95,0)],'88b4c4','metal',1) for s_ in(1,-1)];F.cara([(1.,.42,.68),(1.,.42,-.68),(.8,.95,0),(.8,.95,0)],'74a0b4','metal');F.cara([(-1.,.42,-.68),(-1.,.42,.68),(-.8,.95,0),(-.8,.95,0)],'74a0b4','metal')
+        elif t==8: # sombrajo de canas
+            F=sitio(k,2.6,2.)
+            if F:[F.caja(a-.05,0,d-.05,a+.05,1.75,d+.05,'8c6c4c') for a in(-1.15,1.15) for d in(-.85,.85)];[F.caja(-1.3+a*.44,1.75,-1.,-1.3+a*.44+.34,1.82,1.,('d8b478','ccA468'.lower())[a%2]) for a in range(6)]
+        elif t==9: # chimeneas de ventilacion
+            F=sitio(k,1.3,.8)
+            if F:F.caja(-.6,0,-.3,.6,.9,.3,T(c,.9),m,ca=bl);[F.cil(a,0,.13,.9,1.35,'a89c94','metal',6) for a in(-.35,0,.35)]
+        else:
+            F=sitio(k,1.4,.7)
+            if F:
+                for a in range(3):F.caja(-.66+a*.46,0,-.17,-.32+a*.46,.32,.17,'b8603c');F.cil(-.49+a*.46,0,.24,.3,.8,('6c9c48','5c8840','7cac50')[a],'hoja',6,.14)
+    if ar>16:d1(0,1)
+    for k in range(min(5,int(ar/11))+(min(46,int((ar-55)/13)) if ar>55 else 0)):
+        r=hh(50+k);d1(1+int(r*6)%6 if k<5 else(1,2,7,2,6,1,8,5,2,9,3,4)[int(hh(150+k)*12)%12] if st!='I' else(2,7,2,7,9)[int(r*5)%5],2+k)
+def cubierta(o,g,H,ca,hh,rc,rm,c,m,bl): # las azoteas grandes van por patios, con su murete y su tono
+    ar=g.area
+    if ar<52:tapas(o,g,H+.02,rc,rm);return
+    e=max(ca,key=lambda a:a[2]);nn=np.array(e[1]);u=np.array((-nn[1],nn[0]));P=np.array(g.exterior.coords if g.geom_type=='Polygon' else max(g.geoms,key=lambda p:p.area).exterior.coords);t=P@u;v=P@nn;a=float(t.min());f=float(t.max());k=0;q0,q1=float(v.min())-1,float(v.max())+1
+    n=max(1,int(round((f-a)/(5.2+2.6*hh(70)))));co=[a-1]+[a+(f-a)*(i+(hh(71+i)-.5)*.3)/n for i in range(1,n)]+[f+1];gi=g.buffer(-.1)
+    me=(q0+q1)/2+(hh(69)-.5)*2 if q1-q0>11 else None
+    for i in range(n):
+        for w0,w1 in(((q0,q1),) if me is None else((q0,me),(me,q1))):
+            k+=1;z=Polygon([tuple(u*x+nn*y) for x,y in((co[i],w0),(co[i+1],w0),(co[i+1],w1),(co[i],w1))]).intersection(g)
+            for p in getattr(z,'geoms',[z]):
+                if p.geom_type=='Polygon' and p.area>.05:tapas(o,p,H+.02,T(rc,.90+.18*hh(80+k)),rm)
+    for p0,p1,ej,nr in [(u*co[i]+nn*q0,u*co[i]+nn*q1,nn,-u) for i in range(1,n)]+([(u*(a-1)+nn*me,u*(f+1)+nn*me,u,nn)] if me else []):
+        z=LineString([tuple(p0),tuple(p1)]).intersection(gi)
+        for l in getattr(z,'geoms',[z]):
+            if l.geom_type!='LineString' or l.length<.8:continue
+            A,B=map(np.array,(l.coords[0],l.coords[-1]));L=float(np.hypot(*(B-A)));d=(B-A)/L;n_=(-d[1],d[0]);N=max(1,int(L/8)) # a trozos, para que cada uno se cargue donde toca
+            for i in range(N):C=A+d*L*(i+.5)/N;F=Marco(o,C[0],C[1],n_);F.caja(-L/N/2,H,-.11,L/N/2,H+.42,.11,T(c,1.04),m,ca=bl)
+def azotea(o,g,H,rc,c,bl,mg=1.5): # la de los edificios con nombre
+    p=g.representative_point();x,y=p.x,p.y;hh=lambda a:hsh(x*4+a*3,y*4-a*7,a);ca=aristas(g);cubierta(o,g,H,ca,hh,T(rc),'azotea',T(c),'revoco',T(bl));trastos(o,g,H,ca,hh,T(c),'revoco',T(bl),'M',mg)
 def casa(o,b,i,S,al=0):
     g=b['g'];p=g.representative_point();x,y=p.x,p.y;z=b['z'];st,n,H=b['st'],b['n_'],b['H'];h1,hf=ALT[st];H1=H-(n-1)*hf;hh=lambda a:hsh(x*4+a*3,y*4-a*7,a)
     pt=partes(g,1. if b.get('ruina') else 0.);o.an=pt[0][1] if len(pt)<2 else pt;c=pal(st,hh(1),al);bl=T(BL) if not al else T('b0a4cc');m='revoco';ido=S.ido;Q=4;Hh,Ww=ido.shape;HB=S.HB;rui=al and b.get('ruina')
@@ -214,8 +277,8 @@ def casa(o,b,i,S,al=0):
     if rui:tapas(o,g,.06,T('887c84'),'grava');return
     teh=('c89878','bc8c70','c8bcb0','b8b0a8','d0a888','c4b8a8','d8d0c4')[int(hh(33)*7)%7];rf,rm={'M':(teh,'azotea'),'V':('dcccb0','azotea'),'R':(teh,'azotea') if hh(32)<.7 else('bcb8b0','grava'),'C':(teh,'azotea'),'P':('c0bcb4','grava') if hh(32)<.5 else(teh,'azotea'),'I':('c0c0bc','grava'),'S':('c8ac80','sillar')}[st];rc=T(rf)
     if al:rc=T((int(rc[0]*.5+14),int(rc[1]*.45+14),int(rc[2]*.66+46)))
-    tapas(o,g,H+.02,rc,rm)
-    if len(pt)>1: # tabiques entre partes: si una se agacha y la de al lado no, se ve pared y no un hueco
+    cubierta(o,g,H,ca,hh,rc,rm,c,m,bl) if st!='S' else tapas(o,g,H+.02,rc,rm)
+    if 0 and len(pt)>1: # tabiques entre partes: si una se agacha y la de al lado no, se ve pared y no un hueco
         bo=g.boundary.buffer(.12)
         for p,an in pt:
             o.an=an
@@ -223,35 +286,4 @@ def casa(o,b,i,S,al=0):
                 if L>.4 and not bo.contains(Point(*(np.array(q)+np.array([nn[1],-nn[0]])*L/2)[:2])):Marco(o,q[0],q[1],nn).cara([(0,-.4,0),(L,-.4,0),(L,H,0),(0,H,0)],T(c,.97),m)
         o.an=pt
     if st=='S':return
-    gi=g.buffer(-.75,join_style=2)
-    if gi.is_empty or gi.area<2.5:return
-    e=max(ca,key=lambda a:a[2]);base=e[1];X0,Y0,X1,Y1=gi.bounds;hechos=[]
-    def sitio(k,w,d):
-        for t in range(7):
-            X=X0+hh(60+k*9+t)*(X1-X0);Z=Y0+hh(90+k*7+t*3)*(Y1-Y0);q=Point(X,Z).buffer(max(w,d)*.62,quad_segs=1)
-            if gi.contains(q) and not any(q.intersects(r) for r in hechos):hechos.append(q);return Marco(o,X,Z,base,H+.02)
-    def d1(t,k):
-        if t==0:
-            F=sitio(k,1.7,1.6)
-            if F:F.caja(-.85,0,-.8,.85,2.1,.8,T(c,1.03),m,ca=bl);F.h('r_pue%d'%int(hh(k)*4),0,-.1,1.2,2.,.82);F.caja(-.95,2.1,-.9,.95,2.22,.9,bl)
-        elif t==1:
-            F=sitio(k,1.,1.)
-            if F:F.cil(0,0,.5,.3,1.3,('4c88b0','e4e0d8','d8d4cc')[int(hh(k)*3)],'metal',8);F.caja(-.4,0,-.4,.4,.3,.4,'807c80')
-        elif t==2:
-            F=sitio(k,1.,.7)
-            if F:F.caja(-.5,0,-.3,.5,.75,.3,'dcd8d0','metal');F.caja(-.36,.14,.3,.2,.62,.33,'585864',sin='N')
-        elif t==3:
-            F=sitio(k,2.8,.6)
-            if F:[F.caja(a-.04,0,-.04,a+.04,1.7,.04,'8c8480') for a in(-1.3,1.3)];F.h('ropa%d'%int(hh(k)*2),0,.15,2.55,2.5,0.);F.sub(0,0,0,180).h('ropa%d'%int(hh(k)*2),0,.15,2.55,2.5,0.)
-        elif t==4:
-            F=sitio(k,1.5,1.2)
-            if F:F.cara([(-.75,.25,.5),(.75,.25,.5),(.75,1.1,-.45),(-.75,1.1,-.45)],'30486c','metal',1);F.cil(0,-.55,.24,.9,1.0,'e8e4dc','metal',6);F.caja(-.7,.95,-.72,.7,1.35,-.42,'e4e0d8','metal')
-        elif t==5:
-            F=sitio(k,.6,.6)
-            if F:F.caja(-.04,0,-.04,.04,2.4,.04,'706c74');[F.caja(-.5+a*.08,1.5+a*.26,-.02,.5-a*.08,1.55+a*.26,.02,'7c7880') for a in range(3)]
-        else:
-            F=sitio(k,1.4,.7)
-            if F:
-                for a in range(3):F.caja(-.66+a*.46,0,-.17,-.32+a*.46,.32,.17,'b8603c');F.cil(-.49+a*.46,0,.24,.3,.8,('6c9c48','5c8840','7cac50')[a],'hoja',6,.14)
-    if ar>16:d1(0,1)
-    for k in range(min(5,int(ar/11))):d1(1+int(hh(50+k)*6)%6,2+k)
+    trastos(o,g,H,ca,hh,c,m,bl,st)
