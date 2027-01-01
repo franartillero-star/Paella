@@ -5,7 +5,7 @@ var gem:={};var cine:Cine=Cine.new();var fiesta:Fiesta=null;var jue:Juegos=null;
 var j:Node;var hud:Node;var est:Dictionary;var map:Mapa;var yo:Heroe;var ots:Array[Heroe]=[];var com:=[];var E:={};var P:=[];var X:=[];var N:=[];var C:=[];var CK:={};var nid:=1;var n:=0;var cong:=0;var sala:="";var act:={};var pin:=false;var hielo:={};var apagon:=0;var golpeador:="fran";var jefe:Jefe=null;var cerrada:="";var arena:=[];var prisa_t:=0;var dr:={};var est_t:=0;var est_s:=false;var cierre:=0;var cor:={};var pel:=0;var LC:={};var ctx:="";var ctx_o=null;var foco=null;var zona_n:="";var calle_n:="";var mat:={};var hist_cel:=Vector2i(-1,-1);var lluv:=0.;var rel:=0;var usado:={};var trans:=false;var congel:=false;var seg_map:="";var ult_ent:={};var toque:=0
 var vis:Vista;var cam:Vector2:
 	get:return vis.cf
-var moja:=0.;var rayo:=0;var hue:=[];var vida:=[];var lento_:=0;var lluq:=0.;var levante:=0.
+var moja:=0.;var rayo:=0;var hue:=[];var vida:=[];var lento_:=0;var fin_:=0;var baj_:=[];var fic_:=-9999;var lluq:=0.;var levante:=0.
 func _init()->void:
 	Ent.M=self
 	if CO.is_empty():CO=JSON.parse_string(FileAccess.get_file_as_string("res://gfx/cosas.json"));TC=G.tex("cosas")
@@ -36,9 +36,9 @@ func _postal()->void:
 		est.fl[k]=1;ve_foto(i);return
 func ve_foto(i:int)->void:var a:Array=map.js.pos[i];foto={n=0,nom=a[0],lin=a[1],c=Vector2(a[2],a[3]),g=deg_to_rad(float(a[4])),al=float(a[5]),y=float(a[6]),pi=deg_to_rad(float(a[8]) if a.size()>8 else 29.)}
 func quita_foto()->void:if not foto.is_empty() and foto.n>24:foto.n=maxi(foto.n,FT-44)
-func dureza()->float:return (1.+.13*(int(est.cap)-1))*(1.+.25*ots.size())
-func fiereza()->float:return 1.+.11*(int(est.cap)-1)
-func dureza_j()->float:return (1.+.45*ots.size())*[.75,1.,1.25][int(G.cfg.dif)]
+func dureza()->float:return (1.+.13*(int(est.cap)-1)+.40*(int(est.get("vuel",1))-1))*(1.+.25*ots.size())
+func fiereza()->float:return 1.+.11*(int(est.cap)-1)+.16*minf(3.,int(est.get("vuel",1))-1)
+func dureza_j()->float:return (1.+.35*minf(3.,int(est.get("vuel",1))-1))*(1.+.45*ots.size())*[.75,1.,1.25][int(G.cfg.dif)]
 # ==================================================================== carga de mapas
 func empieza()->void: ## crea a los personajes segun la partida
 	est=j.est;ots=[];yo=Heroe.new(quien_lleva(Net.pid),0);sincro()
@@ -275,6 +275,15 @@ func pega_en(pr:Proy,q:Vector2,r:float,dn:float,tipo:String,emp:float)->bool:
 		if o.length()<r+(8. if not b.jefe else 26.):pr.yad[b.id]=1;golpea(b,dn,(pr.v if pr.v.length()>.2 else o).normalized()*emp,tipo,pr.due if pr.due else yo);return true
 	if pr.t in["piedra","chancla"] or pr.ref:rompe(q+Vector2(0,6),8.,tipo)
 	return false
+func golpe_final(q:Vector2,z:float,t:int)->void: ## camara lenta y de cerca; con gente en linea solo se acerca, que el reloj es de todos
+	fic_=n;vis.asoma(q,z,t*1.15);X.append(Efe.new("anillo",q,"",Color(1,.85,.45)))
+	if solo():lento_=t;fin_=t
+	G.vib(70)
+func _ultimo(b:Bicho)->void: ## el ultimo de una pelea de las de verdad
+	baj_=baj_.filter(func(x):return n-x<900);baj_.append(n)
+	if baj_.size()<3 or n-fic_<1100 or b.t=="ladrona" or jefe!=null:return
+	for o in E.values():if o is Bicho and o!=b and o.hp>0. and o.p.distance_to(b.p)<280.:return
+	baj_=[];golpe_final(b.p,.15,40)
 func golpea(b:Bicho,dn:float,emp:Vector2,tipo:String,h:Heroe)->void:
 	if h and h==yo and h.cont>0:h.cont=0
 	if h and h==yo and tipo in["tajo","giro","mazazo","remate","lanza","escudazo","empujon"] and h.aire!=2:h.nv=minf(h.nmax(),h.nv+(.16 if h.h!="joaquin" else .10));suma_dos({fran=.055,jose=.05,joserra=.04,nacho=.045,joaquin=.03}[h.h]*(1.5 if b.jefe else 1.))
@@ -286,6 +295,7 @@ func golpea(b:Bicho,dn:float,emp:Vector2,tipo:String,h:Heroe)->void:
 		if h!=null and h.mod==0:
 			var fu:=tipo in["remate","mazazo","giro","lanza","pisoton"];cong=maxi(cong,(4 if not fu else 8)+(3 if b.hp<=0. else 0));sacude(1.6 if not fu else 4.5);G.vib(12 if not fu else 28)
 			if h.perf>0:h.perf=0
+		if b.hp<=0. and h!=null and not b.jefe:_ultimo(b)
 		var fu_:=tipo in["remate","mazazo","giro","empujon","escopeta","bomba","lanza","pisoton"] or b.hp<=0.;fx("zas" if fu_ else "chispa",b.p+Vector2(randf_range(-4,4),-12-(18 if b.jefe else 0)),h.dat.col.lightened(.45) if h else Color.WHITE)
 		if fu_ and n-ono>26:ono=n;X.append(Efe.new("ono",b.p+Vector2(randf_range(-6,6),-34-(24 if b.jefe else 0)),_onoma(tipo,h),Color("fff0a0") if b.hp>0. else Color("ffb040")))
 		Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2),.05,b.p)
@@ -473,11 +483,16 @@ func _celebra()->void: ## cae el ultimo de la cuadrilla: cada uno lo celebra a s
 func pide(a:Array)->void:
 	if manda():_haz(a,yo)
 	else:Net.game(["pide",a])
+func ropa(h:String)->String:var r_:=int(est.get("rop",{}).get(h,0));return "p_"+h if r_<1 or r_>4 else "p_%s_%d"%[h,r_] ## la ropa que lleva puesta cada uno
+func vespino()->String:var r_:=int(str(est.get("mot","")));return "vespino" if r_<1 or r_>5 else "vespino%d"%r_
+var posa=null ## modo foto: los cinco donde se les ponga
 func toca_est()->void:est_s=true
 func _haz(a:Array,h:Heroe)->void: ## solo se ejecuta en quien manda
 	match a[0]:
 		"cosa":var c=CK.get(a[1]);if c:_cosa(c,a[2],a,h)
 		"premio":azar(Vector2(a[1],a[2]),1.)
+		"rop":if str(a[1]) in Dat.HE:est.rop[str(a[1])]=clampi(int(a[2]),0,4);toca_est()
+		"mot":est.mot=str(clampi(int(a[1]),0,5));toca_est()
 		"coge":
 			if not dr.has(int(a[2])):return
 			dr.erase(int(a[2]));Net.game(["nodro",a[2]]);var m:=2 if int(est.eq.get("anillo",0))==4 else 1
@@ -794,7 +809,8 @@ func _physics_process(dt:float)->void:
 	vis.cam();if rayo>0:rayo-=1
 	if cong>0:cong-=1;return
 	if lento_>0:
-		lento_-=1;if lento_%3!=0:return
+		lento_-=1;if fin_>0:fin_-=1
+		if (lento_%3 if fin_<=0 else lento_%2)!=0:return
 	congel=j.ocupado() or not foto.is_empty() or j.ocupados()>ots.size()/2 ## con uno de dos basta para esperar; con mas, hace falta la mitad
 	est.t=float(est.t)+dt
 	if yo.sen:cans+=1
@@ -962,13 +978,15 @@ func _pon_jefe(k:String,q:Vector2,s:String)->Jefe:
 func _intro(b:Jefe)->void:Snd.sfx("ruge");hud.jefe(b);j.musica();sacude(4.);j.charla.jefe(b.t)
 func jefe_cae(b:Jefe)->void:Net.game(["jca",b.id]);_jcae(b)
 func _jcae(b:Jefe)->void:
-	Snd.para();P=[];cong=22;sacude(8.);j.destello(.6)
+	Snd.para();P=[];cong=14;sacude(8.);j.destello(.6);golpe_final(b.p,.26,100)
 	for e in E.values():if not e.jefe:E.erase(e.id);fx("humo",e.p)
 	b.hp=0.
 func jefe_muerto(b:Jefe)->void:
 	var k:="J:%s:%s"%[map.id,b.t];E.erase(b.id);jefe=null;cerrada="";arena=[];marca(k);Net.game(["jmu",b.id]);_jmu();if b.sala!="":resuelve(b.sala)
 	Guion.jefe(b)
-func _jmu()->void:jefe=null;cerrada="";arena=[];hud.jefe(null);Snd.sfx("victoria_c");yo.hp=yo.vmax();j.musica();j.charla.tras("tras_jefe",200)
+func _jmu()->void:
+	if int(est.get("vuel",1))>1:Album.ini();Album.d.sob+=1;Album.graba();hud.aviso("El jefe llevaba un sobre de cromos.")
+	jefe=null;cerrada="";arena=[];hud.jefe(null);Snd.sfx("victoria_c");yo.hp=yo.vmax();j.musica();j.charla.tras("tras_jefe",200)
 func cae_heroe(h:Heroe)->void:Snd.sfx("cae_h");j.charla.pon("caido")
 func derrota()->void:j.derrota()
 # ==================================================================== la calle: manchas del Umbral en sitios fijos
@@ -1038,6 +1056,7 @@ func _mancha(s:Vector2i,q:Vector2)->void:
 	var z:String=Dat.REG[re_sector(s)];var LI:Array=(Dat.RBA if map.id=="a" else Dat.RB).get(z,["rata"]);var m:=(2 if int(est.cap)<=1 else 2+int(dado(s.x,s.y,5)*(1.6+int(est.cap)*.16))) if map.id=="r" else 3+int(dado(s.x,s.y,5)*2.2);var B:=[]
 	var a:String=LI[int(dado(s.x,s.y,6)*LI.size())];var b:String=LI[int(dado(s.x,s.y,7)*LI.size())]
 	if map.id=="r" and int(est.cap)==1 and dado(s.x,s.y,8)<.3:b="sombra"
+	if int(est.get("vuel",1))>1 and dado(s.x,s.y,11)<.55:var K:=Dat.B.keys().filter(func(k):return Dat.B[k][4]!="entierra" and not k in["ladrona","patinete"]);b=K[int(dado(s.x,s.y,12)*K.size())] ## segunda vuelta: bichos donde no tocan
 	var en:=Guion.encargo(LI);if en!="":a=en
 	for i in m:
 		var w:=q+Vector2.from_angle(i*2.4+dado(s.x,s.y,9)*6.)*Vector2(26,20)*(0. if i==0 else 1.);var c:=Mapa.ce(w);if map.c(c.x,c.y)!=0 or map.oc.has(c):w=q

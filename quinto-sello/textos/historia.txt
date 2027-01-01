@@ -468,3 +468,80 @@ joaquin: La mano izquierda. Era la que llevaba cogida. Se la solté. Me suda des
 joaquin: Karim, vamos a echar una carrera. Hasta la fuente. Pero de la mano.
 karim: Así no gana nadie.
 joaquin/r: Ya. Mira qué bien.
+
+# intro_v
+N: Melilla, una noche de viento. Bar La Última y Nos Vamos. Las tres y diecisiete. Otra vez.
+fran/r: ¡Weio! ¡Otra ronda, que la noche es…! Un momento. Esto ya lo he dicho yo.
+nacho: La noche sí. Tú tienes las rodillas con… Yo también.
+joserra: Yo ya me iba. Y por lo visto, tampoco me fui.
+jose: Ahora se va la luz.
+joaquin: ¿Y tú cómo lo sabes?
+jose: Porque soy policía. Y porque ya se fue.
+N: Se va la luz. José levanta un dedo en lo oscuro, pero no lo ve nadie.
+N: En lo oscuro, alguien se ríe bajito. Del gancho del techo, que tenía dos jamones, quedan dos ganchos.
+joserra: ¡Ha venido con más hambre!
+nacho: Somos los mismos, pero con lo aprendido. Algo es algo.
+fran/r: Esta vez la fregona no. Esta vez voy preparado, macizo.
+
+# calle1_v
+joaquin: ¡Mirad el cielo! ¡Eso tampoco es normal esta vez!
+jose: Sigue sin haber aparcamiento. Eso sí es un clásico.
+fran/r: ¡Allí va! ¡Con el jamón al hombro! ¡Que te conozco!
+nacho: Plaza de España, fuente, lío. No hace falta que corráis, sabemos dónde acaba.
+joserra: Pues vamos andando. Que yo esta ya la he visto.
+
+# camarero1_v
+N: Del agua sale uno más. Pajarita, bandeja de oro, y un jamón debajo de cada brazo.
+joserra: ¡El camarero! ¡Lo han ascendido!
+fran/r: ¡Llevo pidiendo desde la otra vez, hermano!
+jose: Trae la cuenta de la vuelta pasada. No pagó nadie.
+nacho: Se tapa con la bandeja, igual que entonces. Pero este pega más fuerte.
+joaquin: ¡Mejor! ¡Nosotros también!
+
+# apagon2_v
+fran/r: ¡Está ganso! ¡Dos jamones! ¡Esta vuelta sale a cuenta!
+nacho: Has vuelto a pegar a la misma farola.
+mohamed: Buenas noches. Os conservo mejor en el recuerdo.
+joaquin: ¡Mohamed! ¡Hombre! ¿Qué haces ahí metido otra vez?
+mohamed: En la fuente. Miradme en el… ¿Me habéis llamado por mi nombre?
+jose: Claro. Te debemos una cena. Seis platos.
+mohamed: Esto no iba así. Dadme un momento, que pierdo el hilo.
+fran: Tú ven cuando quieras. Pero ven cenado, que no llegamos a todo.
+mohamed: Siempre fuiste el gracioso, Fran. Abriré los sellos igual. Hay que hacerlo bien.
+N: El agua cae. La luz vuelve. Por un segundo, el hombre del agua sonreía.
+nacho: Se acuerda. A medias, pero se acuerda.
+joserra: ¿Y por qué lo repetimos entonces?
+joaquin: ¡Porque molaba, tío! ¡Al archivo! ¡Don Anselmo nos espera! ¡O no! ¡Yo qué sé!
+
+# archivo1_v
+anselmo: Pasen, pasen. Perdonen el desorden. Yo diría que a ustedes los tengo vistos.
+nacho: Don Anselmo, su reloj está parado. Marca las tres y diecisiete.
+anselmo: Ah, ese. Qué curioso. Eso ya me lo han dicho, y no recuerdo cuándo.
+jose: La vez anterior. Nos dio café. Estaba frío.
+anselmo: La tablilla robada es la llave del Umbral. Cinco vecinos, cinco sellos. Seguro que lo saben mejor que yo.
+fran: El aguador primero, en los Aljibes. Nos lo sabemos, macizo.
+anselmo: Entonces solo les diré una cosa. El mecanismo también se acuerda de ustedes. Y esta vez los espera.
+joserra: Con lo tranquilo que estaba yo en el taburete.
+nacho/r: Una fregona y una tapa de olla. Mira que hemos mejorado, y volvemos a lo mismo.
+
+# sello1_v
+N: El agua se abre. El sello, el cubo y el nombre de siempre: «El aguador». Esta vez, el cubo está lleno.
+joaquin/r: ¡Uno! ¡Y en la mitad de tiempo! ¡O el doble! ¡No lo he mirado!
+nacho: La sexta figura de la pared. Ya no está picada.
+jose: La habrá arreglado el becario.
+N: Suena un móvil. Es Fran. Sigue teniendo el mismo tono. Hay cosas que no cambian en ninguna vuelta.
+anselmo: ¿Oigan? El segundo es el de la panadera, en el Parque Hernández. Me da que esto ya lo he contado.
+joserra: Cuéntelo igual. Lo hace muy bien.
+
+# mohamed1_v
+mohamed: Bonito templete. Aquí jugabais al ziriguizo.
+fran: Y yo hacía trampas. Y la tiza era tuya.
+mohamed: Me has quitado la frase.
+jose: Queda usted detenido por echarnos de menos.
+mohamed: No me lo pongáis difícil. Tengo que ser el malo un rato más. Si no, el Umbral se da cuenta.
+nacho: Haz lo que tengas que hacer. Nosotros llegamos tarde, pero llegamos.
+mohamed: Preguntadle a don Anselmo cuántos años tiene.
+joserra: No hace falta. Ya le miramos los zapatos.
+mohamed: Entonces nos vemos al final. Traed hambre.
+N: Se va andando, sin prisa. Al pasar junto al estanque, el agua se aparta. Esta vez se gira y saluda con la mano.
+fran: Me cae bien. Que no se entere.

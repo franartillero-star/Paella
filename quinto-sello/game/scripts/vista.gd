@@ -27,10 +27,12 @@ func alto_()->float: ## unidades de mundo que caben de arriba abajo
 	if M.map==null:return 18.
 	if M.map.ciudad:return [18.5,21.5,25.][clampi(int(G.cfg.zoom),0,2)]
 	return 14.2 if M.map.id=="casas" else [15.,16.2,17.6][clampi(int(G.cfg.zoom),0,2)]
+var pun:=0.;var pun_:=0.;var puq:=Vector2.ZERO;var puz:=.16;var pud:=60.
+func asoma(q:Vector2,z:float,d:float)->void:pun=1.;puq=q;puz=z;pud=d
 func mide()->void: ## pixeles enteros: la escena se amplia x2, x3, x4…
 	R=get_viewport().get_visible_rect().size;if R.y<=0:return
-	qk=int(G.cfg.cal);var H:=float(get_window().size.y) if DisplayServer.get_name()!="headless" else 720.;var k:=maxi(1,roundi(H/[280.,350.,525.][clampi(qk,0,2)]));var v:=Vector2(ceilf(H/k*R.x/R.y),ceilf(H/k))
-	if v.y<200. or v.y>760.:v=Vector2(ceilf(360.*R.x/R.y),360.)
+	qk=int(G.cfg.cal);var H:=float(get_window().size.y) if DisplayServer.get_name()!="headless" else 720.;var k:=maxi(1,roundi(H/[280.,350.,525.,1050.][clampi(qk,0,3)]));var v:=Vector2(ceilf(H/k*R.x/R.y),ceilf(H/k))
+	if v.y<200. or v.y>1600.:v=Vector2(ceilf(360.*R.x/R.y),360.)
 	V=v;if vp.size!=Vector2i(v):vp.size=Vector2i(v)
 	pan.size=R;pan.position=Vector2.ZERO;w3.hierba([0,1,2][clampi(qk,0,2)]);w3.sun.shadow_enabled=qk>0 or true;RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072][clampi(qk,0,2)],true)
 func a_pan(q:Vector2)->Vector2:return w3.cam.unproject_position(Lapiz.v3(q+Vector2(0,16),16.))*(R.y/V.y) ## del mundo a la pantalla
@@ -148,13 +150,16 @@ func cam(ya:=false)->void: ## un paso de camara
 		if not ya and M.map.ciudad and M.foto.is_empty() and M.foco==null:_asoma(true);gb=deg_to_rad(-27.)+gm;giro=gb
 	else:cb=cb.lerp(q,.13 if M.map.ciudad else .15)
 	zoq=(.86 if yo.pat and yo.mot>0 and absf(yo.gas)>2.6 else(1.22 if yo.sen and M.cans>40 else 1.)) if M.map.ciudad and G.bot==null else zoq;zo=lerpf(zo,zoq,.07 if not yo.pat and not yo.sen else .025) if absf(zo-zoq)>.002 else zoq;alb=alto_()/zo if ya else lerpf(alb,alto_()/zo,.12);ce=cb;alz=alb;yv=0.;pw=0.
+	if pun>0.: ## golpe final: la camara se asoma un momento
+		pun=maxf(0.,pun-1./pud);var k_:=smoothstep(0.,1.,minf((1.-pun)*5.,1.))*smoothstep(0.,1.,minf(pun*2.6,1.));pun_=k_;alz*=1.-puz*k_;ce=ce.lerp(puq,.45*k_)
+	else:pun_=0.
 	if not M.foto.is_empty():
 		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.));var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,float(f.get("pi",.506)),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
 	if M.cine and M.cine.on:M.cine.cam(self)
 	w3.giro=giro;w3.pica=pica;w3.lej=pw;w3.calla=pw>.25
 	W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.;cf=ce-W*.5
 	if tem>0.:tem=maxf(0.,tem-.32)
-	rojo=lerpf(rojo,0.,.06);raro=lerpf(raro,.0016 if M.map.id=="a" else 0.,.05);gris=lerpf(gris,.75 if yo.caido() else(.35 if M.lento_>0 else 0.),.08)
+	rojo=lerpf(rojo,0.,.06);raro=lerpf(raro,.0016 if M.map.id=="a" else 0.,.05);gris=lerpf(gris,.75 if yo.caido() else(.35 if M.lento_>0 and M.fin_<=0 else 0.),.08)
 	if yo.hp<=2. and not yo.caido():rojo=maxf(rojo,.20+.12*sin(M.n*.11))
 ## ---------------------------------------------------------------- la hora y el tiempo: [hora, sol, fuerza, sombra, noche]
 const HO:=[[0.,Vector3(.50,.62,1.),.30,Vector3(.050,.058,.150),1.],[5.,Vector3(.50,.62,1.),.30,Vector3(.055,.060,.155),1.],[6.4,Vector3(1.,.50,.34),.22,Vector3(.15,.13,.33),.55],[7.4,Vector3(1.,.60,.24),.95,Vector3(.21,.19,.46),.05],[9.2,Vector3(1.,.79,.36),1.08,Vector3(.23,.25,.58),0.],[13.,Vector3(1.,.86,.50),1.10,Vector3(.25,.28,.60),0.],[16.8,Vector3(1.,.77,.30),1.10,Vector3(.23,.25,.62),0.],[18.8,Vector3(1.,.55,.14),1.12,Vector3(.21,.18,.52),.06],[20.,Vector3(1.,.36,.14),.55,Vector3(.16,.13,.40),.45],[21.3,Vector3(.50,.62,1.),.24,Vector3(.060,.062,.175),1.],[24.,Vector3(.50,.62,1.),.30,Vector3(.050,.058,.150),1.]]
@@ -201,7 +206,7 @@ func _process(_dt:float)->void:
 	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var u:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(u.x),int(u.y),20,12)
 	qv=qs if qv.z<1. or qs.z<1. else qv.lerp(qs,.16);_globo("m_sala",qv)
 	if ciu:for i in 2:var x=(M.com[i] if not por and M.com.size()>i else null);M3.mat("hierba").set_shader_parameter("pie%d"%(i+1),Vector4(x.p.x/16.,x.p.y/16.,1.,0.) if x else Vector4(0,0,-9,0))
-	pm.set_shader_parameter("tam",V);pm.set_shader_parameter("cal",qk);pm.set_shader_parameter("rojo",clampf(rojo,0,1) if not por else 0.);pm.set_shader_parameter("raro",raro if qk>0 and not por else 0.);pm.set_shader_parameter("gris",gris if not por else 0.);pm.set_shader_parameter("bri",noc)
+	pm.set_shader_parameter("tam",V);pm.set_shader_parameter("cal",qk);pm.set_shader_parameter("rojo",clampf(rojo,0,1) if not por else 0.);pm.set_shader_parameter("raro",raro if qk>0 and not por else 0.);pm.set_shader_parameter("gris",gris if not por else 0.);pm.set_shader_parameter("bri",noc);pm.set_shader_parameter("dal",int(G.cfg.dal));pm.set_shader_parameter("noc",noc if ciu and not por else 0.);pm.set_shader_parameter("foc",pun_)
 	if mp.sucio:mp.sucio=false;w3.cambia()
 	w3.trozos();_visibles()
 	if por:L=[];_farolas(noc);_luz_portada()
@@ -344,9 +349,13 @@ func _dibuja(c:CanvasItem)->void:
 	if M.cine.on:
 		for A in[M.C,M.X,M.N.filter(func(x):return not M.cine.D.values().any(func(d):return d.fig=="p_"+x.sp or d.p.distance_to(x.p)<14.)),M.vida.filter(func(x):return x.p.distance_to(M.cine.cen)>90.)]:for x in A:if x and g.has_point(x.p):x.dib(e)
 		M.cine.dib(e)
-	else:for A in[M.C,M.E.values(),M.P,M.X,M.N,M.com,M.jugs().filter(func(h):return not h.lejos),M.vida]:for x in A:if x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
+	else:
+		for A in[M.C,M.E.values(),M.P,M.X,M.N]+([[M.posa]] if M.posa!=null else [M.com,M.jugs().filter(func(h):return not h.lejos)])+[M.vida]:
+			for x in A:
+				if x is Fotos:x.dib(e)
+				elif x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
 	if manchado:manchado=false;w3.manchas(M.man)
-	for m_ in M.motos:if g.has_point(m_[0]):e.obj("vespino",m_[0],0.,m_[1],Color.WHITE,1.,0.,.13);e.sombra(m_[0],11.,.4)
+	for m_ in M.motos:if g.has_point(m_[0]):e.obj(M.vespino(),m_[0],0.,m_[1],Color.WHITE,1.,0.,.13);e.sombra(m_[0],11.,.4)
 	if M.arena.size()>0:for k in 48:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/48+M.n*.004)*M.arena[1];e.halo(q,7.+2.*sin(M.n*.08+k),7.,Color(.7,.4,1.,.9));e.mota(Lapiz.v3(q,7.+2.*sin(M.n*.08+k)),2.6,Color(.95,.85,1.),1)
 	if M.cerrada!="" and M.map.js.salas.has(M.cerrada):
 		var o:Dictionary=M.map.js.salas[M.cerrada]
@@ -359,7 +368,7 @@ func _dibuja(c:CanvasItem)->void:
 			var co:=(Color(1,.5,.2) if l[2]<3 else(Color(.3,.7,1.) if l[2]==3 else Color(.7,.3,1.)));e.obj("o_antorcha%d"%(int(n/6.+l[0])%4),q+Vector2(0,8),12.,0.,Color.WHITE,.8);e.halo(q+Vector2(0,10),34.,26.,Color(co.r,co.g,co.b,.40+.06*sin(n*.27+l[0])))
 	if M.fiesta:M.fiesta.dib(e)
 	if M.jue and not M.cine.on:M.jue.dib(e)
-	_motas(e);if not M.cine.on:Guion.flecha(M,e)
+	_motas(e);if not M.cine.on and M.posa==null:Guion.flecha(M,e)
 	e.acaba()
 func _motas(e:Lapiz)->void: ## hojas, polvo, luciernagas y salpicaduras, pegadas al mundo
 	if not ciu:return

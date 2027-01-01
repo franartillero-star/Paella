@@ -159,6 +159,7 @@ def vespino(e):
     e.grupo();[e.cap((x,15.8,-10.),(x,15.8,-19.4),.45,.45,'gri') for x in(-2.4,0,2.4)];e.cap((-2.4,15.8,-19.4),(2.4,15.8,-19.4),.45,.45,'gri');e.grupo();e.cap((0,15.4,-14.),(0,13.2,-14.4),.6,.6,'gri')
     e.grupo();e.cap((0,20.4,9.8),(0,25.6,8.2),1.,.9,'gri');e.grupo();e.cap((-1.,25.8,8.2),(-7.4,27.,5.2),.62,.62,'gri');e.cap((1.,25.8,8.2),(7.4,27.,5.2),.62,.62,'gri');[(e.grupo(),e.cap((s_*6.,26.8,5.8),(s_*8.8,27.2,4.4),1.,1.,'neg')) for s_ in(1,-1)]
     e.grupo();e.cil((0,22.4,12.4),2.5,2.1,1.5,'gri',0,rx(PI/2),.5);e.grupo();e.cil((0,22.4,14.),2.,2.,.35,'luz',0,rx(PI/2),.2);e.grupo();e.caja((0,13.,-20.6),(1.1,.9,.5),'roj',.3);e.grupo();e.caja((0,10.2,-20.8),(2.3,1.5,.25),'bla',.2)
+MOTO={1:('2c5cc0','f4f4f8'),2:('2a2a32','d84040'),3:('e88ab0','fff4f0'),4:('d8a828','2c2420'),5:('3c9460','f0e0a8')} # azul, negra, rosa, dorada y verde
 def gira_p(p,a):
     R=ry(a).astype(np.float32);p.a=[(P@R.T,N@R.T,C_,T) for P,N,C_,T in p.a];p.h=[(P@R.T,N@R.T,C_,U) for P,N,C_,U in p.h];return p
 def una(k):
@@ -170,13 +171,16 @@ def una(k):
         global K_;ram={**K_,**RH.get('estatua',{})};f=props.Q[n][0];f(e);PZ_.esc(ram,e);ar=1.22 if n in('ficus','platano','naranjo','jacaranda','pino','pino2','cipres') else 1.
         if ar!=1:PZ_.a=[(P*ar,N,C_,T) for P,N,C_,T in PZ_.a];PZ_.h=[(P*ar,N,C_,U) for P,N,C_,U in PZ_.h]
         return n,PZ_.junta()
-    if t=='p':dict(patin=patin,vespino=vespino)[n](e);PZ_.esc(K_,e);return n,PZ_.junta()
+    if t=='p':
+        k_=dict(K_)
+        if n[7:]:k_['roj'],k_['cre']=[objetos.ramp(c_,7,1.1) for c_ in MOTO[int(n[7:])]] # las que se ganan
+        dict(patin=patin,vespino=vespino)[n[:7] if n!='patin' else n](e);PZ_.esc(k_,e);return n,PZ_.junta()
     if t=='f':fiestas3.FI[n](e);PZ_.esc(K_,e,ao=n not in fiestas3.LIBRE);return n,PZ_.junta()
     if t=='o':objetos.OB[n][0](e);PZ_.esc(objetos.K_,e);return 'o_'+n,PZ_.junta()
     objetos.IC[n][0](e);PZ_.esc(objetos.K_,e,ao=False);mu=objetos.IC[n][5] or .85;PZ_.a=[(P*mu,N,C_,T) for P,N,C_,T in PZ_.a];return 'i_'+n,PZ_.junta()
 if __name__=='__main__':
     from multiprocessing import Pool
-    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino')]+[('f',n) for n in fiestas3.FI]
+    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino')]+[('p','vespino%d'%i) for i in MOTO]+[('f',n) for n in fiestas3.FI]
     with Pool(4) as p:R_=p.map(una,N,4)
     J={};bl=b'';tt=[]
     for n,(a,b) in R_:

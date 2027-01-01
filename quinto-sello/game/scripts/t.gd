@@ -1,17 +1,18 @@
 class_name T
 ## Letra, marcos, iconos y retratos de la interfaz. En el mundo (Vista.Capa) se usa la letra de pixel; en los menus, letra fina
 static var F:Font=null;static var O:Font=null;static var J:Font=null;static var B:Font=null;static var SB:={};static var IC:={};static var TI:Texture2D=null
-const CA:=160
+const CA:=160;static var K:=1. ## letra grande: solo en lo que se lee jugando (dialogos, charlas, avisos)
 const ORO:=Color("f4c050");const CRE:=Color("fff0d0");const GRI:=Color("b0a8cc");const NOC:=Color("141925");const TUR:=Color("40c8b8")
+static func gr(si:=true)->float:K=[1.,1.18,1.36][clampi(int(G.cfg.letra),0,2)] if si else 1.;return K
 static func ini()->void:
 	if F==null:F=load("res://fonts/f.fnt");O=load("res://fonts/o.fnt");J=load("res://fonts/jersey20.ttf");B=load("res://fonts/bungee.ttf")
 static func w(t:String,z:=1)->float:
-	ini();return J.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x if z<2 else B.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+	ini();return J.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(12*K)).x if z<2 else B.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
 ## al: -1 izquierda, 0 centro, 1 derecha. p.y = linea base. z=2: letra de titulo
 static func s(c:CanvasItem,t:String,p:Vector2,col:=Color.WHITE,al:=-1,borde:=true,z:=1)->float:
 	ini()
 	if z>=2:return h(c,t,p,col,al,15.)
-	var Z:=10 if c is Vista.Capa else 12;var W:=0. if al<0 else w(t)*Z/12.;var q:=Vector2(p.x-(0. if al<0 else(W*.5 if al==0 else W)),p.y+.3)
+	var Z:=roundi((10 if c is Vista.Capa else 12)*K);var W:=0. if al<0 else w(t)*(10. if c is Vista.Capa else 12.)/12.;var q:=Vector2(p.x-(0. if al<0 else(W*.5 if al==0 else W)),p.y+.3)
 	if borde:c.draw_string_outline(J,q+Vector2(0,.5),t,HORIZONTAL_ALIGNMENT_LEFT,-1,Z,3,Color(0.042,0.057,0.090,col.a*.92))
 	c.draw_string(J,q,t,HORIZONTAL_ALIGNMENT_LEFT,-1,Z,col);return W
 ## titular

@@ -80,6 +80,12 @@ nacho: ¿Qué hora es?|joserra: La de parar.|jose: Apoyo la hora.
 fran: Si salimos en los libros, que pongan una foto buena.|nacho: No hay.|fran: Pues un dibujo.
 joaquin: ¡Una adivinanza! ¿Qué corre y no tiene piernas?|jose: Tú, dentro de veinte años.
 @anda2
+fran>nacho: ¿Qué me estás contando, macizo?|nacho: Que eso está torcido.|fran: Todo es cuestión de tirar para allá.
+joserra>fran: ¿Vamos a dar un rule o qué?|fran: Claro que sí, colega.
+joaquin>jose: ¿Tú qué dices?|jose: ¿Yo? Nada.|joaquin: ¡Pues eso digo yo!
+fran>joserra: Este acento es de Melilla. El auténtico.|joserra: Está ganso, ¿eh?
+nacho>joaquin: Vámonos a la librería.|joaquin: ¿Qué dices, tío?|nacho: A dar una vuelta. Por decir algo.
+jose>nacho: Tira para allá.|nacho: ¿Para dónde?|jose: Para allá. Todo es para allá.
 fran>nacho: Seis platos, dijo Mohamed. No, dos. Puso dos platos.|nacho: Cada noche, Fran. Durante años.
 jose>joaquin: He vuelto a contar. Vamos cinco.|joaquin: Ya lo sé, José. Yo también cuento ahora.
 joserra>fran: ¿Tú crees que nos perdonará?|fran: A mí me cuesta perdonarte la ronda del bar. Imagínate.
@@ -94,6 +100,7 @@ joserra: Nacho. Lo de la noche aquella.|nacho: Ya.|joserra: Pues eso.|nacho: Pue
 joaquin: Si pudiera volver, esperaría.|jose: Ya has vuelto. Y mira: estás esperando.
 fran: ¿Y si no quiere sentarse con nosotros?|nacho: Le guardamos el sitio igual.
 @maz
+joaquin>fran: ¿Vamos a dar un rule o qué?|fran: Abajo. El rule es abajo, macizo.
 fran: ¡Venga, para dentro! ¿Qué puede pasar?|nacho: Eso va a ir en tu lápida.
 jose: Damos un rule, decía el artista. Mira dónde estamos: metíos en una cueva.
 joserra: Yo vigilo la puerta. Desde fuera. Desde el bar.
@@ -201,6 +208,8 @@ jose: Si abren más puertas con un clic, pido el traslado aquí.
 fran: Esto lo hacía yo de pequeño con los ojos cerrados.|nacho: Por eso tienes esa cicatriz.
 joaquin: ¡Otro! ¡Otro! ¡Uno difícil!|jose: No le hagáis caso.
 @mata
+fran>jose: Le he pisado la cabeza.|jose: ¿Qué me estás contando?|fran: Lo que oyes, macizo.
+joserra>nacho: ¿Qué dice ese?|nacho: Ya, nada.
 fran: ¡Te piso la cabesa! ¡Y te la vuelvo a pisar!
 fran: ¡Uno menos! ¿Quién quiere?
 jose: Circule. Aquí no hay nada que ver.
@@ -255,6 +264,7 @@ jose: Qué tranquilidad. Ni cobertura, ni jefes, ni Joaquín. Ah, no. Está aqu�
 joserra: Con dos sillas y una nevera, esto es un palacio.
 nacho: Mirad las marcas de la pared. Alguien contaba los días.|jose: O las rondas.
 @mohamed
+fran>jose: Mohamed no se calla la boca.|jose: Claro que no, colega. Le sobran las cosas que contar.
 nacho: Mohamed no nos odia. Es peor. Nos echa de menos.
 joaquin: ¡Como lo pille, le doy un rule que no vuelve!|jose: Eso es exactamente lo que le hicimos.
 fran: Tiene cara de haberme visto llorar.|joserra: Todos te hemos visto llorar, Fran. En el fútbol, en las bodas y con la factura del agua.

@@ -3,7 +3,7 @@ class_name Cine extends RefCounted
 ## Cada movil rueda la suya: aqui no se mueve a nadie de verdad, se dibujan unos dobles y los personajes esperan detras de la camara
 class Doble extends Ent:
 	var h:="";var fig:="";var f:=Vector2.DOWN;var ges:="";var gk:=0;var hab:=false;var boca:=0.;var ris:=0.;var cej:=0.;var ca_:=Vector4.ZERO;var al:=1.;var alq:=1.;var es:=1.;var pose:="";var mir:=Vector2.INF;var des:=Vector4.ZERO;var va:=Vector2.INF;var vel:=.9;var cor:=false;var sub:=0.;var ix:=0;var cola:=false
-	func pon(q:String,d:Vector2,i:int)->Doble:h=q;fig="p_"+q;p=d;ix=i;A=Anim.new().de(fig);n=i*37;return self
+	func pon(q:String,d:Vector2,i:int)->Doble:h=q;fig=M.ropa(q) if q in Dat.HE else "p_"+q;p=d;ix=i;A=Anim.new().de(fig);n=i*37;return self
 	func alto()->float:return Lapiz.alto(fig)*es*.0625
 	func gesto(g:String)->void:
 		if g=="ens" and not h in Dat.HE:g="hab"
@@ -38,6 +38,11 @@ class Doble extends Ent:
 var on:=false;var id:="";var L:=[];var D:={};var or_:=[];var cen:=Vector2.ZERO;var g0:=0.;var n:=0;var li:=-1;var lk:=0;var a_:={};var b_:={};var pk:=0;var pt:=300;var dentro:=false;var ult:="";var vis_:="";var fx:={};var foc:=Vector2.ZERO;var P0:=Vector2.ZERO;var suj:="";var su2:Doble=null
 ## lo rodado a mano: escena -> frase -> [plano, gesto del que habla, cara]. Lo que no esta aqui lo decide _dir()
 const PL:={
+intro_v={0:["grua"],1:["med","vic"],3:["pri","que"],4:["med","ind"],5:["dos:joaquin"],7:["negro"],8:["negro"],9:["med","ind","susto"],10:["gen"],11:["pri","bra"]},
+calle1_v={0:["cielo","ind","susto"],2:["med","ind","enfado"],3:["gen","ind"]},camarero1_v={0:["jefe:j_camarero"],1:["pri","ind","susto"],2:["med","vic","enfado"],4:["jefe:j_camarero"],5:["gen","vic"]},
+apagon2_v={0:["gen","vic"],2:["agua"],3:["med","ind","feliz"],4:["agua"],6:["agua"],7:["pri","ris","feliz"],8:["agua"],9:["fuente"],10:["pri","","serio"],12:["gen","ind"]},
+archivo1_v={0:["grua"],1:["dos:anselmo","ind"],3:["pri"],5:["med","ind"],8:["med","ens"]},sello1_v={0:["obj:i_sello1"],1:["gen","vic"],2:["med","ind","serio"],4:["med:fran","ens:"],5:["pri:fran"],6:["pri","que"]},
+mohamed1_v={0:["med"],2:["pri"],3:["dos:jose"],4:["pri","","serio"],6:["pri","","serio"],8:["pri","","feliz"],9:["ido"],10:["gen","","feliz"]},
 intro={0:["grua"],1:["med","vic"],3:["pri","que"],5:["med","ind"],6:["dos:joaquin"],10:["negro"],11:["negro"],12:["med","ind","susto"],14:["gen","vic"],17:["pri","bra"]},
 calle1={0:["cielo","ind","susto"],2:["med","ind","enfado"],3:["gen","ind"]},camarero1={0:["jefe:j_camarero"],1:["pri","ind","susto"],2:["med","vic","enfado"],4:["jefe:j_camarero"],5:["gen","vic"]},
 apagon={0:["fuente"],1:["med","ind","susto"],3:["sombras"],4:["pri","sus","susto"]},

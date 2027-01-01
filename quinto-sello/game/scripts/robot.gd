@@ -102,6 +102,7 @@ func _physics_process(_d:float)->void:
 		"ir":G.bot=bo;irn=0;for i in q.size()/2:ir.append(Vector2(float(q[i*2])*16.,float(q[i*2+1])*16.))
 		"f":m.yo.f=Vector2(float(q[0]),float(q[1]))
 		"vec":print("== hora ",m.est.hora," aforo ",Barrio.aforo(m)," gente ",m.N.filter(func(g):return not g.fijo).size()," LL ",m.vis.LL.map(func(l):return [int(l[0])/16,int(l[1])/16,l[2],l[3]])," GUI ",m.vis.GUI_.size());for g in m.N:if g.fijo:print("   ",g.id_," ",g.pl," dentro ",g.dentro," p ",Mapa.ce(g.p)," ini ",Mapa.ce(g.ini)," camino ",g.ca_.size()," marca ",g.marca," si ",g.si)
+		"sinpos":for i in 40:m.est.fl["v_r"+str(i)]=1;m.est.fl["v_a"+str(i)]=1
 		"barr":m.est.cal[q[0]]=int(q[1]);m.vis.visk=Vector3i(-99,-99,0)
 		"hecho":for i in q:m.est.mis[i]={s=2,n=99}
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
@@ -139,6 +140,8 @@ func _physics_process(_d:float)->void:
 		"zipa":j.estu._paquete("user://p.zip");Estudio.HAY={};print("trae ",j.estu.mete("user://p.zip")," ",j.estu.msg)
 		"cal":G.cfg.cal=int(a);G.cfg.cala=false;if m:m.vis.mide()
 		"pose":for h_ in[m.yo]+m.com:h_.fija=q[0] if q[0]!="0" else "";h_.fijaq=float(q[1]) if q.size()>1 else 0.
+		"pul":for w in j.menu.W:if w[0]==a:j.menu.sel=a;j.menu._pulsa(w);break
+		"crom":_crom(int(a))
 		"limpia":m.foto={};j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
 		"cam":m.cine.fija(deg_to_rad(float(q[0])),deg_to_rad(float(q[1])),float(q[2]),float(q[3]),Vector2(float(q[4]),float(q[5])) if q.size()>5 else Vector2.ZERO)
 		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO
@@ -183,6 +186,36 @@ func _pas(n:int,otra:={})->void:
 				for p in[["espada","esp"],["escudo","esc"]]:if x.begins_with(p[0]):e.eq[p[1]]=int(x.right(1))
 	e.pas=n;e.fl.c0=1;e.hora=11.
 var raf:=[]
+func _crom(pa:=0)->void: ## los dibujos de los cromos: cada figura en su casilla (lo monta tools/cromos.py)
+	var V:=SubViewport.new();V.size=Vector2i(224,224);V.own_world_3d=true;V.transparent_bg=true;V.render_target_update_mode=SubViewport.UPDATE_ALWAYS;add_child(V)
+	var c:=Camera3D.new();c.projection=Camera3D.PROJECTION_ORTHOGONAL;V.add_child(c);var l:=DirectionalLight3D.new();V.add_child(l);l.look_at_from_position(Vector3.ZERO,Vector3(.75,-.75,-.9));l.light_color=Color(1.,.90,.62);l.light_energy=1.25
+	var x:=MeshInstance3D.new();V.add_child(x);var sh:Shader=load("res://shaders/figura.gdshader");DirAccess.make_dir_recursive_absolute(dir)
+	j.m.vis.vp.render_target_update_mode=SubViewport.UPDATE_DISABLED;var nu_:=0
+	for t in Album.todos():
+		nu_+=1;if t[1]==0 or nu_%3!=pa:continue
+		var i:String=t[0];var nm:=i;var pose:="idl"
+		if t[1]==1:nm="p_"+i.substr(2)
+		elif t[1]==4:nm="p_"+i.substr(2).left(-1)+("" if i.right(1)=="0" else "_"+i.right(1));pose=["idl","vic","sal","ris","gua"][int(i.right(1))]
+		if M3.lee(nm).is_empty():print("sin figura ",i," ",nm);continue
+		var d:=M3.lee(nm);x.mesh=d.m;var m_:=ShaderMaterial.new();m_.shader=sh;m_.set_shader_parameter("hue",d.t);m_.set_shader_parameter("propia",Vector4(.24,.26,.52,1.));x.material_override=m_;x.rotation.y=.45
+		if t[1] in[1,4]:var A:=Anim.new().de(nm);A.pon(pose,2.,true,0.);m_.set_shader_parameter("cua",Vector4(A.fa.x,A.fa.y,0.,d.esc));m_.set_shader_parameter("tor",Vector4(0,0,0,A.rz))
+		else:m_.set_shader_parameter("cua",Vector4(0,0,0,d.esc));m_.set_shader_parameter("tor",Vector4(0,0,0,-1))
+		c.size=9.;c.look_at_from_position(Vector3(0,4.5,12),Vector3(0,1.2,0));c.force_update_transform();x.force_update_transform();l.force_update_transform();for k in 2:RenderingServer.force_draw(false)
+		var q:=V.get_texture().get_image().get_used_rect();if q.size.x<2:
+			for fr in[3,6,9]:
+				m_.set_shader_parameter("cua",Vector4(fr,fr,0,d.esc));c.force_update_transform();x.force_update_transform();l.force_update_transform();for k in 2:RenderingServer.force_draw(false)
+				q=V.get_texture().get_image().get_used_rect();if q.size.x>=2:break
+			if q.size.x<2:print("vacio ",i," ",d.nc," ",d.esc," ",d.alto);continue
+		var s:=9./224.;var me:=Vector2(q.get_center())-Vector2(112,112);var b:=c.global_transform.basis;var z:float=maxf(q.size.x,q.size.y)*s*1.12
+		if t[1] in[1,4]:z*=.62;me.y-=q.size.y*.20 ## a las personas, de medio cuerpo
+		c.size=z;c.position+=b.x*me.x*s-b.y*me.y*s;c.force_update_transform();x.force_update_transform();l.force_update_transform();for k in 2:RenderingServer.force_draw(false)
+		V.get_texture().get_image().save_png(dir+"cr_"+i+".png")
+	x.visible=false;var o:=MeshInstance3D.new();V.add_child(o);o.rotation.y=-1.15;o.force_update_transform() ## la Vespino, de cada color
+	for i in 6:
+		o.mesh=M3.pieza("vespino%s"%("" if i==0 else str(i)));c.size=3.3;c.look_at_from_position(Vector3(0,4.5,12),Vector3(0,1.0,0));c.force_update_transform();x.force_update_transform();l.force_update_transform();for k in 2:RenderingServer.force_draw(false)
+		V.get_texture().get_image().save_png(dir+"cr_m%d.png"%i)
+	var fi:=FileAccess.open(dir+"cr_ids.txt",FileAccess.WRITE);fi.store_string("\n".join(Album.todos().map(func(t):return t[0])));fi.close()
+	print("CROMOS HECHOS");get_tree().quit()
 func _foto(n:String)->void:
 	await RenderingServer.frame_post_draw
 	var i:=get_viewport().get_texture().get_image();DirAccess.make_dir_recursive_absolute(dir);i.save_png(dir+n+".png")

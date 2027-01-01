@@ -270,7 +270,7 @@ static func encargo(LI:Array)->String: ## bicho que pide alguna mision y que viv
 static func avisa(t:String)->void:M().hud.aviso(t);Net.game(["avi",t])
 ## =========================================================== conversaciones y misiones
 static func habla(i:String,h:Heroe)->void:
-	var m:=M();var es:=e();var p:=paso()
+	var m:=M();var es:=e();var p:=paso();if h==m.yo:Album.habla(i)
 	if p[4]=="habla" and p[5]==i:cumple();return
 	if i in["aguador","panadera","colono","nina","sereno","torero"]:
 		if not es.mis.has("olvidados"):es.mis.olvidados={s=1,n=0}

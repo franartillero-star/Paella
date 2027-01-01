@@ -8,7 +8,7 @@ func pon(q:String)->void:h=q;dat=Dat.H[q];var A0:=A;A=Anim.new().de("p_"+q);if A
 func e()->Dictionary:return M.est
 func eq(s:String)->int:return int(M.est.eq.get(s,0))
 func vel()->float:return dat.vel*(1.12 if M.est.inv.has("botas") else 1.)
-func ata()->float:return Dat.ESP[eq("esp")]*dat.atk*(1.25 if eq("anillo")==1 else 1.)*(1.15 if M.est.inv.has("guantes") else 1.)*(2. if cont>0 else 1.)
+func ata()->float:return Dat.ESP[eq("esp")]*dat.atk*(2. if M.j.mas.mod("cris") else 1.)*(1.25 if eq("anillo")==1 else 1.)*(1.15 if M.est.inv.has("guantes") else 1.)*(2. if cont>0 else 1.)
 func pul(q:int)->bool:return b&q!=0 and pb&q==0
 func vmax()->float:return float(M.est.vmax)
 func nmax()->float:return float(M.est.nmax)
@@ -257,7 +257,7 @@ func _pose_moto(mv:Vector2)->void:
 	if mot>0:yaw=der;A.pon("mon",1. if mot==1 else 2.,false,8.);A.ti.z=lerpf(A.ti.z,-.10+gas*.03,.1)
 	else:gira(f,.2);A.pon("emp" if false else "com",n/24.,true,8.);A.ti.z=lerpf(A.ti.z,clampf(sv.length()*.05,0.,.22),.1)
 func _dib_moto(e:Lapiz)->void:
-	var la:=-vira*.42;e.obj("vespino",p,sin(n*.9)*.18*float(absf(gas)<.6),der,Color.WHITE,1.,-maxf(0.,bot_)*.05,la);e.sombra(p,11.,.42)
+	var la:=-vira*.42;e.obj(M.vespino(),p,sin(n*.9)*.18*float(absf(gas)<.6),der,Color.WHITE,1.,-maxf(0.,bot_)*.05,la);e.sombra(p,11.,.42)
 	if M.vis.noc>.2:var d:=Vector2(sin(der),cos(der));e.halo(p+d*13.,17.,16.,Color(1,.92,.7,M.vis.noc));e.halo(p-d*13.,11.,9.,Color(1,.15,.1,.8*M.vis.noc))
 	if n%11==0 and absf(gas)>.3 and G.cfg.cal>0:M.fx("humito",p-Vector2(sin(der),cos(der))*14.)
 func baja()->void:
@@ -637,10 +637,10 @@ const TEC:={G.ESQ:"MAYÚS",G.DON:"L",G.ATQ:"J"}
 func dib(e:Lapiz)->void:
 	if M.jue and M.jue.esconde(self):return
 	if est==FUE:
-		if k<18:var s:=1.-k/18.;e.cuerpo("p_"+h,p,-k*.9,yaw+k*.12,A,Color(s,s,s),Vector4.ZERO,1.,maxf(.05,s))
+		if k<18:var s:=1.-k/18.;e.cuerpo(M.ropa(h),p,-k*.9,yaw+k*.12,A,Color(s,s,s),Vector4.ZERO,1.,maxf(.05,s))
 		return
 	var al:=.5 if inv>14 and inv<9999 and est!=DON and est!=ESQ and n%10<5 and mod!=1 and not sen else 1. ## recien golpeado: se transparenta a pulsos, pero no se deja de ver
-	var de:=Vector4.ZERO;var H:=e.alto("p_"+h)+z;var zz:=z
+	var de:=Vector4.ZERO;var H:=e.alto(M.ropa(h))+z;var zz:=z
 	if est==DOL and k<6:de=Vector4(1,.25,.2,.75)
 	if est==CAR and k>lcar()-2 and n%8<4:de=Vector4(1,.85,.4,.45)
 	if(cont>0 or perf>0) and n%10<5:de=Vector4(.3,1.,.85,.4)
@@ -648,7 +648,7 @@ func dib(e:Lapiz)->void:
 		est_.push_front([p,z,int(A.fa.x),yaw]);if est_.size()>9:est_.pop_back()
 	elif est_.size()>0:est_.pop_back()
 	var co:Color=dat.col.lightened(.2)
-	for i in range(est_.size()-1,1,-3):var a:Array=est_[i];e.fig("p_"+h,a[0],a[1],a[3],a[2],a[2],1.,Color.WHITE,Vector4(co.r,co.g,co.b,.9),.55*(1.-i/10.))
+	for i in range(est_.size()-1,1,-3):var a:Array=est_[i];e.fig(M.ropa(h),a[0],a[1],a[3],a[2],a[2],1.,Color.WHITE,Vector4(co.r,co.g,co.b,.9),.55*(1.-i/10.))
 	if not agua and mot==0:e.sombra(p,7.,.45*(1.-minf(1.,z/50.)))
 	if pat and mot==0:e.obj("patin",p,0.,yaw,Color.WHITE,1.25);zz+=5.
 	if mot==1:_dib_moto(e)
@@ -657,7 +657,7 @@ func dib(e:Lapiz)->void:
 		if M.est.inv.has("flotador") and est!=GAN:e.obj("i_flotador",p,4.+sin(n*.09)*1.2,yaw)
 	var ic:=inc if est!=ESQ and est!=CAI else Vector2.ZERO
 	if mot>0:var r_:=Vector2(cos(der),-sin(der));ic=r_*vira*.42;zz+=0.
-	e.cuerpo("p_"+h,p,zz,yaw,A,Color.WHITE,de,al,1.,ic)
+	e.cuerpo(M.ropa(h),p,zz,yaw,A,Color.WHITE,de,al,1.,ic)
 	# armas: en la mano si hay pelea, a la espalda si no
 	var gun:String=M.est.obj if M.est.obj in["escopeta","garbancera"] and mod!=1 else "";var ve:=eq("esp");var ma:bool=(est in[ATA,CAR] or est==DON and(aire==1 or h=="fran") or des>0 and est in[LIB,DOL] and A.a in["idl","com","and","tro","cor","pas","dol"]) and not agua and not pat
 	var en_gun:bool=ma and lar_=="gun" and gun!="" and est in[LIB,DOL] or gun!="" and(apu or dis<46) and lar_=="gun" and est==LIB

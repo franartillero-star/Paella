@@ -100,7 +100,10 @@ def rosco(nu,nv,q): # toro de radio 1 y grosor q
             for j in range(nv):a,b,c,d=i*nv+j,((i+1)%nu)*nv+j,i*nv+(j+1)%nv,((i+1)%nu)*nv+(j+1)%nv;T+=[(a,b,c),(b,d,c)]
         P=np.array(P,np.float32);N=np.array(N,np.float32);_c[k]=(P,N,hacia(P,N,np.array(T,np.int32)))
     return _c[k]
-def lod(r):return(6,4) if r<1.15 else(8,5) if r<2.6 else(10,7) if r<7 else(14,9)
+FINO=False # los cinco llevan el doble de caras que los demas
+def lod(r):
+    if FINO:return(8,6) if r<1.15 else(12,8) if r<2.6 else(16,11) if r<7 else(20,14)
+    return(6,4) if r<1.15 else(8,5) if r<2.6 else(10,7) if r<7 else(14,9)
 def unidad(l): # malla de un volumen: vertices, normales, extremo (0 afin, 1 y 2 capsula), triangulos
     t=int(l[0]);p=l[16:20]
     if t==0:u,v=lod(max(p[:3]));P,N,T=esfera(u,v);return P,N,np.zeros(len(P),np.float32),T
@@ -175,9 +178,10 @@ def ancl(e,n):return[c for k,c in e.an if k==n][0]
 HE=('fran','jose','joserra','nacho','joaquin')
 RAMX=dict(bla_=R('d8d4dc f4f2f4 ffffff'),**ARM)
 def gente(n):
-    s=F[n];h=n in HE;A=anima(n) if h else anima_gente(n);ram={**s['ram'],**RAMX};arm=set(ARM)-{'esm','esr'};Q_=[];AN={}
+    global FINO
+    b_=n.split('_')[0];s=F[n];h=n in HE;v=b_ in HE;FINO=v;A=anima(b_) if v else anima_gente(n);ram={**s['ram'],**RAMX};arm=set(ARM)-{'esm','esr'};Q_=[];AN={}
     for k,v in A.items():AN[k]=[len(Q_),len(v)];Q_+=v
-    L=[persona(s,{a:b for a,b in q.items() if a!='arma' or b[1]==0}) for q in Q_];an=([ancl(e,'cadera') for e in L],[ancl(e,'cuello') for e in L]);CU=[filas(e) for e in L];m=arma_malla(CU,ram,an=an);ex=dict(an=AN,rz=m['rz'],paso=paso(n));r_=guarda('p_'+n,m,ex)
+    L=[persona(s,{a:b for a,b in q.items() if a!='arma' or b[1]==0}) for q in Q_];an=([ancl(e,'cadera') for e in L],[ancl(e,'cuello') for e in L]);CU=[filas(e) for e in L];m=arma_malla(CU,ram,an=an);ex=dict(an=AN,rz=m['rz'],paso=paso(b_));r_=guarda('p_'+n,m,ex);FINO=False
     if h:
         for l in range(1,7):
             for pre in('w','e'):

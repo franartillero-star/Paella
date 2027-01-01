@@ -1,7 +1,7 @@
 extends Node
 ## Ajustes, partidas guardadas y mandos (tactil, teclado y mando Bluetooth)
-const VER:="5.0.0"
-const DEF:={vot={},gicam=true,music=.8,sfx=.9,voice=1.,amb=.8,vib=true,op=.6,bs=1.,pos={},shake=true,flash=true,auto=true,dif=1,zoom=1,cal=2,cala=true,cor=true,calle=1,mini=true,name="",sub=true,ses="",ult="",cine=true,fies=0}
+const VER:="6.0.0"
+const DEF:={vot={},gicam=true,music=.8,sfx=.9,voice=1.,amb=.8,vib=true,op=.6,bs=1.,pos={},shake=true,flash=true,auto=true,dif=1,zoom=1,cal=2,cala=true,cor=true,calle=1,mini=true,name="",sub=true,ses="",ult="",cine=true,fies=0,letra=0,dal=0,boca=0}
 enum{ARR=1,ABA=2,IZQ=4,DER=8,ATQ=16,OBJ=32,DON=64,ESQ=128,REL=256,SIG=512,MEN=1024,MAP=2048,ANT=4096,GIR=8192,GII=16384,DUO=32768}
 var cfg:=DEF.duplicate(true);var arg:={};var touch:=0;var teje:=Vector2.ZERO;var used_touch:=false;var pad_seen:=false;var bot=null;var best:={}
 var taim:=Vector2.ZERO;var tdir:=Vector2.ZERO;var tsol:=0;var tapo:=0 ## apuntar con el dedo: hacia donde, con que se ha soltado y toques cortos

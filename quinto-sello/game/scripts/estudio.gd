@@ -23,11 +23,13 @@ static func a_wav(x:PackedFloat32Array)->PackedByteArray:
 	return b
 ## ---------------------------------------------------------------- las frases de cada uno
 const QUE:={ata="Al dar un golpe",car="Al soltar el golpe cargado",don="Al usar su don",dol="Cuando le dan",rel="Cuando le toca salir",ris="Una risa de las suyas",sal="Saludando",que="Quejándose",bai="Bailando",chc="Chocando la mano",vic="Cuando ganáis",ind="Señalando algo"}
-static var _f:={}
+static var _f:={};const SUE:=["mata","dolor","caido","cofre","tras_jefe"] ## las charlas que mas se repiten
+func lista()->Array:return frases(h) if not cor else frases(h).filter(func(f):return f[3]) ## la corta: gritos, risas y lo de siempre
+var cor:=true
 static func frases(h:String)->Array: ## [id, texto, cuando se dice]
 	if _f.has(h):return _f[h]
 	var o:=[];var ya:={};var GR:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/gritos.json"))
-	for k in GR[h]:for i in GR[h][k].size():o.append(["g_%s_%s%d"%[h,k,i],GR[h][k][i],QUE.get(k,"")])
+	for k in GR[h]:for i in GR[h][k].size():o.append(["g_%s_%s%d"%[h,k,i],GR[h][k][i],QUE.get(k,""),true])
 	for g in[["cha","De charla por la calle"],["esc","En la historia"]]:
 		for k in Guion.TX[g[0]]:
 			var V_:Array=[] 
@@ -35,7 +37,7 @@ static func frases(h:String)->Array: ## [id, texto, cuando se dice]
 			else:V_=Guion.TX.esc[k]
 			for l in V_:
 				var c:="%s|%s"%[h,l[2]]
-				if l[0]==h and not ya.has(c) and Snd.V.has(c):ya[c]=1;o.append([Snd.V[c],l[2],g[1]])
+				if l[0]==h and not ya.has(c) and Snd.V.has(c):ya[c]=1;o.append([Snd.V[c],l[2],g[1],g[0]=="cha" and k in SUE])
 	_f[h]=o;return o
 static func cuantas(h:String)->int:
 	var n:=0
@@ -64,7 +66,7 @@ func para(guarda:=true)->void:
 	if not guarda:return
 	var x:=limpia(S,AudioServer.get_mix_rate());S=PackedFloat32Array()
 	if x.is_empty():msg="No se ha oído nada. Acércate al micro y prueba otra vez.";return
-	DirAccess.make_dir_recursive_absolute(DIR);var id:String=frases(h)[i][0];var f:=FileAccess.open("%s/%s.wav"%[DIR,id],FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(DIR);var id:String=lista()[i][0];var f:=FileAccess.open("%s/%s.wav"%[DIR,id],FileAccess.WRITE)
 	if f==null:msg="No hay sitio para guardarla.";return
 	f.store_buffer(a_wav(x));f.close();HAY[id]=true;_c.erase(id);msg="Guardada. ¿Te gusta?";suena(id)
 func suena(id:String)->void:
@@ -156,12 +158,15 @@ func dib(M:Menu)->void:
 		T.ml(M,"¿Borrar todo lo grabado de %s? Volverá a sonar la voz de máquina."%h.to_upper(),Vector2(x,104),W.x-60,T.CRE,0);M.b("bs",Rect2(x-90,128,80,20),"SÍ",_borra,true,Color("7c2c40"));M.b("bn",Rect2(x+10,128,80,20),"NO",func():q="",true,Color("2c6048"));return
 	T.ml(M,msg if msg!="" else "Que cada uno grabe lo suyo: lee la frase, habla y se para sola. Vale un sitio sin ruido y el móvil a un palmo. Lo que no grabes lo seguirá diciendo la máquina.",Vector2(x,95),W.x-40,T.ORO if msg!="" else T.CRE,0)
 	var t:=cuantas(h);var nt:=frases(h).size()
-	M.b("em",Rect2(x-157,120,155,20),"EMPEZAR A GRABAR" if t==0 else("SEGUIR GRABANDO" if t<nt else "REPASARLAS"),func():q="graba";msg="";i=0;for f in frases(h).size():if not HAY.has(frases(h)[f][0]):i=f;break,true,Color("84303c"))
-	M.b("bo",Rect2(x+2,120,155,20),"BORRARLAS",func():q="borra",t>0,Color("3b414e"))
-	M.b("ma",Rect2(x-157,144,155,20),"PASAR A OTRO MÓVIL",manda,t>0,Color("2c4a70"));M.b("tr",Rect2(x+2,144,155,20),"TRAER LAS DE OTRO",trae,true,Color("2c6048"))
+	var co:=frases(h).filter(func(f):return f[3]);var tc:=co.filter(func(f):return HAY.has(f[0])).size()
+	M.b("em",Rect2(x-157,123,155,18),"LAS QUE MÁS SUENAN: %d/%d"%[tc,co.size()],_va.bind(true),true,Color("84303c"));M.b("et",Rect2(x+2,123,155,18),"TODAS: %d/%d"%[t,nt],_va.bind(false),true,Color("6c3430"))
+	M.b("bo",Rect2(x-157,161,314,17),"BORRARLAS",func():q="borra",t>0,Color("3b414e"))
+	M.b("ma",Rect2(x-157,142,155,18),"PASAR A OTRO MÓVIL",manda,t>0,Color("2c4a70"));M.b("tr",Rect2(x+2,142,155,18),"TRAER LAS DE OTRO",trae,true,Color("2c6048"))
 	if M.sel=="":M.sel="em"
+func _va(c:bool)->void: ## empieza por la primera que falte
+	cor=c;q="graba";msg="";i=0;var F:=lista();for f in F.size():if not HAY.has(F[f][0]):i=f;break
 func _graba(M:Menu)->void:
-	var F:=frases(h);var f:Array=F[i];var W:=M.size;var x:=W.x*.5;var ya:=HAY.has(f[0]);M.titulo("%s · %d DE %d"%[(Guion.NOM[h] as String).get_slice(" ",0),i+1,F.size()])
+	var F:=lista();i=mini(i,F.size()-1);var f:Array=F[i];var W:=M.size;var x:=W.x*.5;var ya:=HAY.has(f[0]);M.titulo("%s · %d DE %d"%[(Guion.NOM[h] as String).get_slice(" ",0),i+1,F.size()])
 	T.s(M,f[2],Vector2(x,32),T.GRI,0);T.cara(M,h,Vector2(10,26),44.,1 if oye.playing or rec and niv>.03 and n%16<8 else 0)
 	var L:=T.lines("«"+str(f[1])+"»",(W.x-120)*12./15.);for k in L.size():M.draw_string_outline(T.J,Vector2(0,56+k*16-(L.size()-1)*3),L[k],HORIZONTAL_ALIGNMENT_CENTER,W.x,15,3,Color(.04,.06,.09));M.draw_string(T.J,Vector2(0,56+k*16-(L.size()-1)*3),L[k],HORIZONTAL_ALIGNMENT_CENTER,W.x,15,Color.WHITE)
 	var y:=W.y-62.

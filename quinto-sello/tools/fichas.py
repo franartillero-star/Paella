@@ -54,3 +54,23 @@ rey2=dict(an=1.08,gr=1.08,falda=1.15,pelo='largo',barba='llena',ceja=1,ex=('coro
 rey3=dict(an=1.1,gr=1.1,falda=1.15,pelo='corto',barba='corta',ceja=1,ex=('corona','abrigo'),ram=ram(2,NEG,'f0e0b0','2c8c50','6a4424',abr='2c8450',gor='f0c040',vis='40c0b0',bar=NEG)),
 sombra=dict(an=.98,gr=.95,pelo='largo',ex=(),ram={**ram(1,r('4a3a88'),'443080','382870','241c4c'),'piel':r('5c4aa0',7,1.),'nar':r('5c4aa0',7,1.),'ojo':R('8cfff0 d8fffc'),'boc':r('2c2058',3,1.)}))
 for _h in('fran','jose','joserra','nacho','joaquin'):F[_h]['cab']=.60 # la cabeza de los cinco, mas grande: se les reconoce de lejos
+# ------------------------------------------------------------------ ropa que se gana: el mismo cuerpo, otra percha
+def _ropa(h,n,ex,quita=(),gafas=None,**c):
+    s=dict(F[h]);R_=dict(s['ram'])
+    for a,b in c.items():
+        if a not in('bota','manga'):R_[a]=r(b,7,1.08)
+    if 'pan' in c:R_['fal']=R_['pan']
+    s['ram']=R_;s['ex']=tuple(ex)
+    if gafas is not None:s['gafas']=gafas
+    if 'bota' in c:s['bota']=c['bota']
+    if 'manga' in c:s['manga']=c['manga']
+    if not c.get('manga') and n in(1,):s.pop('manga',None)
+    F[f'{h}_{n}']=s
+for _h,_sm,_co,_cp in(('fran','7c2038','f0c040','cinta'),('jose','22242e','d83848',''),('joserra','2c4484','f4e0a0',''),('nacho','3c3c44','e8a030',''),('joaquin','f0ece4','f47c28','banda')): # 1: de gala, para la ultima uva
+    _ropa(_h,1,['abrigo','pajarita']+([_cp] if _cp else []),cam='f8f6f0',abr=_sm,cor=_co,pan=_sm if _h!='joaquin' else '2a2c38',zap='1c1a22',bota=0)
+for _h,_ch,_pa in(('fran','2c2630','d83048'),('jose','7c3c24','f0c848'),('joserra','28508c','e84060'),('nacho','3c5c3c','f08030'),('joaquin','8c2c50','40c0b0')): # 2: de feria
+    _ropa(_h,2,['sombrero','chaleco','panuelo','cinto'],cam='f8f4ea',cha=_ch,pau=_pa,gor='2a2430' if _h!='joaquin' else 'd8b478',vis=_pa,pan='4c4650',zap='7a4420',bota=3.)
+for _h,_ca,_pn,_g in(('fran','28b0a8','f0e0b0',None),('jose','f05078','3c78b8',None),('joserra','f8c030','2c9888','redondas'),('nacho','40a0e0','f0a860',None),('joaquin','a050d8','f8e060',None)): # 3: de playa
+    _ropa(_h,3,['gorra','cadena'] if _h in('jose','nacho') else(['cinta','cadena'] if _h=='fran' else ['banda','cadena']),gafas=_g,cam=_ca,pan=_pn,zap='f4f0e8',gor=_ca,vis='f8f8f8',cta='f8f4ea',cor='f8d050',bota=0,manga='corta')
+for _h in('fran','jose','joserra','nacho','joaquin'): # 4: el equipo del barrio
+    _ropa(_h,4,['banda','guantes'] if _h=='jose' else ['banda'],cam='2f6cd8' if _h!='jose' else 'f0a028',pan='f4f4f8' if _h!='jose' else '2c2c38',zap='20222c',cta='f8f8fc',gua='f4f4f8',bota=0,manga='corta')

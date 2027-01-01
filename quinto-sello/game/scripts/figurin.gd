@@ -8,8 +8,12 @@ func _ready()->void:
 	var l:=DirectionalLight3D.new();vp.add_child(l);l.look_at_from_position(Vector3.ZERO,Vector3(.75,-.75,-.9));l.light_color=Color(1.,.90,.62);l.light_energy=1.25;l.shadow_enabled=false
 	var sh:Shader=load("res://shaders/figura.gdshader")
 	for i in 5:
-		var h:String=Dat.HE[i];var d:=M3.lee("p_"+h);var x:=MeshInstance3D.new();x.mesh=d.m;var t:=ShaderMaterial.new();t.shader=sh;t.set_shader_parameter("hue",d.t);t.set_shader_parameter("propia",Vector4(.24,.26,.52,1.));x.material_override=t;x.position=Vector3((i-2)*CX/U_,0,0);vp.add_child(x);F[h]=[x,t,"idl",d.esc,Anim.new().de("p_"+h)]
-func pide(h:String,an:String)->Texture2D:F[h][2]=an;uso=3;return vp.get_texture()
+		var h:String=Dat.HE[i];var d:=M3.lee("p_"+h);var x:=MeshInstance3D.new();x.mesh=d.m;var t:=ShaderMaterial.new();t.shader=sh;t.set_shader_parameter("hue",d.t);t.set_shader_parameter("propia",Vector4(.24,.26,.52,1.));x.material_override=t;x.position=Vector3((i-2)*CX/U_,0,0);vp.add_child(x);F[h]=[x,t,"idl",d.esc,Anim.new().de("p_"+h),"p_"+h]
+func viste(h:String)->void: ## la ropa que lleve en la partida
+	var n_:String=Ent.M.ropa(h) if Ent.M and Ent.M.j and Ent.M.j.jugando else "p_"+h
+	if F[h][5]==n_:return
+	var d:=M3.lee(n_);F[h][0].mesh=d.m;F[h][1].set_shader_parameter("hue",d.t);F[h][3]=d.esc;F[h][4].de(n_);F[h][5]=n_
+func pide(h:String,an:String)->Texture2D:viste(h);F[h][2]=an;uso=3;return vp.get_texture()
 func cua(h:String)->Rect2:return Rect2(Dat.HE.find(h)*CX,0,CX,CY)
 func _process(_d:float)->void:
 	uso-=1;vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS if uso>0 else SubViewport.UPDATE_DISABLED

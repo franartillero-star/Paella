@@ -91,7 +91,7 @@ func dib(e:Lapiz)->void:
 		"aro":
 			e.aro(s0,2.,6.+sqrt(u)*32.,2.6*a+.4,Color(col.r*.8,col.g,col.b,a),true);e.aro(s0,10.,3.+u*20.,1.4,Color(col.r*.7,col.g*.9,col.b,a*.6),true)
 			for b in B:e.mota(_q(e,b[0]),2.,Color(1,1,1,a),0,true)
-		"anillo":e.aro(s0,2.,4.+sqrt(u)*ra,2.4,Color(col.r,col.g,col.b,a),true)
+		"anillo":e.aro(s0,2.,4.+sqrt(u)*(ra if ra>0. else 90.),2.4,Color(col.r,col.g,col.b,a),true)
 		"gota":
 			e.aro(s0,1.,3.+u*17.,1.5,Color(.85,.97,1.,a*.8))
 			for b in B:if b[0].y<8.:e.mota(_q(e,b[0]),b[2]*1.3,Color(.72,.90,1.,minf(1.,a*1.6)))

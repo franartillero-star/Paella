@@ -38,7 +38,11 @@ void fragment(){
 			else if(q==0&&dura(g2)&&m2>.10) col*=.66; else if(dura(g)&&g2>7&&capa[g2-8]==0&&m2>.06) col=mix(col,lin(vec3(.74,.71,.66)),.72);
 			if(g2<3&&m2>.02&&dura(g)) col*=1.16;
 			col=mix(col,col*vec3(.62,.66,.40),clamp(gr*1.1,0.0,.75));
-			float mj=m_var.y; if(mj>.01){ float ch=smoothstep(.56,.66,rui(wp.xz*.8)*.65+rui(wp.xz*2.7)*.35)*(q<4||q==7||q==10||q==11||q==2?1.0:.4); col*=1.0-.36*mj; em+=mix(vec3(.03,.04,.07),vec3(.16,.20,.30),1.0-m_amb.w)*ch*mj*(.5+.5*rui(wp.xz*3.0+m_var.x*vec2(.9,1.3))); col*=1.0-.4*ch*mj; }
+			float mj=m_var.y; if(mj>.01){ float ch=smoothstep(.56,.66,rui(wp.xz*.8)*.65+rui(wp.xz*2.7)*.35)*(q<4||q==7||q==10||q==11||q==2?1.0:.4); col*=1.0-.36*mj; em+=mix(vec3(.03,.04,.07),vec3(.16,.20,.30),1.0-m_amb.w)*ch*mj*(.5+.5*rui(wp.xz*3.0+m_var.x*vec2(.9,1.3))); col*=1.0-.4*ch*mj;
+				// reflejos: la luz que esta detras se estira hacia la camara sobre el agua
+				float chs=mix(.16,1.0,ch)*mj*(dura(g)?1.0:.35); vec3 R_=reflect(V,vec3(0.0,1.0,0.0)); vec2 rz=R_.xz/max(.30,R_.y); float ond=(rui(wp.xz*vec2(3.1,2.3)+m_var.x*vec2(.5,.9))-.5)*(.5+1.6*(1.0-ch)); vec3 re=vec3(0.0);
+				for(int j=0;j<4;j++){ vec3 a_=texture(m_luz,(wp.xz+rz*(1.1+float(j)*1.15)+ond*vec2(R_.z,-R_.x)*1.2-m_luzr.xy)*m_luzr.zw).rgb; re+=a_*a_*a_; }
+				em+=re*chs*.62+mix(vec3(.05,.07,.13),vec3(.34,.40,.50),1.0-m_amb.w)*ch*chs*.30*pow(1.0-max(0.0,-V.y),1.5); }
 		}else col*=.92;
 	}else if(g==5){ col=vec3(0.0); amb=0.0;
 	}else{

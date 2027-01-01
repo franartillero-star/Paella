@@ -49,7 +49,7 @@ func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4
 	if si:
 		var s:ShaderMaterial=t.next_pass
 		if s==null:s=ShaderMaterial.new();s.shader=ss;s.render_priority=3;s.set_shader_parameter(&"hue",F.t);t.next_pass=s
-		s.set_shader_parameter(&"cua",cu);s.set_shader_parameter(&"pre",pe);s.set_shader_parameter(&"sup",su);s.set_shader_parameter(&"tor",to);s.set_shader_parameter(&"sil",Color(1.,.30,.26,.80) if n.left(2)=="b_" else(Color(.20,.95,1.,1.) if n.left(2) in["w_","e_"] or n.substr(2) in Dat.HE else Color(.92,.92,1.,1.)))
+		s.set_shader_parameter(&"cua",cu);s.set_shader_parameter(&"pre",pe);s.set_shader_parameter(&"sup",su);s.set_shader_parameter(&"tor",to);s.set_shader_parameter(&"sil",Color(1.,.30,.26,.80) if n.left(2)=="b_" else(Color(.20,.95,1.,1.) if n.left(2) in["w_","e_"] or n.substr(2).get_slice("_",0) in Dat.HE else Color(.92,.92,1.,1.)))
 	elif t.next_pass:t.next_pass=null
 	var b:=Basis(Vector3.UP,yaw);var L:=ic.length()
 	if L>.004:b=Basis(Vector3(ic.y,0.,-ic.x)/L,L)*b

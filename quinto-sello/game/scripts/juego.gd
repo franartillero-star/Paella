@@ -45,6 +45,11 @@ func _lanza(e:Dictionary,s:String)->void:
 	if q==Vector2.ZERO:q=Guion.cel("r","fuente_");id="r"
 	menu.cierra();m.empieza();jugando=true;m.trans=false;await cortina(1,true,Vector2.ZERO,.01);m.carga=true;m.monta(id,q);hud.obj();await cortina(1,false,m.vis.a_pan(m.yo.p+Vector2(0,-16)))
 	if int(est.pas)==0 and not est.fl.has("c0"):capitulo(1)
+func otra_vuelta(s:int)->void: ## se empieza de nuevo con lo ganado, y Melilla se acuerda
+	var v:Dictionary=ran[s-1];var e:Dictionary=Guion.nueva(v.hero);e.vuel=int(v.get("vuel",1))+1
+	for k in["mej","pmej","dus","rop","mot","eq","duros","petmax","vis"]:e[k]=v[k].duplicate(true) if v[k] is Dictionary else v[k]
+	for k in v.inv:if not(str(k).begins_with("sello") or k in["foto","carta","hierba","pan","pieza"]):e.inv[k]=v.inv[k]
+	e.vmax=mini(int(v.vmax),14);e.nmax=v.nmax;e.obj=v.obj;e.pet=v.pet;e.mun=v.mun;e.eq.esp=mini(int(e.eq.esp),3);_lanza(e,"partida%d"%s);guarda(true)
 func desafio(h:String)->void:
 	var e:Dictionary=Guion.nueva(h);_kit(e);_lanza_des(e)
 func _kit(e:Dictionary)->void:
@@ -191,16 +196,22 @@ func des_tick()->void:
 		for h in[m.yo]:h.cura(3.);h.nv=h.nmax()
 		Net.game(["cura",3.])
 	if des.esp>0:return
-	des.ola=int(des.ola)+1;des.esp=100;var o:int=des.ola;est.cap=mini(10,3+o/3);hud.aviso("OLEADA %d"%o);Snd.sfx("capitulo")
-	if o%5==0:
-		var L:=["ladron","perro","toro","farero","prisa","percebe","coronel","reflejo","anguila","marea"];m.est.ab.erase("J:des:"+L[(o/5-1)%10]);m._pon_jefe(L[(o/5-1)%10],Vector2(160,80),"")
+	des.ola=int(des.ola)+1;des.esp=100;if des.has("ret"):mas.ola(m)
+	var o:int=des.ola;est.cap=mini(10,3+o/3);hud.aviso("OLEADA %d"%o);Snd.sfx("capitulo")
+	if o%5==0 or mas.mod("jef"):
+		var L:=["ladron","perro","toro","farero","prisa","percebe","coronel","reflejo","anguila","marea"];var q_:int=(o/5-1)%10 if not mas.mod("jef") else(o-1+int(des.ret.dia))%10;m.est.ab.erase("J:des:"+L[q_]);var jf_:Jefe=m._pon_jefe(L[q_],Vector2(160,80),"");if mas.mod("jef"):jf_.mx*=.45;jf_.hp=jf_.mx
 	else:
-		var K:=Dat.B.keys().filter(func(k):return not Dat.B[k][4] in["entierra"]);for i in mini(9,2+int(o*.55)+m.ots.size()*2):
+		var K:=Dat.B.keys().filter(func(k):return not Dat.B[k][4] in["entierra"]);var nb:=mini(9,2+int(o*.55)+m.ots.size()*2);if mas.mod("gig"):nb=maxi(1,nb/2)
+		if mas.mod("mini"):nb=mini(16,nb*2+2)
+		var az:=RandomNumberGenerator.new();if des.has("ret"):az.seed=int(des.ret.dia)*131+o
+		else:az.randomize()
+		for i in nb:
 			var q:=Vector2(randf_range(56,264),randf_range(56,150));if q.distance_to(m.yo.p)<60:q=Vector2(320-m.yo.p.x,60)
-			if m.map.c(int(q.x)>>4,int(q.y)>>4)==0:m.cria(K[randi()%mini(K.size(),10+o*3)],q)
+			if m.map.c(int(q.x)>>4,int(q.y)>>4)==0:var bi_:=m.cria(K[az.randi()%mini(K.size(),10+o*3)],q);if des.has("ret"):mas.criado(bi_)
 	Net.game(["des",des])
 func _fin_des()->void:
-	des.fin=true;var L:Array=G.best.get("des",[]);var nm:String=(Guion.NOM[est.hero] as String).capitalize()+("" if Net.role=="" else " y "+Net.otros().capitalize());var r:=[int(des.ola),snappedf(des.t,.01),nm];L.append(r);L.sort_custom(func(a,b):return a[0]>b[0] or a[0]==b[0] and a[1]<b[1]);var pu:=L.find(r)+1;G.best.des=L.slice(0,7);G.guarda("marcas",G.best);menu.res={ola=r[0],t=r[1],pu=pu};menu.abre("findes");Snd.music("derrota")
+	des.fin=true;if des.has("ret"):menu.res=mas.acaba();menu.abre("findes");Snd.music("derrota");return
+	var L:Array=G.best.get("des",[]);var nm:String=(Guion.NOM[est.hero] as String).capitalize()+("" if Net.role=="" else " y "+Net.otros().capitalize());var r:=[int(des.ola),snappedf(des.t,.01),nm];L.append(r);L.sort_custom(func(a,b):return a[0]>b[0] or a[0]==b[0] and a[1]<b[1]);var pu:=L.find(r)+1;G.best.des=L.slice(0,7);G.guarda("marcas",G.best);menu.res={ola=r[0],t=r[1],pu=pu};menu.abre("findes");Snd.music("derrota")
 	if m.manda():Net.game(["fde",des])
 func des_otra()->void:
 	if Net.role=="host":_empieza_red("des")

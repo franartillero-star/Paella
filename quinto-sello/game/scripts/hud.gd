@@ -86,11 +86,12 @@ func _draw()->void:
 		if Net.role=="cl" and Net.mudo_>90:T.s(self,"RECONECTANDO…",Vector2(V.x*.5,44),Color("ff9060"),0)
 	# objetivo
 	if ot<330 and not(M.jue and M.jue.on!="") and not M.quieto() and jf==null and M.map.id!="des":
-		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(84. if G.used_touch else 0.)));var w:=0.
+		var a:=clampf(minf(ot/20.,(330-ot)/30.),0,1);var K:=T.gr();var L:=T.lines(Guion.paso()[1],minf(210.,V.x-46.-W-26.-(84. if G.used_touch else 0.)));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11+6);if r.position.x<46+W:r.position.x=46+W
+		var r:=Rect2(V.x*.5-w*.5-9,6.-(1.-a)*16.,w+22,L.size()*11.*K+6.);if r.position.x<46+W:r.position.x=46+W
 		T.caja(self,r,Color(0.070,0.092,0.144,.82*a),Color(1,.8,.35,.55*a),5.,3.);T.rombo(self,Vector2(r.position.x,r.get_center().y),5.,Color(0.049,0.066,0.108,a));T.rombo(self,Vector2(r.position.x,r.get_center().y),3.6,Color(1,.8,.3,a))
-		for i in L.size():T.s(self,L[i],r.position+Vector2(11,11.5+i*11),Color(1,.95,.82,a),-1,false)
+		for i in L.size():T.s(self,L[i],r.position+Vector2(11,.5+(1.+i)*11.*K),Color(1,.95,.82,a),-1,false)
+		T.gr(false)
 	# zona y calle
 	if zt<170 and zo!="":
 		var a:=clampf(minf(zt/18.,(170-zt)/24.),0,1);var z:=17.;var k:=1.-pow(1.-minf(1.,zt/32.),3.)
@@ -111,40 +112,48 @@ func _draw()->void:
 	if M.prisa_t>0:
 		T.barra(self,Rect2(V.x*.5-40,34,80,4),M.prisa_t/205.,Color("ff9030"))
 	# avisos
-	var ys:=V.y-19.
+	var ys:=V.y-19.;var K:=T.gr()
 	for i in range(av.size()-1,-1,-1):
 		var a:Array=av[i];var al:=clampf(minf(a[1]/10.,(190-a[1])/24.),0,1);var L:=T.lines(a[0],V.x-(206 if G.used_touch else 60));var w:=0.;var cx:=V.x*.5-(21. if G.used_touch else 0.)
 		for l in L:w=maxf(w,T.w(l))
-		ys-=L.size()*11.;var y3:=ys;ys-=6.5;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11+4);T.caja(self,r.grow(1.5),Color(0.079,0.098,0.144,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
-		for k in L.size():T.s(self,L[k],Vector2(cx,y3+11+k*11),Color(.75,1,.92,al),0,false)
+		ys-=L.size()*11.*K;var y3:=ys;ys-=6.5;var r:=Rect2(cx-w*.5-5,y3,w+10,L.size()*11.*K+4.);T.caja(self,r.grow(1.5),Color(0.079,0.098,0.144,.86*al),Color(.35,.85,.78,.5*al),5.,2.)
+		for k in L.size():T.s(self,L[k],Vector2(cx,y3+(1.+k)*11.*K),Color(.75,1,.92,al),0,false)
 	# conversacion que surge sola
 	var c=j.charla.act if j.charla else null
-	var qh=_quien(c[0]) if c!=null and jt>0 and G.cfg.sub else null
-	if qh!=null: ## la frase, encima de quien la dice
-		var co:Color=Dat.H[c[0]].col.lightened(.55);var L:=T.lines(c[2],minf(168.,V.x*.5));var w:=0.;var a:=clampf(minf(j.charla.k/7.,(c[3]-j.charla.k)/12.),0.,1.)
+	var pel:=en_faena();if pel and int(G.cfg.boca)==1:c=null
+	var qh=_quien(c[0]) if c!=null and jt>0 and G.cfg.sub and not pel else null
+	if c!=null and jt>0 and G.cfg.sub and pel and not(G.used_touch and V.x<380.): ## con faena entre manos, la frase va abajo, pequena y sin marco: la accion se ve entera
+		var co:Color=Dat.H[c[0]].col.lightened(.5) if Dat.H.has(c[0]) else Color("a0e8dc");var a:=clampf(minf(j.charla.k/7.,(c[3]-j.charla.k)/12.),0.,1.);var hu:=V.x-(196. if G.used_touch else 120.);var L:=T.lines(c[2],minf(hu-22.,250.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		var oq:Vector2=M.vis.a_pan(qh.p+Vector2(0,-qh.z));var x:=clampf(oq.x,w*.5+6.,V.x-w*.5-6.);var y3:=clampf(oq.y-15.-L.size()*10.5+(1.-a)*4.,(52. if jf!=null else 30.),V.y-30.-L.size()*10.5)
-		T.caja(self,Rect2(x-w*.5-5,y3-1.,w+10,L.size()*10.5+4.5),Color(.04,.05,.09,.50*a),Color(co,.0),4.,0.)
-		if absf(oq.x-x)<w*.5:draw_colored_polygon([Vector2(oq.x-3,y3+L.size()*10.5+3.4),Vector2(oq.x+3,y3+L.size()*10.5+3.4),Vector2(oq.x,y3+L.size()*10.5+7.5)],Color(.04,.05,.09,.50*a))
-		for i in L.size():T.s(self,L[i],Vector2(x,y3+9.+i*10.5),Color(co,a),0)
+		var cx:=(76.+hu*.5+11.) if G.used_touch else V.x*.5+9.;var y3:=V.y-3.-L.size()*10.5*K if av.is_empty() else ys-L.size()*10.5*K-2.;ys=minf(ys,y3)
+		T.caja(self,Rect2(cx-w*.5-20.,y3-2.,w+25.,L.size()*10.5*K+4.),Color(.03,.04,.08,.46*a),Color.TRANSPARENT,5.,0.);T.disco(self,c[0],Vector2(cx-w*.5-11.,y3+L.size()*5.25*K),6.5,co,1 if n%12<6 else 0,Color(1,1,1,a))
+		for i in L.size():T.s(self,L[i],Vector2(cx,y3+(1.+i)*10.5*K-2.5),Color(co,a),0)
+	elif qh!=null: ## la frase, encima de quien la dice
+		var co:Color=Dat.H[c[0]].col.lightened(.55);var L:=T.lines(c[2],minf(168.*K,V.x*.5));var w:=0.;var a:=clampf(minf(j.charla.k/7.,(c[3]-j.charla.k)/12.),0.,1.)
+		for l in L:w=maxf(w,T.w(l))
+		var oq:Vector2=M.vis.a_pan(qh.p+Vector2(0,-qh.z));var x:=clampf(oq.x,w*.5+6.,V.x-w*.5-6.);var y3:=clampf(oq.y-15.-L.size()*10.5*K+(1.-a)*4.,(52. if jf!=null else 30.),V.y-30.-L.size()*10.5*K)
+		T.caja(self,Rect2(x-w*.5-5,y3-1.,w+10,L.size()*10.5*K+4.5),Color(.04,.05,.09,.50*a),Color(co,.0),4.,0.)
+		if absf(oq.x-x)<w*.5:draw_colored_polygon([Vector2(oq.x-3,y3+L.size()*10.5*K+3.4),Vector2(oq.x+3,y3+L.size()*10.5*K+3.4),Vector2(oq.x,y3+L.size()*10.5*K+7.5)],Color(.04,.05,.09,.50*a))
+		for i in L.size():T.s(self,L[i],Vector2(x,y3+(1.+i)*10.5*K-1.5),Color(co,a),0)
 	elif c!=null and jt>0 and G.cfg.sub:
 		var ta:=G.used_touch;var arr:=ta and V.x<380. ## en el movil, entre la cruceta y los botones; si no cabe, arriba
 		var L:=T.lines(c[2],minf(V.x-(228. if ta and not arr else 90.),230.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else 8. ## con un jefe delante, arriba: abajo se pelea
+		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11.*K;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else 8. ## con un jefe delante, arriba: abajo se pelea
 		if av.size()>0 and (jf==null or ta):y3=minf(y3,ys-hh-3.)
-		if arr:y3=44. if ct2>=190 or con.is_empty() else 38.+20.+T.lines(con[2],minf(250.,V.x-24)-40).size()*11
+		if arr:y3=44. if ct2>=190 or con.is_empty() else 38.+20.+T.lines(con[2],minf(250.,V.x-24)-40).size()*11.*K
 		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)
 		var co:Color=Dat.H[c[0]].col if Dat.H.has(c[0]) else Color("60c0b0")
 		if not arr and (jf==null or ta):ys=minf(ys,y3)
 		T.caja(self,Rect2(x-2,y3-1,w+40,hh+2),Color(0.097,0.122,0.180,.90),Color(co.lightened(.2),.75),6.,3.);T.disco(self,c[0],Vector2(x+13,y3+hh*.5),11.,co,1 if n%12<6 else 0);T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.45))
-		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+21+i*11),T.CRE,-1,false)
+		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+10.+(1.+i)*11.*K),T.CRE,-1,false)
 	# objeto conseguido
 	if ct2<190 and con.size()>0:
-		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11;var r:=Rect2(V.x*.5-w*.5,minf(V.y*.5+22.,ys-hh-7.) if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
-		for i in L.size():T.s(self,L[i],r.position+Vector2(34,25+i*11),T.CRE,-1,false)
+		var a:=clampf(minf(ct2/12.,(190-ct2)/20.),0,1);var w:=minf(250.,V.x-24);var L:=T.lines(con[2],w-40);var hh:=20.+L.size()*11.*K;var r:=Rect2(V.x*.5-w*.5,minf(V.y*.5+22.,ys-hh-7.) if not G.used_touch else 32.,w,hh);r.position.y+=(1.-a)*14;T.marco(self,r);ico(con[0],r.position+Vector2(18,hh*.5+sin(n*.1)),Color.WHITE,24.);T.s(self,con[1],r.position+Vector2(34,14),T.ORO)
+		for i in L.size():T.s(self,L[i],r.position+Vector2(34,14.+(1.+i)*11.*K),T.CRE,-1,false)
+	T.gr(false)
 	if e.mapa=="des" and j.des.size()>0:
-		T.h(self,"OLEADA %d"%j.des.ola,Vector2(V.x*.5,14),T.ORO,0,12.);T.s(self,j.reloj(j.des.t),Vector2(V.x*.5,25),Color.WHITE,0)
+		T.h(self,"OLEADA %d"%j.des.ola,Vector2(V.x*.5,14),T.ORO,0,12.);T.s(self,j.reloj(j.des.t if not j.mas.mod("rap") else maxf(0.,j.des.lim)),Vector2(V.x*.5,25),Color.WHITE if not j.mas.mod("rap") or j.des.lim>15. else Color("ff6060"),0);if j.des.has("ret"):for i in 3:var me_:bool=int(j.des.ola)>int(j.des.ret.met[i]);draw_circle(Vector2(V.x*.5+(i-1)*13.,33),4.6,Color(.05,.07,.12,.8));draw_circle(Vector2(V.x*.5+(i-1)*13.,33),3.4,Mas.COM[i] if me_ else Color(.3,.33,.42))
 	if M.ctx!="" and not M.quieto():
 		if G.used_touch:T.s(self,M.ctx,j.mando.pos_(0)+Vector2(0,-j.mando.rad(0)-5),T.ORO,0)
 		else:
@@ -174,6 +183,11 @@ func _plano(V:Vector2,e:Dictionary)->void:
 		var q:Vector2=P.call(g[1]/16.);var f:=(q-o).length()>r-2.;q=o+(q-o).limit_length(r-1.);var b:=1.+.25*sin(n*.12);T.rombo(self,q,4.4*b,T.NOC);T.rombo(self,q,3.2*b,Color("ff5868"));T.rombo(self,q,1.2*b,Color.WHITE)
 		if f:var d:=roundi(g[1].distance_to(M.yo.p)/16.);T.s(self,"%d m"%d,o+Vector2(0,r+10),T.CRE,0)
 	var d2:Vector2=(M.yo.f.normalized() if M.yo.f.length()>.1 else Vector2.DOWN).rotated(gi);draw_colored_polygon(PackedVector2Array([o+d2*4.4,o+d2.rotated(2.45)*3.8,o+d2.rotated(-2.45)*3.8]),T.NOC);draw_colored_polygon(PackedVector2Array([o+d2*3.2,o+d2.rotated(2.45)*2.6,o+d2.rotated(-2.45)*2.6]),Color.WHITE)
+func en_faena()->bool: ## peleando, jugando o con un jefe delante: nada de bocadillos en medio
+	if jf!=null or M.arena.size()>0 or M.jue and M.jue.on!="":return true
+	if n%10==0:fae_=M.cerca(M.yo.p,130.)!=null
+	return fae_
+var fae_:=false
 func _quien(k:String): ## el personaje que habla, si esta a la vista
 	for h in M.jugs()+M.com:
 		if h!=null and h.h==k:

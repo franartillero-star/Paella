@@ -2,13 +2,14 @@ class_name Bicho extends Ent
 ## Los cuarenta enemigos. La cabeza la pone quien manda (jugador 1); el otro movil solo los ve moverse
 enum{VAGA,AVISO,ACTUA,RECUP,ATUR,OCULTO}
 var d:Array;var hp:=1.;var mx:=1.;var st:=0;var k:=0;var f:=Vector2.DOWN;var flash:=0;var dir:=Vector2.ZERO;var cd:=60;var rem:=false;var gan:=Vector2.ZERO;var hijo:=false;var sala:="";var ini:=Vector2.ZERO;var par:={};var con:="";var nv:=1.;var alfa:=1.;var jefe:=false;var red:=false;var fr:=0;var robado:=0;var ult:="";var res:=0;var mision:="";var ale:=0;var pie_:=0;var harto:=0;var despi:=false;var tur:=0;var lad:=1.
-var pd_:=0.;var ulp_:=Vector2.ZERO;var tum:=0.;var tud:=Vector2.RIGHT
+var gor:=1.;var pd_:=0.;var ulp_:=Vector2.ZERO;var tum:=0.;var tud:=Vector2.RIGHT
 func _init(kind:="",q:=Vector2.ZERO)->void:
 	if kind=="":return
 	t=kind;p=q;ini=q;gan=q;ulp_=q
 	if Dat.B.has(kind):
 		d=Dat.B[kind];par=d[5];con=d[4];mx=d[1]*M.dureza();hp=mx;nv=M.fiereza();hw=6.;hh=8.;k=randi()%60;f=Vector2.from_angle(randf()*TAU)
 		if con in["estatua","entierra"]:st=OCULTO
+func nom_()->String:return str(d[0]).capitalize() if jefe else str(d[0])
 func modo()->int:
 	if con in["pica","bombardea","vuela","ladron","gira"]:return AND|VUELA|NADA
 	if con in["timido","teleporta"]:return AND|FANT|VUELA|NADA
@@ -342,7 +343,7 @@ func dib(e:Lapiz)->void:
 	elif st==AVISO and n%8<4:de=Vector4(1,.35,.2,.22)
 	if z<60.:e.sombra(p,hw+4.,.42*alfa*(1.-z/60.))
 	var ic_:=inc;if tum>.02:ic_=inc*(1.-tum)+(v.normalized() if v.length()>.3 else tud)*tum*1.35;if v.length()>.3:tud=v.normalized()
-	e.fig("b_"+t,p+x,z+tum*2.,yaw,fa_,fb_,mz_,m,de,alfa,1.,ic_);var H:=e.alto("b_"+t)+z
+	e.fig("b_"+t,p+x,z+tum*2.,yaw,fa_,fb_,mz_,m,de,alfa,gor,ic_);var H:=e.alto("b_"+t)*gor+z
 	if con=="concha" and st==RECUP:e.aro(p,8.,14.,2.,Color(.8,.95,1.,.7),true)
 	if st==ATUR:for a in 3:e.mota(Lapiz.v3(p+Vector2(cos(n*.15+a*2.1),sin(n*.15+a*2.1))*9.,H+4.),4.5,Color("ffe060"),3)
 	if st==AVISO and con!="entierra":_globo(e,"!",Color("ff5a48"),H+6.+mini(k,6))

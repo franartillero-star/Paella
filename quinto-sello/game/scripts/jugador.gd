@@ -21,7 +21,7 @@ func _physics_process(_d:float)->void:
 func libre()->bool:return not j.ocupado() and not M.trans and M.map!=null and M.yo.est in[Heroe.LIB,Heroe.ATA,Heroe.OBJ,Heroe.DON,Heroe.ESQ,Heroe.CAR]
 func espera(mx:=3600)->void:
 	bo.b=0;bo.eje=Vector2.ZERO;var n:=0
-	while not libre() and n<mx and not acaba:n+=1;await tic()
+	while not libre() and n<mx and not acaba and j.menu.pag!="findes":n+=1;await tic()
 	if n>=mx:falla("espera infinita: dlg %s menu %s trans %s est %d"%[j.dlg.ids if j.dlg.act else "-",j.menu.pag,M.trans,M.yo.est])
 func falla(t:String)->void:fallos.append(t);di("FALLO: "+t+"  mapa %s sala %s celda %s"%[M.map.id if M.map else "-",M.sala,Mapa.ce(M.yo.p)])
 func pulsa(q:int,n:=3)->void:
@@ -802,7 +802,9 @@ func _cerca(c:Vector2i)->Vector2i:
 	for d in[Vector2i(0,1),Vector2i(1,1),Vector2i(-1,1),Vector2i(1,0),Vector2i(-1,0),Vector2i(0,2)]:if M.map.c(c.x+d.x,c.y+d.y)==0 and M.map.oc.get(c+d)==null:return c+d
 	return c
 func _des()->void:
-	j.desafio(G.arg.get("heroe","fran"));await tic(80);M=j.m;var v:=0
+	if G.arg.has("dia"):await j.mas._al_reto()
+	else:j.desafio(G.arg.get("heroe","fran"))
+	await tic(80);M=j.m;var v:=0;var tope:=int(G.arg.get("olas","99"))
 	if G.arg.has("bi"): ## los cuarenta enemigos, de tres en tres: todos tienen que poder caer
 		j.des.fin=true
 		for k in(Dat.B.keys() if G.arg.bi=="1" else G.arg.bi.split(",")):
@@ -814,7 +816,9 @@ func _des()->void:
 		if M.jefe:await jefe()
 		elif M.E.size()>0:await limpia("",1200)
 		else:await tic(10)
-		if int(j.des.ola)!=v:v=int(j.des.ola);di("oleada %d vida %.1f"%[v,M.yo.hp])
+		if int(j.des.ola)!=v:v=int(j.des.ola);di("oleada %d vida %.1f %s bichos %d %s"%[v,M.yo.hp,M.yo.h,M.E.size(),M.jefe.t if M.jefe else ""])
+		if v>tope:j._fin_des()
+	if G.arg.has("dia"):await tic(40);di("RETO %s %s"%[j.menu.res,Album.d])
 	di("AZOTEA: oleada %d, %s, marcas %s"%[j.des.ola,j.reloj(j.des.t),G.best]);get_tree().quit()
 
 func _oye()->void: ## que llega de la voz del otro y con que nivel
