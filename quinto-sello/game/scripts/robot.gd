@@ -17,7 +17,9 @@ func _auto()->void: ## juega solo a las carreras, al futbito y al escondite
 	match J.on:
 		"moto":var a:=J._en(J.pro.get(y.h,0.)+1.1);bo.eje=(a[0]-y.p).normalized()
 		"fut":
-			if J.due==y.h:bo.eje=(J.meta_(0)-y.p).normalized();if m.n%50==0:bo.b=G.ATQ
+			if J.due==y.h:
+				bo.eje=(J.meta_(0)-y.p).normalized();if m.n%50==0 or y.p.distance_to(J.meta_(0))<110. and m.n%16==0:bo.b=G.ATQ
+			elif J.due!="" and J.cu_[J.due].gk and J.cu_[J.due].eq==1:bo.eje=(J.F.get_center()-y.p).normalized()
 			else:bo.eje=(J.b+J.bv*6.-y.p).normalized();if m.n%24==0 and J.b.distance_to(y.p)<28.:bo.b=G.ATQ
 		"esc":
 			bo.eje=Vector2.ZERO
@@ -65,7 +67,7 @@ func _physics_process(_d:float)->void:
 			for yy in range(c_.y-6,c_.y+7):
 				var s_:="";for xx in range(c_.x-10,c_.x+11):s_+="Y" if c_==Vector2i(xx,yy) else("." if m.pasa(xx,yy,1,y) else("o" if m.map.oc.has(Vector2i(xx,yy)) else "#"))
 				print("   ",s_)
-		"jue":print("JUE ",a," on=",m.jue.on," t=",m.jue.t," fin=",m.jue.fin_," ",m.jue.ti," res=",m.jue.res," go=",m.jue.go," pro=",m.jue.pro," lle=",m.jue.lle," bus=",m.jue.bus," pil=",m.jue.pil," duros=",m.est.duros," mini=",j.mini.pts,"/",j.mini.fin_," ",j.mini.eti)
+		"jue":print("JUE ",a," on=",m.jue.on," due=",m.jue.due," b=",m.jue.b-m.jue.F.position if m.jue.on=="fut" else Vector2.ZERO," yo=",m.yo.p-m.jue.F.position if m.jue.on=="fut" else m.yo.p," f=",m.yo.f," est=",m.yo.est," F=",m.jue.F.size," cer=",m.jue._cerca_b(1).k if m.jue.on=="fut" else ""," t=",m.jue.t," fin=",m.jue.fin_," ",m.jue.ti," res=",m.jue.res," go=",m.jue.go," pro=",m.jue.pro," lle=",m.jue.lle," bus=",m.jue.bus," pil=",m.jue.pil," duros=",m.est.duros," mini=",j.mini.pts,"/",j.mini.fin_," ",j.mini.eti)
 		"s":_foto(a)
 		"nueva":j.nueva(a,1);t=60
 		"des":j.desafio(a);t=60

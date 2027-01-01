@@ -96,6 +96,17 @@ func monta(id:String,q:Vector2)->void:
 			yo.p=h_;yo.seg=h_
 			for o in ots:o.p=h_;o.gan=h_
 			for c in com:c.p=h_
+	elif id=="casas" and carga: ## o donde ahora hay un mueble: al sitio mas cercano al que se llega desde la puerta
+		carga=false;var o_:=Vector2i(int(yo.p.x/320.)*20,int(yo.p.y/192.)*12);var k0:=o_+Vector2i(9,9);var S_:={k0:1};var Q_:=[k0]
+		while Q_.size()>0:
+			var z:Vector2i=Q_.pop_back()
+			for d_ in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var w_:Vector2i=z+d_
+				if not S_.has(w_) and w_.x>=o_.x+2 and w_.x<o_.x+18 and w_.y>=o_.y+2 and w_.y<o_.y+10 and pasa(w_.x,w_.y,Ent.AND,yo):S_[w_]=1;Q_.append(w_)
+		if not S_.has(Mapa.ce(yo.p-Vector2(0,3))) or not yo.cabe(yo.p,Ent.AND):
+			var me_:=1e9;var h_:=Mapa.px(k0)
+			for w_ in S_:if Mapa.px(w_).distance_to(yo.p)<me_ and yo.cabe(Mapa.px(w_),Ent.AND):me_=Mapa.px(w_).distance_to(yo.p);h_=Mapa.px(w_)
+			yo.p=h_;yo.seg=h_;for c in com:c.p=h_
 	Guion.puebla(self);_sala();fiesta=Fiesta.new(self);jue=Juegos.new(self);vis.monta();j.musica()
 	if map.ciudad:est.dim=id
 	elif id!="casas":ult_ent[id]=q

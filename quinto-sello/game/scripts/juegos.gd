@@ -57,6 +57,7 @@ func rec(a:Array)->void:
 				elif h:M.hud.aviso("%s ya ha llegado."%Guion.NOM.get(h.h,h.h))
 		"ch" when on=="fut" and M.manda():var b=cu_.get(str(a[2]));if b:_chuta(b,Vector2(a[3],a[4]),int(a[5]))
 		"f" when on=="fut" and not M.manda():_fut_rx(a)
+		"c" when on=="fut":_pinta("BALÓN AL CENTRO",70);_saque(int(a[2]))
 		"g" when on=="fut":_gol(int(a[2]),str(a[3]))
 		"pi" when on=="esc":_pillado(str(a[2]))
 		"ro" when on=="esc":_rompe(int(a[2]))
@@ -195,7 +196,7 @@ func _saque(q:int)->void: ## todos a su sitio
 		else:c.e.f=Vector2.DOWN if c.eq else Vector2.UP;c.e.yaw=atan2(c.e.f.x,c.e.f.y)
 func _t_fut()->void:
 	M.vis.gm=lerp_angle(M.vis.gm,PI*.5+deg_to_rad(27.),.06);M.vis.gman=M.vis.n;M.vis.gob=INF
-	if M.yo.est==Heroe.LIB:M.yo.p=M.yo.p.clamp(F.position-Vector2(9,9),F.end+Vector2(9,9))
+	if M.yo.est==Heroe.LIB:M.yo.p=M.yo.p.clamp(F.position-Vector2(9,-3),F.end+Vector2(9,-3))
 	for c in cu_.values():if c.e is Cine.Doble:c.e.paso()
 	if cu>50:return
 	if sa>0:sa-=1
@@ -204,6 +205,10 @@ func _t_fut()->void:
 			if c.cd>0:c.cd-=1
 			if not c.hu:_piensa(c)
 		_bola()
+		if b.distance_to(bq)>30. or sa>0:bq=b;bqt=0
+		else:
+			bqt+=1
+			if bqt>360:bqt=0;di(["c",randi()%2]) ## nadie la saca de ahi: bote neutral
 		if t%6==0 and not M.ots.is_empty():
 			var q:=[];for c in cu_.values():q.append_array([int(c.e.p.x),int(c.e.p.y)])
 			Net.game(["jue","f",int(b.x),int(b.y),int(bz),snappedf(bv.x,.01),snappedf(bv.y,.01),due,q])
@@ -217,7 +222,7 @@ func _fut_rx(a:Array)->void:
 		c.gan=Vector2(a[8][i],a[8][i+1]);i+=2
 		if c.e is Cine.Doble:c.e.va=c.gan;c.e.vel=clampf(c.e.p.distance_to(c.gan)/6.,.3,3.2);c.e.cor=c.e.vel>1.5
 func _corre(c:Cu,w:Vector2,v:float)->void: ## llevarlo hacia un sitio
-	w=w.clamp(F.position-Vector2(6,10),F.end+Vector2(6,10));c.gan=w
+	w=w.clamp(F.position-Vector2(6,-3),F.end+Vector2(6,-3));c.gan=w
 	if c.e is Heroe:
 		var h:Heroe=c.e;var d:=w-h.p;var s:=d.normalized()*minf(v,d.length()*.2) if d.length()>2. else Vector2.ZERO;h.vel_=h.vel_.move_toward(s,.16);h.mueve(h.vel_,Ent.AND,true)
 		if h.vel_.length()>.25:h.f=h.vel_.normalized()
@@ -241,7 +246,7 @@ func _piensa(c:Cu)->void:
 			if c.cd<=0:_chuta(c,Vector2.ZERO,0)
 			return
 		if b.distance_to(p)<46. and bv.length()<2.4 and due=="":w=b
-		_corre(c,w,1.15+.2*di_*c.eq);return
+		_corre(c,w,(1.5+.25*di_) if c.eq==1 else 1.25);return
 	if due==c.k:
 		var d:=M_-p;var pe:=_rival(c,26.);var L:=d.length()
 		if L<150. and(randf()<.035 or pe and randf()<.08):_chuta(c,(M_+Vector2(randf_range(-44,44)*(1.-.18*di_*c.eq),0)-p),1);return
@@ -257,6 +262,9 @@ func _rival(c:Cu,r:float)->Cu:
 	return o
 func _cerca_b(e_:int,k:=0)->Cu:
 	var L:=cu_.values().filter(func(x):return x.eq==e_ and not x.gk and(not x.hu or k==0));L.sort_custom(func(x,y):return x.e.p.distance_squared_to(b)<y.e.p.distance_squared_to(b));return L[k] if L.size()>k else null
+var bq:=Vector2.ZERO;var bqt:=0
+func _para(c:Cu)->void: ## el portero la tiene: nadie se la quita de las manos y saca con sitio
+	for x in cu_.values():if x.eq!=c.eq and x.e.p.distance_to(c.e.p)<70.:x.cd=maxi(x.cd,75)
 func _bola()->void:
 	if sa>0 and t<80:return
 	if due!="":
@@ -264,7 +272,10 @@ func _bola()->void:
 		for x in cu_.values(): ## se la quitan
 			if x.eq==c.eq or x.cd>0 or c.gk or x.e.p.distance_to(b)>(13. if not x.gk else 17.):continue
 			if c.hu and heroe(due) and heroe(due).est==Heroe.ESQ:continue ## un regate a tiempo
-			if randf()<(.030+.012*float(G.cfg.dif) if x.eq==1 else .05)*(2. if x.hu or x.gk else 1.):c.cd=40;due=x.k;x.cd=6;ult=x.k;M.fx("polvo",b);Snd.sfx("golpe1",-10.);break
+			if randf()<(.030+.012*float(G.cfg.dif) if x.eq==1 else .05)*(2. if x.hu or x.gk else 1.):
+				c.cd=40;due=x.k;x.cd=6;ult=x.k;M.fx("polvo",b);Snd.sfx("golpe1",-10.)
+				if x.gk:x.cd=40;_para(x)
+				break
 	else:
 		b+=bv;bz+=bvz;bvz-=.16
 		if bz<=0.:bz=0.;bvz=-bvz*.55 if absf(bvz)>.5 else 0.;bv*=.972
@@ -272,8 +283,8 @@ func _bola()->void:
 		for x in cu_.values():
 			if x.cd>0 or bz>(15. if not x.gk else 24.) or x.e.p.distance_to(b)>(11. if not x.gk else 15.):continue
 			if bv.length()>4.6 and not x.gk and randf()<.5:continue
-			if x.gk and bv.length()>3. and randf()<(.30 if x.eq==1 else .22)-.05*float(G.cfg.dif)*(1. if x.eq==0 else -1.):x.cd=40;_pinta("¡SE LE ESCAPA!" if x.eq==1 else "",50);continue
-			due=x.k;ult=x.k;bz=0.;bvz=0.;if x.gk:x.cd=46;Snd.sfx("coge",-4.)
+			if x.gk and bv.length()>3. and randf()<(.17 if x.eq==1 else .20)-.04*float(G.cfg.dif)*(1. if x.eq==0 else -1.)*(1. if x.eq==0 else -1.):x.cd=40;_pinta("¡SE LE ESCAPA!" if x.eq==1 else "",50);continue
+			due=x.k;ult=x.k;bz=0.;bvz=0.;if x.gk:x.cd=46;Snd.sfx("coge",-4.);_para(x)
 			break
 	var m:=F.get_center().x
 	for s in 2:

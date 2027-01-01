@@ -39,8 +39,9 @@ func _draw()->void:
 	else:hg=lerpf(hg,hv_,.05)
 	nv_=lerpf(nv_,clampf(h.nv/h.nmax(),0,1),.25);var baja:=h.hp<=vm*.25;var gol:=h.inv>0 and n%6<3 and hg>hv_+.02;var o:=Vector2(19,18)
 	T.disco(self,h.h,o,14.5,h.dat.col,1 if hg>hv_+.03 else(2 if n%210<7 else 0),Color(1,.6,.6) if gol else Color.WHITE);var W:=clampf(34.+vm*4.6,60.,minf(140.,V.x*(.34 if e.mapa!="des" else .24)));var vc:=Color("f05050") if baja and n%30<18 else Color("58d068") if not baja else Color("c83838")
+	var jg:bool=M.jue!=null and M.jue.on!="";if jg:W=clampf(V.x*.5-124.,30.,W) ## jugando, sitio para el marcador
 	T.barra(self,Rect2(38,8,W,6.5),hv_,vc,hg)
-	for i in range(1,int(vm/2.)):draw_rect(Rect2(38+W*i*2./vm-.25,8.5,.5,5.5),Color(0,0,0,.35))
+	if not jg:for i in range(1,int(vm/2.)):draw_rect(Rect2(38+W*i*2./vm-.25,8.5,.5,5.5),Color(0,0,0,.35))
 	ico("cana2",Vector2(36.5,11),Color.WHITE,14.);var sx:=sin(n*2.)*2 if tiembla>0 else 0.;var W2:=minf(W*.8,30.+float(h.nmax())*3.)
 	T.barra(self,Rect2(38+sx,19,W2,4),nv_,Color("f8c838") if tiembla%6<3 else Color("ff5040"));ico("nervio",Vector2(37+sx,21),Color.WHITE,11.)
 	# bolsillo
