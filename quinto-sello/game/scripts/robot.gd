@@ -55,6 +55,7 @@ func _physics_process(_d:float)->void:
 		"mini":j.mini.abre(a);t=3
 		"jre":if m.jefe:m.jefe.rei=9;m.jefe._reparte(a)
 		"minx":j.mini.cierra()
+		"locales":_locales(a)
 		"auto":auto=a!="0";G.bot=bo
 		"jt":m.jue.t=int(a);m.jue.cu=mini(m.jue.cu,50)
 		"jue":print("JUE ",a," on=",m.jue.on," t=",m.jue.t," fin=",m.jue.fin_," ",m.jue.ti," res=",m.jue.res," go=",m.jue.go," pro=",m.jue.pro," lle=",m.jue.lle," bus=",m.jue.bus," pil=",m.jue.pil," duros=",m.est.duros," mini=",j.mini.pts,"/",j.mini.fin_," ",j.mini.eti)
@@ -192,3 +193,54 @@ func _voz()->void: ## graba una frase fingida con ruido de sala, la guarda, la e
 	print("VOZ dura ",snappedf(x.size()/24000.,.01)," pico ",snappedf(mx,.01)," suena ",s!=null and absf(s.get_length()-x.size()/24000.)<.01," hay ",Estudio.cuantas("fran"))
 	E_.h="fran";var ok:bool=E_._paquete("user://p.zip");E_._borra();print("VOZ paquete ",ok," borradas ",Estudio.cuantas("fran"));var n:=E_.mete("user://p.zip");Estudio.lee_hay()
 	print("VOZ traidas ",n," hay ",Estudio.cuantas("fran")," igual ",FileAccess.get_file_as_bytes("%s/%s.wav"%[Estudio.DIR,id2])==w," mensaje ",E_.msg);print("VOZ al hablar usa la mia: ",Snd.has_method("dice") and Estudio.mia(id)!=null);E_._borra();DirAccess.remove_absolute("user://p.zip")
+
+func _locales(uno:="")->void:
+	RenderingServer.render_loop_enabled=false ## solo en pruebas con --fixed-fps
+	## entra en cada sala: la actividad se abre desde alguna postura y con todos los vecinos fijos se puede hablar
+	set_physics_process(false);var mal:=0;var m:Mundo=j.m
+	if m.map.id!="casas":m.va("casas",Vector2(160,152));for i in 90:await get_tree().physics_frame
+	m=j.m;var SA:Dictionary=m.map.js.salas
+	for s in SA:
+		if uno!="" and uno!="0" and not s in uno.split("+"):continue
+		var o:Dictionary=SA[s];var a:Array=o.ac;m.sala=s;m.yo.p=Vector2(int(o.x)*16+160,int(o.y)*16+150)
+		for i in 40:
+			await get_tree().physics_frame
+			while j.dlg.act:j.dlg.salta();await get_tree().physics_frame
+		if m.quieto():print("  quieto: trans ",m.trans," cine ",m.cine.act if "act" in m.cine else ""," foto ",m.foto)
+		var ok:=false
+		for w in[Vector2(0,0),Vector2(0,1),Vector2(1,0),Vector2(-1,0),Vector2(0,-1)]:
+			for d in[Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
+				var c_:=Vector2i(int(a[2])+int(w.x),int(a[3])+int(w.y))
+				if ok or m.map.c(c_.x,c_.y)!=0:continue
+				m.yo.p=Vector2(c_*16)+Vector2(8,10);m.yo.f=d;m.contexto();if m.ctx==str(a[1]):ok=true
+		if ok:
+			m.accion(m.yo);for i in 3:await get_tree().physics_frame
+			var ab:bool=j.mini.act or j.menu.abierto();print("LOCAL %s actividad=%s abre=%s"%[s,a[0],ab]);if not ab:mal+=1
+			if j.mini.act:j.mini.cierra()
+			if j.menu.abierto():j.menu.cierra()
+			for i in 3:await get_tree().physics_frame
+		else:print("LOCAL %s NO SE LLEGA A LA ACTIVIDAD"%s);mal+=1
+		for g in m.N:
+			var gc:=Mapa.ce(g.p)
+			if gc.x<int(o.x) or gc.x>=int(o.x)+20 or gc.y<int(o.y) or gc.y>=int(o.y)+12:continue
+			var si:=false
+			for y in range(-3,4):for x in range(-3,4):
+				var c:=gc+Vector2i(x,y)
+				if si or m.map.c(c.x,c.y)!=0 or not _pie(c,o):continue
+				m.yo.p=Vector2(c*16)+Vector2(8,10)
+				for d in[Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
+					m.yo.f=d;m.contexto();if m.ctx=="HABLAR" and m.ctx_o==g:si=true
+			if not si:print("LOCAL %s NO SE PUEDE HABLAR CON %s"%[s,g.id_]);mal+=1
+	print("LOCALES MAL=%d"%mal);set_physics_process(true)
+var pie_:={}
+func _pie(c:Vector2i,o:Dictionary)->bool: ## se llega andando desde la puerta de esa sala
+	var k:=Vector2i(int(o.x)+9,int(o.y)+9)
+	if not pie_.has(k):
+		var v:={k:1};var q:=[k]
+		while q.size()>0:
+			var z:Vector2i=q.pop_back()
+			for d in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var w:Vector2i=z+d
+				if not v.has(w) and w.x>=int(o.x) and w.x<int(o.x)+20 and w.y>=int(o.y) and w.y<int(o.y)+12 and j.m.map.c(w.x,w.y)==0:v[w]=1;q.append(w)
+		pie_[k]=v
+	return pie_[k].has(c)

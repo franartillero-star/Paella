@@ -195,6 +195,7 @@ func _guir(e:Lapiz,g:Array,t:float)->void:
 func _cobra(q:int)->bool:
 	if int(M.est.duros)<q:M.hud.aviso("Cuesta %d duros. No os llega."%q);Snd.sfx("no");return false
 	M.pide(["paga",q]);Snd.sfx("compra");return true
+const LIB:=["1497. Pedro de Estopiñán desembarca en Melilla con la gente del duque de Medina Sidonia. Trajeron hasta las maderas para levantar la muralla en una noche.","De diciembre de 1774 a marzo de 1775, cien días de sitio. La gente se metió en las cuevas del Conventico y allí aguantó.","1862. Para saber hasta dónde llegaba la ciudad se disparó un cañón, el Caminante. Donde cayó la bala, allí se puso la raya.","1902. Se abre el parque Hernández sobre el cauce viejo del río. Las palmeras vinieron después. Las siestas, el mismo día.","1909. Llega a Melilla Enrique Nieto, arquitecto. Cuando acabó, el centro tenía más balcones con flores de piedra que geranios.","La capilla de Santiago está en Melilla la Vieja, pegada a la muralla. Es gótica. En África no hay muchas más que enseñar.","Cuatro plazas de armas, tres fosos y un acantilado. Quien diseñó Melilla la Vieja no quería visitas.","En una misma calle de Melilla se pueden oír cinco idiomas y oler ocho comidas. El archivo no recoge la receta de ninguna."]
 func usa(c:Cosa)->void:
 	var y:=M.yo;y.f=(c.p-Vector2(0,8)-y.p).normalized()
 	match str(c.d.ac):
@@ -203,10 +204,12 @@ func usa(c:Cosa)->void:
 		"uvas":M.j.mini.abre("uvas")
 		"noria":if _cobra(5):M.foto={c=c.p+Vector2(0,-40),g=deg_to_rad(20.),al=26.,y=9.,n=0,pi=.20,nom="LA NORIA",lin="Desde arriba se ve hasta Marruecos. Joserra no mira."}
 		"tiovivo":if _cobra(5):M.foto={c=c.p+Vector2(0,-60),g=deg_to_rad(-20.),al=15.,y=3.,n=0,pi=.34,nom="EL TIOVIVO",lin="Nacho va en el caballo blanco. Dice que es por la espalda."}
+		"leer":M.j.lee_cartel(LIB[(M.n/7)%LIB.size()])
 		"belen":M.hud.aviso(["Falta un pastor. Dicen que está en el bar.","El buey es de Nador y la mula, de Cabrerizas. Se llevan bien.","Alguien ha puesto un camión de juguete. Queda mejor."][randi()%3])
 		"iftar":
-			if float(M.est.hora)>=19.5 or float(M.est.hora)<4.:y.cura(99.);y.sen=true;Snd.sfx("bebe");M.hud.aviso("Os hacen sitio. Harira, dátiles y té: como nuevos.")
+			if float(M.est.hora)>=19.5 or float(M.est.hora)<4.:y.cura(99.);y.sen=true;Snd.sfx("come");M.hud.aviso("Os hacen sitio. Harira, dátiles y té: como nuevos.")
 			else:M.hud.aviso("Todo listo para cuando caiga el sol. Volved a esa hora: hay sitio para todos.")
+		_ when Mini.JU.has(str(c.d.ac)):M.j.mini.abre(str(c.d.ac))
 		_:
 			var V:Array={bola=[6,"Una bola de Navidad para el coche. Brilla.",0.],castanas=[5,"Castañas asadas. Queman, pero de las buenas.",4.],turron=[6,"Turrón del duro. José lo parte con el codo.",4.],algodon=[4,"Algodón de azúcar. Fran lleva la barba rosa.",3.],bocata=[7,"Bocadillo de pinchitos. Esto sí que es una feria.",8.],dulces=[5,"Chuparquías con miel. Los dedos, para después.",5.]}[str(c.d.ac)]
 			if _cobra(V[0]):M.hud.aviso(V[1]);if V[2]>0.:y.cura(V[2]);y.gesto("vic");M.j.charla.tras("tras_compra",120)

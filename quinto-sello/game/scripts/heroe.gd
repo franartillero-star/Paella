@@ -85,7 +85,8 @@ func _puerta()->void:
 		if cabe(p+Vector2(u,0),modo()):p.x+=u
 		return
 func _suelo()->void:
-	var c:=Mapa.ce(p-Vector2(0,3));var q:=M.map.c(c.x,c.y);agua=q in[2,3] and est!=GAN;var ice:=M.hielo.has(c)
+	var moj_:=agua;var c:=Mapa.ce(p-Vector2(0,3));var q:=M.map.c(c.x,c.y);agua=q in[2,3] and est!=GAN;if moj_ and not agua and self==M.yo and M.map.ciudad:M.j.charla.tras("tras_bano",80)
+	var ice:=M.hielo.has(c)
 	if q==0 and est in[LIB,ATA,CAR,OBJ] and M.map.oc.get(c)==null and not ice:seg=p if M.map.te(c.x,c.y)!=19 else seg
 	if est in[GAN,FUE,MUE,CAI] or ice:return
 	if q==4 or q==5 or(q in[2,3] and not modo()&NADA):
@@ -258,6 +259,7 @@ func _dib_moto(e:Lapiz)->void:
 func baja()->void:
 	if not pat:return
 	pat=false;son("salto",-10.);M.fx("polvo",p)
+	if self==M.yo and M.map.ciudad and not agua and M.jue.on=="":M.j.charla.tras("tras_moto",100)
 	if mot==0 or mod==2:mot=0;return
 	var d:=Vector2(sin(der),cos(der))
 	for h_ in[self]+(M.com if mod==0 else []):

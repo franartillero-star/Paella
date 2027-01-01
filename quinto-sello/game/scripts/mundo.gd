@@ -901,7 +901,7 @@ func _jcae(b:Jefe)->void:
 func jefe_muerto(b:Jefe)->void:
 	var k:="J:%s:%s"%[map.id,b.t];E.erase(b.id);jefe=null;cerrada="";arena=[];marca(k);Net.game(["jmu",b.id]);_jmu();if b.sala!="":resuelve(b.sala)
 	Guion.jefe(b)
-func _jmu()->void:jefe=null;cerrada="";arena=[];hud.jefe(null);Snd.sfx("victoria_c");yo.hp=yo.vmax();j.musica()
+func _jmu()->void:jefe=null;cerrada="";arena=[];hud.jefe(null);Snd.sfx("victoria_c");yo.hp=yo.vmax();j.musica();j.charla.tras("tras_jefe",200)
 func cae_heroe(h:Heroe)->void:Snd.sfx("cae_h");j.charla.pon("caido")
 func derrota()->void:j.derrota()
 # ==================================================================== la calle: manchas del Umbral en sitios fijos
@@ -941,7 +941,9 @@ func _brota()->void:
 			gua.erase(s);continue
 		if not g.hecha:
 			var viv:=0;for i in g.b:if E.has(i):viv+=1
-			if viv==0:g.hecha=true;limp["%s%d,%d"%[map.id,s.x,s.y]]=float(est.t)+540.;_limpia(g)
+			if viv==0:
+				if g.has("hor"):j.charla.tras("tras_horda",90)
+				g.hecha=true;limp["%s%d,%d"%[map.id,s.x,s.y]]=float(est.t)+540.;_limpia(g)
 	if arena.size()>0 or trans:return
 	_horda()
 	for h in jugs():

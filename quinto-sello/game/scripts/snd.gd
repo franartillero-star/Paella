@@ -116,7 +116,7 @@ func _donde(M:Mundo,viva:bool)->void: ## que se oye alrededor: mar, calle, arbol
 			elif t in[3,4]:r+=w
 	var T:=30.96;var no:=1. if M.noche() else 0.
 	if M.map.id=="a":ambq={"viento":.75,"cueva":.35,"mar":clampf(m/T*1.6,0.,.7)};return
-	ambq={"mar":clampf(m/T*2.,0.,1.),"parque":clampf(v/T*2.4,0.,.75)*(1.-no),"noche":clampf(.18+v/T*2.,0.,.8)*no,"ciudad":clampf(u/T*.8,0.,.6)*(1.-.55*no),"viento":clampf(r/T*1.6+M.vis.viento*.25,0.,.8)}
+	ambq={"mar":clampf(m/T*2.,0.,1.),"parque":clampf(v/T*2.4,0.,.75)*(1.-no),"noche":clampf(.18+v/T*2.,0.,.8)*no,"ciudad":clampf(u/T*.8,0.,.6)*(1.-.55*no),"viento":clampf(r/T*1.6+M.vis.viento*.25+M.levq*.45,0.,.95)}
 	if llu>.05:ambq["lluvia"]=llu*.85;ambq["parque"]*=.3;ambq["noche"]*=.3
 	for k in ambq:
 		if not amb.has(k) and float(ambq[k])>.02:_nuevo(k)

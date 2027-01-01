@@ -5,7 +5,8 @@ const JU:={ ## juego: [modo, titulo, que hay que hacer, puntos para ganar, duros
 patos=["patos","TIRO AL PATO","Toca los patos. Los dorados valen por tres.",9,16],dardos=["dardos","DARDOS","Toca para fijar a lo ancho y otra vez para fijar a lo alto.",70,14],cafe=["punto","EL CAFÉ PERFECTO","Toca cuando la aguja pase por lo verde.",4,10],
 martillo=["punto","EL MARTILLO","Toca cuando la aguja pase por lo verde.",4,10],afeitado=["punto","UN AFEITADO SIN CORTES","Toca cuando la aguja pase por lo verde.",4,10],te=["llena","TÉ DESDE ARRIBA","Mantén pulsado para echar. Suelta en la raya dorada.",3,12],churros=["vuelta","CHURROS EN SU PUNTO","Saca cada churro cuando esté dorado. Ni crudo ni negro.",9,12],
 sardinas=["vuelta","ESPETO DE SARDINAS","Saca cada sardina cuando esté dorada. Ni cruda ni negra.",9,12],compra=["cae","LA COMPRA AL VUELO","Mueve la cesta. Fruta sí, zapatos no.",14,12],baile=["ritmo","EL BAILE","Toca cada color cuando llegue a la raya.",24,14],uvas=["uvas","LAS DOCE UVAS","Una uva por campanada. Ni antes ni después.",9,20],
-timbres=["simon","EL PORTERO AUTOMÁTICO","Repite los timbres en el mismo orden.",5,12],azulejos=["pares","PAREJAS DE AZULEJOS","Busca las seis parejas antes de que se acabe el tiempo.",6,14],pulso=["pulso","UN PULSO CON ABDEL","Toca lo más rápido que puedas.",1,10],tombola=["tombola","LA TÓMBOLA","Siempre toca. Otra cosa es el qué.",0,0]}
+timbres=["simon","EL PORTERO AUTOMÁTICO","Repite los timbres en el mismo orden.",5,12],azulejos=["pares","PAREJAS DE AZULEJOS","Busca las seis parejas antes de que se acabe el tiempo.",6,14],pulso=["pulso","UN PULSO CON ABDEL","Toca lo más rápido que puedas.",1,10],pan=["vuelta","EL PAN EN SU PUNTO","Saca cada pan cuando esté dorado. Ni crudo ni negro.",9,12],croquetas=["vuelta","LAS CROQUETAS DE REMEDIOS","Saca cada croqueta cuando esté dorada. Te está mirando.",9,12],venda=["punto","LA VENDA","Toca cuando la aguja pase por lo verde. Con cuidado.",4,10],reloj=["punto","PONER EN HORA","Toca cuando la aguja pase por lo verde.",4,10],tuerca=["punto","APRETAR LA TUERCA","Toca cuando la aguja pase por lo verde.",4,10],
+telas=["pares","PAREJAS DE TELAS","Busca las seis parejas antes de que se acabe el tiempo.",6,14],goteras=["cae","LAS GOTERAS DEL 3º","Que no caiga una gota al suelo. Los calcetines, mejor no.",16,12],tombola=["tombola","LA TÓMBOLA","Siempre toca. Otra cosa es el qué.",0,0]}
 const CO:=[Color("e85848"),Color("f0c040"),Color("48b070"),Color("4a90d8")]
 func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILTER_IGNORE;visible=false
 func abre(k:String)->void:
@@ -183,6 +184,31 @@ func _cx(i:int)->float:return size.x*.5+(i-1.5)*58.
 func _tb(i:int)->Vector2:return Vector2(size.x*.5+(i%3-1)*62.,76.+int(i/3)*40.)
 func _ta(i:int)->Vector2:return Vector2(size.x*.5+(i%6-2.5)*46.,72.+int(i/6)*52.)
 func _bola(c:Vector2,r:float,m:Color)->void:draw_circle(c+Vector2(0,1.2),r,Color(0,0,0,.35));draw_circle(c,r,m.darkened(.28));draw_circle(c-Vector2(r*.10,r*.14),r*.86,m);draw_circle(c-Vector2(r*.34,r*.38),r*.24,Color(1,1,1,.55))
+func _estampa(c:Vector2)->void: ## lo que se esta haciendo, arriba de la aguja
+	var k:float=float(pts)/6.;var g:=Color("20202c")
+	match q:
+		"venda":
+			draw_line(c+Vector2(-46,6),c+Vector2(34,2),Color("d89a74"),20.);draw_circle(c+Vector2(40,1),13.,Color("d89a74"))
+			for i in 4:draw_line(c+Vector2(44,-8+i*5),c+Vector2(60-absf(i-1.5)*4.,-11+i*7),Color("d89a74"),5.5)
+			for i in int(round(k*9.)):draw_line(c+Vector2(-36+i*7,-8),c+Vector2(-31+i*7,17),Color("f4f0e4") if i%2 else Color("e0dccc"),8.)
+			if pts<6:_bola(c+Vector2(-32+k*63,-10),8.,Color("f4f0e4"))
+		"reloj":
+			_bola(c,25.,Color("c89030"));draw_circle(c,21.,Color("f8f0dc"))
+			for i in 12:var a:=i*TAU/12.;draw_line(c+Vector2(cos(a),sin(a))*17.,c+Vector2(cos(a),sin(a))*20.,g,1.6)
+			var h:=-PI*.5+k*TAU;draw_line(c,c+Vector2(cos(h),sin(h))*15.,g,2.);h=-PI*.5+k*TAU/12.+2.;draw_line(c,c+Vector2(cos(h),sin(h))*9.,g,3.);draw_circle(c,2.4,Color("b04038"))
+		"tuerca":
+			var a:=k*TAU*.9+(sin(n*.3)*.05 if o.has("u") and n-o.u[0]<20 else 0.);var H:=PackedVector2Array()
+			for i in 6:H.append(c+Vector2(cos(a+i*TAU/6.),sin(a+i*TAU/6.))*17.)
+			var v:=Vector2(cos(a+.52),sin(a+.52));draw_line(c+v*16.,c+v*74.,Color("70788c"),9.);draw_line(c+v*18.,c+v*73.,Color("a8b0c4"),4.);draw_circle(c,23.,Color("8890a4"));draw_colored_polygon(H,Color("d8a840"));draw_circle(c,8.,g);draw_arc(c,23.,0,TAU,26,Color("c4ccdc"),1.5)
+		"cafe":
+			draw_rect(Rect2(c+Vector2(-34,-24),Vector2(68,18)),Color("b83c34"));draw_rect(Rect2(c+Vector2(-34,-24),Vector2(68,5)),Color("e06050"));draw_rect(Rect2(c+Vector2(-8,-6),Vector2(16,6)),Color("a8b0c4"));draw_rect(Rect2(c+Vector2(-15,6),Vector2(30,18)),Color("f4f0e4"));draw_arc(c+Vector2(17,14),6.,-1.5,1.5,10,Color("f4f0e4"),2.6)
+			draw_rect(Rect2(c+Vector2(-13,22-k*14.),Vector2(26,k*14.)),Color("5c3420"));draw_rect(Rect2(c+Vector2(-13,21-k*14.),Vector2(26,2.5)),Color("d8a060"));if pts<6 and n%40<26:draw_line(c+Vector2(0,0),c+Vector2(0,20),Color("6c3c20"),2.4)
+		"martillo":
+			draw_line(c+Vector2(0,26),c+Vector2(0,-24),Color("3c4458"),16.);for i in 6:draw_rect(Rect2(c+Vector2(-5,18-i*8),Vector2(10,6)),Color("f4c040") if i<pts else Color("20283c"))
+			_bola(c+Vector2(0,-26),7.,Color("f0c040"));var z:=c+Vector2(44,16);var a:=-.5 if o.has("u") and n-o.u[0]<16 else -1.5;draw_line(z,z+Vector2(cos(a+PI),sin(a+PI))*-34.,Color("a87040"),4.);draw_circle(z+Vector2(cos(a+PI),sin(a+PI))*-34.,9.,Color("c84838"))
+		"afeitado":
+			_bola(c+Vector2(0,2),25.,Color("d89a74"));for i in 9:var a:=.25+i*.33;if i>=pts*1.5:draw_circle(c+Vector2(cos(a)*19.,2+sin(a)*20.),7.,Color("f8f8f4"))
+			draw_line(c+Vector2(-12,-4),c+Vector2(-5,-4),g,2.4);draw_line(c+Vector2(5,-4),c+Vector2(12,-4),g,2.4);draw_arc(c+Vector2(0,7),6.,.3,2.8,8,Color("903c34"),2.);var w:=c+Vector2(34+sin(n*.06)*5.,4);draw_line(w,w+Vector2(20,16),Color("20202c"),5.);draw_line(w,w+Vector2(-6,-16),Color("c8d0e0"),5.)
 func _draw()->void:
 	if not act:return
 	var V:=size;draw_rect(Rect2(-60,-10,V.x+120,V.y+20),Color(.03,.03,.08,.66));var J:Array=JU[q];var K:=Rect2(V.x*.5-158,22,316,142);T.marco(self,K,Color("232b40"),T.ORO);T.h(self,J[1],Vector2(V.x*.5,15),T.ORO,0,15.)
@@ -203,10 +229,11 @@ func _draw()->void:
 			for i in o.d.size():T.s(self,"Dardo %d: %d"%[i+1,o.d[i][1]],Vector2(V.x*.5+44,64+i*16),T.CRE)
 			T.s(self,"Hay que llegar a %d"%J[3],Vector2(V.x*.5+44,122),T.GRI)
 		"punto":
-			var R:=Rect2(V.x*.5-130,86,260,18);draw_rect(R.grow(2),Color.BLACK);draw_rect(R,Color("b04038"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an*1.9),R.position.y,R.size.x*o.an*3.8,18),Color("e0a030"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an),R.position.y,R.size.x*o.an*2.,18),Color("48b060"));draw_rect(Rect2(R.position,Vector2(260,6)),Color(1,1,1,.16))
-			var x:float=R.position.x+R.size.x*o.a;draw_colored_polygon(PackedVector2Array([Vector2(x,84),Vector2(x-6,74),Vector2(x+6,74)]),Color.WHITE);draw_line(Vector2(x,84),Vector2(x,106),Color.WHITE,2.)
-			if o.has("u") and n-o.u[0]<34:T.h(self,"¡CLAVADO!" if o.u[1] else "UY…",Vector2(V.x*.5,64),Color("80f0a0") if o.u[1] else Color("ff9080"),0,15.)
-			for i in 6:draw_circle(Vector2(V.x*.5-50+i*20,128),5.,Color("48b060") if i<pts else(Color("804038") if i<o.k else Color(1,1,1,.18)))
+			_estampa(Vector2(V.x*.5,62))
+			var R:=Rect2(V.x*.5-130,104,260,18);draw_rect(R.grow(2),Color.BLACK);draw_rect(R,Color("b04038"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an*1.9),R.position.y,R.size.x*o.an*3.8,18),Color("e0a030"));draw_rect(Rect2(R.position.x+R.size.x*(o.z-o.an),R.position.y,R.size.x*o.an*2.,18),Color("48b060"));draw_rect(Rect2(R.position,Vector2(260,6)),Color(1,1,1,.16))
+			var x:float=R.position.x+R.size.x*o.a;draw_colored_polygon(PackedVector2Array([Vector2(x,102),Vector2(x-6,92),Vector2(x+6,92)]),Color.WHITE);draw_line(Vector2(x,102),Vector2(x,124),Color.WHITE,2.)
+			if o.has("u") and n-o.u[0]<34:T.h(self,"¡CLAVADO!" if o.u[1] else "UY…",Vector2(V.x*.5+88,66),Color("80f0a0") if o.u[1] else Color("ff9080"),0,15.)
+			for i in 6:draw_circle(Vector2(V.x*.5-50+i*20,141),5.,Color("48b060") if i<pts else(Color("804038") if i<o.k else Color(1,1,1,.18)))
 		"llena":
 			for i in 3:
 				var c:=Vector2(V.x*.5+(i-1)*72.,134.);var h:=62.;var v:float=minf(1.,o.v[i]);draw_rect(Rect2(c-Vector2(17,h),Vector2(34,h)),Color(1,1,1,.14));draw_rect(Rect2(c-Vector2(15,v*h),Vector2(30,v*h)),Color("b86a20"));draw_rect(Rect2(c-Vector2(15,v*h),Vector2(30,3)),Color("f0d890"));draw_line(c-Vector2(17,h),c-Vector2(17,0),Color(1,1,1,.7),1.6);draw_line(c+Vector2(17,-h),c+Vector2(17,0),Color(1,1,1,.7),1.6);draw_line(c-Vector2(17,0),c+Vector2(17,0),Color(1,1,1,.7),2.)
@@ -214,11 +241,15 @@ func _draw()->void:
 				if i==o.i and o.get("w",false):draw_line(c-Vector2(0,104),c-Vector2(0,v*h),Color("c87828"),2.6)
 				if i==o.i:_bola(c-Vector2(8,106),9.,Color("b0b8c8"));draw_line(c-Vector2(2,106),c-Vector2(-2,102),Color("b0b8c8"),3.)
 		"vuelta":
-			draw_rect(Rect2(K.position+Vector2(20,44),Vector2(276,70)),Color("2a2226"));draw_rect(Rect2(K.position+Vector2(26,50),Vector2(264,58)),Color("c89030") if q=="churros" else Color("50302a"))
+			draw_rect(Rect2(K.position+Vector2(20,44),Vector2(276,70)),Color("2a2226"));draw_rect(Rect2(K.position+Vector2(26,50),Vector2(264,58)),Color("c89030") if q in["churros","croquetas"] else Color("50302a"))
 			for i in 4:
 				var c:=Vector2(_cx(i),101.);var x:Array=o.c[i];var u:=clampf(x[0]/196.,0.,1.);var m:=Color("f0e0b0").lerp(Color("d88a28"),clampf(x[0]/118.,0.,1.)).lerp(Color("20140e"),clampf((x[0]-146.)/44.,0.,1.))
 				if x[0]>0.:
-					if q=="churros":for k in 9:var a:=k*.55;draw_circle(c+Vector2(cos(a)*15.,sin(a)*11.),5.,m)
+					if q=="croquetas":for k in 5:draw_circle(c+Vector2(-12+k*6,0),7.,m)
+					elif q=="pan":
+						for k in 7:draw_circle(c+Vector2(-18+k*6,0),9.-absf(k-3.)*1.1,m)
+						for k in 3:draw_line(c+Vector2(-12+k*10,-5),c+Vector2(-7+k*10,4),m.darkened(.3),1.8)
+					elif q=="churros":for k in 9:var a:=k*.55;draw_circle(c+Vector2(cos(a)*15.,sin(a)*11.),5.,m)
 					else:draw_colored_polygon(PackedVector2Array([c+Vector2(-20,0),c+Vector2(-6,-7),c+Vector2(12,-5),c+Vector2(20,-9),c+Vector2(18,0),c+Vector2(20,9),c+Vector2(12,5),c+Vector2(-6,7)]),m.lerp(Color("a8b8c8"),.35*(1.-u)));draw_circle(c+Vector2(-13,-1),1.4,Color.BLACK)
 					if fmod(n*.05+i,1.)<.5:draw_circle(c+Vector2(randf_range(-16,16),randf_range(-10,10)),1.6,Color(1,1,.8,.6))
 				draw_rect(Rect2(c.x-20,140,40,5),Color(0,0,0,.6));draw_rect(Rect2(c.x-20+40*.53,140,40*.235,5),Color("48b060"));draw_rect(Rect2(c.x-20+40*u-1,138,2,9),Color.WHITE)
@@ -229,10 +260,15 @@ func _draw()->void:
 			for x in o.f:
 				if x[1]<34. or x[1]>150.:continue
 				var c:=Vector2(x[0],x[1])
-				if x[2]==5:draw_rect(Rect2(c-Vector2(9,3),Vector2(18,7)),Color("6a4030"));draw_rect(Rect2(c-Vector2(9,9),Vector2(8,8)),Color("6a4030"))
+				if q=="goteras" and x[2]!=5:_bola(c,5.5,Color("60b8f0"));draw_colored_polygon(PackedVector2Array([c+Vector2(-4,-4),c+Vector2(4,-4),c+Vector2(0,-13)]),Color("60b8f0"))
+				elif x[2]==5:draw_rect(Rect2(c-Vector2(9,3),Vector2(18,7)),Color("6a4030"));draw_rect(Rect2(c-Vector2(9,9),Vector2(8,8)),Color("6a4030"))
 				else:_bola(c,8.,[Color("f08828"),Color("d83c34"),Color("70b840"),Color("f0d040"),Color("8848a8")][x[2]]);draw_line(c-Vector2(0,8),c-Vector2(-2,12),Color("406830"),1.8)
-			var b_:=Vector2(o.x,152.);draw_colored_polygon(PackedVector2Array([b_+Vector2(-22,-9),b_+Vector2(22,-9),b_+Vector2(17,8),b_+Vector2(-17,8)]),Color("b07838"));for i in 4:draw_line(b_+Vector2(-20+i*.8,-6+i*4),b_+Vector2(20-i*.8,-6+i*4),Color("805020"),1.)
-			_pie("CESTA %d"%pts,"HACEN FALTA %d"%J[3],o.t/2040.,34.)
+			var b_:=Vector2(o.x,152.)
+			if q=="goteras":draw_colored_polygon(PackedVector2Array([b_+Vector2(-18,-11),b_+Vector2(18,-11),b_+Vector2(13,9),b_+Vector2(-13,9)]),Color("3c7cb8"));draw_rect(Rect2(b_+Vector2(-20,-13),Vector2(40,4)),Color("70b0e0"));draw_arc(b_+Vector2(0,-11),17.,PI,TAU,14,Color("c0c8d8"),1.4);draw_line(b_+Vector2(-11,-6),b_+Vector2(-8,6),Color(1,1,1,.35),2.5)
+			else:
+				draw_colored_polygon(PackedVector2Array([b_+Vector2(-22,-9),b_+Vector2(22,-9),b_+Vector2(17,8),b_+Vector2(-17,8)]),Color("b07838"))
+				for i in 4:draw_line(b_+Vector2(-20+i*.8,-6+i*4),b_+Vector2(20-i*.8,-6+i*4),Color("805020"),1.)
+			_pie(("GOTAS %d" if q=="goteras" else "CESTA %d")%pts,"HACEN FALTA %d"%J[3],o.t/2040.,34.)
 		"ritmo":
 			var x0:=V.x*.5-88.
 			for i in 4:draw_rect(Rect2(x0+i*44.+1,38,42,112),Color(CO[i],.10));draw_rect(Rect2(x0+i*44.+3,134,38,8),Color(CO[i],.9 if o.h==i+1 and n-int(o.get("hn",0))<8 else .35));T.s(self,["◀","▼","▲","▶"][i] if not G.used_touch else "",Vector2(x0+i*44.+22,158),CO[i],0)

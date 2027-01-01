@@ -38,7 +38,7 @@ B=dict(real1=dict(c='e8a050',b='fbf0dc',p=0,l=1,bal='i',pil=1,mir='',fri=0,rem='
  real4=dict(c='d87c74',b='fcf0e8',p=2,l=2,bal='i',pil=2,mir='',fri=3,rem='con',esq='pla'),real5=dict(c='a8c490',b='fbf8ec',p=1,l=0,bal='i',pil=1,mir='',fri=4,rem='cor',esq='pla'),real6=dict(c='f0d474',b='fcf8ec',p=3,l=1,bal='h',pil=3,mir='',fri=2,rem='mor',esq='pla'),
  real7=dict(c='f4f0e8',b='3c7ca0',p=3,l=0,bal='i',pil=1,mir='',fri=2,rem='cur',esq='pla'),real8=dict(c='c89cb0',b='fbf4f4',p=2,l=2,bal='n',pil=1,mir='',fri=0,rem='bal',esq='pla'))
 # las que tienen nombre y foto: modelo y lo que las distingue
-N={'Casa de David J. Melul':('melul',{}),'Casa de Félix Saénz':('metropol',dict(c='f2ead6')),'Edificio Metropol':('metropol',dict(c='f0e0b0')),'Redacción de El Telegrama del Rif':('telegrama',{}),'Grandes Almacenes La Reconquista':('reconq',{}),'Casa de Vicente Martínez':('martinez',{}),
+N={'Plaza de Toros':('moro',dict(c='f8ecd4',b='c0643c')),'Mezquita del Buen Acuerdo':('moro',dict(c='f8f8f0',b='4c8c6c')),'Casa de David J. Melul':('melul',{}),'Casa de Félix Saénz':('metropol',dict(c='f2ead6')),'Edificio Metropol':('metropol',dict(c='f0e0b0')),'Redacción de El Telegrama del Rif':('telegrama',{}),'Grandes Almacenes La Reconquista':('reconq',{}),'Casa de Vicente Martínez':('martinez',{}),
  'Casa de Lázaro Torres':('lazaro',{}),'Casa Carcaño':('factory',{}),'Edificio Chacel':('chacel',{}),'Casa de Josefa Botella Segarra':('factory',dict(c='f4e4a8',b='fbf4e0',p=1)),'Casa de José Guardiola':('mapfre',{}),'Casa de Manuel Buxedas Aupi':('chacel',dict(c='f4d0bc',mir='c',rem='cur')),
  'Casa de Rafael Rico Albert':('teja',{}),'Casa de los Cristales':('azulon',dict(c='ecd8a8',b='fbf6e8',p=0,mir='x')),'Casa de la viuda de Antonio Ibancos':('verdon',{}),'Casa de Enrique Nieto':('melul',dict(c='e8c890',b='f8f0e0',mir='c',rem='pin')),'Casa de José García Álvaro':('perla',{}),
  'Casa de Antonio Baena Gómez':('rosa',{}),'Casa de Antonio Iraola de Goicochea':('menta',{}),'Casa de José Morely':('metropol',dict(c='e0c8a8',p=1)),'Hotel Reina Victoria':('violeta',dict(c='d8c8d8')),'Hotel Cervantes':('seoane',{}),'Casa de Luis Raya':('raya',{}),'Hotel Nacional':('balaca',{}),
@@ -51,12 +51,18 @@ PI=dict(terr=dict(c='e8dcc4',b='c86440',V=(('f0e8d8','3c7c94'),('ecd8b8','8c4c34
  redon=dict(c='f4ecdc',b='b85c40',V=(('f8f0e0','b0583c'),('f0d8b4','6c4c3c'),('e8ece4','3c6c84'))))
 # casas bajas de los barrios altos (Cabrerizas, la Cañada, Ataque Seco, el Carmen): cal, zocalo de color y azotea vivida
 CA=dict(cubo=dict(c='f8f6f0',b='4c8cb4',V=(('fbf8f0','3c80b0'),('f8f4e4','c87c34'),('f4f8f4','4c9478'),('fbf4f0','b0485c'))),azul=dict(c='f4e8c8',b='f8f4ec',V=(('f4e4bc','fbf8f0'),('d8e4e8','fbfbf8'),('f4d0bc','fbf4ee'),('e0ecd0','fbf8f0'))),porche=dict(c='f0b47c',b='fbf4e4',V=(('f0b070','fbf4e4'),('a8ccd4','fbfbf4'),('e89c8c','fbf0e8'),('f4dc88','fbf6e4'))),terra=dict(c='ecdcc0',b='a86444',V=(('f0e0c4','a05c3c'),('f8f0e4','5c8c94'),('e8c8a4','7c5438'))))
+# lo que faltaba en la 5.0: Melilla la Vieja, casetas de patio, naves y edificios publicos
+VI=dict(encal=dict(c='f8f4ea',b='8c5c3c',V=(('fbf8f0','7c4c34'),('f8f0e0','5c7c6c'),('f4f0e8','4c6c8c'))),almag=dict(c='ecd8b0',b='a8503c',V=(('f4e4c4','a84c38'),('f0d4a0','9c4434'),('f8ecd8','b86040'))),piedra=dict(c='f0e4cc',b='c8a878',V=(('f4ead8','c4a474'),('e8dcc4','b89868'))),madera=dict(c='f4e8d0',b='6c4830',V=(('f8ecd4','6c4430'),('e8d4b0','4c5c40'),('f4dcc4','3c5870'))))
+PE=dict(teja=dict(c='f4e4c8',b='b85c3c',V=(('f8ecd8','b45838'),('e8ccA4'.lower(),'a85034'),('dce4dc','b8603c'))),persi=dict(c='d8dcd4',b='4c7c94',V=(('dce4e4','3c7490'),('f0dcb4','b85c34'),('e4d4cc','5c8458'))),celad=dict(c='f8f4ec',b='3c88a4',V=(('fbf8f0','3c84a8'),('f4f0e0','c8783c'),('f4f4ec','5c9468'))),parra=dict(c='f0d4a8',b='5c8c44',V=(('f4dcb4','5c8844'),('e8c8b4','6c9048'),('f4ecd8','4c7c3c'))),tabla=dict(c='7ca0a4',b='f4f0e4',V=(('7ca4ac','f4f0e4'),('b88c5c','f8f0dc'),('a85c4c','f4ead8'),('8ca878','f8f4e4'))))
+NA=dict(diente=dict(c='d8d4c8',b='4c7088',V=(('dcd8cc','446c88'),('e4d4b4','8c4c34'),('c8d4d4','c0703c'))),boveda=dict(c='ece4d0',b='8c9498',V=(('f0e8d4','7c8890'),('e0d0b0','5c7458'))),ladri=dict(c='b8644c',b='ecdcc4',lad=1,V=(('b86048','f0e0c8'),('a8583c','e4d4bc'),('c47c50','f4e8d4'))))
+PU=dict(vidrio=dict(c='e8e8e4',b='5c7c8c',V=(('ecece8','547890'),('f0e4d0','8c6c4c'),('dce4e4','44706c'))),clasi=dict(c='f0dcac',b='fbf6ea',V=(('f0d8a4','fbf6ea'),('e8c0a4','fbf4ec'),('dce0cc','fbf8f0'))),aula=dict(c='f4ecdc',b='c86c44',lad=0,V=(('f8f0e0','c86840'),('f4f0e8','4c8cac'),('f8f0dc','6c9c54'),('f4ece4','d8a038'))))
+OT={**VI,**PE,**NA,**PU};G5=lambda b:VI if b['st']=='V' else NA if b['st']=='I' else PE if b['g'].area<=9 else PU if b['n'] else PI if b['st']=='P' and b['n_']>=2 else CA
 def rgb(h):q=np.array([int(h[i:i+2],16) for i in(0,2,4)],float);return q+(q.mean()-q)*.10 # un punto menos chillon
 def tb(h):return T(tuple(int(v*.94) for v in rgb(h)))
 def reparte(S):
     import monum3 as mo
     k=0;CE={}
-    P=[(i,b,b['g'].representative_point()) for i,b in enumerate(S.ed) if not(b['k'] or b.get('mon') or b.get('den') or b.get('ruina')) and b['g'].area>9]
+    P=[(i,b,b['g'].representative_point()) for i,b in enumerate(S.ed) if not(b['k'] or b.get('mon') or b.get('den') or b['st']=='S')];R_=[q for q in P if q[1].get('ruina') or q[1]['g'].area<=9 or q[1]['st'] in 'VI'];ya={q[0] for q in R_};P=[q for q in P if q[0] not in ya]
     Q=[q for q in P if q[1]['st'] in 'PRC'];P=[q for q in P if q[1]['n'] in N or q[1]['st']=='M' or q[1]['z']==2 and q[1]['st']=='P' or q[1]['z'] in(6,7,8) and q[1]['st']=='R' and hsh(q[2].x,q[2].y,81)<.62]
     P.sort(key=lambda q:(q[1]['n'] not in N,-q[1]['g'].area))
     for i,b,p in P:
@@ -78,9 +84,9 @@ def reparte(S):
         CE.setdefault((int(x//12),int(y//12)),[]).append((x,y,m,rgb(f['c'])));b['fa']=f;b['c']=f['c'];k+=1
         if b['st'] in 'PR':b['st']='M'
     CE={}
-    for i,b,p in sorted(Q,key=lambda q:-q[1]['g'].area):
-        if b.get('fa') or b['n']:continue
-        x,y=p.x,p.y;D=PI if b['st']=='P' and b['n_']>=2 else CA;ce=[w for a in(-1,0,1) for c in(-1,0,1) for w in CE.get((int(x//16)+a,int(y//16)+c),())];me=1e9
+    for i,b,p in sorted(Q,key=lambda q:-q[1]['g'].area)+sorted(R_,key=lambda q:-q[1]['g'].area):
+        if b.get('fa'):continue
+        x,y=p.x,p.y;D=G5(b);ce=[w for a in(-1,0,1) for c in(-1,0,1) for w in CE.get((int(x//16)+a,int(y//16)+c),())];me=1e9
         for e,(m_,q) in enumerate(D.items()):
             if m_ in('porche','terra') and b['n_']>1 and m_=='porche':continue
             for v,(c,d) in enumerate(q['V']):
@@ -104,6 +110,7 @@ def balaustre(F,u0,u1,y,h,f,b): # pasamanos de piedra con sus barrotes
     F.caja(u0-.03,y+h-.03,f-.09,u1+.03,y+h+.07,f+.06,b,sin='B')
 def fachada(F,L,n,H,H1,hf,f,c,bl,al,hh,j,li,libre,pu_,esq): # una cara entera; F con origen en la esquina izquierda
     if f.get('t')=='aero':return aero(F,L,n,H,H1,hf,f,c,bl,al,hh,j,li,libre,pu_,esq)
+    if f.get('t') in OT:return otra(F,L,n,H,H1,hf,f,c,bl,al,hh,j,li,libre,pu_)
     if 't' in f:return barrio(F,L,n,H,H1,hf,f,c,bl,al,hh,j,li,libre,pu_)
     o=F.o;b=tb(f['b']) if not al else T((int(rgb(f['b'])[0]*.66),int(rgb(f['b'])[1]*.62),int(rgb(f['b'])[2]*.80)));nb=max(1,int(round(L/1.98)));a_=L/nb;calle=li>.55;p,l=f['p'],f['l'];bp=f'bp{l}{p}';r_=lambda u,k:hsh(F(u,0)[0]*5+k*3,F(u,0)[2]*5-k,j+17)
     mi=lambda u:int(60+hh(44)*170);mc=tb(f['mc']) if f.get('mc') and not al else b
@@ -270,6 +277,88 @@ def puertas(o,S): # el rotulo de cada sitio en el que se puede entrar
     for k,(X,Y,co,g,dx,dy) in D.items():
         if k in NO:x,z=(X*16+16+dx)/16,(Y*16+2+dy)/16;n=(np.sin(g),np.cos(g));F=Marco(o,x-n[1]*1.5,z+n[0]*1.5,n);o.an=(*(x-n[0]*2,z-n[1]*2),*(n[1]*2,-n[0]*2),2.) if 0 else o.an;rotulo(F,.1,2.9,2.95,100+NO.index(k))
 
+def otra(F,L,n,H,H1,hf,f,c,bl,al,hh,j,li,libre,pu_): # las cuatro familias de la 5.0
+    b=tb(f['b']) if not al else T((int(rgb(f['b'])[0]*.66),int(rgb(f['b'])[1]*.62),int(rgb(f['b'])[2]*.80)));t=f['t'];calle=li>.5;K=T('dcc49c' if not al else '8c7c98');te=T('c46c48' if not al else '7c4c6c');y=H+.13
+    nb=max(1,int(round(L/(2.9 if t in NA else 2.05))));a_=L/nb;r_=lambda u,k:hsh(F(u,0)[0]*5+k*3,F(u,0)[2]*5-k,j+23);lz=lambda u,g:int(40+r_(u,g)*200) if r_(u,g+9)<.58 else 0;W=min(1.46,a_-.3);k0=int(hh(16)*3);U=[(q+.5)*a_ for q in range(nb)];pu_=min(pu_,nb-1);esq=lambda w=.34:[F.caja(u,a*.62-.2,0,u+w+(.16 if a%2 else 0) if u<1 else L,a*.62+.34,.05,K if a%3 else T(K,.9),'sillar',sin='BN') if u<1 else F.caja(L-w-(.16 if a%2 else 0),a*.62-.2,0,L,a*.62+.34,.05,K if a%3 else T(K,.9),'sillar',sin='BN') for u in(0,L) for a in range(int((H+.1)/.62))]
+    alero=lambda h=.42,s=.5:(F.cara([(-.05,H+.02,s),(L+.05,H+.02,s),(L+.05,H+h,-.35),(-.05,H+h,-.35)],te,'teja',1),F.caja(-.05,H-.08,0,L+.05,H+.03,s,T(te,.72),sin='BN'),F.cara([(0,H,-.34),(L,H,-.34),(L,H+h,-.34),(0,H+h,-.34)],c,'revoco',1))
+    if t in VI:
+        if t=='piedra' and calle:F.caja(0,-.3,0,L,H1-.1,.08,K,'sillar',sin='BN');F.caja(0,H1-.1,0,L,H1+.06,.14,T(K,1.1),sin='BN')
+        else:F.caja(0,-.3,0,L,.9,.05,b if t=='almag' else K,'revoco' if t=='almag' else 'sillar',sin='BN')
+        if t=='encal' and calle and L>2.4:esq()
+        for q,u in enumerate(U):
+            if libre(u)<=.6:
+                if q==pu_ or nb==1:F.h(f'v_pue{int(hh(21)*3)}',u,0,f=.10,luz=150);(F.caja(u-1.,0,0,u-.78,2.55,.09,b,sin='BN'),F.caja(u+.78,0,0,u+1.,2.55,.09,b,sin='BN'),F.caja(u-1.,2.5,0,u+1.,2.72,.09,b,sin='BN')) if t=='almag' else 0
+                else:F.h(f'v_ven{int(r_(u,3)*4)}',u,.05,W,f=.10,luz=lz(u,0))
+            for g in range(1,n):
+                w=H1+(g-1)*hf
+                if libre(u)>w+.6:continue
+                if t=='madera' and calle and (q==nb//2 or nb==1):F.caja(u-.95,w-.1,0,u+.95,w+.72,.72,b,'madera',sin='N');F.h('mir',u,w+.7,1.84,hf-1.,.74,lz(u,g),rec=(0,.35,1,1));[F.caja(u+s*.95-.05,w+.7,0,u+s*.95+.05,w+hf-.3,.72,b,'madera',sin='N') for s in(-1,1)];F.cara([(u-1.1,w+hf-.32,.9),(u+1.1,w+hf-.32,.9),(u+1.1,w+hf+.0,0),(u-1.1,w+hf+.0,0)],te,'teja',1)
+                elif calle and t in('encal','piedra') and q%2==0:F.h(f'v_ven{1+2*int(hh(23)*2)}',u,w-.02,luz=lz(u,g));cs.balcon(F,u,w+.06,min(a_-.1,1.7),1,b)
+                else:F.h(f'v_ven{int(r_(u,g)*4)}',u,w-.1,luz=lz(u,g));(F.caja(u-.75,w+2.2,0,u+.75,w+2.34,.12,b,sin='BN'),F.caja(u-.75,w+.1,0,u+.75,w+.22,.14,b,sin='BN')) if t=='almag' else 0
+        if calle and L>1.3:alero() if t!='piedra' else F.caja(0,H-.1,-.2,L,H+.5,.06,K,'sillar',sin='B')
+        return
+    if t in PE:
+        if t=='celad' and calle:F.caja(0,.72,0,L,1.0,.05,b,sin='BN');F.caja(0,-.3,0,L,.3,.06,b,sin='BN')
+        elif t=='tabla' and calle:[F.caja(a*.42,-.3,0,min(L,a*.42+.37),H+.02,.05,T(c,1.06 if a%2 else .96),'madera',sin='BN') for a in range(int(np.ceil(L/.42)))]
+        else:F.caja(0,-.3,0,L,.5,.06,b if t!='parra' else T(c,.7),sin='BN')
+        for q,u in enumerate(U):
+            if libre(u)>.6:continue
+            if t=='persi' and q!=pu_ or t=='persi' and nb==1 and hh(51)<.6:F.h(f'gar{int(r_(u,2)*3)}',u,0,min(a_-.1,1.9),f=.08)
+            elif q==pu_ and(nb>1 or calle):F.h(f'r_pue{int(hh(21)*4)}',u,0,f=.08,luz=150)
+            else:F.h(f'r_ven{int(r_(u,4)*5)}',u,.02,min(W,1.3),2.3,f=.08,luz=lz(u,0))
+        if not calle or L<1.15:return
+        if t=='teja':alero(.5,.45)
+        elif t=='persi':F.caja(0,H-.1,0,L,H+.13,.2,b,sin='BN');F.caja(0,y,-.2,L,y+.62,.06,T(c,1.05),sin='B',ca=b);rotulo(F,.15,L-.15,y+.02,int(hh(61+j)*30)%30,al) if hh(52)<.6 and L>1.8 else 0
+        elif t=='celad':
+            F.caja(0,y-.13,-.2,L,y+.12,.06,c,sin='B');m=max(2,int(L/.5));[F.caja(a*L/m+.06,y+.12,-.12,(a+1)*L/m-.06,y+.55,.0,b if a%2 else c,sin='B') for a in range(m)];F.caja(0,y+.55,-.2,L,y+.68,.06,c,sin='B')
+        elif t=='parra':
+            F.caja(0,y-.13,-.2,L,y+.4,.04,c,'revoco',sin='B',ca=bl);vr=T('5c8c3c' if not al else '5c4c84');[F.caja(u-.05,0,1.1,u+.05,2.55,1.2,'8c6844','madera') for u in(.15,L-.15)];F.caja(0,2.5,0,L,2.62,1.25,'8c6844','madera',sin='N')
+            for a in range(int(L/.45)+1):w=min(L-.2,.2+a*.45);h=.22+.2*r_(w,7);F.caja(w-.28,2.6,.1+.3*r_(w,8),w+.28,2.6+h,1.3-.25*r_(w,9),T(vr,.85+.4*r_(w,5)),'hoja' if 0 else 'liso',sin='B');(F.caja(w-.07,2.2,1.05,w+.07,2.5,1.2,T('6c3c6c' if r_(w,6)<.6 else 'd86c9c'),sin='') if r_(w,4)<.45 else 0)
+        else:F.caja(-.03,H,-.3,L+.03,H+.16,.3,b,sin='');F.cara([(0,H+.16,.3),(L,H+.16,.3),(L,H+.62,-.3),(0,H+.62,-.3)],T(b,.9),'metal',1);F.cara([(0,H+.1,-.3),(L,H+.1,-.3),(L,H+.62,-.3),(0,H+.62,-.3)],c,'liso',1)
+        return
+    if t in NA:
+        F.caja(0,-.3,0,L,.7,.07,b if t!='ladri' else T(c,.7),sin='BN')
+        for q,u in enumerate(U):
+            if libre(u)>.6:continue
+            if q==pu_ or r_(u,1)<.3:F.h(f'gar{int(r_(u,2)*3)}',u,0,min(a_-.3,2.5),3.,f=.09)
+            else:F.h('i_alta',u,.55,min(2.1,a_-.4),f=.09,luz=lz(u,0))
+            for g in range(1,n):
+                if libre(u)<H1+(g-1)*hf+.6:F.h('i_alta',u,H1+(g-1)*hf,min(2.1,a_-.4),2.2,luz=lz(u,g))
+        if not calle or L<1.3:return
+        for q in range(nb+1):u=min(L-.16,max(.16,q*a_));F.caja(u-.16,0,0,u+.16,H+.1,.16,b if t=='ladri' else T(c,.94),sin='BN')
+        F.caja(0,H-.12,0,L,H+.12,.2,b,sin='BN')
+        if t=='diente':
+            for q in range(nb):u=q*a_;F.cara([(u,y,.02),(u+a_,y,.02),(u+a_,y+1.15,.02),(u+a_*.98,y+1.15,.02)],c,'revoco',1);F.cara([(u,y,.05),(u+a_*.98,y+1.15,.05),(u+a_,y+1.3,.05),(u+a_*.0,y+.16,.05)],b,'liso',1);F.cara([(u+a_,y,.02),(u+a_,y+1.15,.02),(u+a_,y+1.15,-1.2),(u+a_,y,-1.2)],T(c,.85),'revoco',1);F.cara([(u,y,.02),(u+a_,y+1.15,.02),(u+a_,y+1.15,-1.2),(u,y,-1.2)],T('a8acb0' if not al else '6c6488'),'metal',1)
+        elif t=='boveda':
+            A=[(L/2-np.cos(i/10*np.pi)*(L/2-.1),y+np.sin(i/10*np.pi)*min(1.9,L*.22)) for i in range(11)]
+            for a,d in zip(A,A[1:]):F.cara([(a[0],y,.04),(d[0],y,.04),(d[0],d[1],.04),(a[0],a[1],.04)],c,'revoco',1);F.cara([(a[0],a[1],.14),(d[0],d[1],.14),(d[0],d[1],-.5),(a[0],a[1],-.5)],b,'metal',1);F.cara([(a[0],a[1]-.16,.14),(d[0],d[1]-.16,.14),(d[0],d[1]+.02,.14),(a[0],a[1]+.02,.14)],b,'liso',1)
+            if L>3.4:F.h('meda',L/2,y+.25,.95,.95,.06)
+        else:
+            m=max(3,int(L/.62));[F.caja(a*L/m+.08,H-.62,0,(a+1)*L/m-.08,H-.3,.1,b,sin='BN') for a in range(m)];F.caja(0,y,-.2,L,y+.45,.04,c,'ladrillo',sin='B',ca=b);F.caja(L/2-1.3,y+.45,-.2,L/2+1.3,y+1.05,.06,c,'ladrillo',sin='B',ca=b) if L>3.2 else 0
+        return
+    # edificios publicos
+    F.caja(0,-.3,0,L,.6,.07,T(c,.66) if t!='aula' else b,sin='BN')
+    for q,u in enumerate(U):
+        if libre(u)>.6:continue
+        if t=='clasi' and calle:F.h('p_por' if q==pu_ else 'm_ven3',u,0 if q==pu_ else .05,f=.08,luz=lz(u,0) or 120)
+        else:F.h('p_por' if q==pu_ or nb==1 else f'r_ven{3+int(r_(u,4)*2)}',u,0 if q==pu_ else .06,W if q!=pu_ else 1.5,2.4,f=.08,luz=lz(u,0) or 90)
+    for g in range(1,n):
+        w=H1+(g-1)*hf
+        if calle:F.caja(0,w-.12,0,L,w+.06,.12,b,sin='BN')
+        for q,u in enumerate(U):
+            if libre(u)>w+.6:continue
+            if t=='vidrio' and calle:F.h('mir',u,w+.12,a_+.01,hf-.3,.05,lz(u,g) or 60,rec=(0,.35,1,1));F.caja(u-a_/2-.05,w,0,u-a_/2+.05,w+hf-.12,.28,b,'metal',sin='N')
+            elif t=='clasi' and calle:F.h('m_ven3' if g==n-1 else 'm_bal2',u,w+.04,luz=lz(u,g));(cs.balcon(F,u,w+.06,min(a_-.1,1.7),0,b) if g==1 and q%2==nb//2%2 else 0)
+            else:F.h(f'r_ven{k0}',u,w+.05,min(1.75,a_-.08),2.3,luz=lz(u,g));(F.caja(u-a_/2,w+.0,0,u+a_/2,w+.55,.10,b if (q+g)%2 else T(c,1.04),sin='BN') if calle and t=='aula' else 0)
+    if not calle or L<1.3:return
+    if t=='clasi':
+        for q in range(nb+1):u=min(L-.16,max(.16,q*a_));F.caja(u-.16,.6,0,u+.16,H-.1,.13,b,sin='BN')
+    F.caja(0,H-.16,0,L,H+.13,.34,b,sin='BN');F.caja(0,y,-.2,L,y+.45,.03,T(c,1.03),'revoco',sin='B',ca=b);u=(pu_+.5)*a_
+    if t=='clasi' and L>3.6:F.cara([(L/2-1.7,y+.45,.05),(L/2+1.7,y+.45,.05),(L/2,y+1.35,.05),(L/2,y+1.35,.05)],c,'revoco',1);[F.cara([(L/2-s*1.85,y+.42,.14),(L/2,y+1.4,.14),(L/2,y+1.56,.14),(L/2-s*1.85,y+.58,.14)],b,'liso',1) for s in(-1,1)]
+    elif t=='vidrio':F.caja(u-1.3,2.62,0,u+1.3,2.82,1.1,b,'metal',sin='N')
+    else:F.caja(u-1.2,2.6,0,u+1.2,2.78,.9,b,sin='N')
+    if L>3.6 and hh(53+j)<.6: # banderas en el balcon
+        F.cil(u,.5,.045,y+.4,y+2.5,'e8e8ec','metal',5);[F.cara([(u+.05,y+1.75+h0,.5),(u+1.1,y+1.68+h0,.62),(u+1.1,y+1.68+h1,.62),(u+.05,y+1.75+h1,.5)],T(k_,.72 if al else 1.),'tela' if 0 else 'liso',1) for h0,h1,k_ in((0,.18,'c83434'),(.18,.52,'f4c43c'),(.52,.7,'c83434'))]
 def barrio(F,L,n,H,H1,hf,f,c,bl,al,hh,j,li,libre,pu_): # bloques y casas bajas; una ficha por tipo
     b=tb(f['b']) if not al else T((int(rgb(f['b'])[0]*.66),int(rgb(f['b'])[1]*.62),int(rgb(f['b'])[2]*.80)));t=f['t'];P_=t in PI;nb=max(1,int(round(L/2.05)));a_=L/nb;calle=li>.5;m='ladrillo' if f['lad'] else 'revoco';r_=lambda u,k:hsh(F(u,0)[0]*5+k*3,F(u,0)[2]*5-k,j+19);lz=lambda u,g:int(40+r_(u,g)*200) if r_(u,g+9)<.58 else 0
     W=min(1.46,a_-.3);k0=int(hh(16)*3);tien=P_ and calle and hh(13)<.5

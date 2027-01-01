@@ -2,7 +2,7 @@
    python salones.py            -> mapa/{d1..,s1..,des,casas}.dat/.json/_t.dat
    python salones.py ver d1 [sala] fichero.png"""
 import sys,os,json,zlib,struct,io;A=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,A)
-from pintor import *;from salas import D,CASAS
+from pintor import *;from salas import D,CASAS,ACT,SU2
 OUT=A+'/../game/mapa/';CH=512;RW,RH=20,12;OP=dict(N='S',S='N',E='W',W='E');DV=dict(N=(0,-1),S=(0,1),E=(1,0),W=(-1,0))
 def hsh(x,y,k=0):return(((x*73856093)^(y*19349663)^(k*83492791))&0x7fffffff)%1000003/1000003.
 r7=lambda c,k=.5,s=1.,f=.68:ramp(c,7,k,s,cal=.13,frio=f)
@@ -281,7 +281,7 @@ MU=dict(bar=dict(L='e_botellas',t='mesa',u='maceta_i',k='cocina'),archivo=dict(L
 MUS=dict(cafe='bar',churros='bar',ultra='tienda',teteria='bar',barbero='tienda',discos='tienda',libros='tienda',telas='tienda',motos='tienda',chiringo='bar',bar='bar',mercado='tienda',yamina='tienda',pena='bar')
 MU.update(cafe=dict(L='e_botellas*',q='barra*',y='cafetera',v='vitrina',t='mesa',a='silla',u='planta_i'),churros=dict(L='e_panes*',f='freidora',q='barra*',v='vitrina',c='cajareg',t='mesa',a='taburete',u='maceta_i'),
  ultra=dict(L=['e_latas*','e_fruta*','e_cajas*','e_latas*'],q='barra2',c='cajareg',s=('sacos',3,1),n='nevera',u='tonel'),teteria=dict(L='e_tes*',q='barra2',k='cocina',t='tetera',p='puf',u='planta_i'),
- barbero=dict(L='e_cajas*',m=('espejob',1,1),i='sillonb',b='palob',q='barra2',c='cajareg',a='silla',t='mesa2',u='planta_i'),discos=dict(L='e_discos*',g=('gramola',2,2),d=('cubetas',3,1),q='barra2',c='cajareg',u='planta_i'),
+ barbero=dict(L='e_cajas*',m=('espejob',1,1),i='sillonb',b='palob',q='barra2',c='cajareg',a='silla',t='mesa2',u='planta_i'),discos=dict(a='silla',L='e_discos*',g=('gramola',2,2),d=('cubetas',3,1),q='barra2',c='cajareg',u='planta_i'),
  libros=dict(L='e_libros*',q='barra2',c='cajareg',a='silla',t='mesa_reloj',u='planta_i'),telas=dict(L='e_telas*',h='maniqui',m=('mesat',3,1),q='barra2',o='carretes',c='cajareg',u='maceta_i'),
  portal=dict(x=('escalerap',3,3),b=('buzones',2,2),a='silla',u='planta_i'),portal_real=dict(x=('escalerap',3,3),b=('buzones',2,2),t='mesa2',a='silla',s='cubo_i',u='maceta_i'),
  motos=dict(L='e_cajas*',m=('bancoh',3,1),v='moto_i',r='ruedas',q='barra2',c='cajareg'),chiringo=dict(L='e_botellas*',n='nevera',f='freidora',q='barra*',v='vitrina',c='cajareg',a='taburete',s='sombrilla_i',u='tonel'))
@@ -301,8 +301,13 @@ def interiores():
         x0,y0=k%4*RW,k//4*RH;salas[i]=dict(x=x0,y=y0,nombre=nm,mus=MUS.get(i,'casa'));hu.append((i,'S'));P,Q,f=CT[i];tm[i]=dict(P=P,F=f(),C=techo(P,k+3),W=pared('casa',P,Q,k+5),ce=Q,cen=0,deco=());L_=t.strip('\n').split('\n');G=lambda x,y:L_[y][x] if 0<=x<16 and 0<=y<8 else '#'
         for y in range(8):
             for x in range(16):
-                c=G(x,y);X,Y=x0+2+x,y0+2+y;g[Y][X]='.';col[Y,X]=0 if c=='.' else 1;ter[Y,X]=7;m=MU[i]
-                if c=='.':continue
+                c=G(x,y);X,Y=x0+2+x,y0+2+y;m=MU[i]
+                if c=='#':col[Y,X]=1;ter[Y,X]=8;continue
+                dos=c==',' or c not in '.!' and any(G(x+a,y+b)==',' for a,b in((-1,0),(1,0),(0,-1),(0,1))) # lo que hay encima del otro suelo
+                g[Y][X]='.';ter[Y,X]=20 if dos else 7;col[Y,X]=0 if c in '.,!' or c.isdigit() else 1
+                if c=='!':salas[i]['ac']=[ACT[i][0],ACT[i][1],X,Y]
+                if c.isdigit():salas[i].setdefault('p',{})[c]=[x,y]
+                if c in '.,!' or c.isdigit():continue
                 r=hsh(x,y,k)
                 if i in NUE:
                     q_=mueble(m,c,x,y,G,r)

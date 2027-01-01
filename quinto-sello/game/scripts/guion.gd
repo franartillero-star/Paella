@@ -104,7 +104,10 @@ static func puebla(m:Mundo)->void:
 	var es:=m.est
 	if m.map.id=="casas":
 		var S:Dictionary=m.map.js.salas;var P:=func(s:String,i:String,x:float,y:float,sp:=""):
-			var o:Dictionary=S[s];var g:=Gente.new(i,sp if sp!="" else i,Vector2((int(o.x)+2+x)*16+8,(int(o.y)+2+y)*16+12));m.N.append(g)
+			var o:Dictionary=S[s];var pl:Dictionary=o.get("p",{});var k_:String={c_cafe_senor="2",c_cafe_chavala="3",c_churros_taxista="2",c_teteria_senor="2",c_barbero_chaval="2",c_discos_chaval="2",c_discos_chavala="3",c_libros_senor="2",c_telas_enfermera="2",c_motos_chaval="2",c_chiringo_chavala="2",c_chiringo_pescador="3",c_ultra_senor="2",c_portal_senor="3",dani="4" if s=="libros" else "4",yas="4" if s=="teteria" else "5",ruben="4" if s=="churros" else "6"}.get(i,"1")
+			if pl.has(k_) and(k_!="1" or sp==""):x=pl[k_][0];y=pl[k_][1]
+			if i=="mimuna":y-=.35
+			var g:=Gente.new(i,sp if sp!="" else i,Vector2((int(o.x)+2+x)*16+8,(int(o.y)+2+y)*16+12));m.N.append(g)
 		P.call("bar","abdel",2,1)
 		if es.cap<7:P.call("archivo","anselmo",8,3)
 		P.call("casa_abuela","abuela",8,3);P.call("yamina","yamina",6,2);P.call("hospital","enfermera",3,3);P.call("mercado","vijay",8,3);P.call("pena","pescador",8,1);P.call("taller","samuel",6,3)
@@ -114,6 +117,8 @@ static func puebla(m:Mundo)->void:
 		if es.mis.has("nora") and int(es.mis.nora.s)==1:
 			for g in[["libros","dani",15,1],["teteria","yas",15,2],["churros","ruben",15,1]]:if not es.fl.has("ll_nora_"+g[1]):P.call(g[0],g[1],g[2],g[3])
 		if es.mis.has("nora") and int(es.mis.nora.s)==2:P.call("portal_real","dani",8,5);P.call("portal_real","yas",9,4);P.call("portal_real","ruben",5,5)
+		for s in S:
+			if S[s].has("ac"):var a:Array=S[s].ac;m._pon(Fiesta.Bulto.new(Vector2(float(a[2])*16.+8.,float(a[3])*16.+8.),1,1,{ac=str(a[0]),ct=str(a[1]),libre=true}))
 		if es.fl.has("fin"):P.call("bar","mohamed",9,5);P.call("bar","karim",10,5)
 	if m.map.id=="r":
 		for i in LU.npc:
@@ -332,7 +337,7 @@ static func precio(k:String)->int:return TI[k][0] if TI.has(k) else(TU[k][1] if 
 static func compra(k:String,h:Heroe)->void:
 	var es:=e();var c:=precio(k)
 	if int(es.duros)<c or TU.has(k) and es.fl.has("u_"+k):return
-	M().duros(-c);Snd.sfx("compra")
+	M().duros(-c);Snd.sfx("compra");M().j.charla.tras("tras_compra",150)
 	if TU.has(k):es.fl["u_"+k]=1;da(TU[k][0],h)
 	elif k=="pet":es.pet=mini(int(es.petmax),int(es.pet)+5)
 	else:es.inv[k]=mini(9,int(es.inv.get(k,0))+1)
