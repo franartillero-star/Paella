@@ -10,21 +10,28 @@
 | `dat.gd` | Tablas: personajes, 40 enemigos, 15 jefes, objetos, regiones. **Aquí se ajusta la dificultad** |
 | `charla.gd`, `dlg.gd` | Conversaciones que surgen solas y escenas |
 | `snd.gd`, `voz.gd` | Música en tres capas, efectos con posición, ambiente, ecos, voces grabadas; micrófono |
-| `vista.gd` y `shaders/` | Cámara, luz, sombras, lluvia, charcos y reflejos |
+| `vista.gd` | La escena en pantalla: cámara, hora del día, luces, lluvia, portada viva y ajuste automático de calidad |
+| `mundo3.gd`, `m3.gd` | Ciudad y mazmorras en volumen: trozos que se cargan según andas, suelo, hierba, mobiliario. Lectura de modelos |
+| `lapiz.gd` | Con lo que se dibuja todo lo que se mueve: figuras, objetos, chispas, estelas, aros, rótulos |
+| `figurin.gd` | Los cinco en volumen para los menús |
+| `shaders/` | Suelo, muros, figuras, hojas, hierba, chispas y el paso final de pantalla |
 | `vida.gd` | La calle: tráfico, autobús, animales, patinetes. Es cosa de cada móvil: no viaja por la red |
 | `net.gd`, `sig.gd` | Conexión en pareja (ver `ONLINE.md`) |
 | `hud.gd`, `menu.gd`, `mando.gd`, `t.gd` | Marcadores, menús, controles táctiles y letra propia |
 | `robot.gd`, `jugador.gd` | Solo pruebas. No van en el APK |
 
-El mundo se dibuja aparte, a 272, 324 o 380 líneas según la cámara elegida (en mazmorra, 214, 236 o 262), y se amplía sin emborronar. Los menús usan una base de 320×180. 60 pasos por segundo.
+La lógica sigue siendo plana, en píxeles de juego (16 por casilla): solo la vista es en volumen. Un punto (x, y) del juego está en (x/16, altura/16, y/16) de la escena. La cámara mira girada 27° en la calle y 16° en interiores, y `vis.a_mundo()` gira la palanca para que «arriba» sea arriba en pantalla; lo que viaja por la red va ya en coordenadas del mundo.
+
+La escena se dibuja a unas 280, 350 o 400 líneas según la calidad y se amplía en píxeles enteros. Las luces de farolas, hogueras y dones van en un plano de luz de 256×256 que consultan todos los materiales: así no cuestan más por haber muchas. Solo el sol da sombra de verdad. Los menús usan una base de 320×180. 60 pasos por segundo.
 
 Los enemigos de la calle viven en manchas (`_brota`, `hay_mancha` en `mundo.gd`): como mucho una por cada 40 casillas, nunca en la calzada. Duermen hasta que te acercas, atacan por turnos (`max_turnos`) y se cansan si te alejas. Solo hace daño el que ataca.
 
 ## De dónde sale cada cosa
 Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
 - **Mapa**: `geo.py` descarga los datos abiertos (hacen falta internet y las bibliotecas `pyarrow` y `shapely`) y `mapa.py` los convierte: ya van hechos en `tools/geo/`, así que se puede empezar en `ciudad.py`. Parten de la planta real de Melilla en casillas de 6 m; `ciudad.py` levanta las dos ciudades (470×900 casillas); `lugares.py` coloca vecinos, cofres y puertas comprobando que se llega.
-- **Mazmorras**: `salas.py` (dibujo de cada sala y su solución) → `salones.py` (las pinta). Después, `pruebas/saca_sol.py`.
-- **Gráficos**: todo sale de figuras con volumen que `escultor.py` (con `mini.c`) ilumina y convierte en pixel art. `figuras.py`, `poses.py`, `fichas.py` y `gente2.py`: personas. `fauna.py`: los 40 enemigos. `jefes2.py`: los 15 jefes. `animales.py`, `patin.py`: la calle. `edificios.py`, `props.py`, `enseres.py`, `objetos.py`: casas, árboles, coches, muebles, piezas e iconos. `retratos.py`, `portada.py`, `logo2.py`, `letra.py`: presentación.
+- **Mazmorras**: `salas.py` (dibujo de cada sala y su solución) y `salones.py` (muebles y adornos). Después, `pruebas/saca_sol.py`.
+- **Volumen**: las figuras se describen con formas suaves en `figuras.py`, `poses.py`, `fichas.py` y `gente2.py` (personas), `fauna.py` (40 enemigos), `jefes2.py` (15 jefes) y `animales.py`; `malla.py todo` las convierte en modelos con todos sus movimientos (`game/m3/`). `piezas3.py`: árboles, coches, muebles, piezas y objetos (con `props.py`, `enseres.py`, `objetos.py`, `patin.py`). `mundo3.py todo`: la ciudad, la otra ciudad, las mazmorras y las casas.
+- **Pintura**: `texturas3.py` (suelos y muros a brochazos), `huecos3.py` (ventanas, puertas y rótulos), `bustos3.py` y `retratos3.py` (los 28 retratos), `logo3.py` (logotipo e iconos), `letra.py`. Todo dibujado por estos programas: no hay fotos ni imágenes de fuera.
 - **Música**: `musica.py` (partituras) con `orquesta.py` (FluidSynth y el banco MuseScore General HQ, que hay que instalar aparte: paquete `musescore-general-soundfont-lossless`; ecos y volumen con `filtros.c`). Los temas de barrio y mazmorra llevan tres capas a la vez: acompañamiento, melodía y peligro.
 - **Efectos y voces**: `efectos.py`, `voces.py`. **Textos**: `textos/*.txt` → `textos.py`.
 

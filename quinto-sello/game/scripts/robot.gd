@@ -39,6 +39,9 @@ func _physics_process(_d:float)->void:
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
 		"fila":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2(((i-1)%7-3)*40,-44+((i-1)/7)*40+float(q[0])))
+		"pat":m.yo.pat=true
+		"fx":m.X.append(Efe.new(q[0],m.yo.p+Vector2(float(q[1]),float(q[2])),"",Color.WHITE))
+		"pro":var pr_:=Proy.new(q[0],m.yo.p+Vector2(float(q[1]),float(q[2])),Vector2(float(q[3]),float(q[4])),1.,int(q[5]));m.P.append(pr_)
 		"dios":m.yo.inv=999999
 		"tap":_toca(int(q[0]),Vector2(float(q[1]),float(q[2])),true) ## dedo de verdad: numero, x, y (negativos: desde el otro borde)
 		"mov":
@@ -54,9 +57,10 @@ func _physics_process(_d:float)->void:
 		"sol_":m.est.fl.erase("tormenta");m.lluv=0.;m.lluq=0.;m.moja=0.
 		"paz":m.gua={};m.limp={};m.E.clear();j.hud.av=[];for yy in 400:for xx in 400:m.limp["%s%d,%d"%[m.map.id,xx,yy]]=1e9
 		"limpia":j.hud.con=[];j.hud.zo="";j.hud.ot=999;j.hud.av=[];j.charla.act=null;m.E.clear()
-		"quietos":for x in m.E.values():x.est=0;x.cong=9999
+		"quietos":for x in m.E.values():x.st=0;x.v=Vector2.ZERO
 		"mudo":mudo=a=="1"
 		"zoom":G.cfg.zoom=int(a)
+		"cal":G.cfg.cal=int(a)
 		"ot":j.menu.otab=int(a)
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"ya":j.dlg.k=999.

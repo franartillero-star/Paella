@@ -10,7 +10,7 @@ vec3 lin(vec3 c){ return c*(c*(c*.305306011+.682171111)+.012522878); }
 vec3 sal(vec3 c){ c=max(c,vec3(0.0)); return mix(1.055*pow(c,vec3(.41666))-.055,c*12.92,vec3(lessThan(c,vec3(.0031308)))); } // el motor espera los colores ya codificados
 vec3 lucecitas(vec3 w,vec3 n){ vec3 c=texture(m_luz,(w.xz+n.xz*.8-m_luzr.xy)*m_luzr.zw).rgb; float h=clamp(1.25-w.y*.20,.12,1.0)*(.55+.45*max(n.y,0.0)+.25*(1.0-abs(n.y))); return c*c*2.6*h; }
 float bay(vec2 p){ vec2 q=floor(mod(p,4.0)); float a=mod(q.x+q.y*2.0,4.0); return fract(dot(floor(mod(p,2.0)),vec2(.5,.75))+dot(floor(mod(p*.5,2.0)),vec2(.125,.1875))); }
-bool tapa(vec3 w,vec2 f){ vec3 d=w-m_hoyo.xyz; float t=dot(d,m_ojo.xyz); if(t<.9) return false; float r=length(d-m_ojo.xyz*t); return smoothstep(m_hoyo.w,m_hoyo.w*.5,r)*.92*smoothstep(.9,1.8,t)>bay(f)+.03; }
+bool tapa(vec3 w,vec2 f){ if(w.y<.35) return false; vec3 d=w-m_hoyo.xyz; float t=dot(d,m_ojo.xyz); if(t<.7) return false; float r=length(d-m_ojo.xyz*t); return smoothstep(m_hoyo.w,m_hoyo.w*.74,r)*smoothstep(.7,1.3,t)>bay(f)+.03; }
 float fuera(vec3 w){ if(m_sala.z<0.0) return 1.0; vec2 a=max(m_sala.xy-w.xz,w.xz-m_sala.xy-m_sala.zw); return 1.0-clamp(max(a.x,a.y)*1.6,0.0,1.0); }
 float az(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float rui(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(az(i),az(i+vec2(1,0)),f.x),mix(az(i+vec2(0,1)),az(i+vec2(1,1)),f.x),f.y); }

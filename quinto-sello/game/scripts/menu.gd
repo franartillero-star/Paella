@@ -115,7 +115,7 @@ func _cielo()->void: ## detras esta la hoguera de verdad (Vista): solo se oscure
 	var V:=size;var a:=Color(0.024,0.033,0.054,.62);var o:=Color(0.024,0.033,0.054,0.);draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(V.x,0),Vector2(V.x,V.y*.45),Vector2(0,V.y*.45)]),PackedColorArray([a,a,o,o]));draw_polygon(PackedVector2Array([Vector2(0,V.y*.72),Vector2(V.x,V.y*.72),V,Vector2(0,V.y)]),PackedColorArray([o,o,a,a]))
 func logo(y:float,x:=-1.)->void:
 	if ttl==null:ttl=load("res://gfx/logo.png")
-	var s:=ttl.get_size()*.5*lz_;draw_texture_rect(ttl,Rect2((size.x*.5 if x<0. else x)-s.x*.5,y,s.x,s.y),false)
+	var s:=ttl.get_size()*(298./ttl.get_width())*lz_;draw_texture_rect(ttl,Rect2((size.x*.5 if x<0. else x)-s.x*.5,y,s.x,s.y),false)
 var lz_:=1.
 func p_titulo()->void:
 	_cielo();lz_=.86;logo(size.y*.035+sin(n*.03)*1.)
@@ -124,7 +124,7 @@ func p_titulo()->void:
 	T.s(self,"v"+G.VER,Vector2(size.x-3,10),Color(1,1,1,.5),1)
 func p_principal()->void:
 	_cielo();var X:=clampf(size.x*.23,92.,120.);var a:=Color(.02,.02,.05,.70);var o:=Color(.02,.02,.05,0.);draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(X*2.9,0),Vector2(X*2.3,size.y),Vector2(0,size.y)]),PackedColorArray([a,o,o,a]))
-	lz_=.62;logo(5,X);var L:=[["ranuras","AVENTURA","marca"],["linea","EN PAREJA, EN LÍNEA","flecha"],["marcas","LA AZOTEA DEL TIEMPO","anillo5"],["opciones","AJUSTES","guantes"],["creditos","CRÉDITOS","carta"]]
+	lz_=.56;logo(6,X);var L:=[["ranuras","AVENTURA","marca"],["linea","EN PAREJA, EN LÍNEA","flecha"],["marcas","LA AZOTEA DEL TIEMPO","anillo5"],["opciones","AJUSTES","guantes"],["creditos","CRÉDITOS","carta"]]
 	for i in L.size():
 		var q:=Rect2(X-80,size.y-107+i*20.5,160,17.5);b(L[i][0],q,L[i][1],func():abre(L[i][0]),true,Color("2b3751"),L[i][2])
 	if sel=="":sel="ranuras"
@@ -240,6 +240,7 @@ const OT:=["SONIDO","IMAGEN","JUEGO","MANDOS"]
 func _eli(id:String,y:float,t:String,k:String,O:Array,ex:Callable=func():pass)->void: ## una fila con opciones que van rotando
 	var x:=size.x*.5;T.s(self,t,Vector2(x-140,y+11),T.CRE);var v:=int(G.cfg[k]);b(id,Rect2(x+2,y,138,15),"‹  "+str(O[clampi(v,0,O.size()-1)])+"  ›",func():
 		var q:=(v+1)%O.size();G.cfg[k]=q if not G.cfg[k] is bool else q==1
+		if k=="cal":G.cfg.cala=false
 		G.save();ex.call(),true,[Color("3b414e"),Color("2c4a70"),Color("2c6048"),Color("7c4020")][clampi(v+(1 if O.size()==2 and v==1 else 0),0,3)])
 func _opc(y:float)->void:
 	var x:=size.x*.5;for i in 4:b("ot%d"%i,Rect2(x-140+i*70.5,y-2,68.5,15),OT[i],func():otab=i,true,Color("8a5a1c") if otab==i else Color("3a455e"))

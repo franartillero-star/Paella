@@ -76,9 +76,9 @@ func _am(ya:=false)->void:
 		if M.map.id=="a":a=Vector3(.14,.10,.34).lerp(Vector3(.09,.13,.36),.5+.5*sin(M.n*.004));s=Vector3(.62,.46,1.);e=.62;d=Vector3(.8,-.8,-.55);no=1.
 		var nu:=maxf(M.lluv,1. if M.est.fl.has("tormenta") else 0.)
 		if nu>0.:var g:=(a.x+a.y+a.z)/3.;e*=1.-nu*.80;a=a.lerp(Vector3(g*.96,g*1.04,g*1.22)*(.95+.25*(1.-no)),nu*.8)
-	elif M.map.id=="casas":a=Vector3(.24,.20,.30);s=Vector3(1.,.72,.40);e=.62;d=Vector3(-.75,-1.15,-.55);no=.75
+	elif M.map.id=="casas":a=Vector3(.155,.155,.275);s=Vector3(1.,.80,.52);e=.50;d=Vector3(-.75,-1.15,-.55);no=.8
 	else:
-		var c:=lin(Dat.LUZ.get(str(M.map.js.tema),Color.WHITE));var g:=(c.x+c.y+c.z)/3.+.01;c=c/g;a=Vector3(.100,.105,.185)*(Vector3.ONE*.45+c*.55);s=(c+Vector3(.3,.3,.5))*.8;e=.30;d=Vector3(-.55,-1.3,-.45)
+		var c:=lin(Dat.LUZ.get(str(M.map.js.tema),Color.WHITE));var g:=(c.x+c.y+c.z)/3.+.01;c=c/g;a=Vector3(.098,.104,.190)*(Vector3.ONE*.72+c*.28);s=(c*.45+Vector3(.50,.55,.85));e=.27;d=Vector3(-.55,-1.3,-.45)
 		if M.map.js.get("osc",0):a*=.30;e=.05
 	if M.rayo>0:a=a.lerp(Vector3(1.1,1.2,1.6),M.rayo/10.)
 	var k:=1. if ya else .06;if M.rayo>0:k=.7
@@ -88,13 +88,14 @@ func _process(_dt:float)->void:
 	var on:=ju and lis or por;pan.visible=on;vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED;lz.render_target_update_mode=vp.render_target_update_mode;let.visible=on;w3.sun.visible=on
 	if not on:return
 	if qk!=int(G.cfg.cal):mide()
-	n+=1;var t:=Time.get_ticks_msec()/1000.;var P:=Vector3(0,-9,0);var moj:=0.
+	n+=1;if G.cfg.cala and n%60==0:_apura()
+	var t:=Time.get_ticks_msec()/1000.;var P:=Vector3(0,-9,0);var moj:=0.
 	if por:_portada(t);P=Vector3(ce.x/16.,1.,ce.y/16.);moj=.0
 	else:
 		if pdo:pdo=false;monta()
 		mp=M.map;_am();P=Vector3(M.yo.p.x/16.,.85+M.yo.z/16.,M.yo.p.y/16.);moj=M.moja
 	w3.alto=alz;w3.mira(Vector3(ce.x/16.,0,ce.y/16.));var te:=tem*.012*alz/18. if tem>.3 and G.cfg.shake else 0.;w3.cam.h_offset=sin(t*71.)*te;w3.cam.v_offset=cos(t*83.)*te
-	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));_globo("m_hoyo",Vector4(P.x,P.y,P.z,2.5 if ciu else 1.5))
+	w3.sol(sdir,Color(scol.x,scol.y,scol.z).linear_to_srgb(),sene);_globo("m_luzr",Vector4(ce.x/16.-36.,ce.y/16.-36.,1./72.,1./72.));_globo("m_amb",Vector4(amb.x,amb.y,amb.z,noc));_globo("m_var",Vector4(fmod(t,3600.),moj,viento,0.));hoy=lerpf(hoy,(3.9 if _tapado() else 1.7) if ciu and not por else 1.5,.10);_globo("m_hoyo",Vector4(P.x,P.y,P.z,hoy))
 	var qs:=Vector4(0,0,-1,0)
 	if not ciu and M.sala!="" and M.map.js.salas.has(M.sala):var u:Dictionary=M.map.js.salas[M.sala];qs=Vector4(int(u.x),int(u.y),20,12)
 	qv=qs if qv.z<1. or qs.z<1. else qv.lerp(qs,.16);_globo("m_sala",qv)
@@ -105,6 +106,19 @@ func _process(_dt:float)->void:
 	if por:L=[];_farolas(noc);_luz_portada()
 	else:_junta(Rect2(ce-Vector2(576,576),Vector2(1152,1152)))
 	cl.queue_redraw();let.queue_redraw();cli.queue_redraw()
+var hoy:=1.7;var len_:=0;var tu:=0;var lan:=0;var ldt:=0
+func _apura()->void: ## si el movil no llega, baja solo un escalon de graficos (se puede fijar a mano en Ajustes)
+	var t:=Time.get_ticks_msec();var d:=t-tu;tu=t
+	if G.arg.size()>0 or n<300 or d>4000:len_=0;return
+	len_=len_+1 if d>1400 else 0;ldt=d if len_<=1 else mini(ldt,d)
+	if len_<5:return
+	if lan>0 and ldt>lan*.92:G.cfg.cal=mini(2,int(G.cfg.cal)+1);G.cfg.cala=false;G.save();return ## bajar no ha servido: el tope es de la pantalla, no del juego
+	if int(G.cfg.cal)>0:lan=ldt;G.cfg.cal=int(G.cfg.cal)-1;len_=-3;G.save()
+func _tapado()->bool: ## hay una casa entre el protagonista y la camara?
+	var q:=M.yo.p-Vector2(0,4);var u:=Vector2(sin(giro),cos(giro))
+	for i in range(1,11):
+		for s in[-10.,0.,10.]:var c:=Mapa.ce(q+u*i*7.+Vector2(u.y,-u.x)*s);if M.map.c(c.x,c.y)==1 and M.map.te(c.x,c.y)==8:return true
+	return false
 static func _globo(k:String,v:Variant)->void:RenderingServer.global_shader_parameter_set(k,v)
 ## ---------------------------------------------------------------- la portada: los cinco al fuego, junto al puerto, de noche
 var pof:=Vector2(0,-62);var por:=false;var pdo:=false;var mp:Mapa=null;const PF:=Vector2(4672,9744)
@@ -147,7 +161,7 @@ func _junta(g:Rect2)->void:
 		for x in M.N:P_.call(x.p,34.,34.,Color(1,.72,.42),.30)
 		for x in M.E.values():P_.call(x.p,36.,36.,Color(1,.40,.50),.40)
 	for x in M.P:
-		if x.t in["fuego","llamita","llama","petardo","bomba"]:P_.call(x.p,48.,48.,Color(1,.55,.22),.8)
+		if x.t in["fuego","llamita","llama","petardo","bomba"]:P_.call(x.p,48.,48.,Color(1,.55,.22),.8 if x.t!="llama" else .22)
 		elif x.t in["orbe","orbev","chispazo"]:P_.call(x.p+Vector2(0,8),44.,44.,Color(.60,.45,1.),.8)
 		elif x.t=="rayo" and x.k>=x.vida:P_.call(x.p+x.v*.5,150.,130.,Color(1,.9,.7),.8)
 	for x in M.X:

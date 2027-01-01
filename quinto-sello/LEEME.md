@@ -1,6 +1,6 @@
 # MELILLA: LAS CRÓNICAS DEL QUINTO SELLO
 
-Aventura y acción en 2D vista desde arriba para Android, con aire de consola de 16 bits. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa.
+Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa.
 
 ## Instalar en el móvil
 1. Pasa `MelillaQuintoSello.apk` al móvil y ábrelo.
@@ -42,8 +42,11 @@ Uno toca EN PAREJA → ABRIR SALA y le pasa el código al otro, que entra por TE
 ## La Azotea del Tiempo
 Oleadas sin fin, con un jefe cada cinco. Cuenta la oleada y el reloj; en solitario o en pareja. Las marcas se guardan en tu móvil: no hay clasificación mundial.
 
-## Si vienes de la 1.0
-Instala la 2.0 encima, sin borrar la anterior: las partidas siguen valiendo. Para jugar en pareja los dos necesitáis la 2.0.
+## Si vienes de una versión anterior
+Instala la 3.0 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar en pareja los dos necesitáis la 3.0.
+
+## Si va a tirones
+El juego baja solo un escalón de gráficos si ve que el móvil no llega. También puedes fijarlo tú en Ajustes → Imagen → Gráficos (Ligeros, Buenos o A tope).
 
 ## Carpetas
 - `game/`: proyecto de Godot 4.7 (código, gráficos, música, voces, mapas).

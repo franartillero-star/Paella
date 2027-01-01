@@ -7,3 +7,4 @@ tools/__pycache__/
 tools/geo/*
 !tools/geo/terreno.npz
 !tools/geo/nombres.json
+game/mapa/*_t.dat

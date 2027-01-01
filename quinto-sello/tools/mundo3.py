@@ -131,7 +131,7 @@ def edificio(o,x,z,w,d,st,g,libre,al=0):
     if st in 'R' and h(30)<.30 and d<=5:tejado(o,x0,z0,x1,z1,H,T('b4643c') if not al else T('6c4478'),pa=c);return H+1.
     if st=='I' and h(30)<.55:tejado(o,x0,z0,x1,z1,H,T('989ca0') if h(31)<.6 else T('a87458'),'chapa',.7,c);return H+.5
     if st=='V' and h(30)<.25 and d<=5:tejado(o,x0,z0,x1,z1,H,T('bc7048') if not al else T('6c4478'),pa=c);return H+1.
-    pr=.45 if st!='S' else .3;gp=.16;pc=T(c,1.06);cp=T(BL,.98) if st!='S' else T(c,1.15);rf,rm={'M':('b88464','azotea'),'V':('d0c0a4','azotea'),'R':('b47c5c','azotea') if h(32)<.5 else('a8a49c','grava'),'P':('a8a49c','grava'),'I':('9c9890','grava'),'S':('b09870','sillar')}[st];rc=T(rf);rc=T((int(rc[0]*.6+14),int(rc[1]*.55+14),int(rc[2]*.72+46))) if al else rc
+    pr=.45 if st!='S' else .3;gp=.16;pc=T(c,1.06);cp=T(BL,.98) if st!='S' else T(c,1.15);teh=['a8866c','a0968a','b29c82','948f8c','ac8062','9a8c7e'][int(h(33)*5.99)];rf,rm={'M':(teh,'azotea'),'V':('b8ac98','azotea'),'R':(teh,'azotea') if h(32)<.5 else('a8a49c','grava'),'P':('a8a49c','grava'),'I':('9c9890','grava'),'S':('b09870','sillar')}[st];rc=T(rf);rc=T((int(rc[0]*.6+14),int(rc[1]*.55+14),int(rc[2]*.72+46))) if al else rc
     o.cara([(x0,H+.02,z1),(x1,H+.02,z1),(x1,H+.02,z0),(x0,H+.02,z0)],rc,rm);Y=H+pr
     o.caja(x0,H,z1-gp,x1,Y,z1,pc,m,ca=cp,ma='liso');o.caja(x1-gp,H,z0,x1,Y,z1-gp,pc,m,sin='S',ca=cp,ma='liso');o.caja(x0,H,z0,x1-gp,Y,z0+gp,pc,m,ca=cp,ma='liso');o.caja(x0,H,z0+gp,x0+gp,Y,z1-gp,pc,m,sin='NS',ca=cp,ma='liso')
     if st!='S':trastos(o,x0+gp,z0+gp,x1-gp,z1-gp,H+.02,st,k%1000)

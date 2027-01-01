@@ -66,7 +66,7 @@ func _upd()->void:
 func _oido()->float:return (84. if M.map.ciudad else 190.)*(.8 if M.yo and not M.yo.corre else 1.05)*[.8,1.,1.2][int(G.cfg.dif)]
 func _ve(h:Heroe)->bool: ## no ve a traves de los edificios
 	if modo()&FANT or not M.map.ciudad:return true
-	for i in range(1,7):var q:=Mapa.ce(p.lerp(h.p,i/7.));if M.map.c(q.x,q.y)==1 and M.map.hg(q.x*4+2,q.y*4+2,0)>0:return false
+	for i in range(1,7):var q:=Mapa.ce(p.lerp(h.p,i/7.));if M.map.c(q.x,q.y)==1 and M.map.te(q.x,q.y)==8:return false
 	return true
 func _a_su_aire()->void:
 	if con in["torreta","estatua","entierra","aplasta"]:

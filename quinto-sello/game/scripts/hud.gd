@@ -95,12 +95,12 @@ func _draw()->void:
 		var ta:=G.used_touch;var arr:=ta and V.x<380. ## en el movil, entre la cruceta y los botones; si no cabe, arriba
 		var L:=T.lines(c[2],minf(V.x-(228. if ta and not arr else 90.),230.));var w:=0.
 		for l in L:w=maxf(w,T.w(l))
-		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else V.y-hh-(34. if jt>200 else 46.)
-		if av.size()>0:y3=minf(y3,ys-hh-3.)
+		w=maxf(w,T.w(Guion.NOM[c[0]]));var hh:=13.+L.size()*11;var x:=roundf(V.x*.5-(w+34)*.5);var y3:=V.y-hh-8. if jf==null or G.used_touch else 8. ## con un jefe delante, arriba: abajo se pelea
+		if av.size()>0 and (jf==null or ta):y3=minf(y3,ys-hh-3.)
 		if arr:y3=44. if ct2>=190 or con.is_empty() else 38.+20.+T.lines(con[2],minf(250.,V.x-24)-40).size()*11
 		elif ta:x=roundf(76.+(V.x-194.-w-34.)*.5)
 		var co:Color=Dat.H[c[0]].col if Dat.H.has(c[0]) else Color("60c0b0")
-		if not arr:ys=minf(ys,y3)
+		if not arr and (jf==null or ta):ys=minf(ys,y3)
 		T.caja(self,Rect2(x-2,y3-1,w+40,hh+2),Color(0.097,0.122,0.180,.90),Color(co.lightened(.2),.75),6.,3.);T.disco(self,c[0],Vector2(x+13,y3+hh*.5),11.,co,1 if n%12<6 else 0);T.s(self,Guion.NOM[c[0]],Vector2(x+30,y3+10),co.lightened(.45))
 		for i in L.size():T.s(self,L[i],Vector2(x+30,y3+21+i*11),T.CRE,-1,false)
 	# objeto conseguido
