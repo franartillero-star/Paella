@@ -28,6 +28,7 @@ func atras()->void:
 		"teclas","nombre":abre("linea")
 		"sala":conf="¿Salir de la sala?"
 		"mochila","tienda","coa","cartel":cierra()
+		"mejora":j.m.est.pmej=int(j.m.est.pmej);Snd.sfx("no",-8.)
 		"mandos":j.mando.ed=false;abre("opciones")
 		"gramola":vuelve_()
 		"estudio":
@@ -108,7 +109,8 @@ func _prim()->String:
 func _draw()->void:
 	W=[]
 	if pag=="":return
-	scm=0.;call("p_"+pag)
+	scm=0.;if has_method("p_"+pag):call("p_"+pag)
+	else:j.mas.call("p_"+pag,self)
 	if conf!="":
 		W=[];draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.6));var r:=Rect2(size.x*.5-105,size.y*.5-34,210,68);T.marco(self,r);T.ml(self,conf,Vector2(size.x*.5,r.position.y+18),190,T.CRE,0)
 		b("si",Rect2(size.x*.5-90,r.end.y-28,80,20),"SÍ",_conf_si,true,Color("7c2c40"));b("no",Rect2(size.x*.5+10,r.end.y-28,80,20),"NO",func():conf="",true,Color("2c6048"))

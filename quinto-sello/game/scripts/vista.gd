@@ -21,7 +21,9 @@ func _ready()->void:
 	pan=TextureRect.new();pan.mouse_filter=Control.MOUSE_FILTER_IGNORE;pan.texture=vp.get_texture();pan.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;pan.stretch_mode=TextureRect.STRETCH_SCALE;pm=ShaderMaterial.new();pm.shader=load("res://shaders/pantalla.gdshader");pm.set_shader_parameter("mundo",vp.get_texture());pan.material=pm;add_child(pan);pan.visible=false
 	let=_capa(_dibuja,self);RenderingServer.global_shader_parameter_set("m_luz",lz.get_texture());get_viewport().size_changed.connect(mide);mide()
 ## ---------------------------------------------------------------- medidas y camara
+var lupa:=0. ## solo para fotos de prueba y para el modo foto
 func alto_()->float: ## unidades de mundo que caben de arriba abajo
+	if lupa>0.:return lupa
 	if M.map==null:return 18.
 	if M.map.ciudad:return [18.5,21.5,25.][clampi(int(G.cfg.zoom),0,2)]
 	return 14.2 if M.map.id=="casas" else [15.,16.2,17.6][clampi(int(G.cfg.zoom),0,2)]
@@ -264,8 +266,10 @@ func _junta(g:Rect2)->void:
 		if x.t in["fuego","llamita","llama","petardo","bomba"]:P_.call(x.p,48.,48.,Color(1,.55,.22),.8 if x.t!="llama" else .22)
 		elif x.t in["orbe","orbev","chispazo"]:P_.call(x.p+Vector2(0,8),44.,44.,Color(.60,.45,1.),.8)
 		elif x.t=="rayo" and x.k>=x.vida:P_.call(x.p+x.v*.5,150.,130.,Color(1,.9,.7),.8)
+	var fk_:=0.;for x in M.X:if x is Efe and x.lu>0.:fk_+=x.lw()
+	fk_=1.35/maxf(1.35,fk_)*lerpf(.55,1.,noc) ## muchos golpes a la vez no dejan la pantalla en blanco
 	for x in M.X:
-		if x is Efe and x.lu>0. and(x.t!="fogon" or x.k<4):P_.call(x.p+Vector2(0,x.y0),x.lu,x.lu,x.lc,x.lw())
+		if x is Efe and x.lu>0. and(x.t!="fogon" or x.k<4):P_.call(x.p+Vector2(0,x.y0),x.lu,x.lu,x.lc,x.lw()*minf(1.,fk_))
 	for x in M.C:
 		if M.sala!="" and x.sala!=M.sala and x.sala!="":continue
 		match x.t:

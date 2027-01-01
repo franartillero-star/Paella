@@ -2,7 +2,7 @@ extends Node
 ## Ajustes, partidas guardadas y mandos (tactil, teclado y mando Bluetooth)
 const VER:="5.0.0"
 const DEF:={vot={},gicam=true,music=.8,sfx=.9,voice=1.,amb=.8,vib=true,op=.6,bs=1.,pos={},shake=true,flash=true,auto=true,dif=1,zoom=1,cal=2,cala=true,cor=true,calle=1,mini=true,name="",sub=true,ses="",ult="",cine=true,fies=0}
-enum{ARR=1,ABA=2,IZQ=4,DER=8,ATQ=16,OBJ=32,DON=64,ESQ=128,REL=256,SIG=512,MEN=1024,MAP=2048,ANT=4096,GIR=8192,GII=16384}
+enum{ARR=1,ABA=2,IZQ=4,DER=8,ATQ=16,OBJ=32,DON=64,ESQ=128,REL=256,SIG=512,MEN=1024,MAP=2048,ANT=4096,GIR=8192,GII=16384,DUO=32768}
 var cfg:=DEF.duplicate(true);var arg:={};var touch:=0;var teje:=Vector2.ZERO;var used_touch:=false;var pad_seen:=false;var bot=null;var best:={}
 var taim:=Vector2.ZERO;var tdir:=Vector2.ZERO;var tsol:=0;var tapo:=0 ## apuntar con el dedo: hacia donde, con que se ha soltado y toques cortos
 var img:={} ## texturas compartidas
@@ -42,7 +42,7 @@ func vib(ms:int)->void:
 func tex(n:String)->Texture2D:
 	if not img.has(n):img[n]=load("res://gfx/%s.png"%n)
 	return img[n]
-const KB:={KEY_W:1,KEY_S:2,KEY_A:4,KEY_D:8,KEY_UP:1,KEY_DOWN:2,KEY_LEFT:4,KEY_RIGHT:8,KEY_J:16,KEY_SPACE:16,KEY_ENTER:16,KEY_K:32,KEY_L:64,KEY_SHIFT:128,KEY_U:256,KEY_I:512,KEY_ESCAPE:1024,KEY_M:2048,KEY_Y:4096,KEY_E:8192,KEY_Q:16384}
+const KB:={KEY_W:1,KEY_S:2,KEY_A:4,KEY_D:8,KEY_UP:1,KEY_DOWN:2,KEY_LEFT:4,KEY_RIGHT:8,KEY_J:16,KEY_SPACE:16,KEY_ENTER:16,KEY_K:32,KEY_L:64,KEY_SHIFT:128,KEY_U:256,KEY_I:512,KEY_ESCAPE:1024,KEY_M:2048,KEY_Y:4096,KEY_E:8192,KEY_Q:16384,KEY_O:32768}
 const PB:={JOY_BUTTON_A:16,JOY_BUTTON_X:32,JOY_BUTTON_Y:64,JOY_BUTTON_B:128,JOY_BUTTON_RIGHT_SHOULDER:256,JOY_BUTTON_LEFT_SHOULDER:4096,JOY_BUTTON_START:1024,JOY_BUTTON_BACK:2048,JOY_BUTTON_RIGHT_STICK:8192,JOY_BUTTON_LEFT_STICK:16384,JOY_BUTTON_DPAD_UP:1,JOY_BUTTON_DPAD_DOWN:2,JOY_BUTTON_DPAD_LEFT:4,JOY_BUTTON_DPAD_RIGHT:8}
 func bits()->int:
 	if bot!=null:return bot.b

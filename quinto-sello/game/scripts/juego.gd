@@ -1,10 +1,10 @@
 extends Node
 ## Director: arranca, guarda, cambia de pantalla y junta el mundo con los menus y la red
-var m:Mundo;var est:Dictionary;var jugando:=false;var hud:Hud;var dlg:Dlg;var menu:Menu;var mini:Mini;var estu:Estudio;var mando:Mando;var charla:Charla=null;var cor:ColorRect;var des_r:ColorRect;var ui:Control;var ran:=[null,null,null];var par=null;var slot:="";var des:={};var ocu_:={};var ocu:=false;var av_:="";var avt:=0;var robot:Node=null;var bn:=0
+var m:Mundo;var est:Dictionary;var jugando:=false;var hud:Hud;var dlg:Dlg;var menu:Menu;var mini:Mini;var estu:Estudio;var mas:Mas;var mando:Mando;var charla:Charla=null;var cor:ColorRect;var des_r:ColorRect;var ui:Control;var ran:=[null,null,null];var par=null;var slot:="";var des:={};var ocu_:={};var ocu:=false;var av_:="";var avt:=0;var robot:Node=null;var bn:=0
 func _ready()->void:
 	get_tree().auto_accept_quit=false;randomize();var c0:=CanvasLayer.new();c0.layer=0;add_child(c0);m=Mundo.new();m.j=self;c0.add_child(m)
 	var c1:=CanvasLayer.new();c1.layer=1;add_child(c1);cor=_rect("cortina");c1.add_child(cor);cor.visible=false;var c2:=CanvasLayer.new();c2.layer=2;add_child(c2);ui=Control.new();ui.mouse_filter=Control.MOUSE_FILTER_IGNORE;c2.add_child(ui)
-	hud=Hud.new();hud.j=self;hud.M=m;m.hud=hud;mando=Mando.new();mando.j=self;dlg=Dlg.new();dlg.j=self;menu=Menu.new();menu.j=self;mini=Mini.new();mini.j=self;estu=Estudio.new();estu.j=self;add_child(estu)
+	hud=Hud.new();hud.j=self;hud.M=m;m.hud=hud;mando=Mando.new();mando.j=self;dlg=Dlg.new();dlg.j=self;menu=Menu.new();menu.j=self;mini=Mini.new();mini.j=self;estu=Estudio.new();estu.j=self;add_child(estu);mas=Mas.new();mas.j=self;add_child(mas)
 	for x in[hud,mando,mini,dlg,menu]:ui.add_child(x)
 	des_r=ColorRect.new();des_r.color=Color(1,1,1,0);des_r.set_anchors_preset(Control.PRESET_FULL_RECT);des_r.mouse_filter=Control.MOUSE_FILTER_IGNORE;c2.add_child(des_r)
 	charla=Charla.new(m);add_child(charla);get_viewport().size_changed.connect(_mide);_mide();lee_ranuras()
@@ -27,6 +27,8 @@ func _sana(d): ## completa partidas de otra version y descarta las rotas
 		if str(d.get("mapa","r")) in["r","a"]:d.mapa="r";d.dim="r";d.x=0.;d.y=0.
 		d.vuelta=["r",0,0];d.mv=2
 	var b:Dictionary=Guion.nueva("fran")
+	if not d.has("mej"): ## partidas de la 5: se deben las mejoras de los jefes ya vencidos
+		d.mej={};d.pmej=mini(13,d.ab.keys().filter(func(k):return str(k).begins_with("J:")).size()+d.fl.keys().filter(func(k):return str(k) in["g_ladron","g_perro","g_toro","g_farero","g_prisa"]).size())
 	for k in b:if not d.has(k) or typeof(d[k])!=typeof(b[k]) and not(d[k] is float and b[k] is int):d[k]=b[k]
 	for h in d.grupo:if not h in Dat.HE:return null
 	for q in[["escopeta",1],["garbancera",19]]:if int(d.pas)>=q[1] and not d.inv.has(q[0]):d.inv[q[0]]=1;if d.obj=="":d.obj=q[0]

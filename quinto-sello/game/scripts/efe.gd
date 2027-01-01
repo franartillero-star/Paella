@@ -102,7 +102,7 @@ func _tajo(e:Lapiz)->void: ## media luna que barre a la altura de la cintura y s
 	var v:=clampf(float(k)/(du*.55),0.,1.);v=1.-(1.-v)*(1.-v);var ap:=(1.30 if ti_=="h" else 2.9) if not ex else 2.6;var a1:=giro-ap*se;var a2:=giro+(-ap+2.*ap*v)*se;var d:=clampf(1.-(float(k)-du*.4)/(du*.6),0.,1.);if d<=0.:return
 	var co:=lerpf(a1,a2,1.-d);var N:=18;var A0:=Vector3.ZERO;var B0:=Vector3.ZERO;var K0:=0.;var o:=p+Vector2(0,13)
 	for i in N+1:
-		var h:=float(i)/N;var an:=lerpf(co,a2,h);var g:=sin(h*PI*.62+.10)*ra*.46*(.4+.6*d);var w:=Vector2.from_angle(an);var al:=15.+3.*sin((an-giro)*1.2)*se;var A:=Lapiz.v3(o+w*(ra+3.),al);var b:=Lapiz.v3(o+w*maxf(4.,ra+3.-g),al-2.);var q:=h*h*.95*d
+		var h:=float(i)/N;var an:=lerpf(co,a2,h);var g:=sin(h*PI*.62+.10)*ra*.60*(.4+.6*d);var w:=Vector2.from_angle(an);var al:=15.+3.*sin((an-giro)*1.2)*se;var A:=Lapiz.v3(o+w*(ra+3.),al);var b:=Lapiz.v3(o+w*maxf(4.,ra+3.-g),al-2.);var q:=h*h*.95*d
 		if i>0:
 			var c1:=Color(col.r,col.g,col.b,q);var c0:=Color(col.r,col.g,col.b,K0);var z0:=Color(col.r*.5,col.g*.6,col.b,0.);e.tri(A0,A,b,c0,c1,z0,true);e.tri(A0,b,B0,c0,z0,z0,true);e.cinta(A0,A,1.5,Color(1,1,1,K0*.95))
 		A0=A;B0=b;K0=q
@@ -117,7 +117,7 @@ func _tajo2(e:Lapiz)->void: ## la media luna de pie (de arriba abajo o al reves)
 	var a1:=2.0;var a2:=-.45;if ti_=="u":a1=-.55;a2=1.9
 	var co:=lerpf(a1,lerpf(a1,a2,v),1.-d);var fi:=lerpf(a1,a2,v);var N:=16;var A0:=Vector3.ZERO;var B0:=Vector3.ZERO;var K0:=0.
 	for i in N+1:
-		var h:=float(i)/N;var an:=lerpf(co,fi,h);var g:=sin(h*PI*.62+.10)*ra*.44*(.4+.6*d);var r1:=ra+2.;var r0:=maxf(4.,r1-g);var A:=Lapiz.v3(o+w*cos(an)*r1,maxf(1.,14.+sin(an)*r1));var b:=Lapiz.v3(o+w*cos(an)*r0,maxf(1.,14.+sin(an)*r0));var q:=h*h*.95*d
+		var h:=float(i)/N;var an:=lerpf(co,fi,h);var g:=sin(h*PI*.62+.10)*ra*.60*(.4+.6*d);var r1:=ra+2.;var r0:=maxf(4.,r1-g);var A:=Lapiz.v3(o+w*cos(an)*r1,maxf(1.,14.+sin(an)*r1));var b:=Lapiz.v3(o+w*cos(an)*r0,maxf(1.,14.+sin(an)*r0));var q:=h*h*.95*d
 		if i>0:
 			var c1:=Color(col.r,col.g,col.b,q);var c0:=Color(col.r,col.g,col.b,K0);var z0:=Color(col.r*.5,col.g*.6,col.b,0.);e.tri(A0,A,b,c0,c1,z0,true);e.tri(A0,b,B0,c0,z0,z0,true);e.cinta(A0,A,2.2,Color(1,1,1,K0*.95),true)
 		A0=A;B0=b;K0=q

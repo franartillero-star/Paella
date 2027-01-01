@@ -214,7 +214,9 @@ func tajo(h:Heroe)->void:
 	if h==yo:Net.game(["taj",h.f.x,h.f.y,h.combo])
 func _estela(h:Heroe)->void:
 	if jefe and jefe.co=="palancas" and manda():jefe.tocan(h.p+h.f*11.)
-	var e:=Efe.new("tajo",h.p+Vector2(0,-13));e.giro=h.f.angle();e.se=1. if h.combo%2==0 else -1.;e.ra=h.alcance();e.du=int(h.dat.t);e.due=h;if h.combo==2:e.ti_={fran="v",jose="h",joserra="o",nacho="u",joaquin="t"}[h.h];e.du+=5;e.ra+=8.
+	var e:=Efe.new("tajo",h.p+Vector2(0,-13));e.giro=h.f.angle();e.se=1. if h.combo%2==0 else -1.;e.ra=h.alcance()*.80;e.due=h;var g_:=h.go();e.du=clampi(int(int(g_[1])*.9),9,20)
+	if str(g_[10])=="":return
+	e.ti_=str(g_[10]);if h.combo>=h.lis().size()-1:e.du+=4;e.ra+=6.
 	e.col=[Color(1,.96,.85),Color(1,.96,.85),Color(.75,.92,1.),Color(.6,1.,.9),Color(1.,.82,.45)][h.eq("esp")];X.append(e)
 func pega(h:Heroe,q:Vector2,r:float,arco:float,dn:float,tipo:String,emp:float)->void:
 	for b in E.values():
@@ -222,6 +224,49 @@ func pega(h:Heroe,q:Vector2,r:float,arco:float,dn:float,tipo:String,emp:float)->
 		var o:Vector2=b.p+Vector2(0,-6 if not b.jefe else -20)-q;var R:float=r+(6. if not b.jefe else 24.)
 		if o.length()<R and(arco>6. or o.length()<9. or absf(h.f.angle_to(o))<arco*.75) and b.z<34.:h.gol[b.id]=1;golpea(b,dn,o.normalized()*emp,tipo,h)
 	if not h.gol.has(-1):h.gol[-1]=1;rompe(q+h.f*13+Vector2(0,3),13. if arco<6. else r*.8,tipo)
+# ------------------------------------------------------------------ la 6.0: cargados, mejoras y ataques de dos
+var dos:=0.;var cub:={};var dok:=0 ## dos: lo llena que esta la fuerza de dos (0..1); cub: a quien cubre la tapa y hasta cuando
+func difunde_car(h:Heroe)->void:if h==yo:Net.game(["car",h.f.x,h.f.y])
+func onda_(q:Vector2,r:float,c:Color)->void:X.append(Duo.Onda.new(q,r,c))
+func rebota_(h:Heroe,m:int)->void:X.append(Duo.Tapa.new(h,m,h==yo));if h==yo:Net.game(["tap",m])
+func brasa_(q:Vector2,d:float)->void:if X.size()<80:X.append(Duo.Brasa.new(q,d))
+func grieta_(h:Heroe)->void: ## el mazazo sigue por el suelo
+	var q:=h.p+h.f*30.;var f:=h.f;var d_:=h.ata()*1.05;var ya:={}
+	for i in 6:
+		despues(2+i*3,func():
+			var w:=q+f*(i*17.);if rayo_(h.p,f,w.distance_to(h.p))<w.distance_to(h.p)-20.:return
+			fx("polvo2",w);fx("humo",w);mancha(w,7.,-1,-1.);Snd.sfx("piedra",-8.,1.+i*.06)
+			for b in E.values():if b.hp>0. and not ya.has(b.id) and b.p.distance_to(w)<20.+(16. if b.jefe else 0.):ya[b.id]=1;golpea(b,d_,f*6.,"mazazo",h))
+func cubre(h:Heroe)->bool: ## le tapa otro?
+	if int(cub.get(h.h,0))>n:return true
+	if est.get("mej",{}).has("n2"):for x in jugs():if x!=h and x.h=="nacho" and x.est==Heroe.DON and x.aire==0 and x.p.distance_to(h.p)<32.:return true
+	return false
+func suma_dos(q:float)->void:
+	if est.grupo.size()<2:return
+	var a_:=dos;dos=minf(1.,dos+q*(1.7 if est.get("mej",{}).has("g1") else 1.));if a_<1. and dos>=1.:Snd.sfx("cargado",-3.,.8);dok=n
+func pareja_()->Heroe: ## con quien iria ahora el ataque de dos
+	var o:Heroe=null;var L:=130.
+	for h in ots+com:
+		if h.lejos or h.caido() or h.agua or h.pat or h.fija!="" or h.mod==1 and not h.est in[Heroe.LIB,Heroe.ATA] or h.mod==2 and not h.est in[Heroe.LIB,Heroe.ATA,Heroe.CAR]:continue
+		var d:float=h.p.distance_to(yo.p)-(60. if h.mod==2 else 0.);if d<L:L=d;o=h
+	return o
+func duo_ya()->bool:
+	if dos<1. or quieto() or jue and jue.on!="" or yo.agua or yo.pat or cerca(yo.p,260.)==null:return false
+	var o:=pareja_();if o==null:Snd.sfx("no",-6.);hud.aviso("Acércate a uno de los vuestros.");return true
+	var k_:=Dat.duo(yo.h,o.h);if k_=="":return false
+	var f_:=yo.f;if yo.eje.length()>.3:f_=yo.eje.normalized()
+	else:var b_:=cerca(yo.p,170.);if b_:f_=(b_.p-yo.p).normalized()
+	dos=0.;Net.game(["duo",k_,yo.p.x,yo.p.y,f_.x,f_.y]);_duo(k_,yo.p,f_,true);return true
+func de_nombre(h:String)->Heroe:
+	for x in [yo]+ots+com:if x.h==h:return x
+	return null
+func _duo(k_:String,q:Vector2,f_:Vector2,mia:bool)->void:
+	if not Dat.DUO.has(k_):return
+	var K:=k_.split("+");var a:=de_nombre(K[0]);var b:=de_nombre(K[1]);if a==null or b==null or a.lejos or b.lejos or a.caido() or b.caido():return
+	for x in X:if x is Duo:x._acaba()
+	if a!=yo and b!=yo or mia:pass
+	var d_:=Duo.new(k_,a,b,a.p if a.p.distance_to(q)<140. else q,f_,mia);X.append(d_);hud.duo(K[0],K[1],Dat.DUO[k_][0]);Snd.sfx("jefe_in" if false else "cargado",0.,1.2);voz(K[0],"car",1.);voz(K[1],"rel",1.);if solo():cong=maxi(cong,9)
+	est.fl["duos"]=int(est.fl.get("duos",0))+1;est.dus=est.get("dus",{});est.dus[k_]=int(est.dus.get(k_,0))+1
 func pega_en(pr:Proy,q:Vector2,r:float,dn:float,tipo:String,emp:float)->bool:
 	for b in E.values():
 		if pr.yad.has(b.id) or b.hp<=0. or b.intocable():continue
@@ -231,25 +276,31 @@ func pega_en(pr:Proy,q:Vector2,r:float,dn:float,tipo:String,emp:float)->bool:
 	return false
 func golpea(b:Bicho,dn:float,emp:Vector2,tipo:String,h:Heroe)->void:
 	if h and h==yo and h.cont>0:h.cont=0
-	if h and h==yo and tipo in["tajo","giro","mazazo","remate"]:h.nv=minf(h.nmax(),h.nv+.16)
+	if h and h==yo and tipo in["tajo","giro","mazazo","remate","lanza","escudazo","empujon"] and h.aire!=2:h.nv=minf(h.nmax(),h.nv+(.16 if h.h!="joaquin" else .10));suma_dos({fran=.055,jose=.05,joserra=.04,nacho=.045,joaquin=.03}[h.h]*(1.5 if b.jefe else 1.))
+	elif tipo=="amigo":suma_dos(.02)
 	if not manda():
 		b.flash=5;fx("chispa",b.p+Vector2(0,-10));Snd.sfx("golpe1",0.,1.,.05,b.p);cong=2;Net.game(["gol",b.id,dn,emp.x,emp.y,tipo,h.h]);return
 	golpeador=h.h if h else "fran"
 	if b.golpe(dn,emp,tipo):
 		if h!=null and h.mod==0:
-			var fu:=tipo in["remate","mazazo","giro"];cong=maxi(cong,(4 if not fu else 8)+(3 if b.hp<=0. else 0));sacude(1.6 if not fu else 4.5);G.vib(12 if not fu else 28)
+			var fu:=tipo in["remate","mazazo","giro","lanza","pisoton"];cong=maxi(cong,(4 if not fu else 8)+(3 if b.hp<=0. else 0));sacude(1.6 if not fu else 4.5);G.vib(12 if not fu else 28)
 			if h.perf>0:h.perf=0
-		var fu_:=tipo in["remate","mazazo","giro","empujon","escopeta","bomba"] or b.hp<=0.;fx("zas" if fu_ else "chispa",b.p+Vector2(randf_range(-4,4),-12-(18 if b.jefe else 0)),h.dat.col.lightened(.45) if h else Color.WHITE)
+		var fu_:=tipo in["remate","mazazo","giro","empujon","escopeta","bomba","lanza","pisoton"] or b.hp<=0.;fx("zas" if fu_ else "chispa",b.p+Vector2(randf_range(-4,4),-12-(18 if b.jefe else 0)),h.dat.col.lightened(.45) if h else Color.WHITE)
 		if fu_ and n-ono>26:ono=n;X.append(Efe.new("ono",b.p+Vector2(randf_range(-6,6),-34-(24 if b.jefe else 0)),_onoma(tipo,h),Color("fff0a0") if b.hp>0. else Color("ffb040")))
 		Snd.sfx("golpe%d"%(1+randi()%2),-2.,clampf(1.25-b.mx*.01,.7,1.2),.05,b.p)
 		if dn>=9.:sacude(2.)
-		if tipo in["remate","mazazo","giro","bomba"]:tinta(b.p,emp.normalized() if emp.length()>.1 else Vector2.DOWN,3)
+		if b.hp<=0. and h!=null and h.h=="jose" and h.mej("j3"):
+			est.fl.jcom=int(est.fl.get("jcom",0))+1;if int(est.fl.jcom)%8==0 and h==yo:yo.cura(.5);texto("¡ÑAM!",yo.p+Vector2(0,-44),Color("a0ff90"))
+		if tipo in["remate","mazazo","giro","bomba","lanza","pisoton"]:tinta(b.p,emp.normalized() if emp.length()>.1 else Vector2.DOWN,3)
 var ono:=-99
 const ONO:={fran=["¡ZASCA!","¡TOMA!","¡BRUUUM!"],jose=["¡PUM!","¡MULTA!","¡QUIETO!"],joserra=["¡ZAS!","¡FIIIU!","¡REVUELO!"],nacho=["¡CLONC!","¡PLAS!","¡ORDEN!"],joaquin=["¡ZIS!","¡TOMAYÁ!","¡PIUM!"]}
 func _onoma(t:String,h:Heroe)->String:
 	if t in["escopeta","bomba"]:return["¡PUUUM!","¡CATAPLUM!"][randi()%2]
 	if t=="mazazo":return["¡CATAPLÁN!","¡PATAPUM!"][randi()%2]
 	if t=="giro":return["¡MOLINETE!","¡FUUUSH!"][randi()%2]
+	if t=="pisoton":return["¡TEMBLEQUE!","¡BUUUM!"][randi()%2]
+	if t=="lanza":return["¡A PASEO!","¡CIRCULE!"][randi()%2]
+	if t=="choque":return["¡CARAMBOLA!","¡CLACA!"][randi()%2]
 	return ONO[h.h if h else "fran"][randi()%3]
 func nota_golpe(b:Bicho)->void:fx("chispa",b.p+Vector2(0,-8));Snd.sfx("chispazo",0.,1.,.05,b.p)
 func explota(q:Vector2,r:float,dn:float,de:String,romper:=true)->void:
@@ -456,6 +507,10 @@ func _haz(a:Array,h:Heroe)->void: ## solo se ejecuta en quien manda
 				if h==yo:est.act=a[1]
 				else:est.red[str(h.pid)]=a[1]
 				toca_est();_relevo(h,a[1])
+		"mejora":Guion.mejora(str(a[1]))
+		"cura2":
+			if yo.h in[a[1],a[2]]:yo.cura(1.)
+			Net.game(["curad",[a[1],a[2]]])
 		"dim":_dim(h)
 		"parada":if not a[1] in est.par:est.par.append(a[1]);toca_est()
 		"coa":Guion.coa(str(a[1]))
@@ -1031,6 +1086,9 @@ func rec(a:Array,w:=0)->void: ## w: quien lo ha hecho
 		"dif":_dif(a[1])
 		"ocu":j.ocu_[w]=bool(a[1])
 		"ges":if otro:_gesto(otro,str(a[1]))
+		"car":if otro:otro.f=Vector2(a[1],a[2]);texto(Dat.CARG[otro.h]+"!",otro.p+Vector2(0,-46),otro.dat.col.lightened(.45));if otro.h=="jose":despues(13,func():onda_(otro.p,70.,otro.dat.col);sacude(3.))
+		"tap":if otro:X.append(Duo.Tapa.new(otro,int(a[1]),false))
+		"duo":_duo(str(a[1]),Vector2(a[2],a[3]),Vector2(a[4],a[5]),false)
 		"jue":if jue:jue.rec(a)
 	if h:return
 	match a[0]:
@@ -1069,6 +1127,7 @@ func rec(a:Array,w:=0)->void: ## w: quien lo ha hecho
 		"jmu":Net.mue[int(a[1])]=1;E.erase(int(a[1]));_jmu()
 		"arriba":yo.rev=1.
 		"cura1":yo.cura(float(a[1]))
+		"curad":if yo.h in a[1]:yo.cura(1.)
 		"cal":est.cal[str(a[1])]=int(a[4]);_haz_calma(str(a[1]),Vector2(a[2],a[3]))
 		"man":pass
 		"avi":hud.aviso(str(a[1]))

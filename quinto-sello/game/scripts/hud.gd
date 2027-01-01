@@ -9,9 +9,19 @@ func zona(t:String,_a:bool)->void:zo=t;zt=0 if M==null or M.jue==null or M.jue.o
 func calle(t:String)->void:ca=t;ct=0 if M==null or M.jue==null or M.jue.on=="" else 999
 func jefe(b)->void:jf=b;jt=0;jv=1.
 func obj()->void:ot=0
+var du2:=[];var dut:=99 ## banda del ataque de dos
+func duo(a:String,b:String,t:String)->void:du2=[a,b,t];dut=0
+func _duo(V:Vector2)->void:
+	if dut>=64 or du2.is_empty():return
+	var k:=1.-pow(1.-minf(1.,dut/9.),3.);var s:=maxf(0.,(dut-50)/14.);var y:=V.y*.20;var x0:=-V.x*(1.-k)+V.x*1.2*s*s;var al:=1.-s;var ca_:Color=Dat.H[du2[0]].col;var cb_:Color=Dat.H[du2[1]].col
+	draw_colored_polygon(PackedVector2Array([Vector2(x0-20,y-13),Vector2(x0+V.x*.52,y-13),Vector2(x0+V.x*.48,y+13),Vector2(x0-20,y+13)]),Color(ca_.darkened(.25),.88*al));draw_colored_polygon(PackedVector2Array([Vector2(V.x-x0+20,y-13),Vector2(V.x-x0-V.x*.48,y-13),Vector2(V.x-x0-V.x*.52,y+13),Vector2(V.x-x0+20,y+13)]),Color(cb_.darkened(.25),.88*al))
+	for i in 9:var q:=fposmod(i*47.+dut*9.,V.x+60.)-30.;draw_line(Vector2(q,y-12),Vector2(q+26.,y-12),Color(1,1,1,.5*al),.7);draw_line(Vector2(V.x-q,y+12),Vector2(V.x-q-26.,y+12),Color(1,1,1,.5*al),.7)
+	T.cara(self,du2[0],Vector2(x0+V.x*.5-108.,y-24.),40.,1,Color(1,1,1,al));T.cara(self,du2[1],Vector2(V.x-x0-V.x*.5+68.,y-24.),40.,1,Color(1,1,1,al),true)
+	var z:=14.;while z>8. and T.B.get_string_size(du2[2],0,-1,int(z)).x>140.:z-=1.
+	T.h(self,du2[2],Vector2(V.x*.5,y+5),Color(1,.95,.78,al),0,z*(1.+.5*maxf(0.,1.-dut/7.)))
 func consigue(ic:String,nm:String,tx:String)->void:con=[ic,nm,tx];ct2=0
 func _physics_process(_d:float)->void:
-	n+=1;zt+=1;ct+=1;jt+=1;ot+=1;ct2+=1;capt+=1
+	n+=1;dut+=1;zt+=1;ct+=1;jt+=1;ot+=1;ct2+=1;capt+=1
 	if tiembla>0:tiembla-=1
 	for a in av:a[1]+=1
 	av=av.filter(func(a):return a[1]<190);queue_redraw()
@@ -44,6 +54,10 @@ func _draw()->void:
 	if not jg:for i in range(1,int(vm/2.)):draw_rect(Rect2(38+W*i*2./vm-.25,8.5,.5,5.5),Color(0,0,0,.35))
 	ico("cana2",Vector2(36.5,11),Color.WHITE,14.);var sx:=sin(n*2.)*2 if tiembla>0 else 0.;var W2:=minf(W*.8,30.+float(h.nmax())*3.)
 	T.barra(self,Rect2(38+sx,19,W2,4),nv_,Color("f8c838") if tiembla%6<3 else Color("ff5040"));ico("nervio",Vector2(37+sx,21),Color.WHITE,11.)
+	if e.grupo.size()>1 and M.dos>.01 and not jg: ## la fuerza de dos
+		var W3:=W2*.8;T.barra(self,Rect2(38,25.5,W3,2.6),M.dos,Color("ff70b8") if M.dos<1. or n%16<8 else Color("ffd0ec"))
+		if M.dos>=1. and not G.used_touch:T.s(self,"DE DOS",Vector2(42+W3,29.5),Color(1,.75,.9,.6+.4*sin(n*.15)))
+	_duo(V)
 	# bolsillo
 	var yy:=35.;du_=lerpf(du_,float(e.duros),.2) if absf(du_-float(e.duros))>.6 else float(e.duros);var tx:=str(int(roundf(du_)));var L0:=[["duro0",tx]]
 	if e.inv.has("petardos"):L0.append(["petardos",str(int(e.pet))])

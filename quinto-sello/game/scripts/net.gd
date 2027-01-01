@@ -296,7 +296,7 @@ func _c_msg(a:Array)->void:
 		"go":if a.size()>1 and a[1] is Dictionary and a[1].get("est") is Dictionary:playing=true;recon=false;fr_={};mue={};go.emit(a[1])
 		"G":if M and playing and a.size()>2 and a[2] is Array and a[2].size()>0:M.rec(a[2],int(a[1]));return ## lo ha hecho otro invitado
 		_:_msg(int(P[0].pid) if P.size()>0 else 0,a)
-const REPARTE:=["taj","tir","pro","mata","hie","ref","ocu","ges","jue"]
+const REPARTE:=["taj","tir","pro","mata","hie","ref","ocu","ges","jue","car","tap","duo"]
 func _msg(w:int,a:Array)->void: ## w: quien lo manda
 	match a[0]:
 		"g":
@@ -334,7 +334,7 @@ func _i16(b:PackedByteArray,v:float)->void:var i:=b.size();b.resize(i+2);b.encod
 func _ang(v:Vector2)->int:return wrapi(roundi(v.angle()/TAU*256.),0,256)
 func _mio(m:Mundo)->PackedByteArray: ## como estoy: 17 bytes
 	var h:=m.yo;var b:=PackedByteArray();b.append(MAP_.find(m.map.id) if not m.trans else 255)
-	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),h.combo,maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0]);return b
+	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),clampi(h.combo,0,7),maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0]);return b
 const TM:=17
 func foto(m:Mundo)->void:
 	M=m
@@ -367,7 +367,7 @@ func _estado_rx(w:int,b:PackedByteArray)->void: ## asi esta otro jugador
 	h.lejos=b[0]>=MAP_.size() or MAP_[b[0]]!=M.map.id
 	if h.lejos:return
 	h.gan=Vector2(b.decode_u16(1),b.decode_u16(3))*.5;h.f=Vector2.from_angle(b[5]/256.*TAU);h.est=clampi(b[6],0,Heroe.FUE);h.k=b[7];h.apu=b[8]&1!=0;h.sen=b[8]&2!=0;h.mot=b[8]>>4;h.pat=b[9]&4!=0;h.corre=b[9]&8!=0;h.cont=20 if b[9]&16 else 0;h.eje=h.f if b[9]&32 else Vector2.ZERO;h.aire=1 if b[9]&64 else 0;h.z=b[10]/4.;h.hp=b[11]/4.
-	h.inv=b[13];h.combo=b[14]%3;h.ens=Dat.IT.keys()[b[15]%Dat.IT.size()];M.j.ocu_[w]=b[16]!=0
+	h.inv=b[13];h.combo=mini(b[14],7);h.ens=Dat.IT.keys()[b[15]%Dat.IT.size()];M.j.ocu_[w]=b[16]!=0
 func _foto_rx(w:int,b:PackedByteArray)->void:
 	var s:=b.decode_u16(0)
 	if fr_.has(w) and((s-int(fr_[w]))&0xffff)>32768 or b.size()<8+TM or M.map==null:return

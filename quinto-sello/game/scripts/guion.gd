@@ -78,7 +78,7 @@ static func _par()->Dictionary:
 const TI:={bocata=[18,"bocata"],termo=[22,"termo"],pet=[12,"petardos"],mun=[10,"corcho"]}
 const TU:={carrillo1=["caja",140],carrillo2=["nervio1",160],carrillo3=["petmax",120],carrillo4=["caja",200],carrillo5=["ropa1",120],carrillo6=["anillo3",220],patinete=["patinete",90]}
 static func nueva(h:String)->Dictionary:
-	return{v=1,mv=2,hero=h,act=h,act2="jose" if h!="jose" else "fran",red={},grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,mun=24,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={}}
+	return{v=1,mv=2,hero=h,act=h,act2="jose" if h!="jose" else "fran",red={},grupo=Dat.HE.duplicate(),cap=1,pas=0,fl={},inv={},eq={esp=0,esc=0,ropa=0,anillo=0},obj="",duros=0,pet=0,petmax=10,mun=24,llaves={},llavon={},plano={},bruj={},ab={},vmax=6,nmax=8,mapa="casas",x=10*16.,y=8*16.,dim="r",t=0.,hora=23.,mis={},par=[],zon=[],sal=[],vis={},ntot=0,muertes=0,vuelta=["r",0,0],entr={},quiz=0,cal={},mej={},pmej=0,dus={},rop={},mot="",vuel=1}
 static func M()->Mundo:return Ent.M
 static func e()->Dictionary:return Ent.M.est
 static func paso()->Array:return H[mini(int(e().pas),H.size()-1)]
@@ -224,9 +224,20 @@ static func antes(k:String)->bool: ## escena previa a un jefe. true = espera
 	var id:String={mohamed="mohamed2",relojero="relojero1"}.get(k,"")
 	if id=="" or e().fl.has("v_"+id):return false
 	e().fl["v_"+id]=1;M().j.escena(id,Callable());return true
+static func opc_mej()->Array: ## tres para elegir: siempre las mismas hasta que se elija
+	var es:=e();var L:=Dat.MEJ.keys().filter(func(k):return not es.mej.has(k) and(Dat.MEJ[k][0]=="" or Dat.MEJ[k][0] in es.grupo));var s:int=es.mej.size()*7919+int(Dat.HE.find(es.hero))*31+17;var o:=[];var de:Array=es.grupo.duplicate()
+	while o.size()<3 and L.size()>0:
+		s=(s*1103515245+12345)&0x7fffffff;var q:=L.filter(func(k):return Dat.MEJ[k][0]==es.act) if o.is_empty() else L.filter(func(k):return not o.any(func(x):return Dat.MEJ[x][0]==Dat.MEJ[k][0]));if q.is_empty():q=L
+		var k:String=q[s/7%q.size()];o.append(k);L.erase(k)
+	return o
+static func mejora(k:String)->void:
+	var es:=e();if int(es.pmej)<=0 or es.mej.has(k) or not Dat.MEJ.has(k):return
+	es.mej[k]=1;es.pmej=int(es.pmej)-1;M().toca_est()
+static func otra_mej()->void:var es:=e();if es.mej.size()+int(es.pmej)<Dat.MEJ.size():es.pmej=int(es.pmej)+1;M().toca_est()
 static func jefe(b:Jefe)->void:
 	var m:=M();var es:=e()
 	if m.map.id=="des":return
+	otra_mej()
 	if b.t in GU and m.map.ciudad:
 		es.fl["g_"+b.t]=1;m.j.escena("g_%s2"%b.t,func():da("caja",m.yo,true);_guard())
 		return
@@ -398,6 +409,9 @@ static func tick(m:Mundo)->void:
 							m.arena=[q,112.];Net.game(["are",q.x,q.y,112.])
 							for h in m.jugs():if h.p.distance_to(q)>96.:h.p=q+Vector2(0,40)
 							Net.game(["tel",q.x,q.y+40]);m.j.escena("g_"+g,func():var b:=m._pon_jefe(g,q+Vector2(0,-40),"");b.cen=q)
+	if int(es.pmej)>0 and m.n%45==0 and m.jefe==null and m.arena.is_empty() and m.yo.est==Heroe.LIB and m.cerca(m.yo.p,170.)==null and m.j.menu.pag=="" and G.bot==null and not m.yo.pat:
+		if opc_mej().is_empty():es.pmej=0
+		else:m.j.menu.abre("mejora")
 	if m.n%60==0:
 		for i in["taxista","chavala"]:_cuenta(i)
 		if es.mis.has("samuel") and int(es.mis.samuel.s)==1 and id=="r":

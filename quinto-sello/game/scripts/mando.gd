@@ -1,6 +1,6 @@
 class_name Mando extends Control
 ## Mandos tactiles: palanca flotante y botones que se pueden mover y agrandar
-const B:=[["ATACAR",16,"d84848",-34,-34,20],["OBJETO",32,"4878d8",-78,-22,14.5],["DON",64,"e0a030",-72,-58,14.5],["ESQUIVA",128,"38a070",-30,-78,14.5],["RELEVO",256,"a050d0",-108,-44,11.5],["OTRO",512,"3c5c98",-110,-15,9.5],["MENÚ",1024,"4c3c78",-14,14,10],["MAPA",2048,"4c3c78",-39,14,10],["GIRAR",8192,"4c3c78",-64,14,10],["GESTOS",0,"4c3c78",-89,14,10]]
+const B:=[["ATACAR",16,"d84848",-34,-34,20],["OBJETO",32,"4878d8",-78,-22,14.5],["DON",64,"e0a030",-72,-58,14.5],["ESQUIVA",128,"38a070",-30,-78,14.5],["RELEVO",256,"a050d0",-108,-44,11.5],["OTRO",512,"3c5c98",-110,-15,9.5],["MENÚ",1024,"4c3c78",-14,14,10],["MAPA",2048,"4c3c78",-39,14,10],["GIRAR",8192,"4c3c78",-64,14,10],["GESTOS",0,"4c3c78",-89,14,10],["DE DOS",32768,"c04890",-68,-97,15]]
 var j:Node;var st:={};var ed:=false;var sel:=-1;var orig:=Vector2.ZERO;var stick:=-1;var gi:=-1;var cur:=Vector2.ZERO;var home:=Vector2(46,132);var man:=0;var ap:=-1;var ao:=Vector2.ZERO;var ac:=Vector2.ZERO ## ap: dedo que apunta con el boton de objeto
 const APR:=30.;var rue:=0;var rup:=-1 ## rueda de gestos abierta (pasos que le quedan) y el que se esta tocando
 const GE:=[["sal","HOLA"],["ris","RISA"],["bai","BAILE"],["ind","MIRA"],["que","QUEJA"],["chc","CHOCA"]]
@@ -15,14 +15,16 @@ func _tira()->bool:return j.m!=null and j.m.est is Dictionary and j.m.est.get("o
 func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILTER_IGNORE;orig=home
 func base()->Vector2:var q=G.cfg.pos.get("X");return Vector2(q[0],size.y-180.+q[1]) if q else Vector2(home.x,size.y-48)
 func pos_(i:int)->Vector2:
-	var q=G.cfg.pos.get(B[i][0]);var y:float=q[1] if q else B[i][4];return Vector2(size.x+(q[0] if q else B[i][3]),y if i>=6 else size.y+y)
+	var q=G.cfg.pos.get(B[i][0]);var y:float=q[1] if q else B[i][4];return Vector2(size.x+(q[0] if q else B[i][3]),y if i>=6 and i!=10 else size.y+y)
 func rad(i:int)->float:return B[i][5]*float(G.cfg.bs)
 func hitb(p:Vector2)->int:
 	var b:=-1;var m:=1e9
 	for i in B.size():
+		if i==10 and not ed and not dos_():continue
 		var d:=p.distance_to(pos_(i))-rad(i)
 		if d<7. and d<m:m=d;b=i
 	return b
+func dos_()->bool:return j.m!=null and j.m.yo!=null and j.m.dos>=1. and j.m.est.grupo.size()>1
 func on()->bool:return ed or j.jugando and G.used_touch and not j.menu.abierto() and not j.dlg.act and (j.m==null or j.m.foto.is_empty())
 func toque(e:InputEvent)->bool: ## true si lo ha usado
 	if not on():return false
@@ -52,7 +54,7 @@ func toque(e:InputEvent)->bool: ## true si lo ha usado
 	if e is InputEventScreenDrag:
 		if ed:
 			if sel==100:G.cfg.pos["X"]=[clampf(e.position.x,26,size.x*.42),clampf(e.position.y,70,size.y-26)-(size.y-180.)]
-			elif sel>=0:var y:=clampf(e.position.y,10,size.y-10);G.cfg.pos[B[sel][0]]=[clampf(e.position.x,size.x*.45,size.x-9)-size.x,y if sel>=6 else y-size.y]
+			elif sel>=0:var y:=clampf(e.position.y,10,size.y-10);G.cfg.pos[B[sel][0]]=[clampf(e.position.x,size.x*.45,size.x-9)-size.x,y if sel>=6 and sel!=10 else y-size.y]
 			return true
 		if e.index==ap:
 			ac=e.position;var w:=ac-ao;G.taim=w.limit_length(APR)/APR if w.length()>7. else Vector2.ZERO
@@ -64,7 +66,7 @@ func toque(e:InputEvent)->bool: ## true si lo ha usado
 			_calc()
 		elif st.has(e.index):
 			var b:=hitb(e.position)
-			if b>=0 and b!=st[e.index] and b<6:st[e.index]=b;_calc()
+			if b>=0 and b!=st[e.index] and(b<6 or b==10):st[e.index]=b;_calc()
 		return true
 	return false
 func _calc()->void:
@@ -98,6 +100,7 @@ func _draw()->void:
 		var p:=pos_(i);var r:=rad(i);var on_:=bool(G.touch&B[i][1]);var c:=Color(B[i][2]);var y:=0. if not on_ else 1.2;var gr:=i<6
 		if i==8 and M and M.map and not M.map.ciudad and not ed:continue
 		if i==9 and rue>0:on_=true
+		if i==10:_dos(p,r,a,y);continue
 		if i==4 and M and M.est and M.est.grupo.size()<2 and not ed or i==5 and M and M.est and M.est.inv.size()<2 and not ed:continue
 		draw_circle(p+Vector2(0,1.8),r+1.1,Color(0.018,0.029,0.054,a*.62),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color(c.darkened(.35),a*.95),true,-1.,true);draw_circle(p+Vector2(0,y-.9),r-1.1,Color(c.lightened(.25) if on_ else c,a*.95),true,-1.,true)
 		if gr:draw_circle(p+Vector2(0,y-r*.30),r*.62,Color(1,1,1,a*.13),true,-1.,true)
@@ -105,6 +108,16 @@ func _draw()->void:
 		if i==2 and M and M.yo:var f:=clampf(M.yo.nv/M.yo.nmax(),0.,1.);draw_arc(p+Vector2(0,y),r+1.4,-PI/2,-PI/2+TAU*f,36,Color(1,.85,.3,minf(1.,a*1.5)),1.6,true)
 		_ico(i,p+Vector2(0,y-.4),minf(1.,a*1.6),r)
 		if ed:T.s(self,B[i][0],p+Vector2(0,r+9),Color.WHITE,0)
+func _dos(p:Vector2,r:float,a:float,y:float)->void: ## aparece al llenarse: las dos caras y a repartir
+	var M:Mundo=j.m;var v:float=M.dos if M else 1.
+	if ed:T.s(self,B[10][0],p+Vector2(0,r+9),Color.WHITE,0)
+	elif M==null or M.yo==null or M.est.grupo.size()<2 or v<.02:return
+	if v<1. and not ed:draw_arc(p,r*.52,0,TAU,30,Color(.05,.07,.12,a*.5),2.6,true);draw_arc(p,r*.52,-PI/2,-PI/2+TAU*v,30,Color(1,.55,.8,a),2.,true);return
+	var t:=.5+.5*sin(Engine.get_process_frames()*.14);draw_circle(p,r+3.+2.5*t,Color(1,.5,.8,a*.35),true,-1.,true);draw_circle(p+Vector2(0,y),r,Color("7c2460"),true,-1.,true);draw_circle(p+Vector2(0,y-.8),r-1.2,Color("d0509c"),true,-1.,true)
+	var o:Heroe=M.pareja_() if M and M.yo else null
+	if o:
+		for s_ in 2:var h:String=[M.yo.h,o.h][s_];T.cara(self,h,p+Vector2(-r*1.02+s_*r*.66,-r*.72+y),r*1.4,1,Color(1,1,1,minf(1.,a*1.6)),s_==1)
+	draw_arc(p+Vector2(0,y),r+1.,0,TAU,40,Color(1,.85,.45,minf(1.,a*1.6)),1.5,true)
 func _aro_mira(a:float)->void: ## el boton de objeto hace de segunda palanca
 	var p:=ao;var t:=G.taim;var f:=t.length()>.86
 	draw_circle(p,APR+3.,Color(.05,.07,.12,a*.42),true,-1.,true);draw_arc(p,APR+1.,0,TAU,52,Color(1,.55,.3,a) if f else Color(1,.9,.7,a*.7),1.6,true);draw_arc(p,APR*.86,0,TAU,48,Color(1,.5,.3,a*.35),.7,true)

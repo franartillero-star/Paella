@@ -13,6 +13,34 @@ nacho=dict_h(.95,80,.75,14,"e0a030","NACHO","Guardián","PARAPETO","Escudo por l
 joaquin=dict_h(.85,108,1.1,9,"b060e0","JOAQUÍN","Rayo","ESPRINT","Corre como si le fueran a cobrar. Se cuela por rendijas y llega a las placas con prisa.")}
 static func dict_h(a:float,v:float,d:float,t:int,c:String,n:String,k:String,o:String,x:String)->Dictionary:return{atk=a,vel=v,def=d,t=t,col=Color(c),n=n,k=k,don=o,txt=x}
 const ESP:=[0.,2.,3.2,4.8,7.]
+## golpes de cada uno: [pose, pasos, primer y ultimo paso en que da, avance, alcance de mas, arco, dano, empuje, tipo, dibujo de la estela]
+const GO:={
+fran=[["a1",21,7,14,1.7,7.,1.9,1.55,5.,"tajo","h"],["a2",25,10,18,2.4,8.,1.6,2.5,8.,"remate","v"],["a3",28,13,21,2.2,11.,1.9,3.1,9.5,"remate","v"]],
+jose=[["a1",20,7,15,1.2,10.,2.8,1.1,4.,"tajo","h"],["a2",17,5,11,3.3,2.,1.5,1.,7.,"empujon",""],["a3",25,8,17,1.7,9.,1.9,2.1,12.5,"lanza","h"]],
+joserra=[["a1",11,2,7,.6,2.,1.4,1.,2.2,"tajo","h"],["a2",13,2,8,1.2,6.,2.4,.9,2.6,"tajo","h"],["a3",13,2,8,4.6,4.,7.,1.15,2.,"tajo","t"],["a4",21,4,17,1.4,9.,7.,2.1,7.5,"remate","o"]],
+nacho=[["a1",14,3,9,2.,0.,1.5,.85,5.5,"escudazo",""],["a2",13,3,8,1.6,12.,.8,1.25,2.6,"tajo","t"],["a3",20,4,13,1.5,7.,1.7,2.15,8.,"remate","u"]],
+joaquin=[["a1",7,1,5,1.5,3.,1.1,.85,1.2,"tajo","t"],["a2",7,1,5,1.5,3.,1.1,.85,1.2,"tajo","t"],["a3",7,1,5,1.5,3.,1.1,.85,1.2,"tajo","t"],["a4",7,1,5,1.7,3.,1.1,.9,1.4,"tajo","t"],["a5",16,4,12,4.2,8.,1.1,2.2,7.5,"remate","t"]]}
+static func golpes(h:String,m:Dictionary)->Array: ## los suyos, con lo que haya aprendido
+	var L:Array=GO[h]
+	if h=="fran" and not m.has("f1"):return L.slice(0,2)
+	if h=="joaquin" and m.has("q2"):return L.slice(0,4)+L.slice(0,2)+L.slice(4)
+	return L
+const CARG:={fran="MOLINETE",jose="PISOTÓN",joserra="CULEBREO",nacho="TAPA VA",joaquin="MIL MANOS"}
+## mejoras a elegir: de quien (vacio: de todos), nombre, que hace
+const MEJ:={
+f1=["fran","Bis, bis","Fran pega un golpe más: un martillazo saltando."],f2=["fran","Mazazo con eco","El mazazo abre una grieta que sigue recto y se lleva lo que pille."],f3=["fran","Cabezota","Mientras pega no le cortan el golpe, y todo le duele la mitad."],
+j1=["jose","Manos largas","José lanza a los bichos más lejos, y lo que tocan se cae."],j2=["jose","Tren de cercanías","El empujón llega el doble de lejos."],j3=["jose","Desayuno fuerte","Cada ocho bichos tumbados por José, media caña."],
+r1=["joserra","Visto y no visto","Después de una esquiva o un escaqueo, el primer golpe vale doble."],r2=["joserra","Hoy no me pillas","La contra de Joserra dura más y devuelve nervio."],r3=["joserra","Culebra larga","El culebreo cargado pasa por seis en vez de por tres."],
+n1=["nacho","Tapa con púas","El que le pega al escudo de Nacho se pincha."],n2=["nacho","Cabemos todos","El parapeto cubre también a los que estén pegados."],n3=["nacho","Rebote largo","La tapa lanzada rebota en seis en vez de en tres."],
+q1=["joaquin","Sin frenos","El esprint gasta la mitad de nervio."],q2=["joaquin","Siete de una","Dos golpes más antes de la estocada."],q3=["joaquin","Suela caliente","El esprint deja brasas por donde pasa."],
+g1=["","Uña y carne","La fuerza de dos se llena mucho antes."],g2=["","Uno para dos","Cada ataque de dos cura una caña a los dos."],g3=["","Pulmones nuevos","El golpe cargado sale antes para los cinco."]}
+## ataques de dos: nombre, como va, grito de cada uno
+const DUO:={
+"fran+jose":["LA CARGA DEL BAR","carga"],"fran+joserra":["PARTIDA DE BOLOS","bolo"],"nacho+fran":["YO TE CUBRO","cubre"],"fran+joaquin":["DUETO ELÉCTRICO","ondas"],"jose+joserra":["EL TIOVIVO","giro"],
+"jose+nacho":["LA MURALLA","carga"],"jose+joaquin":["ALLÁ VA JOAQUÍN","lanza"],"joserra+nacho":["CARAMBOLA","cadena"],"joserra+joaquin":["VISTO Y NO VISTO","cadena"],"nacho+joaquin":["TRAMPOLÍN","caida"]}
+static func duo(a:String,b:String)->String:
+	for k in DUO:if k==a+"+"+b or k==b+"+"+a:return k
+	return ""
 const IT:={
 escopeta=["Escopeta de corchos","De la caseta de tiro. Se ganó un peluche y se quedó el arma. Arrastra el botón para apuntar; al borde, dispara."],
 garbancera=["Garbancera del legionario","Dispara garbanzos. Del puchero del cuartel. Nadie los echó de menos."],

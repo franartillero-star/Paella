@@ -34,7 +34,9 @@ func _upd()->void:
 	if flash>0:flash-=1
 	if red:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<60. else gan;return
-	if v.length()>.15:mueve(v,modo()&~FANT if cabe(p,modo()&~FANT) else modo());v*=.8 ## un golpe no los mete en la pared
+	if v.length()>.15: ## un golpe no los mete en la pared
+		var ch_:=mueve(v,modo()&~FANT if cabe(p,modo()&~FANT) else modo());v*=.8 if lan<=0 else .90
+		if lan>0:_volando(ch_)
 	else:v=Vector2.ZERO
 	k+=1
 	if cd>0:cd-=1
@@ -286,6 +288,15 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 				ACTUA:
 					var ch:=anda(dir,par.v);if ch!=Vector2.ZERO or k>45:M.sacude(2.);son("mazazo",-8.);_pasa(RECUP)
 				RECUP:if k>50:_pasa(VAGA)
+var lan:=0;var lay:={} ## lan: va por los aires de un batazo de Jose
+func _volando(ch_:Vector2)->void:
+	lan-=1;z=maxf(z,4.);if n%3==0:M.fx("polvo",p)
+	var h:=M.de_nombre("jose")
+	for o in M.E.values():
+		if o==self or o.hp<=0. or o.intocable() or lay.has(o.id) or o.p.distance_to(p)>15.+(16. if o.jefe else 0.):continue
+		lay[o.id]=1;M.golpea(o,(h.ata() if h else 2.)*1.3,v.normalized()*(5. if not(h and h.mej("j1")) else 9.),"choque" if not(h and h.mej("j1")) else "remate",h);son("golpe3",-4.)
+	if ch_!=Vector2.ZERO and v.length()>3. and hp>0.:lan=0;M.sacude(3.);son("golpe3",-2.,.8);M.fx("polvo2",p);hp-=(h.ata() if h else 2.)*.9;v=-v*.3;flash=6;if hp<=0.:M.muere(self,true)
+	if lan<=0:lay={}
 ## recibe un golpe (solo donde manda). Devuelve si ha hecho dano
 func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if hp<=0. or red:return false
@@ -297,8 +308,10 @@ func golpe(q:float,emp:Vector2,tipo:String)->bool:
 	if not despi and not jefe and M.map.ciudad and tipo in["tajo","remate","escopeta","mazazo"]:q*=1.8;M.texto("¡POR SORPRESA!",p+Vector2(0,-36),Color("ffe080")) ## no te esperaba
 	hp-=q;flash=7;harto=0;sos=1.;golpea_cuerpo(emp.limit_length(10.)*.030);va_*=.2;if not despi:despi=true;M.avisa_grupo(self)
 	v=emp*(1. if con!="torreta" and con!="entierra" and mx<30. else .1);if emp.length()>6. and con!="torreta" and not jefe:z=maxf(z,1.);vz=1.6;z=maxf(z,0.);ult=tipo
+	if tipo=="lanza" and not con in["torreta","entierra"] and mx<30.:lan=26 if not(M.de_nombre("jose") and M.de_nombre("jose").mej("j1")) else 40;lay={}
 	if con=="concha":_pasa(RECUP)
-	if tipo in["mazazo","empujon","chancla","cana","viento","remate","escopeta"] and con!="aplasta":_pasa(ATUR)
+	if tipo in["mazazo","empujon","chancla","cana","viento","remate","escopeta","lanza","pisoton","choque"] and con!="aplasta":_pasa(ATUR)
+	elif tipo=="escudazo" and con!="aplasta":_pasa(ATUR);k=38
 	elif st==AVISO:_pasa(RECUP if con in["lanza","salta","rebota","escudo"] else VAGA)
 	if hp<=0.:M.muere(self,true)
 	return true
@@ -317,7 +330,7 @@ func dib(e:Lapiz)->void:
 	var mv_:=p-ulp_;ulp_=p;if mv_.length()>14.:mv_=Vector2.ZERO
 	pd_+=mv_.length()/(4.6 if d[3]<50 else 6.2)+(.10 if z>3. or mv_.length()<.05 and con in["vuela","gira","pica","bombardea","electrica","dispara","mago","timido"] else .012)
 	if not red:fr=cuadro()
-	sv=sv.lerp(mv_,.3);var ac_:=sv-svp;svp=sv;muelle((ac_*1.3).limit_length(.24)+sv*.035,.15,.68);tum=lerpf(tum,1. if st==ATUR and k<48 and not jefe and mx<30. and z<20. and ult in["escopeta","mazazo","remate","empujon","bomba"] else 0.,.20 if st==ATUR and k<48 else .10)
+	sv=sv.lerp(mv_,.3);var ac_:=sv-svp;svp=sv;muelle((ac_*1.3).limit_length(.24)+sv*.035,.15,.68);tum=lerpf(tum,1. if st==ATUR and k<48 and not jefe and mx<30. and z<20. and ult in["escopeta","mazazo","remate","empujon","bomba","lanza","pisoton","choque"] else 0.,.20 if st==ATUR and k<48 else .10)
 	gira(f,.17);cuad(fr,.30 if st!=AVISO else .5);var x:=Vector2(sin(n*1.6)*1.,0) if st==AVISO else Vector2.ZERO;var m:=Color(1,1,1,alfa);var de:=Vector4.ZERO
 	if flash>1:de=Vector4(1,.96,.9,.85)
 	elif st==ATUR:m=Color(.72,.74,1.05,alfa)

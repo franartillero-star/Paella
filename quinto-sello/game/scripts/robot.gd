@@ -46,12 +46,23 @@ func _physics_process(_d:float)->void:
 		if irn>240:ir=[]
 		if ir.is_empty():bo.eje=Vector2.ZERO
 		RenderingServer.render_loop_enabled=true;return
+	if raf.size()>0: ## rafaga de fotos mientras aporrea un boton: [cuantas, cada, botones, va, nombre, 1 mantener]
+		RenderingServer.render_loop_enabled=true;var fk:=int(raf[3]);raf[3]=fk+1;bo.b=int(raf[2]) if raf[5]==1 or fk%6<3 else 0
+		if raf[5]>1:bo.b=int(raf[2]) if fk<int(raf[5]) else 0
+		if fk%int(raf[1])==0:_foto("%s%02d"%[raf[4],fk/int(raf[1])])
+		if fk>=int(raf[0])*int(raf[1]):raf=[];bo.b=0
+		return
 	if t>0:
 		t-=1;RenderingServer.render_loop_enabled=t<8 or not G.arg.has("foto") or G.arg.has("pinta") ## solo en pruebas con --fixed-fps: no dibuja mientras espera
 		if t==0 and not auto:bo.b=0;bo.eje=Vector2.ZERO
 		return
 	var c:String=L.pop_front();var a:=c.substr(c.find(":")+1);var q:=a.split(",");var m:Mundo=j.m
 	match c.get_slice(":",0):
+		"raf":raf=[int(q[0]),int(q[1]),int(q[2]),0,q[3] if q.size()>3 else "r",int(q[4]) if q.size()>4 else 0];G.bot=bo
+		"lupa":m.vis.lupa=float(a)
+		"dos":m.dos=1.;m.est.mej={} if a=="" else m.est.mej
+		"junto":var x:Heroe=m.de_nombre(a);if x:x.p=m.yo.p+m.yo.f.orthogonal()*18.;x.rast=[]
+		"mej":for x in q:m.est.mej[x]=1
 		"w":t=int(a)
 		"juego":m.pide(["juego",q[0],int(q[1]),int(q[2]) if q.size()>2 else -1]);t=3
 		"mini":j.mini.abre(a);t=3
@@ -168,6 +179,7 @@ func _pas(n:int,otra:={})->void:
 				e.inv[x]=1
 				for p in[["espada","esp"],["escudo","esc"]]:if x.begins_with(p[0]):e.eq[p[1]]=int(x.right(1))
 	e.pas=n;e.fl.c0=1;e.hora=11.
+var raf:=[]
 func _foto(n:String)->void:
 	await RenderingServer.frame_post_draw
 	var i:=get_viewport().get_texture().get_image();DirAccess.make_dir_recursive_absolute(dir);i.save_png(dir+n+".png")
