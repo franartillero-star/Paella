@@ -23,16 +23,45 @@ const RE:={anguila=[[.5,"losas"]],ficus=[[.55,"palancas"]],canon=[[.6,"palancas"
 const TXR:={losas="¡Se ha cerrado! Cada uno a la losa de su color. Todos a la vez.",palancas="¡Se ha cerrado! Dos palancas: hay que darles casi a la vez.",cebo="Por delante no le entra nada. Uno lo entretiene y los demás, por la espalda."}
 var co:="";var cok:=0;var los:=[];var ceb:="";var rei:=0;var hp0:=0.;var hol:=0
 func _equipo()->Array:return ([M.yo]+M.ots+M.com).filter(func(h):return not h.lejos and h.hp>0.)
+var pis:={};var vias:={}
+func _alcance()->void: ## suelo de la sala al que se llega andando
+	pis={};var k:=Mapa.ce(M.yo.p-Vector2(0,3));var q:=[k];pis[k]=1
+	while q.size()>0 and pis.size()<900:
+		var z:Vector2i=q.pop_back()
+		for d_ in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+			var w:Vector2i=z+d_
+			if not pis.has(w) and M.pasa(w.x,w.y,Ent.AND,M.yo):pis[w]=1;q.append(w)
+func via(h:Heroe,w:Vector2)->Vector2: ## hacia donde andar ahora para acabar en w rodeando lo que haya
+	if h.p.distance_to(w)<15.:return w
+	var v:Array=vias.get(h.h,[-99,[],Vector2.ZERO]);var c0:=Mapa.ce(h.p-Vector2(0,3))
+	if n-int(v[0])>24 or v[2]!=w:
+		var g:=Mapa.ce(w-Vector2(0,3));var de:={g:g};var q:=[g];var i:=0 ## desde el sitio hacia el que anda
+		while i<q.size() and not de.has(c0) and i<900:
+			var z:Vector2i=q[i];i+=1
+			for d_ in[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var x:Vector2i=z+d_
+				if not de.has(x) and(x==c0 or M.pasa(x.x,x.y,Ent.AND,h)):de[x]=z;q.append(x)
+		var L:=[]
+		if de.has(c0):
+			var z:Vector2i=c0
+			while z!=g and L.size()<80:z=de[z];L.append(Mapa.px(z))
+			if L.size()>0:L[-1]=w
+		v=[n,L,w];vias[h.h]=v
+	var P_:Array=v[1]
+	while P_.size()>1 and P_[0].distance_to(h.p)<7.:P_.pop_front()
+	return P_[0] if P_.size()>0 else w
 func _sit(q:Vector2)->Vector2:
-	for r in 10:
-		for a in 8:var w:=q+Vector2.from_angle(a*PI/4.)*r*8.;if M.yo.cabe(w,Ent.AND) and(sala=="" or M.sala_de(w)==sala):return w
+	for r in 14:
+		for a in 8:var w:=q+Vector2.from_angle(a*PI/4.)*r*8.;if M.yo.cabe(w,Ent.AND) and(pis.is_empty() or pis.has(Mapa.ce(w-Vector2(0,3)))) and _hol(w) and(sala=="" or M.sala_de(w)==sala):return w
 	return q
+func _hol(w:Vector2)->bool: ## ni pegada a otra ni en un pasillo de una casilla
+	return M.yo.cabe(w+Vector2(6,0),Ent.AND) and M.yo.cabe(w-Vector2(6,0),Ent.AND)
 func _centro()->Vector2:
 	if M.map.js.has("salas") and M.map.js.salas.has(sala):var o:Dictionary=M.map.js.salas[sala];return Vector2(int(o.x)*16+160,int(o.y)*16+98)
 	return cen
 func _reparte(k:String)->void: ## lo decide quien manda
 	var E_:=_equipo();if E_.size()<2:return
-	var o:=_centro();var L:=[]
+	_alcance();var o:=_centro();var L:=[]
 	match k:
 		"losas":for i in E_.size():var a:=-PI*.5+TAU*i/E_.size()+.3;var w:=_sit(o+Vector2(cos(a)*98.,sin(a)*44.));L.append([w.x,w.y,E_[i].h])
 		"palancas":for s in[-1,1]:var w:=_sit(o+Vector2(s*112.,s*22.));L.append([w.x,w.y,""])
@@ -46,12 +75,21 @@ func cierra(k:String,L:Array)->void:
 	if M.j.charla:M.j.charla.pon("cebo" if k=="cebo" else "reparto",true)
 func abre_(avisa:=true)->void:
 	if co=="":return
-	if G.arg.has("robot"):print("REPARTO abre ",t," a los ",cok)
+	if G.arg.has("robot"):print("REPARTO abre ",t," a los ",cok);if cok>2000:for x in los:var z=M.jue.heroe(x.h) if x.h!="" else _mano();print("   falta ",x.h," en ",x.p," t=",x.t," heroe ",z.p if z else null," est ",z.est if z else -1 ," hp ",z.hp if z else -1," suelo ",pis.size()," alli ",pis.has(Mapa.ce(z.p-Vector2(0,3))) if z else 0," via ",vias.get(z.h,0) if z else 0," cabe ",z.cabe(z.p,Ent.AND|Ent.NADA) if z else 0)
 	co="";los=[];ceb=""
 	if avisa:Net.game(["jro"]);hp=maxf(1.,hp-mx*.05)
 	st=ATUR;k=0;son("rompe");M.texto("¡ABIERTO!",p+Vector2(0,-70),Color("80ffd0"));M.sacude(5.);M.fx("aro",p)
+func _rescata()->void: ## un amigo que se ha quedado fuera al cerrarse la puerta, o trabado, entra con los demas
+	for x in M.com:
+		if x.lejos or x.hp<=0. or x.caido():continue
+		var k:String=x.h;var a:Array=tra.get(k,[x.p,0]);var quieto_:bool=a[0].distance_to(x.p)<2.;var hecho:bool=co=="palancas" and x!=_mano()
+		for l in los:if l.h==k and l.p.distance_to(x.p)<14. or l.h=="" and l.p.distance_to(x.p)<24.:hecho=true
+		tra[k]=[x.p,int(a[1])+1 if quieto_ and not hecho else 0]
+		if not pis.has(Mapa.ce(x.p-Vector2(0,3))) or int(tra[k][1])>=3:x.p=_sit(M.yo.p+Vector2(0,14));x.vel_=Vector2.ZERO;vias.erase(k);tra[k]=[x.p,0];M.fx("polvo",x.p)
+var tra:={}
 func cierre_()->void: ## cada paso mientras esta cerrado (en todos los moviles; solo abre quien manda)
 	cok+=1;var mando_:=not red
+	if mando_ and cok%40==20 and co!="cebo":_rescata()
 	match co:
 		"losas":
 			var T_Q:=_equipo();var si:=0
@@ -75,19 +113,23 @@ func tocan(q:Vector2)->void: ## un golpe ha dado cerca de una palanca
 	if co!="palancas":return
 	for i in los.size():
 		if los[i].p.distance_to(q)<23. and los[i].t<30:
-			los[i].t=200 if M.ots.is_empty() else 150;Snd.sfx("clic");M.fx("chispa",los[i].p+Vector2(0,-10))
+			los[i].t=400 if M.ots.is_empty() else 150;Snd.sfx("clic");M.fx("chispa",los[i].p+Vector2(0,-10))
 			if not red:Net.game(["jle",i,los[i].t])
+func _mano()->Heroe: ## el amigo que va a la otra palanca: el primero que este en pie
+	for x in M.com:if not x.lejos and x.hp>0. and not x.caido():return x
+	return null
 func ayuda(h:Heroe)->bool: ## los amigos que no lleva nadie ponen de su parte
 	var w:=Vector2.INF;var Y:=M.yo
 	match co:
 		"losas":for x in los:if x.h==h.h:w=x.p
 		"palancas":
-			if M.ots.is_empty() and h.ix==0: ## uno se va a la otra y la da cuando tu das la tuya
+			if M.ots.is_empty() and h==_mano(): ## uno se va a la otra y la da cuando tu das la tuya
 				var i:=0 if los[0].p.distance_to(Y.p)>los[1].p.distance_to(Y.p) else 1;w=los[i].p+Vector2(0,13)
-				if h.p.distance_to(w)<9. and los[1-i].t>0 and los[i].t==0:h.f=Vector2.UP;h._a(Heroe.ATA);h.combo=0;h.son("tajo1",-8.);tocan(los[i].p)
+				if h.p.distance_to(w)<(9. if los[1-i].t>240 else 30.) and los[1-i].t>0 and los[i].t==0:h.f=Vector2.UP;h._a(Heroe.ATA);h.combo=0;h.son("tajo1",-8.);tocan(los[i].p)
 		"cebo":if h.h==ceb:var o:=_centro();var a:=(h.p-o).angle()+.5;w=o+Vector2(cos(a)*104.,sin(a)*46.)
 	if w==Vector2.INF or h.est!=Heroe.LIB:return false
-	var d:=w-h.p;h.vel_=h.vel_.move_toward(d.normalized()*minf(1.95,d.length()*.25) if d.length()>2. else Vector2.ZERO,.2);h.mueve(h.vel_,Ent.AND|Ent.NADA,true);if h.vel_.length()>.2:h.f=h.vel_.normalized()
+	var fin_:=w;w=via(h,w) if co!="cebo" else w;var d:=w-h.p;if w!=fin_:d=d.normalized()*12.
+	h.vel_=h.vel_.move_toward(d.normalized()*minf(1.95,d.length()*.25) if d.length()>2. else Vector2.ZERO,.2);h.mueve(h.vel_,Ent.AND|Ent.NADA,true);if h.vel_.length()>.2:h.f=h.vel_.normalized()
 	else:h.f=(p-h.p).normalized()
 	return true
 func _dib_cierre(e:Lapiz)->void:
@@ -98,7 +140,7 @@ func _dib_cierre(e:Lapiz)->void:
 		var b_:=p-f.normalized()*hw*1.7;e.aro(b_,1.,11.+2.*g,2.,Color(.4,1.,.7,.9),true);e.obj("o_marca",b_,26.+3.*g,n*.05,Color(.6,1.6,1.))
 	for x in los:
 		if co=="losas":var cc:Color=Dat.H[x.h].col.lightened(.25);e.aro(x.p,1.,13.,2.6,Color(cc,1. if x.t>0 else .55+.4*g),true);e.disco(x.p,.8,11.,Color(cc,.75 if x.t>0 else .22),true);if x.t<=0:e.obj("o_marca",x.p,30.+3.*g,n*.04,Color(cc.r*1.5,cc.g*1.5,cc.b*1.5))
-		else:e.obj("o_inter%d"%int(x.t>0),x.p);e.aro(x.p,1.,13.,2.,Color(.4,1.,.7,.9) if x.t>0 else Color(1.,.8,.3,.5+.4*g),true);if x.t>0:e.aro(x.p,1.4,17.,2.4,Color(.4,1.,.7,.9),true,0.,TAU*x.t/200.)
+		else:e.obj("o_inter%d"%int(x.t>0),x.p);e.aro(x.p,1.,13.,2.,Color(.4,1.,.7,.9) if x.t>0 else Color(1.,.8,.3,.5+.4*g),true);if x.t>0:e.aro(x.p,1.4,17.,2.4,Color(.4,1.,.7,.9),true,0.,TAU*minf(1.,x.t/(400. if M.ots.is_empty() else 150.)))
 		if co!="losas" and x.t<=0:e.obj("o_marca",x.p,32.+3.*g,n*.04,Color(1.5,1.2,.5))
 var c:Dictionary;var fas:=1;var at:="";var cen:=Vector2.ZERO;var esp:=0;var ojo_:=0;var cop:=0;var cdb:=0;var tg:=Vector2.ZERO;var ncop:=[];var sola:=false;var mu:=0;var dorado:=false;var pared:=0
 func _init(kind:="",q:=Vector2.ZERO)->void:
@@ -141,7 +183,7 @@ func upd()->void:
 	elif st==ACTUA:_atq(h,u)
 	elif st==RECUP:
 		z=maxf(0.,z-1.)
-		if k>[60,46,34][fas-1]:st=VAGA;k=0;cd=[46,34,20][fas-1]+(46 if co!="" else 0)
+		if k>[60,46,34][fas-1]:st=VAGA;k=0;cd=[46,34,20][fas-1]+(0 if co=="" else(95 if M.ots.is_empty() else 60))
 func _mov(u:Vector2,L:float)->void:
 	var s:float=c.v*(1.+.15*(fas-1))/60.
 	match c.mov:

@@ -10,6 +10,9 @@ Los móviles hablan directamente entre ellos (UDP): quien abre la sala tiene una
 
 Gasto medido: unos 2–5 KB por segundo sin voz y por jugador. Con cinco, quien abre la sala sube unas cuatro veces eso.
 
+5. **Juegos de los cinco** (`juegos.gd`): cualquiera los propone; quien abrió la sala da la salida con la misma semilla para todos. En la carrera, cada móvil lleva su moto y quien abrió la sala, las de los que no tienen dueño; en el futbito, el balón; en el escondite, quién está pillado. El resultado lo reparte él, así que todos ven el mismo.
+6. **Jefes de equipo** (`jefe.gd`): cerrar y abrir al jefe son sucesos (`jre`, `jro`); pisar una losa o empujar una palanca se avisa con `jle`.
+
 ## Cortes
 - Hasta 8 s: no pasa nada, se sigue.
 - Más de 8 s: los demás siguen; el que se ha caído reintenta durante 90 s y al volver recibe la partida entera.

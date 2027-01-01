@@ -192,7 +192,8 @@ func _repar(b:Jefe)->bool: ## cerrado: a su losa o a la palanca mas cercana
 			if M.ots.size()>0:q_=0. if i==(0 if Net.role=="host" else 1) else 9.
 			if q_<md:md=q_;w_=x.p
 		if M.yo.p.distance_to(w_)<20.:bo.eje=(w_-M.yo.p).normalized()*.3;await tic(3);bo.b=G.ATQ;await tic(2);bo.b=0;await tic(20);return true
-	if w_!=Vector2.ZERO:bo.b=0;bo.eje=(w_-M.yo.p).limit_length(1.) if w_.distance_to(M.yo.p)>5. else Vector2.ZERO;await tic();return true
+	var wf:=w_;if w_!=Vector2.ZERO:w_=b.via(M.yo,w_)
+	if w_!=Vector2.ZERO:bo.b=0;bo.eje=(w_-M.yo.p).limit_length(1.) if wf!=w_ or w_.distance_to(M.yo.p)>5. else Vector2.ZERO;await tic();return true
 	return false
 func jefe()->void: ## pelea con el jefe que haya
 	co_=""
@@ -213,7 +214,7 @@ func jefe()->void: ## pelea con el jefe que haya
 			if c=="empujon" and L<70.:u0=tk;await pon("jose");await mira(u);await pulsa(G.DON);continue
 			if c=="esprint" and L<110.:u0=tk;await pon("joaquin");bo.eje=u;bo.b=G.DON;await tic(30);apaga();continue
 			if c=="reflejo" and am.length()>.3:u0=tk-90;await pon("nacho");await mira(u);bo.b=G.DON;await tic(50);apaga();continue
-		if await _repar(b):continue
+		if am.length()<.6 and await _repar(b):continue
 		if b.st==Bicho.ACTUA and b.at=="embiste" and L<90. or am.length()>.75:
 			bo.eje=(am.normalized() if am.length()>.3 else u.orthogonal()*(1. if (n/200)%2 else -1.));if M.yo.cd<=0:bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0
 			await tic(4);continue
