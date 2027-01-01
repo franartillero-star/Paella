@@ -21,6 +21,22 @@ func calle(x:int,y:int)->String:
 var par:={};var hondo:={} ## suelos puestos sobre la marcha: puente, seco. hondo: casillas con agua que se puede vaciar
 func pon(x:int,y:int,que:String,k:int)->void:
 	if den(x,y):col[y*w+x]=k;ter[y*w+x]=7;par[Vector2i(x,y)]=que;hondo.erase(Vector2i(x,y));sucio=true
+var tj:=PackedByteArray();var ES:={} ## tejados por donde se anda (octavos de casilla) y escaleras por cuadros de 256 px: [pie, hacia fuera, alto]
+func lee_tejados()->void:
+	if not tj.is_empty() or not ciudad:return
+	var b:=FileAccess.get_file_as_bytes("res://mapa/r_t.dat");var a:=b.decode_u32(0);var l:=b.decode_u32(4);var k:=b.decode_u32(8);tj=b.slice(16,16+k).decompress(a*l,FileAccess.COMPRESSION_DEFLATE);tjw=a;tjh=l
+	var J_:Dictionary=JSON.parse_string(b.slice(16+k).decompress(b.decode_u32(12),FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8());AN=J_.a.map(func(x):return [Vector2(x[0],x[1])*.16,float(x[2])*.16])
+	for e in J_.e:
+		var p:=Vector2(e[0],e[1])*.16;var g:=deg_to_rad(float(e[2]));var q:=Vector2i(int(p.x)>>8,int(p.y)>>8)
+		if not ES.has(q):ES[q]=[]
+		ES[q].append([p,Vector2(sin(g),cos(g)),float(e[3])*.16])
+var AN:=[];var tjw:=0;var tjh:=0
+func te_al(x:int,y:int)->float:return tj[y*tjw+x]*2. if x>=0 and y>=0 and x<tjw and y<tjh else 0. ## altura en pixeles del suelo del tejado, 0 si no se pisa
+func te_en(p:Vector2)->float:return te_al(floori(p.x/16.),floori(p.y/16.))
+func escaleras(q:Vector2,r:float)->Array:
+	var o:=[];var c:=Vector2i(int(q.x)>>8,int(q.y)>>8)
+	for y in range(-1,2):for x in range(-1,2):for e in ES.get(c+Vector2i(x,y),[]):if e[0].distance_to(q)<r:o.append(e)
+	return o
 static func ce(p:Vector2)->Vector2i:return Vector2i(floori(p.x/16.),floori(p.y/16.))
 static func px(v:Vector2i)->Vector2:return Vector2(v.x*16+8,v.y*16+10)
 func dibuja_mini()->ImageTexture: ## plano de la ciudad en miniatura

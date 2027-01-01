@@ -3,7 +3,7 @@ class_name Efe extends Ent
 const D:={chispa=14,humo=26,boom=34,aro=24,gota=26,polvo=20,zeta=40,tajo=16,txt=52,hojas=40,brillo=30,anillo=22,polvo2=30,luz=20,corazon=54,humito=34,fogon=9,corcho=9,tinta=26,zas=15,ono=44,nota=70}
 var k:=0;var txt:="";var col:=Color.WHITE;var ex:=0;var bri:=false;var lu:=0.;var lc:=Color(1,.8,.5);var B:=[];var giro:=0.;var se:=1.;var ra:=30.;var du:=16;var due:Heroe=null;var ti_:="h" ## ti_: h de lado, v de arriba abajo, u de abajo arriba, t estocada, o vuelta entera
 func _init(kind:="",q:=Vector2.ZERO,s:="",c:=Color.WHITE)->void:
-	t=kind;p=q;txt=s;col=c;y0=12;du=D.get(kind,20);bri=t in["chispa","boom","aro","tajo","brillo","anillo","luz","fogon","corcho","zas"]
+	t=kind;p=q;txt=s;col=c;y0=12;tej=M.nivel(q) if M!=null else 0.;du=D.get(kind,20);bri=t in["chispa","boom","aro","tajo","brillo","anillo","luz","fogon","corcho","zas"]
 	match t:
 		"fogon":lu=150.;lc=Color(1,.78,.42);for i in 5:B.append([Vector2.ZERO,Vector2.ZERO,randf_range(.6,1.)])
 		"tinta":for i in 12:B.append([Vector2.ZERO,Vector2(randf_range(-.6,1.9),randf_range(-2.4,-.3)),randf_range(1.2,3.)])

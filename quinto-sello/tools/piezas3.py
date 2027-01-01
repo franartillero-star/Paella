@@ -159,6 +159,16 @@ def vespino(e):
     e.grupo();[e.cap((x,15.8,-10.),(x,15.8,-19.4),.45,.45,'gri') for x in(-2.4,0,2.4)];e.cap((-2.4,15.8,-19.4),(2.4,15.8,-19.4),.45,.45,'gri');e.grupo();e.cap((0,15.4,-14.),(0,13.2,-14.4),.6,.6,'gri')
     e.grupo();e.cap((0,20.4,9.8),(0,25.6,8.2),1.,.9,'gri');e.grupo();e.cap((-1.,25.8,8.2),(-7.4,27.,5.2),.62,.62,'gri');e.cap((1.,25.8,8.2),(7.4,27.,5.2),.62,.62,'gri');[(e.grupo(),e.cap((s_*6.,26.8,5.8),(s_*8.8,27.2,4.4),1.,1.,'neg')) for s_ in(1,-1)]
     e.grupo();e.cil((0,22.4,12.4),2.5,2.1,1.5,'gri',0,rx(PI/2),.5);e.grupo();e.cil((0,22.4,14.),2.,2.,.35,'luz',0,rx(PI/2),.2);e.grupo();e.caja((0,13.,-20.6),(1.1,.9,.5),'roj',.3);e.grupo();e.caja((0,10.2,-20.8),(2.3,1.5,.25),'bla',.2)
+def escala(e): # un tramo de escalera de azotea: 16 px. Amarilla, para que se vea desde lejos que por ahi se sube
+    for s_ in(1,-1):e.grupo();e.caja((s_*4.6,8.,3.2),(.62,8.,.5),'ama',.15);e.grupo();e.caja((s_*4.6,8.,1.4),(.4,.5,1.7),'gri',.1)
+    for y in(2.,7.33,12.66):e.grupo();e.cap((-4.4,y,3.2),(4.4,y,3.2),.5,.5,'ama')
+def escala_t(e): # lo de arriba: dos asas que se doblan sobre el pretil
+    for s_ in(1,-1):e.grupo();e.cap((s_*4.6,0,3.2),(s_*4.6,12.,3.2),.6,.6,'ama');e.cap((s_*4.6,12.,3.2),(s_*4.6,14.6,.4),.6,.6,'ama');e.cap((s_*4.6,14.6,.4),(s_*4.6,13.4,-6.),.6,.6,'ama');e.cap((s_*4.6,13.4,-6.),(s_*4.6,0,-7.),.6,.6,'ama')
+    for y in(2.,7.3):e.grupo();e.cap((-4.4,y,3.2),(4.4,y,3.2),.5,.5,'ama')
+def antena(e): # la antena de la tele, con su raspa de pescado
+    e.grupo();e.cil((0,1.2,0),3.4,3.,1.2,'osc',0,None,.3);e.grupo();e.cap((0,1,0),(0,34,0),.75,.6,'gri');e.grupo();e.cap((0,31.,-9),(0,31.,11),.6,.6,'gri')
+    for i in range(7):e.grupo();l=7.4-i*.7;e.cap((-l,31.4,-8+i*3.),(l,31.4,-8+i*3.),.42,.42,'bla' if i%2 else 'gri')
+    e.grupo();e.caja((0,24.,.9),(1.6,2.2,.9),'roj',.3);e.grupo();e.cap((0,22.,0),(4.6,2.,3.),.3,.3,'neg')
 MOTO={1:('2c5cc0','f4f4f8'),2:('2a2a32','d84040'),3:('e88ab0','fff4f0'),4:('d8a828','2c2420'),5:('3c9460','f0e0a8')} # azul, negra, rosa, dorada y verde
 def gira_p(p,a):
     R=ry(a).astype(np.float32);p.a=[(P@R.T,N@R.T,C_,T) for P,N,C_,T in p.a];p.h=[(P@R.T,N@R.T,C_,U) for P,N,C_,U in p.h];return p
@@ -173,14 +183,14 @@ def una(k):
         return n,PZ_.junta()
     if t=='p':
         k_=dict(K_)
-        if n[7:]:k_['roj'],k_['cre']=[objetos.ramp(c_,7,1.1) for c_ in MOTO[int(n[7:])]] # las que se ganan
-        dict(patin=patin,vespino=vespino)[n[:7] if n!='patin' else n](e);PZ_.esc(k_,e);return n,PZ_.junta()
+        if n.startswith('vesp') and n[7:]:k_['roj'],k_['cre']=[objetos.ramp(c_,7,1.1) for c_ in MOTO[int(n[7:])]] # las que se ganan
+        dict(patin=patin,vespino=vespino,escala=escala,escala_t=escala_t,antena=antena)[n[:7] if n.startswith('vesp') else n](e);PZ_.esc(k_,e);return n,PZ_.junta()
     if t=='f':fiestas3.FI[n](e);PZ_.esc(K_,e,ao=n not in fiestas3.LIBRE);return n,PZ_.junta()
     if t=='o':objetos.OB[n][0](e);PZ_.esc(objetos.K_,e);return 'o_'+n,PZ_.junta()
     objetos.IC[n][0](e);PZ_.esc(objetos.K_,e,ao=False);mu=objetos.IC[n][5] or .85;PZ_.a=[(P*mu,N,C_,T) for P,N,C_,T in PZ_.a];return 'i_'+n,PZ_.junta()
 if __name__=='__main__':
     from multiprocessing import Pool
-    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino')]+[('p','vespino%d'%i) for i in MOTO]+[('f',n) for n in fiestas3.FI]
+    atlas();N=[('car' if n.startswith(('coche','furgo','bus')) else 'q',n) for n in props.Q]+[('o',n) for n in objetos.OB]+[('i',n) for n in objetos.IC]+[('p','patin'),('p','vespino'),('p','escala'),('p','escala_t'),('p','antena')]+[('p','vespino%d'%i) for i in MOTO]+[('f',n) for n in fiestas3.FI]
     with Pool(4) as p:R_=p.map(una,N,4)
     J={};bl=b'';tt=[]
     for n,(a,b) in R_:

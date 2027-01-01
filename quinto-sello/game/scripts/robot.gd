@@ -97,7 +97,8 @@ func _physics_process(_d:float)->void:
 		"hora":m.est.hora=float(a)
 		"inv":for x in q:m.est.inv[x]=1;m.est.obj=x
 		"esp":m.est.eq={esp=int(a),esc=2,ropa=1,anillo=0}
-		"b":G.bot=bo;bo.b=int(q[0]);t=int(q[1])
+		"di_":G.bot=bo;bo.eje=Vector2(float(q[0]),float(q[1]));bo.b=int(q[2]);t=int(q[3]) ## direccion en el mundo, botones y pasos
+		"b":G.bot=bo;bo.eje=Vector2.ZERO;bo.b=int(q[0]);t=int(q[1])
 		"e":G.bot=bo;bo.eje=Vector2(float(q[0]),float(q[1]));t=int(q[2])
 		"ir":G.bot=bo;irn=0;for i in q.size()/2:ir.append(Vector2(float(q[i*2])*16.,float(q[i*2+1])*16.))
 		"f":m.yo.f=Vector2(float(q[0]),float(q[1]))
@@ -160,6 +161,12 @@ func _physics_process(_d:float)->void:
 			if q[0]=="vidrio":for c_ in Mundo3.vidrios().e:for x_ in Mundo3.vidrios().e[c_]:if not m.rom.vid.has(x_[5]) and x_[0].distance_to(m.yo.p)<L_:L_=x_[0].distance_to(m.yo.p);me_=x_[0]+x_[1]*6.
 			if me_!=null:print("rom ",q[0]," a ",L_);if q.size()>2:m.yo.p=me_+Vector2(0,26)
 			if me_!=null:m.rom.golpe(me_+Vector2(-4,3),8.,q[1] if q.size()>1 else "bomba")
+		"escal": ## a la escalera mas cercana
+			var L_:=1e9;var me_:=[]
+			for c_ in m.map.ES:for x_ in m.map.ES[c_]:if x_[0].distance_to(m.yo.p)<L_:L_=x_[0].distance_to(m.yo.p);me_=x_
+			m.yo.p=me_[0]+me_[1]*10.;m.yo.f=-me_[1];print("escal ",me_," a ",L_," -> ",m.azo.escalera(m.yo))
+		"tej":var c_:=Vector2(float(q[0])*16.,float(q[1])*16.);m.yo.p=c_;m.yo.tej=m.map.te_en(c_-Vector2(0,3));print("tej ",m.yo.tej)
+		"arr":print("arr p=",m.yo.p/16.," tej=",m.yo.tej," z=",m.yo.z," est=",m.yo.est," ob=",m.azo.ob," com=",m.com.map(func(x):return [x.h,x.p.distance_to(m.yo.p)as int,x.tej as int,x.est,x.ip])," np=",m.azo.np," E=",m.E.values().map(func(x):return [x.t,x.tej as int,x.p.distance_to(m.yo.p)as int]))
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"lin":j.dlg.i=mini(int(q[0]),j.dlg.L.size()-1);j.dlg.k=999.;j.dlg._voz();t=int(q[1]) if q.size()>1 else 50
 		"ya":j.dlg.k=999.

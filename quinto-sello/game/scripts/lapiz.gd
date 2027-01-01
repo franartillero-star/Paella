@@ -24,7 +24,8 @@ func acaba()->void:
 		if n>0:bu[i].resize(420*20);mm.buffer=bu[i]
 		var me:ArrayMesh=ci[i].mesh;me.clear_surfaces()
 		if cv[i].size()>2:var A:=[];A.resize(Mesh.ARRAY_MAX);A[Mesh.ARRAY_VERTEX]=cv[i];A[Mesh.ARRAY_COLOR]=cc[i];me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A)
-static func v3(p:Vector2,z:=0.)->Vector3:return Vector3(p.x*.0625,z*.0625,p.y*.0625)
+static var bas:=0. ## altura del suelo de lo que se esta dibujando
+static func v3(p:Vector2,z:=0.)->Vector3:return Vector3(p.x*.0625,(z+bas)*.0625,p.y*.0625)
 func q(p:Vector2,z:=0.)->Vector2:return w.cam.unproject_position(v3(p,z))*esc ## del mundo a la capa de letras
 func _nodo(k:String,me:Mesh)->MeshInstance3D:
 	if not U.has(k):U[k]=[]
@@ -45,7 +46,7 @@ func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4
 	var x:=_nodo(n,F.m)
 	if x.material_override==null:var t:=ShaderMaterial.new();t.shader=sf;t.set_shader_parameter(&"hue",F.t);x.material_override=t
 	var t:ShaderMaterial=x.material_override;t.set_shader_parameter(&"cua",cu);t.set_shader_parameter(&"cara",ca);t.set_shader_parameter(&"vai",va);t.set_shader_parameter(&"mir",mi);t.set_shader_parameter(&"pre",pe);t.set_shader_parameter(&"sup",su);t.set_shader_parameter(&"tor",to);t.set_shader_parameter(&"tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter(&"des",des);t.set_shader_parameter(&"alfa",al*m.a)
-	var si:bool=al*m.a>.6 and w.map!=null and w.map.ciudad and w.hh.size()>0 and n.left(2)!="v_" and w.oculto(p)
+	var si:bool=al*m.a>.6 and w.map!=null and w.map.ciudad and w.hh.size()>0 and n.left(2)!="v_" and w.oculto(p,(bas+z)*.0625)
 	if si:
 		var s:ShaderMaterial=t.next_pass
 		if s==null:s=ShaderMaterial.new();s.shader=ss;s.render_priority=3;s.set_shader_parameter(&"hue",F.t);t.next_pass=s

@@ -48,7 +48,7 @@ func monta()->void: ## mapa nuevo
 	for x in["hoja","hierba"]:M3.mat(x).set_shader_parameter("tin",Vector4(1,1,1,1) if not A else Vector4(.62,.72,1.35,1))
 	s.set_shader_parameter("pared",Color(PAR.get(str(M.map.js.get("tema","")),"6b5c52")));cam(true);_am(true);w3.mira(Vector3(ce.x/16.,0,ce.y/16.));w3.trozos(true);lis=true
 const PAR:={aljibe="5c7470",raices="5c4838",cueva="5c4a40",barco="6c4c30",fuerte="745c50",inundada="4c6c7c",espejo="5c3c70",sello="40386c",faro="6c5848"}
-var gm:=0.;var gb:=0.;var pib:=.7;var cb:=Vector2.ZERO;var alb:=18.;var yv:=0.;var pw:=0. ## gm: lo que ha girado el jugador la camara; *b: camara normal, sin postal
+var yt:=0.;var gm:=0.;var gb:=0.;var pib:=.7;var cb:=Vector2.ZERO;var alb:=18.;var yv:=0.;var pw:=0. ## gm: lo que ha girado el jugador la camara; *b: camara normal, sin postal
 func gira(d:float)->void:if ciu:gm=wrapf(gm+d,-PI,PI);gman=n;gv=0.;gob=INF
 ## ---- las casas no se mueven: es la camara la que se asoma. Mira la calle que viene y planea el giro entero antes de empezarlo:
 ## un rumbo por cada paso del camino, con lo que cuesta no ver al protagonista y lo que cuesta marear a quien mira
@@ -58,18 +58,19 @@ var gman:=-999;var urg:=0.;var lsig:=[];var gv:=0.;var gob:=INF;var nec:=0.;var 
 static func _mal(t:float,t0:float,t1:float)->float:return 1. if t>t1 else .30*smoothstep(t0,t1,t)
 func _tapa(q:Vector2,ex:=false)->PackedFloat32Array: ## cuanto tapan las casas desde cada rumbo a quien este aqui. Se calcula una vez por sitio
 	var k:=Vector2i(int(q.x),int(q.y))
-	if not ex and vc_.has(k):return vc_[k]
+	var alt_:bool=yt>.3
+	if not ex and not alt_ and vc_.has(k):return vc_[k]
 	if vc_.size()>2600:vc_.clear()
-	var o:=PackedFloat32Array();o.resize(RU);var c:=Vector2(k.x+.5,k.y+.5);if ex or M.map.c(k.x,k.y)!=0:c=q
+	var o:=PackedFloat32Array();o.resize(RU);var c:=Vector2(k.x+.5,k.y+.5);if ex or alt_ or M.map.c(k.x,k.y)!=0:c=q
 	var t0:=tan(deg_to_rad(PIB));var t1:=tan(deg_to_rad(PIM));for i in RU:
-		var u:=Vector2(sin(i*TAU/RU),cos(i*TAU/RU));var p:=w3.pende(c,.5,u)
-		if ex and p<t1:var l:=Vector2(u.y,-u.x)*.45;p=maxf(p,maxf(w3.pende(c+l,.5,u),w3.pende(c-l,.5,u))) ## que se vea entero, no medio hombro detras de un mirador
+		var u:=Vector2(sin(i*TAU/RU),cos(i*TAU/RU));var p:=w3.pende(c,.5+yt,u)
+		if ex and p<t1:var l:=Vector2(u.y,-u.x)*.45;p=maxf(p,maxf(w3.pende(c+l,.5+yt,u),w3.pende(c-l,.5+yt,u))) ## que se vea entero, no medio hombro detras de un mirador
 		o[i]=_mal(p,t0,t1)
-	if not ex:vc_[k]=o
+	if not ex and not alt_:vc_[k]=o
 	return o
 func _sigue_()->Array: ## por donde parece que va a seguir, doblando con la calle
 	var q:=M.yo.p*.0625;var L:=[q];var d:=M.yo.vel_*60.*.0625
-	if d.length()<.7:return L
+	if d.length()<.7 or yt>.3:return L
 	d=d.normalized()
 	for i in int(AJ[5]):
 		var ok:=false
@@ -84,7 +85,7 @@ func _planea(g:float)->float: ## a que rumbo conviene ir girando (INF: quieta)
 	for i in RU:C[i]=absf(wrapf(i-u,-RU*.5,RU*.5))*cr+V0[i]
 	if L.size()==1: ## parado: solo si de verdad no se ve, y una vez
 		var n0:=posmod(roundi(u),RU);var m:=V0[n0]-AJ[3];var b:=-1
-		if V0[n0]<.9 and not w3.oculto(M.yo.p):return INF
+		if V0[n0]<.9 and not w3.oculto(M.yo.p,yt):return INF
 		m=maxf(m,.45)
 		for i in RU:var c:=V0[i]+absf(wrapf(i-u,-RU*.5,RU*.5))*.05;if c<m:m=c;b=i
 		return b*TAU/RU if b>=0 else INF
@@ -101,8 +102,8 @@ func _planea(g:float)->float: ## a que rumbo conviene ir girando (INF: quieta)
 func _asoma(ya:bool)->void:
 	var g:=deg_to_rad(-27.)+gm
 	if ya or n%4==0:
-		var u:=Vector2(sin(giro),cos(giro));var q:=M.yo.p*.0625;var a:=M.yo.vel_*60.*.0625;var lim:=tan(deg_to_rad(PIM+lerpf(8.,21.,smoothstep(AJ[10],AJ[10]*2.+12.,atr))));nec=w3.pende(q,.5,u)
-		if a.length()>1.:for k in[.5,1.]:var t:=w3.pende(q+a.limit_length(4.)*k,.5,u);if t<lim:nec=maxf(nec,t)
+		var u:=Vector2(sin(giro),cos(giro));var q:=M.yo.p*.0625;var a:=M.yo.vel_*60.*.0625;var lim:=tan(deg_to_rad(PIM+lerpf(8.,21.,smoothstep(AJ[10],AJ[10]*2.+12.,atr))));nec=w3.pende(q,.5+yt,u)
+		if a.length()>1.:for k in[.5,1.]:var t:=w3.pende(q+a.limit_length(4.)*k,.5+yt,u);if t<lim:nec=maxf(nec,t)
 		urg=0.
 		if gob!=INF and a.length()>1.: ## si al paso que va se va a tapar antes de que la camara llegue, que gire con mas ganas
 			for k in range(1,mini(6,lsig.size())):
@@ -113,7 +114,7 @@ func _asoma(ya:bool)->void:
 		for i in RU:var a:=i*TAU/RU;var c:=V[i]+.5*(V[posmod(i+1,RU)]+V[posmod(i-1,RU)])+.5*absf(angle_difference(g,a))/PI;if c<m:m=c;gob=a
 		if V[posmod(roundi(g/TAU*RU),RU)]<.3:gob=INF
 	elif n%8==0 and n>gman+150:gob=_planea(g)
-	if n%8==0:atr=clampf(atr+(8. if w3.oculto(M.yo.p) else -3.),0.,140.)
+	if n%8==0:atr=clampf(atr+(8. if w3.oculto(M.yo.p,yt) else -3.),0.,140.)
 	if gob!=INF:
 		var f:=angle_difference(g,gob)
 		if ya:gm=wrapf(gm+f,-PI,PI);gob=INF;gv=0.
@@ -126,6 +127,7 @@ func _asoma(ya:bool)->void:
 	pib=deg_to_rad(pt) if ya else lerpf(pib,deg_to_rad(pt),AJ[2]*(1.+.8*smoothstep(0.,40.,atr)) if deg_to_rad(pt)>pib else .012)
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
+	var at_:float=(M.yo.tej+(M.yo.z if M.yo.est in[Heroe.SUB,Heroe.SAL] else 0.))*.0625;yt=at_ if ya else lerpf(yt,at_,.075);if absf(yt-at_)<.01:yt=at_
 	if M.map.ciudad and M.foco==null and M.foto.is_empty():_asoma(ya)
 	var gq:=deg_to_rad(-27.)+gm if M.map.ciudad else deg_to_rad(16.);gb=gq if ya else lerp_angle(gb,gq,.14);giro=gb;pica=pib
 	var yo:=M.yo;var q:=yo.p
@@ -155,6 +157,7 @@ func cam(ya:=false)->void: ## un paso de camara
 	else:pun_=0.
 	if not M.foto.is_empty():
 		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.));var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,float(f.get("pi",.506)),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
+	if M.foco==null:yv+=yt*(1.-pw)
 	if M.cine and M.cine.on:M.cine.cam(self)
 	w3.giro=giro;w3.pica=pica;w3.lej=pw;w3.calla=pw>.25
 	W=Vector2(alz*R.x/maxf(1.,R.y),alz/sin(pica))*16.;cf=ce-W*.5
@@ -259,7 +262,8 @@ func _visibles()->void: ## mobiliario y arboles de alrededor
 		for y in range(a0.y,a1.y+1):
 			for x in range(a0.x,a1.x+1):
 				if M.mata_en(x,y):P.append([n_,Vector2(x*16+8,y*16+10)])
-	w3.piezas(P,mp.id=="a");GUI_=Barrio.cuerdas(M,LL) if ciu and not por and M.map.id=="r" else []
+	w3.piezas(P,mp.id=="a");if ciu and not por:w3.escalas(mp.escaleras(ce,me*1.25),M.azo)
+	GUI_=Barrio.cuerdas(M,LL) if ciu and not por and M.map.id=="r" else []
 ## ---------------------------------------------------------------- luces: [posicion, radio x, radio y, color, fuerza]
 func _junta(g:Rect2)->void:
 	L=[];var osc:=noc;var no:=noc if ciu else 0.;var P_:=func(q:Vector2,rx:float,ry:float,c:Color,w:float):if w>.02 and g.has_point(q):L.append([q,rx,ry,c,w])
@@ -359,7 +363,8 @@ func _dibuja(c:CanvasItem)->void:
 		for A in[M.C,M.E.values(),M.P,M.X,M.N]+([[M.posa],M.vida.filter(func(x):return x.p.distance_to(M.posa.c)>110.)] if M.posa!=null else [M.com,M.jugs().filter(func(h):return not h.lejos),M.vida]): ## para la foto, fuera pajaros y coches de delante
 			for x in A:
 				if x is Fotos:x.dib(e)
-				elif x and(g.has_point(x.p) or x.t in["rayo","onda"]):x.dib(e)
+				elif x and(g.has_point(x.p) or x.t in["rayo","onda"]):Lapiz.bas=x.tej;x.dib(e)
+		Lapiz.bas=0.
 	if manchado:manchado=false;w3.manchas(M.man)
 	for m_ in M.motos:if g.has_point(m_[0]):e.obj(M.vespino(),m_[0],0.,m_[1],Color.WHITE,1.,0.,.13);e.sombra(m_[0],11.,.4)
 	if M.arena.size()>0:for k in 48:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/48+M.n*.004)*M.arena[1];e.halo(q,7.+2.*sin(M.n*.08+k),7.,Color(.7,.4,1.,.9));e.mota(Lapiz.v3(q,7.+2.*sin(M.n*.08+k)),2.6,Color(.95,.85,1.),1)
@@ -373,6 +378,7 @@ func _dibuja(c:CanvasItem)->void:
 			var q:=Vector2(l[0],l[1]-2);if not g.has_point(q) or M.sala!="" and M.sala_de(q+Vector2(0,16))!=M.sala:continue
 			var co:=(Color(1,.5,.2) if l[2]<3 else(Color(.3,.7,1.) if l[2]==3 else Color(.7,.3,1.)));e.obj("o_antorcha%d"%(int(n/6.+l[0])%4),q+Vector2(0,8),12.,0.,Color.WHITE,.8);e.halo(q+Vector2(0,10),34.,26.,Color(co.r,co.g,co.b,.40+.06*sin(n*.27+l[0])))
 	if ciu and not por:M.rom.dib(e)
+	if ciu and not por and not M.cine.on and M.posa==null:M.azo.dib(e)
 	if M.fiesta:M.fiesta.dib(e)
 	if M.jue and not M.cine.on:M.jue.dib(e)
 	_motas(e);if not M.cine.on and M.posa==null:Guion.flecha(M,e)

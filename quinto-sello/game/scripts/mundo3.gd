@@ -101,10 +101,10 @@ func pende(q:Vector2,y:float,u:Vector2,tope:=1.)->float:
 		s+=.7 if s<8. else 1.
 	return t
 var calla:=false ## en las postales no hay siluetas
-func oculto(p:Vector2)->bool: ## le tapa una casa al que esta aqui? (en pixeles de juego)
+func oculto(p:Vector2,y:=0.)->bool: ## le tapa una casa al que esta aqui? (en pixeles de juego)
 	if hh.is_empty() or calla:return false
-	var q:=p*.0625;var d:=Vector3(cam.position.x-q.x,cam.position.y-.3,cam.position.z-q.y);var l:=Vector2(d.x,d.z).length()
-	return pende(q,.3,Vector2(d.x,d.z)/maxf(l,.01),d.y/maxf(l,.01))>d.y/maxf(l,.01)
+	var q:=p*.0625;var d:=Vector3(cam.position.x-q.x,cam.position.y-.3-y,cam.position.z-q.y);var l:=Vector2(d.x,d.z).length()
+	return pende(q,.3+y,Vector2(d.x,d.z)/maxf(l,.01),d.y/maxf(l,.01))>d.y/maxf(l,.01)
 func _lee(q:Vector2i)->PackedByteArray:
 	var i:=(q.y*nt.x+q.x)*3
 	if ix[i+1]==0:return PackedByteArray()
@@ -144,6 +144,19 @@ func trozos(ya:=false)->void:
 				tro.erase(q)
 const ARB:=["pino","pino2","ficus","platano","naranjo","jacaranda","palmera","palmera2","palmeron","datilera","cipres","arbusto","adelfa","buganvilla","chumbera_p","pita","roca0","roca1"]
 static func _lejos(q:Vector2i,c:Vector2)->float:return c.distance_to(c.clamp(Vector2(q)*32.,Vector2(q)*32.+Vector2(32,32)))
+var esm:={} ## las escaleras de las azoteas: tramos iguales uno encima de otro
+func escalas(L_:Array,az:Azotea)->void:
+	var D:={escala=PackedFloat32Array(),escala_t=PackedFloat32Array()}
+	for a in L_:
+		var q:Vector2=a[0]*.0625;var u:Vector2=a[1];var H:float=float(a[2])*.0625;var m:=maxi(1,roundi(H));var s:=H/m
+		for i in m:D.escala.append_array(PackedFloat32Array([u.y,0,u.x,q.x,0,s,0,i*s,-u.x,0,u.y,q.y]))
+		D.escala_t.append_array(PackedFloat32Array([u.y,0,u.x,q.x,0,1,0,H,-u.x,0,u.y,q.y]))
+	for n in D:
+		if not esm.has(n):var i:=MultiMeshInstance3D.new();i.multimesh=MultiMesh.new();i.multimesh.transform_format=MultiMesh.TRANSFORM_3D;i.multimesh.mesh=M3.pieza(n);add_child(i);esm[n]=i
+		var u:MultiMesh=esm[n].multimesh;var k:int=D[n].size()/12
+		if u.instance_count<k:u.instance_count=k+16
+		if k>0:D[n].resize(u.instance_count*12);u.buffer=D[n]
+		u.visible_instance_count=k;esm[n].custom_aabb=AABB(cen-Vector3(60,2,60),Vector3(120,30,120))
 func cambia()->void:if _seca():clt.update(cls)
 func piezas(L_:Array,otra:=false)->void: ## L_: [nombre, posicion en pixeles]
 	var D:={}

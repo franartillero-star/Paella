@@ -1,7 +1,7 @@
 class_name Ent extends RefCounted
 ## Cualquier cosa que vive en el mundo. p = pies en pixeles, z = altura
 static var M:Mundo=null
-var id:=0;var t:="";var p:=Vector2.ZERO;var z:=0.;var vz:=0.;var v:=Vector2.ZERO;var hw:=5.;var hh:=6.;var fin:=false;var n:=0;var y0:=0. ## y0: lo que va en el aire se apunta con la altura ya restada de p.y; y0 la devuelve al suelo
+var id:=0;var t:="";var p:=Vector2.ZERO;var z:=0.;var vz:=0.;var v:=Vector2.ZERO;var hw:=5.;var hh:=6.;var fin:=false;var n:=0;var tej:=0.;var y0:=0. ## tej: a que altura esta el suelo que pisa (azoteas) · y0: lo que va en el aire se apunta con la altura ya restada de p.y; y0 la devuelve al suelo
 enum{AND=1,NADA=2,VUELA=4,FANT=8,SALTO=16}
 func upd()->void:pass
 func son(n_:String,vol:=0.,pit:=1.,pv:=.05)->void:Snd.sfx(n_,vol,pit,pv,p)

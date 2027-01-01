@@ -334,8 +334,8 @@ func _i16(b:PackedByteArray,v:float)->void:var i:=b.size();b.resize(i+2);b.encod
 func _ang(v:Vector2)->int:return wrapi(roundi(v.angle()/TAU*256.),0,256)
 func _mio(m:Mundo)->PackedByteArray: ## como estoy: 17 bytes
 	var h:=m.yo;var b:=PackedByteArray();b.append(MAP_.find(m.map.id) if not m.trans else 255)
-	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),clampi(h.combo,0,7),maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0]);return b
-const TM:=17
+	_i16(b,h.p.x*2);_i16(b,h.p.y*2);b.append_array([_ang(h.f),h.est,mini(h.k,255),(1 if h.apu else 0)|(2 if h.sen else 0)|(clampi(h.mot,0,15)<<4),(4 if h.pat else 0)|(8 if h.corre else 0)|(16 if h.cont>0 else 0)|(32 if h.eje.length()>.12 else 0)|(64 if h.aire else 0),int(clampf(h.z*4,0,255)),int(h.hp*4),Dat.HE.find(h.h),mini(h.inv,255),clampi(h.combo,0,7),maxi(0,Dat.IT.keys().find(h.ens)),1 if m.j.ocupado() else 0,clampi(roundi((h.tej+h.z)*.5),0,255)]);return b
+const TM:=18
 func foto(m:Mundo)->void:
 	M=m
 	if role=="" or not playing:return
@@ -359,15 +359,15 @@ func _bichos(m:Mundo,ot:Heroe,b:PackedByteArray)->void: ## los que tiene cerca q
 	L.sort_custom(func(x,y):return x.p.distance_squared_to(ot.p)<y.p.distance_squared_to(ot.p) if x.jefe==y.jefe else x.jefe);L=L.slice(0,46);b.append(L.size())
 	for e in L:
 		var i:=b.size();b.resize(i+2);b.encode_u16(i,e.id&0xffff);b.append(Dat.B.keys().find(e.t) if not e.jefe else 100+Dat.J.keys().find(e.t));_i16(b,e.p.x*2);_i16(b,e.p.y*2)
-		b.append_array([int(clampf(e.z*2,0,255)),e.fr,e.st|(16 if e.flash>0 else 0)|(32 if e.hijo else 0)|(64 if e.rem else 0),int(clampf(e.hp/e.mx,0,1)*255) if e.hp<=0. or not e.jefe else maxi(1,int(e.hp/e.mx*255)),int(clampf(e.alfa,0,1)*255),_ang(e.f),mini(e.k,255)])
+		b.append_array([int(clampf(e.z*2,0,255)),e.fr,e.st|(16 if e.flash>0 else 0)|(32 if e.hijo else 0)|(64 if e.rem else 0)|(128 if e.tej>0. else 0),int(clampf(e.hp/e.mx,0,1)*255) if e.hp<=0. or not e.jefe else maxi(1,int(e.hp/e.mx*255)),int(clampf(e.alfa,0,1)*255),_ang(e.f),mini(e.k,255)])
 		if e.jefe:b.append_array([_ang(e.dir),e.ojo_,e.cop,mini(e.mu,255)])
 const MAP_:=["r","a","casas","d1","d2","d3","d4","d5","d6","d7","d8","s1","s2","s3","s4","des"]
 func _estado_rx(w:int,b:PackedByteArray)->void: ## asi esta otro jugador
 	var h:=M.de_pid(w);if h==null:return
 	h.lejos=b[0]>=MAP_.size() or MAP_[b[0]]!=M.map.id
 	if h.lejos:return
-	h.gan=Vector2(b.decode_u16(1),b.decode_u16(3))*.5;h.f=Vector2.from_angle(b[5]/256.*TAU);h.est=clampi(b[6],0,Heroe.FUE);h.k=b[7];h.apu=b[8]&1!=0;h.sen=b[8]&2!=0;h.mot=b[8]>>4;h.pat=b[9]&4!=0;h.corre=b[9]&8!=0;h.cont=20 if b[9]&16 else 0;h.eje=h.f if b[9]&32 else Vector2.ZERO;h.aire=1 if b[9]&64 else 0;h.z=b[10]/4.;h.hp=b[11]/4.
-	h.inv=b[13];h.combo=mini(b[14],7);h.ens=Dat.IT.keys()[b[15]%Dat.IT.size()];M.j.ocu_[w]=b[16]!=0
+	h.gan=Vector2(b.decode_u16(1),b.decode_u16(3))*.5;h.f=Vector2.from_angle(b[5]/256.*TAU);h.est=clampi(b[6],0,Heroe.SAL);h.k=b[7];h.apu=b[8]&1!=0;h.sen=b[8]&2!=0;h.mot=b[8]>>4;h.pat=b[9]&4!=0;h.corre=b[9]&8!=0;h.cont=20 if b[9]&16 else 0;h.eje=h.f if b[9]&32 else Vector2.ZERO;h.aire=1 if b[9]&64 else 0;h.z=b[10]/4.;h.hp=b[11]/4.
+	h.inv=b[13];h.combo=mini(b[14],7);h.ens=Dat.IT.keys()[b[15]%Dat.IT.size()];M.j.ocu_[w]=b[16]!=0;h.tej=maxf(0.,b[17]*2.-h.z) if b[17]*2.-h.z>12. else 0.
 func _foto_rx(w:int,b:PackedByteArray)->void:
 	var s:=b.decode_u16(0)
 	if fr_.has(w) and((s-int(fr_[w]))&0xffff)>32768 or b.size()<8+TM or M.map==null:return
@@ -388,7 +388,7 @@ func _foto_rx(w:int,b:PackedByteArray)->void:
 			var e=M.E.get(id);var P_:=Vector2(b.decode_u16(i+3),b.decode_u16(i+5))*.5
 			if e==null and not J and K<Dat.B.size():e=Bicho.new(Dat.B.keys()[K],P_);e.id=id;e.red=true;M.E[id]=e;M.fx("humo",P_)
 			if e:
-				e.gan=P_;e.z=b[i+7]*.5;e.fr=mini(b[i+8],13);e.st=b[i+9]&15;e.flash=maxi(e.flash,3) if b[i+9]&16 else e.flash;e.hijo=b[i+9]&32!=0;e.rem=b[i+9]&64!=0;e.hp=e.mx*b[i+10]/255.;e.alfa=b[i+11]/255.;e.f=Vector2.from_angle(b[i+12]/256.*TAU);e.k=b[i+13];e.res=0
+				e.gan=P_;e.z=b[i+7]*.5;e.fr=mini(b[i+8],13);e.st=b[i+9]&15;e.flash=maxi(e.flash,3) if b[i+9]&16 else e.flash;e.hijo=b[i+9]&32!=0;e.rem=b[i+9]&64!=0;e.tej=0. if b[i+9]&128==0 else(M.map.te_en(P_-Vector2(0,3)) if M.map.te_en(P_-Vector2(0,3))>0. else e.tej);e.hp=e.mx*b[i+10]/255.;e.alfa=b[i+11]/255.;e.f=Vector2.from_angle(b[i+12]/256.*TAU);e.k=b[i+13];e.res=0
 				if J:e.dir=Vector2.from_angle(b[i+14]/256.*TAU);e.ojo_=b[i+15]%5;e.cop=b[i+16]%4;e.mu=b[i+17];e.esp=0
 		i+=18 if J else 14
 	for id in M.E.keys(): ## los que ya no salen en las fotos

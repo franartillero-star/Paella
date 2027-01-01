@@ -85,6 +85,16 @@ def anima(quien,n=1):
     A['sen']=[dict(y=-8.7-.05*i,incl=-.14,pecho=.34+.03*i,cx=.02,pd=(.9,0,6.2),pi=(-.9,0,5.4),md=(-.5,-3.7+.1*i,5.6),mi=(-.5,-3.7+.1*i,5.0),mdp=(1,-.5,-.3),mip=(1,-.5,-.3),ojos=1.) for i in range(2)]
     A['mon']=[dict(y=-3.9,z=-1.2,incl=.12,pecho=.06,lado=.14*k,cz=-.12*k,cx=-.10,pd=(-.5,3.1,3.6),pi=(.5,3.1,3.6),md=(-.1,-3.9,6.5),mi=(-.1,-3.9,6.5),mdp=(.9,-.6,-.4),mip=(.9,-.6,-.4),coz=-2.4) for k in(0,1,-1)]
     A['paq']=[dict(y=-3.5,z=-1.4,incl=.06,cx=-.04,cy=.2,pd=(1.4,3.4,3.0),pi=(-1.4,3.4,3.0),md=(-1.5,-4.9,5.0),mi=(-1.5,-4.9,5.0),mdp=(.9,-.6,-.4),mip=(.9,-.6,-.4),coz=-2.4)]
+    # ---- 7.0: trepar por una escalera pegada a la pared, y saltar de una azotea a otra
+    E=[]
+    for i in range(8):
+        w=2*P*i/8;s1,s2=S(w),-S(w);E.append(dict(y=-.9+.25*C(2*w),z=-.6,x=.5*s1,lado=.07*s1,incl=.05,cx=-.34,tor=.16*s1,cy=-.10*s1,md=(.3,4.4+3.2*s1,5.0),mi=(.3,4.4+3.2*s2,5.0),mdp=(.8,-.8,-.2),mip=(.8,-.8,-.2),pd=(.3,2.6+2.5*s2,3.6),pi=(-.3,2.6+2.5*s1,3.6),pdg=-.1,pig=-.1,coz=-2.4,ojos=1.))
+    A['tre']=E
+    A['sal']=[est(2.2,-2.,-3.6,incl=.42,cx=-.2,md=(1.2,-5.,-4.4),mi=(1.2,-5.,-4.4),coz=1.),
+        dict(y=.4,incl=.30,cx=-.2,pecho=-.1,pd=(.3,4.6,3.6),pi=(-.3,.4,-5.6),pdg=.1,pig=.9,md=(3.6,2.6,2.),mi=(3.2,1.2,3.6),mdp=(.4,-.8,-.6),mip=(.4,-.8,-.6),salto=2.,coz=-3.4,boca=.6),
+        dict(y=.2,incl=.12,cx=.05,pd=(.6,3.4,2.4),pi=(-.6,2.6,-3.6),pdg=.2,pig=.6,md=(5.,4.4,-.4),mi=(5.,4.4,-.4),mdp=(.2,-.9,-.5),mip=(.2,-.9,-.5),salto=2.6,coz=-1.,boca=1.),
+        dict(y=-.4,incl=-.06,cx=.25,pd=(.9,1.,3.2),pi=(-.9,1.2,1.2),pdg=-.3,pig=-.1,md=(4.4,5.6,.6),mi=(4.4,5.6,.6),mdp=(.2,-.9,-.5),mip=(.2,-.9,-.5),salto=1.4,coz=3.,boca=.8),
+        est(3.2,-1.8,-4.8,incl=.52,cx=-.25,md=(1.8,-7.2,3.2),mi=(3.,-3.,-4.6),coz=2.4,enf=.5)]
     A['hab']=[dict(reposo(i*2,8,m),md=(.2+.8*S(P*i/2),-4.2-1.2*C(P*i/2),4.4),boca=1. if i%2 else 0.,cy=.08*S(P*i/2),cx=.05*(i%2)) for i in range(4)] # habla con las manos
     A['fid']=mania(quien,m);A.update(gestos(quien,m));A['a3']=remate(quien,T,A['a3']);A.update(propios(quien,T,A));return cara_de(A)
 def cara_de(A): # la cara acompana: se enfada al pegar, grita al rematar, sonrie al ganar

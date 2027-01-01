@@ -37,6 +37,7 @@ func _upd()->void:
 		p=p.lerp(gan,.3) if p.distance_to(gan)<60. else gan;return
 	if t=="ladrona":k+=1;Arranque.huye(self);return
 	if v.length()>.15: ## un golpe no los mete en la pared
+		if tej>0. and not jefe and v.length()>1.5 and _al_vacio():return
 		var ch_:=mueve(v,modo()&~FANT if cabe(p,modo()&~FANT) else modo());v*=.8 if lan<=0 else .90
 		if lan>0:_volando(ch_)
 	else:v=Vector2.ZERO
@@ -47,7 +48,7 @@ func _upd()->void:
 		if z<=0.:z=0.;vz=0.
 		if k>70:st=VAGA;k=0
 		return
-	var h:=M.obj(p)
+	var h:=M.obj(p,tej)
 	if h==null:_vaga(.5);return
 	var D:Vector2=h.p-p;var L:=D.length();var u:=D/maxf(L,.01)
 	if ale>0:ale-=1;f=u;return
@@ -109,7 +110,9 @@ func _vaga(s:=.6)->void:
 	if k%70==1:dir=Vector2.from_angle(randf()*TAU) if randf()<.7 else Vector2.ZERO
 	if p.distance_to(ini)>90.:dir=(ini-p).normalized()
 	if anda(dir,d[3]*s)!=Vector2.ZERO:dir=-dir
-func _pasa(s:int)->void:st=s;k=0
+func _pasa(s:int)->void:
+	st=s;k=0
+	if s==ACTUA and not red and M.yo!=null and M.yo.p.distance_to(p)<96. and con!="explota":Snd.sfx("tin",-13.,1.9,.03,p);M.X.append(Efe.new("brillo",p+Vector2(0,-Lapiz.alto("b_"+t)*.7),"",Color(1,1,.8))) ## el destello: ahi es cuando se para
 func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 	var vel:float=d[3]
 	match con:
@@ -291,6 +294,11 @@ func _cabeza(h:Heroe,D:Vector2,L:float,u:Vector2)->void:
 					var ch:=anda(dir,par.v);if ch!=Vector2.ZERO or k>45:M.sacude(2.);son("mazazo",-8.);_pasa(RECUP)
 				RECUP:if k>50:_pasa(VAGA)
 var lan:=0;var lay:={} ## lan: va por los aires de un batazo de Jose
+func _al_vacio()->bool: ## de un buen golpe, tejado abajo
+	var u:=v.normalized();var q:=p+u*15.
+	if M.map.te_en(q)>0. or M.azo.alto_casa(int(q.x)>>4,int(q.y)>>4)>tej-26.:return false
+	var c:=Mapa.ce(p+u*26.);if M.map.c(c.x,c.y)==1:return false
+	M.texto("¡AL VACÍO!",p+Vector2(0,-30),Color("ffe060"));son("esquiva",-4.,.6);M.suma_dos(.05);p+=u*18.;z=maxf(z,2.)+tej;tej=0.;v=u*maxf(3.4,v.length());hp=0.;M.muere(self,true);return true
 func _volando(ch_:Vector2)->void:
 	lan-=1;z=maxf(z,4.);if n%3==0:M.fx("polvo",p)
 	var h:=M.de_nombre("jose")

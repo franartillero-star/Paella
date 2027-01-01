@@ -2,7 +2,7 @@ class_name Proy extends Ent
 ## Proyectiles, bombas y zonas de dano. de=0 enemigo, 1 jugador local, 2 el otro jugador
 const K:={bote=["",0],plato=["",0],piedra=["piedra",1],tinta=["tinta",1],fuego=["fuego",3],papel=["papel",2],orbe=["orbe",2],orbev=["orbev",2],bala=["bala",1],pua=["piedra",1],hueso=["hueso",2],gota_b=["orbev",2],caca=["piedra",1],hielo_b=["cristal1",1],mordisco=["",0],chispazo=["orbe",2],rayo=["",0],aviso=["",0],reloj=["duro",4],onda=["",0],llama=["fuego",3],hoja=["mata",1],piedrag=["roca",1],corazon=["billete",1],garbanzo=["garbanzo",1]}
 var de:=0;var dan:=1.;var vida:=150;var k:=0;var ang_:=0.;var due:Heroe=null;var tar:Ent=null;var yad:={};var mo:=0;var ref:=false;var r:=6.;var fase:=0;var arg_:=0.
-func _init(kind:="",q:=Vector2.ZERO,w:=Vector2.ZERO,x:=1.,l:=150)->void:t=kind;p=q;v=w;dan=x;vida=l;hw=3;hh=4;y0=8
+func _init(kind:="",q:=Vector2.ZERO,w:=Vector2.ZERO,x:=1.,l:=150)->void:t=kind;p=q;v=w;dan=x;vida=l;hw=3;hh=4;y0=8;tej=M.nivel(q)
 func upd()->void:
 	k+=1
 	match t:
@@ -60,11 +60,11 @@ func upd()->void:
 			return
 		"viento":
 			p+=v;if de==1:M.pega_en(self,p,17.,1.5,"viento",7.);M.sopla(p)
-			if k>vida or M.map.c(floori(p.x/16),floori(p.y/16))==1:fin=true
+			if k>vida or _muro():fin=true
 			return
 		"escarcha":
 			p+=v;if de==1:M.pega_en(self,p,13.,2.5,"hielo",1.5)
-			M.hiela(p);if k>vida or M.map.c(floori(p.x/16),floori(p.y/16))==1:fin=true
+			M.hiela(p);if k>vida or _muro():fin=true
 			return
 		"llamita":
 			p+=v;v*=.9;if de==1:M.pega_en(self,p,12.,2.,"fuego",2.);M.quema(p)
@@ -83,13 +83,15 @@ func upd()->void:
 		fin=true;M.fx("chispa",p);return
 	if de==0:
 		var J:=M.yo
-		if J and J.mod==0 and absf(J.p.x-p.x)<9. and absf(J.p.y-8-p.y)<12.:
+		if J and J.mod==0 and absf(J.tej-tej)<26. and absf(J.p.x-p.x)<9. and absf(J.p.y-8-p.y)<12.:
 			var pa:=J.parando(p)
 			if pa>0 and J.est==Heroe.DON and not t in["chispazo","llama"]:refleja(J);return
+			if v!=Vector2.ZERO and not t in["chispazo","llama"] and J._para_arma(p-v*4.):J.pcd=40;J.inv=maxi(J.inv,20);refleja(J);M.texto("¡DEVUELTO!",J.p+Vector2(0,-44),Color("ffe080"));J.son("choque7",-3.,1.2);return ## un buen batazo lo manda de vuelta
 			if J.dano(dan,p-v*4) or pa>0:fin=v!=Vector2.ZERO
 	elif de==1:
 		if M.pega_en(self,p,9.,dan,"reflejo" if ref else("garbanzo" if t=="garbanzo" else "piedra"),3. if t!="garbanzo" else 1.7):fin=true
 		if M.cristal(p):fin=true
+func _muro()->bool:return not M.azo.pisa(floori(p.x/16),floori(p.y/16),VUELA,self) if tej>0. else M.map.c(floori(p.x/16),floori(p.y/16))==1
 func refleja(J:Heroe)->void: ## Nacho devuelve el disparo hacia donde apunta (con algo de ayuda)
 	de=1;ref=true;due=J;k=0;vida=110;dan=maxf(5.,J.ata()*1.8);v=M.apunta(J,J.f)*4.2;son("refleja");M.fx("aro",p);yad={};J.nv=minf(J.nmax(),J.nv+.5);M.avisa_ref(self)
 func dib(e:Lapiz)->void:

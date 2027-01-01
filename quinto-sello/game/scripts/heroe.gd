@@ -1,6 +1,6 @@
 class_name Heroe extends Ent
 ## Uno de los cinco. mod: 0 jugador de este movil, 1 amigo que sigue, 2 jugador del otro movil
-enum{LIB,ATA,CAR,DON,ESQ,DOL,OBJ,ENS,GAN,CAI,MUE,FUE}
+enum{LIB,ATA,CAR,DON,ESQ,DOL,OBJ,ENS,GAN,CAI,MUE,FUE,SUB,SAL} ## SUB trepa, SAL salta entre azoteas
 var h:="fran";var mod:=0;var pid:=0;var lejos:=false;var f:=Vector2.DOWN;var est:=LIB;var k:=0;var b:=0;var pb:=0;var eje:=Vector2.ZERO;var hp:=6.;var nv:=8.;var combo:=0;var buf:=0;var inv:=0;var carga:=0;var paso:=0.;var cd:=0;var dat:Dictionary;var ens:="";var gan:=Vector2.ZERO;var seg:=Vector2.ZERO;var rast:=[];var ix:=0;var gol:={};var cont:=0;var sobre:=false;var para:=0;var corre:=false;var agua:=false;var aire:=0;var emp:=0;var empd:=Vector2i.ZERO;var susto:=0;var fuera:=0;var nom:="";var fr:=0;var fl:=false;var fila:=0;var ulp:=Vector2.ZERO;var hielo:=0;var rev:=0.;var red_f:=0;var lento:=0;var tq:=0;var vel_:=Vector2.ZERO;var pd:=0.;var perf:=0;var bufe:=0;var psu:=0.;var pie:=0;var pat:=false
 var apu:=false;var man:=false;var tap_:=0;var cdf:=0;var dis:=99;var fue_:=0;var des:=0;var lar_:="esp";var sen:=false;var reg:=0;var abu:=0;var fid:=-1;var sit:=Vector2.ZERO;var sitk:=0;var tra:=0;var atas:=0;var cob:=false;var mot:=0;var paq:=-1;var gas:=0.;var vira:=0.;var der:=0.;var bot_:=0. ## apunta, dispara, desenvaina, se sienta, rebusca, se aburre… y moto
 func _init(quien:="fran",m:=0)->void:pon(quien);mod=m;hw=5;hh=7
@@ -29,6 +29,8 @@ func upd()->void:
 	if bufo>0:bufo-=1
 	if cd>0:cd-=1
 	if cont>0:cont-=1
+	if cta>0:cta-=1
+	if pcd>0:pcd-=1
 	if susto>0:susto-=1
 	if lento>0:lento-=1
 	if est!=CAI and est!=MUE:
@@ -36,10 +38,16 @@ func upd()->void:
 		if eq("anillo")==2 and n%540==0:hp=minf(vmax(),hp+1.)
 	_mira()
 	if eje.length()>.2 and est==LIB and not apu and not sen:f=eje.normalized()
+	if cgk>0:
+		cgk-=1
+		if cg==null or cg.hp<=0. or not M.E.has(cg.id):cgk=0;cg=null
+		elif pul(G.ATQ) and est in[LIB,ESQ,ATA,DON]:_devuelve()
 	k+=1
 	if est!=LIB and est!=CAR and est!=ATA:vel_=vel_.move_toward(Vector2.ZERO,.35)
 	if est!=LIB:sen=false;reg=0
+	if tej>0. and not est in[SUB,SAL]:_arriba()
 	match est:
+		SUB,SAL:_cruza()
 		LIB:_libre()
 		ATA:_ataca()
 		CAR:_carga()
@@ -62,7 +70,8 @@ func upd()->void:
 		FUE:
 			if k>34:p=seg;_a(LIB);inv=70
 	z=maxf(0.,z)
-	_suelo();_pisa();pb=b
+	if tej<=0. and not est in[SUB,SAL]:_suelo()
+	_pisa();pb=b
 	var av:=p.distance_to(ulp)
 	if av>.05 and av<40.:
 		pd+=av;paso+=av
@@ -108,6 +117,7 @@ func _libre()->void:
 	if pat and(pul(G.ATQ) or pul(G.ESQ) or pul(G.DON) or pul(G.OBJ)):
 		if not(pul(G.ATQ) and M.accion(self)):baja()
 		return
+	if tej>0. and pul(G.ESQ) and M.azo.salta(self,true):return
 	if cd<=0 and(pul(G.ESQ) or bufe>0):bufe=0;_a(ESQ);cd=24;inv=maxi(inv,13);son("esquiva",-5.);return
 	if (pul(G.DUO) or bufd>0) and M.duo_ya():bufd=0;return
 	if pul(G.ATQ) or buf>0:
@@ -136,7 +146,10 @@ func _libre()->void:
 		var o=M.map.oc.get(Mapa.ce(p+(Vector2(signf(eje.x),0) if absf(eje.x)>absf(eje.y) else Vector2(0,signf(eje.y)))*12.+Vector2(0,-3)));_puerta();var ch:=mueve(vel_,modo(),o==null or not o.t in["bloque","bloqueg","puerta","entrada","casa"])
 		if ch.x!=0.:vel_.x*=.3
 		if ch.y!=0.:vel_.y*=.3
-		if ch!=Vector2.ZERO and eje.length()>.3:
+		if tej>0.: ## arriba no se empuja nada: si se aprieta contra el borde, se salta al tejado de enfrente
+			if ch!=Vector2.ZERO and eje.length()>.7:M.azo.bor+=2 if corre else 1;if M.azo.bor>12:M.azo.bor=0;M.azo.salta(self,false)
+			else:M.azo.bor=0
+		elif ch!=Vector2.ZERO and eje.length()>.3:
 			var D_:=Vector2i(int(ch.x),0) if absf(eje.x)>absf(eje.y) else Vector2i(0,int(ch.y)) ## solo cuenta apretar de frente y siempre hacia el mismo lado
 			if D_!=empd or D_==Vector2i.ZERO or eje.normalized().dot(Vector2(D_))<.86 or apu:emp=0
 			empd=D_;emp+=1
@@ -297,7 +310,7 @@ func _ataca()->void: ## amago, golpe y recuperacion; se corta con una esquiva
 		mueve(f*(float(g_[4]) if em else .2)+vel_*(.8 if T<22 else .5),modo(),true)
 		if h=="jose" and combo==1 and em and k%3==0:M.fx("polvo",p)
 	else:mueve(vel_,modo(),true)
-	if k>=int(g_[2]) and k<=int(g_[3]):M.pega(self,p+Vector2(0,-8),alcance(),float(g_[6]),ata()*float(g_[7])*(1.6 if perf>0 else 1.)*(2. if sor>0 else 1.),str(g_[9]),float(g_[8]))
+	if k>=int(g_[2]) and k<=int(g_[3]):M.pega(self,p+Vector2(0,-8),alcance(),float(g_[6]),ata()*float(g_[7])*(1.6 if perf>0 and cta<=0 else 1.)*(2. if sor>0 else 1.)*(2.6 if cta>0 else 1.),str(g_[9]),float(g_[8]))
 	if h=="fran" and k==int(g_[2])+1 and combo>0:M.sacude(2.5 if combo<2 else 5.);M.fx("polvo2",p+f*22.);son("mazazo",-10.,1.25)
 	if k==int(g_[3]) and sor>0 and gol.size()>1:sor=0
 	if pul(G.ATQ) and k>3:buf=1
@@ -414,6 +427,53 @@ func parando(desde:Vector2)->int: ## 0 no, 1 bloqueo, 2 parada perfecta
 	if M.cubre(self):return 1
 	if est==LIB and eq("esc")>0 and eje.length()<.9 and ang(f,desde-p)<.9:return 1 if not corre else 0
 	return 0
+## ------------------------------------------------------------ el instante justo (7.0): parar o esquivar en el ultimo momento abre un hueco para devolverla
+var cg:Bicho=null;var cgk:=0;var cta:=0;var pcd:=0
+func _ocasion(desde:Vector2,tx:String,co:Color)->void:
+	var o:Bicho=null;var L:=150.
+	for x in M.E.values():
+		if x.hp<=0. or x.intocable():continue
+		var D:float=x.p.distance_to(desde)-(18. if x.jefe else 0.);if D<L:L=D;o=x
+	M.texto(tx,p+Vector2(0,-46),co);M.fx("aro",p+f*9.+Vector2(0,-13));G.vib(35)
+	if o==null:return
+	cg=o;cgk=46;son("tiempo7",-7.);M.X.append(Efe.new("zas",p.lerp(o.p,.5)+Vector2(0,-10),"",Color(1,.95,.7)))
+	if M.solo():M.lento_=60;M.vis.asoma(p.lerp(o.p,.5),.08,60.)
+	if not o.jefe:M.golpea(o,.4,(o.p-p).normalized()*2.2,"escudazo",self)
+	M.est.fl.paradas=int(M.est.fl.get("paradas",0))+1
+	if int(M.est.fl.paradas)==1:M.hud.aviso("¡AHORA! Mientras el tiempo va despacio, pulsa ATACAR y se la devuelves doblada.")
+func _devuelve()->void: ## cruza de un salto y suelta el ultimo golpe de su lista, con todo
+	var o:=cg;cg=null;cgk=0;buf=0;f=(o.p-p).normalized() if o.p.distance_to(p)>1. else f;var q:=o.p-f*(21.+(17. if o.jefe else 0.));var a0:=p
+	for i in range(8,0,-1):
+		var w:=p.lerp(q,i/8.);if cabe(w,modo()) and M.a_tiro(p,w):p=w;break
+	for i in 5:M.fx("polvo",a0.lerp(p,i/5.))
+	est_=[];for i in 9:est_.append([p.lerp(a0,i/9.),z,int(A.fa.x),atan2(f.x,f.y)])
+	inv=maxi(inv,50);yaw=atan2(f.x,f.y);cta=40;_a(ATA);combo=lis().size()-1;_tajo();son("tiempo7b",-6.);son("choque7",-6.,1.2);M.texto("¡CONTRAATAQUE!",p+Vector2(0,-50),Color("ffe060"));M.voz(h,"vic",.6)
+	if M.solo():M.lento_=14
+	nv=minf(nmax(),nv+1.);M.suma_dos(.10)
+func _para_arma(desde:Vector2)->bool: ## el arma contra lo que venga, recien empezado el golpe
+	return est==ATA and combo==0 and k<=([14,10,8][clampi(int(G.cfg.dif),0,2)]) and pcd<=0 and eq("esp")>0 and ang(f,desde-p)<1.35
+## ------------------------------------------------------------ azoteas (7.0)
+var vi:=[];var ip:=-1;var esp_:=0;var sin_:=0 ## vi: [como, desde, hasta, altura de salida, de llegada, pasos, arco]
+func _arriba()->void: ## sigue el suelo del tejado; si le han puesto en la calle (un viaje, una puerta), ya no esta arriba
+	var a:=M.map.te_en(p-Vector2(0,3)) if M.map.ciudad else 0.
+	if a>0.:tej=lerpf(tej,a,.3) if absf(a-tej)<40. else a;sin_=0
+	else:sin_+=1;if sin_>6 or not M.map.ciudad:tej=0.;sin_=0
+func cruza(v:Array)->void:
+	vi=v;_a(SUB if v[0] in["sube","baja"] else SAL);vel_=Vector2.ZERO;inv=maxi(inv,int(v[5])+12);apu=false;sen=false;reg=0;cgk=0;emp=0;f=(v[2]-v[1]).normalized() if v[0]!="baja" else (v[1]-v[2]).normalized();z=tej;tej=0.
+	if self==M.yo:M.azo.anota(v)
+	if est==SAL:son("esquiva",-5.,.8);M.fx("polvo",p)
+func _cruza()->void:
+	if vi.is_empty():_a(LIB);return
+	var u:=minf(1.,k/float(vi[5]));var a:Vector2=vi[1];var b_:Vector2=vi[2]
+	match vi[0]:
+		"sube":
+			var c:=smoothstep(.88,1.,u);p=p.lerp(a,.35) if c<=0. else a.lerp(b_,c);z=float(vi[4])*clampf(u/.88,0.,1.)+sin(c*PI)*6.
+			if k%13==3 and c<=0.:son("trepa",-9.)
+		"baja":
+			var c:=smoothstep(0.,.16,u);p=a.lerp(b_,c);z=float(vi[3])*(1.-smoothstep(.12,1.,u))
+			if k%7==3:son("trepa",-12.,1.2)
+		_:p=a.lerp(b_,u);z=maxf(0.,lerpf(vi[3],vi[4],u if vi[0]=="salta" else u*u)+float(vi[6])*4.*u*(1.-u))
+	if u>=1.:p=b_;tej=vi[4];z=0.;var w:=vi;vi=[];_a(LIB);M.azo.llega(self,w)
 ## ------------------------------------------------------------ dano
 func dano(d:float,desde:Vector2,tipo:="")->bool:
 	if mod!=0 or M.quieto() or est in[GAN,FUE,CAI,MUE,ENS]:return false
@@ -422,16 +482,18 @@ func dano(d:float,desde:Vector2,tipo:="")->bool:
 		if mej("r2"):nv=minf(nmax(),nv+1.5)
 		return false
 	if est==ESQ and k<12 and perf<=0 and tipo!="suelo":
-		perf=110;nv=minf(nmax(),nv+1.);M.texto("¡POR LOS PELOS!",p+Vector2(0,-42),Color("9cf0ff"));son("contra",-4.);M.fx("aro",p+Vector2(0,-13));G.vib(25)
+		perf=110;nv=minf(nmax(),nv+1.);son("contra",-4.);M.fx("aro",p+Vector2(0,-13));G.vib(25)
 		if mej("r1") and h=="joserra":sor=150
 		if M.solo():M.lento_=42
-		return false
+		_ocasion(desde,"¡POR LOS PELOS!",Color("9cf0ff"));return false
 	if inv>0:return false
+	if tipo!="suelo" and _para_arma(desde):
+		pcd=70;inv=34;f=(desde-p).normalized() if desde.distance_to(p)>1. else f;v=-f*1.2;M.cong=5;M.sacude(3.);son("choque7",-1.);M.fx("chispa",p+f*12.+Vector2(0,-12));_ocasion(desde,"¡PARADA!",Color("ffe080"));_a(LIB);return false
 	baja();var pa:=parando(desde) if tipo!="suelo" else 0
 	if pa>0:
 		son("para");M.fx("chispa",p+(desde-p).normalized()*10+Vector2(0,-9));v=(p-desde).normalized()*1.6;inv=10
 		if h=="nacho" and mej("n1"):for x in M.E.values():if x.p.distance_to(desde)<20. and x.hp>0.:M.golpea(x,ata()*.9,(x.p-p).normalized()*5.,"escudazo",self)
-		if pa==2:nv=minf(nmax(),nv+1.);M.cong=4;M.texto("¡PERFECTO!",p+Vector2(0,-42),Color("ffe080"))
+		if pa==2:nv=minf(nmax(),nv+1.);M.cong=4;_ocasion(desde,"¡PERFECTO!",Color("ffe080"))
 		return false
 	if est==ATA and h=="fran" and mej("f3"):hp-=maxf(.5,snappedf(d*.5*dat.def,.5));inv=50;M.cong=4;M.sacude(3.);M.vis.rojo=.7;son("dolor",-4.);M.nota("dolor",self);_rev();return true
 	d*=dat.def*[1.,.85,.7,.55][eq("ropa")]*(.85 if eq("anillo")==6 else 1.)*[.6,1.,1.35][int(G.cfg.dif)]
@@ -449,6 +511,9 @@ func _sigue()->void: ## cada uno anda por su cuenta: guarda su sitio, arranca, f
 	if susto>0:susto-=1
 	k+=1;if cd>0:cd-=1
 	if est==DON and aire==2:return ## esta en un ataque de dos
+	if est in[SUB,SAL]:_cruza();return
+	if M.map.ciudad and not M.map.tj.is_empty() and M.azo.amigo(self):return
+	if tej>0.:tej=lerpf(tej,M.map.te_en(p-Vector2(0,3)),.3) if M.map.te_en(p-Vector2(0,3))>0. else tej
 	var ant:=p;var pe:Bicho=null;var L:=p.distance_to(J.p)
 	if sen and not J.sen:sen=false
 	if M.otro==null and est in[LIB,ATA] and not M.quieto() and J.est!=ENS and not J.sen and not J.pat and ix<3:pe=_presa(J)
@@ -505,7 +570,7 @@ func _forma(J:Heroe,L:float)->void:
 		else:q=p
 	var d:=q-p;var D:=d.length()
 	if L>190. or D>190.:
-		p=J.rast[mini(6+ix*6,J.rast.size()-1)][0] if J.rast.size()>0 else J.p;vel_=Vector2.ZERO;sit=p;return
+		p=J.rast[mini(6+ix*6,J.rast.size()-1)][0] if J.rast.size()>0 else J.p;vel_=Vector2.ZERO;sit=p;tej=J.tej;return
 	var vm:=maxf(vel()*1.2/60.,s*1.1)*(1.3 if D>34. else 1.);var w:=Vector2.ZERO
 	if D>(3.5 if s>.25 else 6.):w=d/D*minf(vm,D*.085)
 	vel_=vel_.move_toward(w+_aparte(),.15);if w==Vector2.ZERO and vel_.length()<.12:vel_=Vector2.ZERO
@@ -566,6 +631,8 @@ func _cuerpo()->void: ## que hacen las piernas, el tronco y la cabeza en este pa
 	if fija!="":A.pon(fija,fijaq,true,0.);A.uw=0.;A.fs.w=0.;return
 	var gs:=_gesto(mo)
 	match est:
+		SUB:A.pon("tre",z/5.6,true,6.)
+		SAL:var u_:=k/maxf(1.,float(vi[5])) if vi.size()>0 else .5;A.pon("sal",0. if u_<.10 else(1. if u_<.34 else(2. if u_<.66 else(3. if u_<.96 else 4.))),false,7.)
 		LIB:
 			if gs:pass
 			elif sen:A.pon("sen",n/34.,true,14.)
@@ -642,7 +709,7 @@ func dib(e:Lapiz)->void:
 	if est==FUE:
 		if k<18:var s:=1.-k/18.;e.cuerpo(M.ropa(h),p,-k*.9,yaw+k*.12,A,Color(s,s,s),Vector4.ZERO,1.,maxf(.05,s))
 		return
-	var al:=.5 if inv>14 and inv<9999 and est!=DON and est!=ESQ and n%10<5 and mod!=1 and not sen else 1. ## recien golpeado: se transparenta a pulsos, pero no se deja de ver
+	var al:=.5 if inv>14 and inv<9999 and est!=DON and est<SUB and est!=ESQ and n%10<5 and mod!=1 and not sen else 1. ## recien golpeado: se transparenta a pulsos, pero no se deja de ver
 	var de:=Vector4.ZERO;var H:=e.alto(M.ropa(h))+z;var zz:=z
 	if est==DOL and k<6:de=Vector4(1,.25,.2,.75)
 	if est==CAR and k>lcar()-2 and n%8<4:de=Vector4(1,.85,.4,.45)
@@ -658,6 +725,8 @@ func dib(e:Lapiz)->void:
 	if agua and not pat:
 		zz=-13.+sin(n*.09)*1.2;e.aro(p,1.2,8.+2.*sin(n*.07),1.3,Color(.85,.97,1.,.55));e.aro(p,1.2,12.+fposmod(n*.08,6.),1.,Color(.85,.97,1.,.30))
 		if M.est.inv.has("flotador") and est!=GAN:e.obj("i_flotador",p,4.+sin(n*.09)*1.2,yaw)
+	if cgk>0 and cg!=null and self==M.yo: ## a quien devolversela
+		var g_:=cgk/46.;e.aro(cg.p,1.4,14.+30.*g_,2.6,Color(1,.90,.35,.95),true);e.aro(cg.p,1.2,13.,1.6,Color(1,1,.85,.8),true);e.c.draw_set_transform(e.q(cg.p,e.alto("b_"+cg.t)+22.),0.,Vector2.ONE*(1.+.12*sin(n*.5)));T.h(e.c,"¡ATACA!",Vector2(0,0),Color("ffe060"),0,8.5);e.c.draw_set_transform(Vector2.ZERO)
 	var ic:=inc if est!=ESQ and est!=CAI else Vector2.ZERO
 	if mot>0:var r_:=Vector2(cos(der),-sin(der));ic=r_*vira*.42;zz+=0.
 	e.cuerpo(M.ropa(h),p,zz,yaw,A,Color.WHITE,de,al,1.,ic)

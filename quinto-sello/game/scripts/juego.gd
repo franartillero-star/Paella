@@ -63,7 +63,7 @@ func al_titulo()->void:
 	m.map=null;Snd.para();lee_ranuras();menu.abre("titulo");Snd.music("titulo")
 func guarda(_f:=false)->void:
 	if not jugando or slot=="" or m.map==null or est.mapa=="des":return
-	est.x=m.yo.p.x if m.yo.est!=Heroe.FUE else m.yo.seg.x;est.y=m.yo.p.y if m.yo.est!=Heroe.FUE else m.yo.seg.y;est.mapa=m.map.id;var d:=est.duplicate()
+	var su_:bool=m.yo.est in[Heroe.FUE,Heroe.SUB,Heroe.SAL] or m.yo.tej>0.;est.x=m.yo.seg.x if su_ else m.yo.p.x;est.y=m.yo.seg.y if su_ else m.yo.p.y;est.mapa=m.map.id;var d:=est.duplicate()
 	if m.map.ciudad and m.map.id=="r" and m.arena.size()>0:d.x=m.arena[0].x;d.y=m.arena[0].y
 	G.guarda(slot,d)
 func _notification(w:int)->void:

@@ -2,7 +2,7 @@ class_name Cuerpo extends Ent
 ## Un bicho vencido: sale despedido, da con el suelo, rueda, se queda un rato y se deshace en un charco de tinta
 var k:=0;var nf:="";var fr:=0;var ca:=0.;var vc:=0.;var ro:=Vector2.RIGHT;var gi:=0.;var esc:=1.;var pu:=false;var al_:=30.;var A_:Anim=null
 func _init(b:Bicho)->void:
-	t="cuerpo";nf="b_"+b.t;p=b.p;yaw=b.yaw;z=b.z;fr=11;hw=4.;hh=5.;var e:Vector2=b.v;v=(e*1.15).limit_length(11.) if e.length()>.5 else -b.f*1.6
+	t="cuerpo";nf="b_"+b.t;p=b.p;yaw=b.yaw;z=b.z;tej=b.tej;fr=11;hw=4.;hh=5.;var e:Vector2=b.v;v=(e*1.15).limit_length(11.) if e.length()>.5 else -b.f*1.6
 	vz=clampf(1.2+v.length()*.22,1.2,3.4);ro=v.normalized();vc=.10+v.length()*.022;gi=randf_range(-.07,.07);al_=maxf(12.,Lapiz.alto(nf))
 func upd()->void:
 	k+=1

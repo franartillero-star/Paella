@@ -179,7 +179,7 @@ class Tapa extends Ent:
 ## ------------------------------------------------------------------ onda que se abre por el suelo (solo se ve) y brasas
 class Onda extends Ent:
 	var r:=60.;var c:=Color.WHITE;var k:=0
-	func _init(q:Vector2,r_:float,c_:Color)->void:p=q;r=r_;c=c_
+	func _init(q:Vector2,r_:float,c_:Color)->void:p=q;r=r_;c=c_;tej=M.nivel(q)
 	func upd()->void:k+=1;fin=k>20
 	func dib(e:Lapiz)->void:var u:=1.-pow(1.-k/20.,2.4);var a_:=1.-k/20.;e.aro(p,1.6,maxf(3.,r*u),9.*a_+1.,Color(c.r,c.g,c.b,.75*a_),true);e.aro(p,1.9,maxf(2.,r*u*.72),4.*a_+.5,Color(1,1,1,.5*a_),true)
 class Brasa extends Ent:

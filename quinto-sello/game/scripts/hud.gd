@@ -159,6 +159,10 @@ func _draw()->void:
 		if G.used_touch:T.s(self,M.ctx,j.mando.pos_(0)+Vector2(0,-j.mando.rad(0)-5),T.ORO,0)
 		else:
 			var w:=T.w(M.ctx)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),T.ORO,7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("d84848"),true,-1.,true);T.s(self,"A" if G.pad_seen else "J",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,M.ctx,q+Vector2(17,10.6),T.CRE,-1,false)
+	if M.yo.tej>0. and M.azo.ob.size()>0 and not M.quieto():
+		var tx_:="SALTAR" if M.azo.ob[1]>0. else "¡ABAJO!"
+		if G.used_touch:T.s(self,tx_,j.mando.pos_(3)+Vector2(0,-j.mando.rad(3)-4),Color("9cf0ff"),0)
+		elif M.ctx=="":var w:=T.w(tx_)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),Color("9cf0ff"),7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("38a070"),true,-1.,true);T.s(self,"B" if G.pad_seen else "L",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,tx_,q+Vector2(17,10.6),T.CRE,-1,false)
 ## plano redondo con el objetivo (arriba a la derecha)
 var pm:PackedVector2Array=[];var pu:PackedVector2Array=[]
 func _plano(V:Vector2,e:Dictionary)->void:
