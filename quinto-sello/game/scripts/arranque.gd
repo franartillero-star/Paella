@@ -38,7 +38,9 @@ static func late(m:Mundo,b:int)->void:m.j.mando.pul[b]=10
 static func suelta(m:Mundo)->void: ## quien manda: la ladrona aparece delante del bar
 	if m.est.fl.has("jam") or lad(m)!=null:return
 	i_=0;tir=70;gri=0;nac=m.n;var R:=ruta();var b:=m.cria("ladrona",R[4]);b.mision="ladrona";b.f=(R[5]-R[4]).normalized();i_=5;m.j.charla.pon("persec",true);Snd.sfx("sombra")
-static func ataja(b:Bicho)->void:var R:=ruta();i_=maxi(i_,R.size()-10);b.p=R[i_] ## si alguien llega antes a la fuente, aparece por la otra esquina
+static func ataja(b:Bicho)->void:
+	var R:=ruta()
+	if i_<R.size()-10:i_=R.size()-10;b.p=R[i_] ## si alguien llega antes a la fuente, aparece por la otra esquina
 static func huye(b:Bicho)->void:
 	var M:Mundo=Ent.M;var R:=ruta();var h:=M.obj(b.p)
 	if h==null:return
@@ -46,6 +48,7 @@ static func huye(b:Bicho)->void:
 	if d<70.:s=3.1
 	elif d<125.:s=2.35
 	elif d<190.:s=1.25
+	if i_>=R.size()-11:s=maxf(s,2.1) ## la recta de la fuente la hace sin esperar a nadie
 	if b.st==Bicho.ATUR:
 		if b.k>40:b.st=Bicho.VAGA
 		return

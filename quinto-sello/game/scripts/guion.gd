@@ -114,7 +114,7 @@ static func puebla(m:Mundo)->void:
 		P.call("casa_abuela","abuela",8,3);P.call("yamina","yamina",6,2);P.call("hospital","enfermera",3,3);P.call("mercado","vijay",8,3);P.call("pena","pescador",8,1);P.call("taller","samuel",6,3)
 		for g in[["cafe","paco",3,1],["churros","encarni",4,1],["ultra","mimuna",12,1],["teteria","hamed",2,1],["barbero","pepe",5,3],["discos","toni",13,4],["libros","marga",13,3],["telas","salomon",12,3],["portal","pura",11,3],["portal_real","nora",6,4],["motos","piston",13,3],["chiringo","loli",4,1]]:P.call(g[0],g[1],g[2],g[3])
 		for g in[["cafe","senor",11,5],["cafe","chavala",13,5],["churros","taxista",8,4],["teteria","senor",9,5],["barbero","chaval",4,5],["discos","chaval",7,6],["discos","chavala",3,2],["libros","senor",8,5],["telas","enfermera",8,2],["motos","chaval",6,5],["chiringo","chavala",8,4],["chiringo","pescador",12,5],["ultra","senor",7,3],["portal","senor",3,6]]: ## clientela
-			if (int(es.hora)+g[0].length())%3!=0 or g[0] in["cafe","chiringo"]:P.call(g[0],"c_%s_%s"%[g[0],g[1]],g[2],g[3],g[1])
+			if Barrio.abierto(g[0],float(es.hora)) and((int(es.hora)+g[0].length())%3!=0 or g[0] in["cafe","chiringo"]):P.call(g[0],"c_%s_%s"%[g[0],g[1]],g[2],g[3],g[1])
 		if es.mis.has("nora") and int(es.mis.nora.s)==1:
 			for g in[["libros","dani",15,1],["teteria","yas",15,2],["churros","ruben",15,1]]:if not es.fl.has("ll_nora_"+g[1]):P.call(g[0],g[1],g[2],g[3])
 		if es.mis.has("nora") and int(es.mis.nora.s)==2:P.call("portal_real","dani",8,5);P.call("portal_real","yas",9,4);P.call("portal_real","ruben",5,5)
@@ -387,7 +387,7 @@ static func nom_coa(k:String)->String:
 static func tick(m:Mundo)->void:
 	var es:=m.est;var id:=m.map.id
 	if id=="des":m.j.des_tick();return
-	if m.map.ciudad:_pasean(m)
+	if m.map.ciudad:_pasean(m);Barrio.tick(m)
 	if int(es.pas)<4 and not m.quieto():Arranque.mira(m)
 	if m.n%15!=0 or m.quieto() or m.yo.caido():return
 	if m.map.ciudad:
@@ -485,10 +485,11 @@ static func _gem_ya(m:Mundo,g:String)->void:
 	for i in 2:var c:Cosa=m.CK.get("%d,%dgemela"%[PAR[g][1]+i*7,PAR[g][2]]);if c:c.s=1;Net.game(["cos",c.clave+c.t,1,c.c.x,c.c.y,0])
 	Snd.sfx("secreto");da(PAR[g][4],m.yo)
 static func _pasean(m:Mundo)->void: ## gente de paso, solo en este movil
-	if m.map.id!="r" or m.n%50!=0:return
+	if m.map.id!="r" or m.n%(14 if m.n>40 else 2)!=0:return
 	m.N=m.N.filter(func(g):return g.fijo or g.p.distance_to(m.yo.p)<520.)
-	var L:=m.N.filter(func(g):return not g.fijo);if L.size()>=(5 if not m.noche() else 2) or m.arena.size()>0 or es_noche1(m):return
-	var a:=randf()*TAU;var q:=m.yo.p+m.vis.a_mundo(Vector2(cos(a)*(m.vista().x*.56+24),sin(a)*(m.vista().y*.56+34)));var c:=Mapa.ce(q)
+	var L:=m.N.filter(func(g):return not g.fijo);if L.size()>=Barrio.aforo(m) or m.arena.size()>0 or es_noche1(m):return
+	var a:=randf()*TAU;var le_:=1. if m.n>40 else randf_range(.35,1.) ## al llegar, la calle ya tiene gente
+	var q:=m.yo.p+m.vis.a_mundo(Vector2(cos(a)*(m.vista().x*.56+24),sin(a)*(m.vista().y*.56+34))*le_);var c:=Mapa.ce(q)
 	if m.map.c(c.x,c.y)==0 and m.map.te(c.x,c.y)in[6,7,14,17,18,2] and m.pasa(c.x,c.y,1,m.yo) :
 		var g:=Gente.new("",["chaval","chavala","senor","enfermera","yamina","abdel","vijay","samuel","raquel","taxista"][randi()%10],Mapa.px(c),false);g.habla="x";m.N.append(g)
 static func es_noche1(m:Mundo)->bool:return m.est.fl.has("tormenta")

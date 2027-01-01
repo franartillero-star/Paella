@@ -992,7 +992,7 @@ func sitio_mancha(s:Vector2i)->Vector2: ## punto despejado y fijo dentro del sec
 		for y in range(-1,2):for x in range(-1,2):if map.c(c.x+x,c.y+y)!=0 or map.oc.has(c+Vector2i(x,y)):ok=false
 		if not ok or not map.te(c.x,c.y)in[2,4,5,7,10,11,13,14,15,16,17,18,20]:continue ## nunca en mitad de la calzada
 		var q:=Mapa.px(c)
-		for g in N:if g.fijo and g.p.distance_to(q)<190.:ok=false
+		for g in N:if g.fijo and g.ini.distance_to(q)<190.:ok=false
 		for t in C:if t.t in["tienda","parada","casa","banco","entrada"] and t.p.distance_to(q)<150.:ok=false
 		if ok:return q
 	return Vector2.ZERO
@@ -1053,7 +1053,7 @@ func _haz_calma(z:String,q:Vector2)->void:
 	var hf:=hacen_falta(z)
 	if v<hf:hud.aviso("Mancha borrada en %s: %d de %d."%[Dat.RN[z],v,hf])
 	elif v==hf:
-		hud.aviso("¡%s recupera la calma!"%Dat.RN[z]);Snd.sfx("secreto");if manda():duros(60)
+		hud.aviso("¡%s recupera la calma!"%Dat.RN[z]);Snd.sfx("secreto");Barrio.celebra(self,z,q);if manda():duros(60)
 		if manda() and en_calma()in[3,6,9]:Guion.da("caja",yo)
 # ==================================================================== tiempo que hace
 func _tiempo()->void:

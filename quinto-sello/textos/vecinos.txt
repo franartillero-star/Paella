@@ -323,3 +323,100 @@ Hay torrijas en la cocina. Una. Bueno, dos. Coged las que queráis.
 Veintisiete años rompiendo el ayuno solo con el niño. Hoy no caben las sillas.
 @hamed+f_ramadan
 Cuando cae el sol, esta mesa no tiene fin. Sentaos.
+@paco+cerrado
+Está cerrado, pero la cafetera no duerme. Yo tampoco.
+¿A estas horas? Pasad, pasad. Total, ya estaba hablando solo.
+@encarni+cerrado
+La masa está durmiendo. Bajad la voz.
+¡Si no hay luz ni en la freidora! Anda, entrad.
+@mimuna+cerrado
+¿Pero qué hora es? Pasad. Lo que falte, apuntado queda.
+@hamed+cerrado
+Está cerrado. Para vosotros está cerrado con té.
+@pepe+cerrado
+Con esta luz no corto el pelo. Corto orejas.
+@toni+cerrado
+¿De noche? Solo tengo baladas. Y tristes.
+@marga+cerrado
+Estoy cerrada. Los libros también, que están leyéndose entre ellos.
+@salomon+cerrado
+He bajado la persiana y la he subido. Me debéis una persiana.
+@piston+cerrado
+Cerrado. Si es una avería, abierto. Si es una tontería, cerrado.
+@loli+cerrado
+La cocina está apagada y yo casi. ¿Qué os pongo?
+@vijay+cerrado
+Hemos cerrado. Pero vender, lo que es vender, vendo dormido.
+@anselmo+cerrado
+El archivo cierra a las nueve. El pasado, nunca.
+@senor+g_abdel
+¡Los de las ratas! Desde entonces duermo con la ventana abierta.
+@yamina+g_yamina
+El legionario me ha mandado la cesta vacía y un beso. Gracias, hijos.
+@taxista+g_taxista
+Os apuntasteis las ocho paradas. Yo todavía dudo con dos.
+@raquel+g_raquel
+Bandera verde, chicos. Y eso es cosa vuestra.
+@samuel+g_samuel
+He puesto el azulejo en la entrada. Ahora entra más gente a mirar que a comprar.
+@chavala+g_chavala
+¡Las once zonas! Las tengo todas en el mapa por vosotros.
+@chaval+g_chaval
+¡Kie, los de los patinetes! El mío ya no me muerde.
+@enfermera+g_enfermera
+Una semana sin mordiscos de murciélago. Sois un tratamiento.
+@vijay+g_vijay
+Recuperasteis los recibos. Ahora todo el mundo me debe lo mismo, pero por escrito.
+@senor+g_paco
+El café ese llegó caliente. Lo cuenta Paco en todas partes.
+@taxista+g_encarni
+¡Los de los churros! Tres minutos. Yo con el taxi echo siete.
+@yamina+g_mimuna
+Mimuna dice que ya no barre cucarachas. Ahora barre clientes.
+@abdel+g_hamed
+Hamed cuenta vuestra historia con cada té. Ya vais por el octavo jefe.
+@chaval+g_pepe
+Pepe me ha dicho que os lo sabéis todo. A mí me preguntó y salí con flequillo.
+@chavala+g_toni
+¡Suena otra vez la tienda de discos! Se oye desde mi casa.
+@samuel+g_marga
+Marga me ha prestado un libro. Dice que gracias a vosotros tiene otra vez el final.
+@vijay+g_salomon
+Salomón os ha puesto en el escaparate. En foto, no os asustéis.
+@senor+g_pura
+Doña Pura ya no da golpes con la escoba. El edificio entero os lo agradece.
+@raquel+g_loli
+Loli ha puesto vuestro nombre a una tapa. Lleva mucha cebolla.
+@chaval+g_piston
+¿Le hicisteis el rodaje a la moto? ¡Pues suena potente!
+@chaval+calma
+¡Son ellos, son ellos! Mi madre ya me deja bajar.
+@chavala+calma
+Han vuelto las luces a la calle. ¡Y la cobertura!
+@senor+calma
+Anoche paseé. Hacía un mes que no paseaba.
+He vuelto a sacar la silla a la puerta. Con eso os lo digo todo.
+@enfermera+calma
+Esta calle ya no me manda a nadie a urgencias. Solo a saludar.
+@yamina+calma
+Gracias, hijos. He vuelto a abrir la ventana para que salga el olor a pan.
+@abdel+calma
+¿Veis esas bombillas? Las hemos puesto entre todos. Falta una. Esa es mía.
+@vijay+calma
+¡Gente en la calle! ¡Clientes! ¡Gracias!
+@samuel+calma
+Este barrio vuelve a sonar a barrio.
+@raquel+calma
+Así da gusto pasear. Os invito a una horchata cuando sea verano.
+@taxista+calma
+Ya entro con el taxi hasta aquí. Antes cobraba suplemento por miedo.
+@legion+calma
+Zona en calma. Buen trabajo. Descansen. Yo no, pero ustedes sí.
+@pescador+calma
+Hasta los peces han vuelto. Se dejan pescar de puro contentos.
+@chaval+fin
+¡Mi profe os ha puesto en un examen! Salís después de los romanos.
+@senor+fin
+Cuando me pregunten, diré que yo os conocía de antes.
+@chavala+fin
+¿Un autógrafo? Bueno, cinco. Bueno, en la escayola de mi primo.

@@ -1,7 +1,7 @@
 class_name Gente extends Ent
 ## Vecinos: los fijos (con historia o misiones) y los que pasean
 var id_:="";var sp:="";var nom:="";var fijo:=true;var habla:="";var f:=Vector2.DOWN;var d:=Vector2.ZERO;var k:=0;var fr:=0;var boc:="";var bt:=0;var qi:="";var marca:=false;var ini:=Vector2.ZERO;var alf:=1.;var ult:=-1;var pd:=0.;var ulp_:=Vector2.ZERO;var mie:=0
-var vg:=Vector2.ZERO;var qn_:=-1;var ge_:="";var gk_:=0;var gn_:=0
+var vg:=Vector2.ZERO;var qn_:=-1;var pl:="";var pi:=0;var via:={};var si:={};var ca_:=[];var dentro:=false;var es_:=0;var ge_:="";var gk_:=0;var gn_:=0
 func responde(g:String,h:Heroe,esp:int)->void: ## alguien le hace un gesto: contesta como le sale
 	ge_={sal="sal",ris="ris",bai="bai",que="que",ind="idl",chc="apl"}.get(g,"idl");gk_=-esp;gn_=160 if g!="bai" else 420;f=h.p-p
 	if randf()<.62 and bt<=0:var L:Array=Guion.GS.get(g,[]);if L.size()>0:boc=L[randi()%L.size()];bt=170+esp
@@ -14,6 +14,8 @@ func upd()->void:
 		gk_+=1;if gk_>gn_ or mie>0:ge_=""
 		elif gk_>=0:d=Vector2.ZERO;anda_(d);return
 	if fijo:
+		if Barrio.vive(self) or dentro:return
+		vg=Vector2.ZERO
 		if M.yo and M.yo.p.distance_to(p)<40. and bt<=0:f=M.yo.p-p
 		elif n%180==0:f=[Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT][randi()%3]
 		return
@@ -51,15 +53,18 @@ func mira(q:Vector2)->void:f=q-p
 func frase()->void:
 	var L:Array=Guion.TX.vec.get(sp,[]).duplicate();var X_:=[] ## lo de siempre y lo del dia: la hora, el tiempo y la fiesta
 	for q in M.j.charla.temas():X_+=Guion.TX.vec.get(sp+"+"+q[0],[])
+	X_+=Barrio.debe(M,sp,Barrio.animo(M,M.zona_n)) if M.map.id=="r" else([] if Barrio.abierto(M.sala,float(M.est.hora)) else Guion.TX.vec.get(sp+"+cerrado",[]))
 	L+=X_;if L.is_empty():return
 	var D:Array=DI.get(sp,[]);var N_:=L.filter(func(x):return not x in D)
 	if N_.is_empty():DI[sp]=D.slice(-2);N_=L.filter(func(x):return not x in DI[sp]);if N_.is_empty():N_=L
 	var Y_:=N_.filter(func(x):return x in X_);if Y_.size()>0 and randf()<.6:N_=Y_
-	boc=N_[randi()%N_.size()];bt=210+maxi(0,boc.length()-60);Snd.dice(sp,boc)
+	di(N_[randi()%N_.size()])
 	if not DI.has(sp):DI[sp]=[]
 	DI[sp].append(boc)
+func di(t_:String)->void:boc=t_;bt=210+maxi(0,boc.length()-60);Snd.dice(sp,boc)
 static var DI:={} ## lo que cada vecino ya ha contado
 func dib(e:Lapiz)->void:
+	if dentro:return
 	e.sombra(p,6.5,.42*alf);var H:=42.
 	if sp=="gato":gira(f,.16);e.fig("b_gato",p,0.,yaw,int(n/24.)%2,int(n/24.+1)%2,fposmod(n/24.,1.));H=22.
 	else:
@@ -72,6 +77,7 @@ func dib(e:Lapiz)->void:
 			elif mar=="pas":A.pon("pas",A.cic("pas"),true,8.)
 			elif bt>0:A.pon("hab",n/10.,true,12.)
 			elif cha!=null:A.pon("hab" if int((n+k)/170.)%2==int(get_instance_id()%2) else "idl",n/12.,true,16.)
+			elif fijo and Barrio.come(self):A.pon("hab",n/16.,true,16.)
 			elif n%700>560 and fijo:A.pon("bra",n/24.,true,16.)
 			else:A.pon("idl",(n+k)/21.,true,14.)
 			var q:=Vector2.INF
@@ -80,7 +86,8 @@ func dib(e:Lapiz)->void:
 			if q!=Vector2.INF:mira_a(q,f,.07)
 			else:A.ti.y=lerpf(A.ti.y,.45*sin(n*.009+k)*float(sin(n*.0031+k)>0.),.05)
 		gesticula(bt>0 or A.a=="hab",.8 if ge_ in["ris","sal","bai","apl"] and gk_>=0 else .15,-1. if mie>0 else 0.)
-		e.cuerpo("p_"+sp,p,0.,yaw,A,Color.WHITE,Vector4.ZERO if alf==1. else Vector4(.5,.9,1.,.35),alf,1.,inc)
+		e.cuerpo("p_"+sp,p,0.,yaw,A,Color.WHITE,Vector4.ZERO if alf==1. or M.map.id=="r" else Vector4(.5,.9,1.,.35),alf,1.,inc)
+		if fijo and Barrio.come(self):e.obj("i_bocata",p+Vector2(sin(yaw),cos(yaw))*6.5,23.+2.*maxf(0.,sin(n*.045)),yaw,Color.WHITE,.8)
 		H=e.alto("p_"+sp)
 	if marca:e.obj("o_marca",p,H+13.+sin(n*.12)*2.,n*.05)
 	if bt>0 and boc!="":globo(e.c,e.q(p,H+4.),boc,e.q(M.yo.p,12.))

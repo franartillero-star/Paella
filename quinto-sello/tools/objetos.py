@@ -110,6 +110,8 @@ def portico(e,c):
     for i in range(6):e.grupo();e.caja((-12.5+i*5,24,5),(2.5,.9,6),(c,'bla')[i%2],.4,0,rx(.42));e.grupo();e.esf((-12.5+i*5,21.4,10.6),(2.4,1.9,.9),(c,'bla')[i%2])
     [(e.grupo(),e.caja((x*14,16,3),(1.,2,1.),'hie',.3),e.grupo(),e.esf((x*14,13,4),(1.8,2.1,1.8),'glo')) for x in(1,-1)]
 for k,c in(('0','roj'),('1','azu'),('2','ver_'),('3','nrj'),('4','mor')):ob('portico'+k,40,46,20,37,.38)(lambda e,c=c:portico(e,c))
+@ob('lama',24,10,12,7,.2)
+def _(e):e.grupo();e.caja((0,1.9,0),(9.9,1.75,.55),'hie',.5);e.grupo();e.caja((0,.2,.25),(9.9,.35,.5),'osc',.2)
 @ob('raiz',28,34,14,25)
 def _(e):
     g=rg(9)

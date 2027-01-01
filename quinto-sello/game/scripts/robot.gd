@@ -101,6 +101,9 @@ func _physics_process(_d:float)->void:
 		"e":G.bot=bo;bo.eje=Vector2(float(q[0]),float(q[1]));t=int(q[2])
 		"ir":G.bot=bo;irn=0;for i in q.size()/2:ir.append(Vector2(float(q[i*2])*16.,float(q[i*2+1])*16.))
 		"f":m.yo.f=Vector2(float(q[0]),float(q[1]))
+		"vec":print("== hora ",m.est.hora," aforo ",Barrio.aforo(m)," gente ",m.N.filter(func(g):return not g.fijo).size()," LL ",m.vis.LL.map(func(l):return [int(l[0])/16,int(l[1])/16,l[2],l[3]])," GUI ",m.vis.GUI_.size());for g in m.N:if g.fijo:print("   ",g.id_," ",g.pl," dentro ",g.dentro," p ",Mapa.ce(g.p)," ini ",Mapa.ce(g.ini)," camino ",g.ca_.size()," marca ",g.marca," si ",g.si)
+		"barr":m.est.cal[q[0]]=int(q[1]);m.vis.visk=Vector3i(-99,-99,0)
+		"hecho":for i in q:m.est.mis[i]={s=2,n=99}
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
 		"fila":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2(((i-1)%7-3)*40,-44+((i-1)/7)*40+float(q[0])))

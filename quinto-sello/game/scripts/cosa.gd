@@ -1,6 +1,6 @@
 class_name Cosa extends Ent
 ## Piezas fijas: cofres, bloques, puertas, palancas, placas, carteles, puertas de casas…
-var s:=0;var c:=Vector2i.ZERO;var a:=1;var b:=1;var d:={};var k:=0;var des:=Vector2.ZERO;var clave:="";var sala:="";var mov:=0;var esc:=false;var ini:=Vector2i.ZERO;var cont:=0;var fl:=0
+var s:=0;var c:=Vector2i.ZERO;var a:=1;var b:=1;var d:={};var k:=0;var des:=Vector2.ZERO;var clave:="";var sala:="";var mov:=0;var esc:=false;var ini:=Vector2i.ZERO;var cont:=0;var fl:=0;var per:=0.
 const ALTO:=["puerta","roca","rocon","bloque","bloqueg","olla","mata","cofre","antorcha","cristal","ojo","poste","inter","palanca","cartel","raiz","rendija","entrada","casa","tienda","banco","llama","molino"]
 func _init(kind:="",q:=Vector2i.ZERO,w:=1,alt:=1,x:={})->void:t=kind;c=q;ini=q;a=w;b=alt;d=x;_pos();clave="%d,%d"%[q.x,q.y]
 func _pos()->void:p=Vector2(c.x*16+a*8,c.y*16+b*16)
@@ -25,6 +25,13 @@ func upd()->void:
 	n+=1;if fl>0:fl-=1
 	if des!=Vector2.ZERO:des=des.move_toward(Vector2.ZERO,1.4)
 	if k>0:k-=1
+	if t=="casa" and per>=0.: ## la persiana de la tienda
+		var q_:=0. if Barrio.abierto(str(d.to),float(M.est.hora)) or M.est.mis.has(Barrio.DU.get(d.to,"-")) and Guion.paso()[5]==Barrio.DU[d.to] else 1.
+		if n<4:per=q_
+		elif per!=q_:
+			var ce_:=p.distance_to(M.yo.p)<260. and M.n>60
+			if ce_ and(per==0. or per==1.):Snd.sfx("puerta",-10.);M.texto("¡Abrimos!" if q_==0. else "¡Hasta mañana!",p+Vector2(0,-50),Color("fff0c8"))
+			per=move_toward(per,q_,.014)
 func dib(e:Lapiz)->void:
 	if M.sala!="" and sala!="" and sala!=M.sala and t!="puerta":return
 	var o:=Vector2(c.x*16,c.y*16)+des;var m:=o+Vector2(8,8);var C:=Color(2.4,2.3,2.1) if fl>3 else Color.WHITE
@@ -75,6 +82,9 @@ func dib(e:Lapiz)->void:
 				if d.g=="y":for i in 2:e.obj("o_raiz",o+Vector2(8+i*16,20),0.,i*2.)
 				else:e.obj("o_rocon" if d.g=="g" else "o_pt_sellada",o+Vector2(a*8,b*8+2),0.,0.,Color.WHITE,1. if d.g=="g" else 1.22)
 		"casa":
+			if per>.01:
+				var g_:=float(d.get("gi",0.));var u_:=Vector2(sin(g_),cos(g_));var b_:Vector2=o+Vector2(a*8,2)+d.get("off",Vector2.ZERO)+u_*3.6
+				for i in 6:var z_:=i*3.7+22.*(1.-per);if z_<19.5:e.obj("o_lama",b_,z_,g_)
 			var K:=Color(d.get("col","c83c3c"));e.obj("o_portico%d"%(0 if K.h<.04 or K.h>.93 else(3 if K.h<.2 else(2 if K.h<.46 else(1 if K.h<.68 else 4)))),o+Vector2(a*8,2)+d.get("off",Vector2.ZERO),0.,float(d.get("gi",0.)))
 			var gi:=float(d.get("gi",0.));e.obj("rot_"+str(d.get("to","")),o+Vector2(a*8,2)+d.get("off",Vector2.ZERO)+Vector2(sin(gi),cos(gi))*11.,38.,gi)
 		"banco":e.obj("o_hoguera%d"%(int(n/7.)%4),m);e.halo(m,12.,54.,Color(1,.5,.2,.45+.08*sin(n*.2)));_chispas(e,m)

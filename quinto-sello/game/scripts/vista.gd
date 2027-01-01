@@ -237,6 +237,7 @@ func _dib_portada(e:Lapiz)->void:
 		A.ti.y=lerpf(A.ti.y,.55*sin(n*.006+i*1.9)*float(sin(n*.0023+i)>-.2),.05);e.cuerpo("p_"+h,q,0.,atan2(d.x,d.y),A);e.sombra(q,7.,.4)
 var PA_:={}
 func _cabe(d:Vector2,u:Vector2)->bool:var f:=d.dot(u);var z:=alz if not M.cine.on else 19.;return f>-z*14.-90. and absf(d.dot(Vector2(u.y,-u.x)))<z*(18.+f*.016)+120. ## entra en lo que ve la camara, con margen
+var GUI_:=[]
 func _visibles()->void: ## mobiliario y arboles de alrededor
 	var k:=Vector3i(int(ce.x)>>6,int(ce.y)>>6,roundi(giro*7.) if ciu else 0)
 	if k==visk and M.usado.size()==usn:return
@@ -244,13 +245,13 @@ func _visibles()->void: ## mobiliario y arboles de alrededor
 	for y in range(int(g.position.y)>>7,(int(g.end.y)>>7)+1):
 		for x in range(int(g.position.x)>>7,(int(g.end.x)>>7)+1):
 			for a in mp.PZ.get(Vector2i(x,y),[]):if g.has_point(a[1]) and(a[0]!="moto" or por) and(not ciu or _cabe(a[1]-ce,uf)):P.append(a if a[0]!="moto" else["vespino",a[1],a[2]])
-			for a in mp.LA.get(Vector2i(x,y),[]):LL.append(a)
+			for a in mp.LA.get(Vector2i(x,y),[]):LL.append([a[0],a[1],a[2],1. if por or M.map==null or M.map.id!="r" else float(Barrio.animo(M,Dat.REG[mp.re(int(a[0])>>4,int(a[1])>>4)]))])
 	if ciu and not por: ## los matorrales que se siegan (y esconden cosas)
 		var n_:="o_mata_a" if M.map.id=="a" else "o_mata";var a0:=Mapa.ce(ce)-Vector2i(20,19);var a1:=a0+Vector2i(39,35)
 		for y in range(a0.y,a1.y+1):
 			for x in range(a0.x,a1.x+1):
 				if M.mata_en(x,y):P.append([n_,Vector2(x*16+8,y*16+10)])
-	w3.piezas(P,mp.id=="a")
+	w3.piezas(P,mp.id=="a");GUI_=Barrio.cuerdas(M,LL) if ciu and not por and M.map.id=="r" else []
 ## ---------------------------------------------------------------- luces: [posicion, radio x, radio y, color, fuerza]
 func _junta(g:Rect2)->void:
 	L=[];var osc:=noc;var no:=noc if ciu else 0.;var P_:=func(q:Vector2,rx:float,ry:float,c:Color,w:float):if w>.02 and g.has_point(q):L.append([q,rx,ry,c,w])
@@ -277,7 +278,7 @@ func _junta(g:Rect2)->void:
 			"portal":P_.call(x.p,58.,58.,Color(.45,.8,1.),.8)
 			"cristal":P_.call(x.p,56. if x.s==1 else 24.,56. if x.s==1 else 24.,Color(.45,1.,.95),.8)
 			"cofre":if x.s==0:P_.call(x.p,32.,32.,Color(1,.85,.5),.35)
-			"casa":P_.call(x.p+Vector2(0,8),58.,48.,Color(1,.74,.42),.20+no*.85)
+			"casa":var ab_:float=1.-.8*float(x.per);P_.call(x.p+Vector2(0,8),58.,48.,Color(1,.74,.42),(.20+no*.85)*ab_)
 			"banco":P_.call(x.p,80.+sin(n*.2)*4,80.,Color(1,.6,.28),.30+osc*.85)
 			"entrada":P_.call(x.p,46.,40.,Color(.6,.7,1.),.25+osc*.45)
 			"tienda":P_.call(x.p,60.,52.,Color(1,.8,.5),.15+no*.75)
@@ -293,7 +294,8 @@ func _farolas(no:float)->void:
 	for l in LL:
 		var q:=Vector2(l[0],l[1])
 		if not g.has_point(q):continue
-		if l[2]==2:L.append([q+Vector2(0,34),98.,98.,Color(1,.74,.40) if not A else Color(.20,.70,.80),no*1.15])
+		var an:float=l[3];var fa_:=1.+.16*an if an>0. or A else(1. if int(l[0]+l[1])%3!=0 else(.25 if sin(n*.37+l[0])*sin(n*.083+l[1])>.25 else .8)) ## barrio a oscuras: farolas que parpadean
+		if l[2]==2:L.append([q+Vector2(0,34),98.+10.*an,98.+10.*an,Color(1,.74,.40) if not A else Color(.20,.70,.80),no*1.15*fa_])
 		else:L.append([q+Vector2(0,10),46.,40.,Color(1,.78,.48) if not A else Color(.9,.4,1.),no*.66])
 func _halos(e:Lapiz,no:float)->void:
 	var co:=Color(1,.62,.26) if mp.id=="r" else Color(.3,.85,1.)
@@ -350,6 +352,7 @@ func _dibuja(c:CanvasItem)->void:
 		var o:Dictionary=M.map.js.salas[M.cerrada]
 		for k in 2:for q in[Vector2(int(o.x)+9+k,int(o.y)+1),Vector2(int(o.x)+9+k,int(o.y)+10)]:if M.map.c(int(q.x),int(q.y))==0:e.obj("o_pinchos1",q*16+Vector2(8,8))
 	if ciu and no>.05 and M.apagon<=0:_halos(e,no)
+	if GUI_.size()>0:Barrio.pinta(e,GUI_,no if M.apagon<=0 else 0.,n,viento)
 	if not ciu:
 		for l in M.map.js.get("luces",[]):
 			var q:=Vector2(l[0],l[1]-2);if not g.has_point(q) or M.sala!="" and M.sala_de(q+Vector2(0,16))!=M.sala:continue
