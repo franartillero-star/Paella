@@ -117,7 +117,7 @@ def suelo(S):
             d=l.project(p);a_,b_=l.interpolate(max(0,d-.6)),l.interpolate(min(l.length,d+.6));e=np.array([b_.x-a_.x,b_.y-a_.y]);e/=np.hypot(*e)+1e-9;h=np.array([-e[1],e[0]]);o=np.array([(a_.x+b_.x)/2,(a_.y+b_.y)/2])
             P.d.polygon([tuple((o+e*x+h*y)*Q) for x,y in((-1.1,-w/2),(1.1,-w/2),(1.1,w/2),(-1.1,w/2))],fill=0)
             for y in np.arange(-w/2+.35,w/2-.2,.86):P.d.polygon([tuple((o+e*x+h*z)*Q) for x,z in((-1.,y),(1.,y),(1.,y+.42),(-1.,y+.42))],fill=130)
-    pm=P.a();m=(pm>0)&car&(R_==8+CP.index('asfalto'));G[m]=pm[m];bo=car&nd.binary_dilation(~car,iterations=2)&(nz(60,77,2)>.66)&np.isin(rg4,(2,3,5,6,10))&(G<128);G[bo]=129
+    pm=P.a();m=(pm>0)&car&(R_==8+CP.index('asfalto'));G[m]=0;bo=car&nd.binary_dilation(~car,iterations=2)&(nz(60,77,2)>.66)&np.isin(rg4,(2,3,5,6,10))&(G<128);G[bo]=0 # desde la 7, la pintura y los bordillos son mallas (calles3.py)
     ag=R_<4;d=nd.distance_transform_edt(ag).astype(np.float32)/Q;G[ag]=np.clip(d[ag]*16,0,255).astype(np.uint8);G[~ag&(G>=128)&(R_!=8+CP.index('asfalto'))]=0
     # se guarda por trozos de 32 casillas, para no cargar la ciudad entera
     nx,ny=-(-W//CH),-(-H//CH);N=CH*Q;A_=np.zeros((ny*N,nx*N,2),np.uint8);A_[:H*Q,:W*Q,0]=R_;A_[:H*Q,:W*Q,1]=G;ix=[];bl=b''
@@ -287,7 +287,7 @@ def _tz(a):
     if t is None:return k,b'',0,0
     r=raw(t);return k,zstandard.ZstdCompressor(19).compress(r),len(r),len(t.q[0])+len(t.q[1])
 def mallas(S,solo=None):
-    global _S;_S=S;D={};o=Obra();mo.todo(o,S);print('monumentos',sum(len(t.q[0])+len(t.q[1]) for t in o.t.values()))
+    global _S;_S=S;D={};o=Obra();mo.todo(o,S);print('monumentos',sum(len(t.q[0])+len(t.q[1]) for t in o.t.values()));import calles3;calles3.calles(o,S,getattr(S,'otra_',None))
     for i,b in enumerate(S.ed):
         if b['k'] and b['k']!='S' or b.get('mon') or b['den']:continue
         x0,y0,x1,y1=b['g'].bounds
@@ -352,9 +352,14 @@ def guarda(S):
     k='a' if S.al else 'r';z=lambda a:zlib.compress(a.tobytes(),9);N=sorted({p[0] for p in S.props});I={n:i for i,n in enumerate(N)};pp=np.array([(I[n],round(x),round(y),round(((a+np.pi)%(2*np.pi)-np.pi)*1000)) for n,x,y,a in S.props],'<i2')
     cal=np.where(S.cal>0,S.cal-1,65535).astype('<u2');B=[b'',z(pp),z(S.col),z(S.ter.astype(np.uint8)),z(S.reg.astype(np.uint8)),z(cal)];open(f'{GM}{k}.dat','wb').write(struct.pack('<IIIIIIII',W,H,*map(len,B))+b''.join(B))
     po,ro=nombres(S);json.dump(dict(pos=po,rot=ro,w=W,h=H,np=len(pp),piezas=N,sitios={a:[int(c) for c in b] for a,b in S.puerta.items()},luces=[[int(a),int(b),int(c)] for a,b,c in S.luces],calles=S.cal_n if not S.al else []),open(f'{GM}{k}.json','w'),ensure_ascii=False,separators=(',',':'))
+def _sue(_=0):return prepara(True).sue
+def _otra(): # como queda el suelo en la otra Melilla, en otro proceso para no mezclar nada
+    o=type('S',(),{})()
+    with Pool(1) as p:o.sue=p.apply(_sue)
+    return o
 if __name__=='__main__':
     q=sys.argv[1];so=next((tuple(map(int,a[5:].split(','))) for a in sys.argv if a.startswith('solo=')),None);qu=[a for a in sys.argv[2:] if not a.startswith('solo=')]
     for k in(('r','a') if q=='todo' else (q,)):
         t0=time.time();S=prepara(k=='a');print('planta',round(time.time()-t0,1));amuebla(S);guarda(S);print('muebles',round(time.time()-t0,1))
         if 'nosuelo' not in qu:suelo(S);print('suelo',round(time.time()-t0,1))
-        if 'nomalla' not in qu and k=='r':mallas(S,so);print('mallas',round(time.time()-t0,1))
+        if 'nomalla' not in qu and k=='r':S.otra_=_otra();mallas(S,so);print('mallas',round(time.time()-t0,1))

@@ -3,6 +3,15 @@ class_name Anim extends RefCounted
 var T:Dictionary;var rz:=-1;var L:={};var a:="";var q:=0.;var bu:=true;var fa:=Vector4.ZERO;var fp:=Vector4.ZERO;var vf:=.12;var u:="";var fs:=Vector4.ZERO;var uw:=0.;var ph:=0. ## ph: vueltas de zancada dadas
 var ca:=Vector4.ZERO ## la cara: boca, parpados, cejas, sonrisa
 var ti:=Vector3.ZERO ## giro del tronco, de la cabeza e inclinacion
+var va:=Vector3.ZERO;var vv:=Vector3.ZERO;var lp:=Vector3(1e9,0,0);var ly:=0.;var lf:=-1 ## lo que cuelga (pelo, faldones, panuelos): donde va, a que velocidad, y donde estaba el cuerpo
+func cuelga(p:Vector2,z:float,yaw:float)->Vector4: ## un muelle: se queda atras al arrancar y se pasa al frenar
+	var k:=Engine.get_process_frames()
+	if k!=lf:
+		var P:=Vector3(p.x,z,p.y);var d:=P-lp
+		if d.length()>40. or k-lf>12:d=Vector3.ZERO;va=Vector3.ZERO;vv=Vector3.ZERO;ly=yaw
+		lf=k;lp=P;var g:=wrapf(yaw-ly,-PI,PI);ly=yaw;var o:=Basis(Vector3.UP,-yaw)*(-d*Vector3(1.5,1.1,1.5));o.x-=g*9.;o.y+=absf(d.x)+absf(d.z)*.5;o=o.limit_length(5.5)
+		vv=(vv+(o-va)*.11)*.84;va=(va+vv).limit_length(7.)
+	return Vector4(va.x,va.y,va.z,0.)
 func de(n:String)->Anim:var F:=M3.lee(n);T=F.get("an",{});rz=int(F.get("rz",-1));L=F.get("paso",{});return self
 func hay(n:String)->bool:return T.has(n)
 func lar(n:String)->int:return int(T[n][1]) if T.has(n) else 1

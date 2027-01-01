@@ -4,7 +4,7 @@ from figuras import *
 from fichas import F
 PI=np.pi
 ALBA={0:'dcaa88',1:'ae7654',2:'7e5038',3:'cf9a74'}
-def busto(nom,m):
+def busto(nom,m,malla=False): # malla: sin ojos ni boca (los pone gente7.py, que se mueven) y con rizos mas gordos
     s=dict(F[nom]);e=Esc();ex=s.get('ex',());muj=s.get('mujer',0);pelo=s.get('pelo','corto');ba=s.get('barba');gf=s.get('gafas');ab=m==1;par=m==2;nino=s.get('pi',1.)<.8;som=nom=='sombra';rg=np.random.default_rng(sum(map(ord,nom)))
     an=s.get('an',1.);gordo=np.clip((an-1.)*1.6,-.25,.75)+(.2 if s.get('panza') else 0);viejo=nom in('anselmo','abuela','senor','pescador','fran','sereno');c0=1.+.10*gordo;q_=1.7 if ab else 0.
     # cuello, hombros y ropa
@@ -22,7 +22,7 @@ def busto(nom,m):
     if 'bandolera' in ex:e.grupo();e.cap(V(-6.4,-17.4,2.4),V(6,-31,6.6),1.3,1.3,'cin')
     if 'tirantes' in ex:[(e.grupo(),e.cap(V(sg*5.6,-17.2,2.),V(sg*4.6,-31,6.9),.9,.9,'tir')) for sg in(1,-1)]
     if 'delantal' in ex:[(e.grupo(),e.cap(V(sg*4.6,-17.2,2.6),V(sg*4.2,-27,6.4),.8,.8,'del')) for sg in(1,-1)];e.grupo();e.caja(V(0,-31,5.6),V(6.4,5.,1.2),'del',.6)
-    e.fin()
+    e.fin();e.ca0=len(e.L)
     # craneo y cara
     z=.93 if muj else 1.;e.grupo();e.esf(V(0,4.2,-1.8),V(7.5*c0*z,7.9,8.8),'piel');e.esf(V(0,-2.,1.6),V((6.1+.9*gordo)*z,8.4,6.3),'piel',2.2)
     e.esf(V(0,-8.9-q_*.5,4.0),V((2.7 if not muj else 2.)+.5*gordo,1.9,2.2),'piel',2.2);[e.esf(V(sg*(4.5+1.1*gordo)*z,-5.9-q_*.3,.6),V(1.9+.6*gordo,3.0,3.2),'piel',2.4) for sg in(1,-1)]
@@ -33,14 +33,17 @@ def busto(nom,m):
     for sg in(1,-1):e.grupo();e.esf(V(sg*7.5*c0*z,-.1,-1.2),V(.95,2.6,1.7),'ore',0,ry(sg*.35));e.esf(V(sg*7.5*c0*z,-2.1,-.8),V(.8,1.0,1.),'ore',.6)
     # ojos hundidos con parpados
     for sg in(1,-1):
-        x=sg*3.0*z;e.grupo();e.esf(V(x,.55,5.15),V(1.95,1.72,1.85),'blo');e.grupo();e.esf(V(x-.40,.55,5.90),V(1.12,1.18,1.20),'iri');e.grupo();e.esf(V(x-.55,.55,6.44),V(.70,.74,.76),'pup');e.grupo();e.esf(V(x-.85,.98,7.02),.24,'bri')
+        x=sg*3.0*z
+        if malla:ce=.10 if s.get('ceja') else .22;g_=.66 if not muj else .40;e.grupo();e.cap(V(x-sg*1.7,3.95-ce*1.2,7.2),V(x+sg*.9,4.2,6.9),g_,g_*.95,'cej');e.cap(V(x+sg*.9,4.2,6.9),V(x+sg*2.5,3.3,5.55),g_*.9,g_*.5,'cej',.3);continue
+        e.grupo();e.esf(V(x,.55,5.15),V(1.95,1.72,1.85),'blo');e.grupo();e.esf(V(x-.40,.55,5.90),V(1.12,1.18,1.20),'iri');e.grupo();e.esf(V(x-.55,.55,6.44),V(.70,.74,.76),'pup');e.grupo();e.esf(V(x-.85,.98,7.02),.24,'bri')
         e.grupo();e.esf(V(x,2.02 if not par else 1.05,5.25),V(2.25,.98 if not par else 1.45,2.05),'parp');e.grupo();e.esf(V(x,-1.02,5.1),V(2.1,.72,1.85),'parp')
         e.grupo();e.cap(V(x-1.7,1.25 if not par else -.25,6.75),V(x+1.7,1.25 if not par else -.25,6.5),.20 if not muj else .32,.20 if not muj else .32,'pes')
         ce=.10 if s.get('ceja') else .22;g_=.62 if not muj else .36
         e.grupo();e.cap(V(x-sg*1.7,3.55-ce*1.6,7.25),V(x+sg*.9,3.95,6.95),g_,g_*.95,'cej');e.cap(V(x+sg*.9,3.95,6.95),V(x+sg*2.5,3.1,5.6),g_*.9,g_*.5,'cej',.3)
     # boca
     yb=-5.35;e.grupo()
-    if ab:e.esf(V(0,yb-.85,6.75),V(2.25,1.45,1.1),'bod');e.grupo();e.caja(V(0,yb+.05,7.2),V(1.55,.42,.5),'blo',.3);e.grupo();e.esf(V(0,yb-1.6,7.25),V(1.2,.5,.6),'len2');e.grupo();e.cap(V(-2.2,yb-.2,6.75),V(0,yb+.62,7.75),.32,.5,'lab');e.cap(V(0,yb+.62,7.75),V(2.2,yb-.2,6.75),.5,.32,'lab',.3);e.grupo();e.cap(V(-1.9,yb-1.6,6.7),V(1.9,yb-1.6,6.7),.42,.42,'lab');e.esf(V(0,yb-2.35,7.1),V(1.6,.55,.7),'lab',.6)
+    if malla:pass
+    elif ab:e.esf(V(0,yb-.85,6.75),V(2.25,1.45,1.1),'bod');e.grupo();e.caja(V(0,yb+.05,7.2),V(1.55,.42,.5),'blo',.3);e.grupo();e.esf(V(0,yb-1.6,7.25),V(1.2,.5,.6),'len2');e.grupo();e.cap(V(-2.2,yb-.2,6.75),V(0,yb+.62,7.75),.32,.5,'lab');e.cap(V(0,yb+.62,7.75),V(2.2,yb-.2,6.75),.5,.32,'lab',.3);e.grupo();e.cap(V(-1.9,yb-1.6,6.7),V(1.9,yb-1.6,6.7),.42,.42,'lab');e.esf(V(0,yb-2.35,7.1),V(1.6,.55,.7),'lab',.6)
     else:e.cap(V(-2.3,yb+.05,6.45),V(0,yb+.42,7.65),.30,.58,'lab');e.cap(V(0,yb+.42,7.65),V(2.3,yb+.05,6.45),.58,.30,'lab',.3);e.grupo();e.esf(V(0,yb-.72,7.15),V(1.75,.72,.75),'lab');e.grupo();e.cap(V(-2.4,yb-.10,6.75),V(-.9,yb-.12,7.75),.15,.17,'bod');e.cap(V(-.9,yb-.12,7.75),V(.9,yb-.12,7.75),.17,.17,'bod');e.cap(V(.9,yb-.12,7.75),V(2.4,yb+.10,6.75),.17,.15,'bod')
     mech=lambda P,r1,r2,k_,k=.5:[(e.cap(P[i],P[i+1],r1+(r2-r1)*i/(len(P)-1),r1+(r2-r1)*(i+1)/(len(P)-1),k_,k)) for i in range(len(P)-1)]
     # barba y bigote a base de mechones
@@ -81,12 +84,12 @@ def busto(nom,m):
         elif pelo=='melena':caida(70,-9.5,9.4,.35,.66)
         elif pelo=='rizos':
             e.esf(V(0,2.,-5.),V(9.4,9.6,7.4),'pel')
-            for i in range(620):
+            for i in range(620 if not malla else 330):
                 a=rg.uniform(-PI,PI);b=rg.uniform(.0,1.)**.5;ba_=max(0,abs(a)-1.0)
                 if b>.86 and abs(a)<1.0:p=V(np.sin(a)*9.3,8.1+rg.uniform(-1.3,1.6),-2.2+np.cos(a)*9.4)
                 elif b>.80:p=V(np.sin(a)*(9.9+rg.uniform(0,.9)),9.-rg.uniform(0,1.)*min(22.,6+ba_*26),-2.6+np.cos(a)*9.6)
                 else:p=V(np.sin(a)*10.4*b,14.4-6.*b**2.6,-2.4+np.cos(a)*10.2*b)
-                e.toro(p,rg.uniform(.8,1.25),.50,'pel',.18,rx(rg.uniform(0,3))@rz(rg.uniform(0,3)))
+                e.toro(p,rg.uniform(.8,1.25)*(1. if not malla else 1.28),.50 if not malla else .66,'pel',.18,rx(rg.uniform(0,3))@rz(rg.uniform(0,3)))
         elif pelo in('corto','degradado','peinado') and not tapa:
             for i in range(260):
                 a=rg.uniform(-PI,PI);b=rg.uniform(0,1.)**.6;p=V(np.sin(a)*(7.7+cap_[0])*z_*b,12.5+cap_[1]*1.3-6.6*b**2.6,-2.8+np.cos(a)*(8.5+cap_[0])*b);dr=V(rg.normal(0,.5),.55,.9) if pelo=='corto' else(V(.9,.15,-1.5) if pelo=='peinado' else V(rg.normal(0,.5),.35,.3));e.cap(p,p+dr*rg.uniform(.7,1.5),rg.uniform(.5,.8),.24,'pel',.3)
@@ -102,7 +105,7 @@ def busto(nom,m):
                 mech(P,.78,.30,'pel',.3)
         if nom in('chavala','enfermera','raquel','nina'):e.grupo();[mech([V(-1.+i*.4,12.9,2.6),V(-3.2+i*1.2,9.9,6.4-abs(i-2)*.3),V(-5.2+i*1.5,6.4-i*.1,6.4-abs(i-2)*.5)],.8,.4,'pel') for i in range(6)]
     # lo que va en la cabeza
-    if 'cinta' in ex or 'banda' in ex:e.grupo();e.cil(V(0,7.5,-1.4),9.5*z_,8.9*z_,1.35,'cta',0,rx(.16)@np.diag([1.,1.,1.02]),.5);e.cap(V(-8.2,5.9,-4.4),V(-11.5,1.5,-5.),1.,.5,'cta') if 'cinta' in ex else None
+    if 'cinta' in ex or 'banda' in ex:e.grupo();e.cil(V(0,7.5,-1.4),(9.5+.75*malla)*z_,(8.9+.75*malla)*z_,1.35,'cta',0,rx(.16)@np.diag([1.,1.,1.02]),.5);e.cap(V(-8.2,5.9,-4.4),V(-11.5,1.5,-5.),1.,.5,'cta') if 'cinta' in ex else None
     if 'gorra' in ex:e.grupo();e.esf(V(0,7.4,-2.6),V(9.1,6.6,9.9),'gor');e.grupo();e.esf(V(0,5.6,7.4),V(6.9,.85,5.4),'vis',0,rx(.20));e.grupo();e.cil(V(0,5.4,-2.4),9.0,9.0,1.0,'gor',0,np.diag([1.,1.,1.07]),.3)
     if 'gorro' in ex:e.grupo();e.esf(V(0,7.,-2.6),V(9.,8.2,9.6),'gor');e.grupo();e.toro(V(0,5.2,-2.2),8.4,1.5,'vis',0,rx(.06));[e.cap(V(np.sin(a)*9.3,3.9,-2.2+np.cos(a)*9.6),V(np.sin(a)*9.3,6.6,-2.2+np.cos(a)*9.6),.55,.55,'vis',.3) for a in np.linspace(0,2*PI,34)]
     if 'sombrero' in ex:e.grupo();e.cil(V(0,6.4,-2.),14.2,14.2,.55,'gor',0,rx(-.03),.4);e.grupo();e.cil(V(0,11.,-2.4),8.7,7.4,4.,'gor',0,None,1.1);e.grupo();e.cil(V(0,8.2,-2.4),8.95,8.8,1.1,'vis',0,None,.3)

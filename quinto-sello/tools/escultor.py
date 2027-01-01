@@ -13,7 +13,7 @@ def des(a,dy,dx): # desplaza sin dar la vuelta por el borde
     o=np.zeros_like(a);H,W=a.shape[:2];o[max(0,dy):H+min(0,dy),max(0,dx):W+min(0,dx)]=a[max(0,-dy):H-max(0,dy),max(0,-dx):W-max(0,dx)];return o
 class Esc:
     """x derecha, y arriba, z hacia quien mira (de frente). Los materiales son nombres; grupos se funden entre si con suavidad k"""
-    def __init__(s):s.L=[];s.M=[];s.T=[(I3,V(0,0,0))];s.g=0;s.an=[]
+    def __init__(s):s.L=[];s.M=[];s.T=[(I3,V(0,0,0))];s.g=0;s.an=[];s.HT=[]
     def mat(s,m):
         if m not in s.M:s.M.append(m)
         return s.M.index(m)+1
@@ -22,7 +22,7 @@ class Esc:
     def fin(s):s.T.pop()
     def w(s,p):A,b=s.T[-1];return A@np.array(p,float)+b
     def _a(s,t,m,k,c=(0,0,0),R=None,p=(0,0,0,0),a=(0,0,0),b=(0,0,0)):
-        A,_=s.T[-1];es=1. if R is None else max(1.,np.sqrt((np.asarray(R)**2).sum(0)).max());R=A if R is None else A@R;p=(*p,0,0,0,0)[:4];s.L.append([t,s.mat(m) if m else 0,s.g,k,*s.w(c),*R.T.ravel(),*p,*(s.w(a) if t==1 else (0,0,0)),*(s.w(b) if t==1 else (1./es,0,0))])
+        A,_=s.T[-1];s.HT.append(A if R is None else A@np.asarray(R));es=1. if R is None else max(1.,np.sqrt((np.asarray(R)**2).sum(0)).max());R=A if R is None else A@R;p=(*p,0,0,0,0)[:4];s.L.append([t,s.mat(m) if m else 0,s.g,k,*s.w(c),*R.T.ravel(),*p,*(s.w(a) if t==1 else (0,0,0)),*(s.w(b) if t==1 else (1./es,0,0))])
     def esf(s,c,r,m,k=0,R=None):s._a(0,m,k,c,R,r if hasattr(r,'__len__') else(r,r,r))
     def cap(s,a,b,r1,r2,m,k=0):s._a(1,m,k,p=(r1,r2),a=a,b=b)
     def caja(s,c,h,m,r=.5,k=0,R=None):s._a(2,m,k,c,R,(*h,r))

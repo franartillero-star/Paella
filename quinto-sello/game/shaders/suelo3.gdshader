@@ -32,10 +32,8 @@ void fragment(){
 		float gr=0.0; if(g!=8||dentro>.5) gr=dot(w,vec4(gg)*vec4(lessThan(gg,ivec4(128))))/127.0;
 		float gran=rui(wp.xz*.13)*.5+rui(wp.xz*.41+9.0)*.5; col*=.80+.42*gran;
 		if(dentro<.5){
-			int mk=cl(ivec2(floor(wp.xz*4.0+wb*.12))).y; float uso=rui(wp.xz*7.0)*.6+rui(wp.xz*23.0)*.4;
-			if(q==0&&mk>=128&&uso<.80) col=mix(col,mk==129?lin(vec3(.80,.62,.24)):lin(vec3(.84,.82,.76)),.80*smoothstep(.80,.56,uso));
-			if(q==0&&dura(g2)&&m2>.24) col=mix(col,lin(vec3(.62,.60,.58)),.9)*(.8+.3*step(.38,m2)); // bordillo
-			else if(q==0&&dura(g2)&&m2>.10) col*=.66; else if(dura(g)&&g2>7&&capa[g2-8]==0&&m2>.06) col=mix(col,lin(vec3(.74,.71,.66)),.72);
+			
+			if(q==0&&dura(g2)) col*=1.0-.38*smoothstep(.0,.30,m2); // la cuneta: el bordillo es una malla (tools/calles3.py)
 			if(g2<3&&m2>.02&&dura(g)) col*=1.16;
 			col=mix(col,col*vec3(.62,.66,.40),clamp(gr*1.1,0.0,.75));
 			float mj=m_var.y; if(mj>.01){ float ch=smoothstep(.56,.66,rui(wp.xz*.8)*.65+rui(wp.xz*2.7)*.35)*(q<4||q==7||q==10||q==11||q==2?1.0:.4); col*=1.0-.36*mj; em+=mix(vec3(.03,.04,.07),vec3(.16,.20,.30),1.0-m_amb.w)*ch*mj*(.5+.5*rui(wp.xz*3.0+m_var.x*vec2(.9,1.3))); col*=1.0-.4*ch*mj;

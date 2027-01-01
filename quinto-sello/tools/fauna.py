@@ -164,7 +164,7 @@ def _(e,a,t):
     e.grupo();e.cap((-1.,y-1.,1.3),(1.,y-1.,1.3),.4,.4,'pu')
 def hum(e2,s,q): # reutiliza el cuerpo de las personas
     p=persona(s,q);o=len(e2.M);
-    for l in p.L:n=p.M[int(l[1])-1];l=list(l);l[1]=e2.mat('h_'+n);l[2]+=1000;e2.L.append(l)
+    for l,h in zip(p.L,p.HT):n=p.M[int(l[1])-1];l=list(l);l[1]=e2.mat('h_'+n);l[2]+=1000;e2.L.append(l);e2.HT.append(h)
     return p
 def fh(**k):return dict(sincara=1,**k)
 RH={}

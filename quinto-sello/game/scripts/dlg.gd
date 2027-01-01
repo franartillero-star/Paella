@@ -74,7 +74,7 @@ func _draw()->void:
 	var e:Array=L[i];var N_:bool=e[0]=="N";var W:=minf(V.x-12,340.+(40. if int(G.cfg.letra)>0 else 0.));var K:=T.gr();var ls:=T.lines(e[2],(W-16. if N_ else W-88.)-4.);var hh:=(11. if ls.size()<=3 else 10.)*K;T.gr(false);var al_:=maxf(56.,ls.size()*hh+20.);var r:=Rect2(roundf(V.x*.5-W*.5),V.y-al_-5.,W,al_);T.marco(self,r,Color("242c3f") if not N_ else Color("101820"),T.ORO if not N_ else Color("6c9c98"));var x0:=r.position.x+8;var tw:=W-16
 	if not N_:
 		var co:Color=Dat.H[e[0]].col if Dat.H.has(e[0]) else Color("3c8c84");var hab:bool=k<e[2].length() or Snd.hablando();var fi:=1 if hab and n%12<6 else(2 if n%170<8 else 0);var S:=74.;var sa:=minf(1.,(n if i==0 else 99)/9.);var q0:=Vector2(r.position.x+2.-(1.-sa)*30.,r.end.y-S-1.)
-		draw_circle(q0+Vector2(S*.5,S*.52),S*.40,Color(co.darkened(.35),.55));T.cara(self,e[0],q0,S,fi,Color(1,1,1,sa));x0=r.position.x+S+4.;tw=W-S-14.
+		draw_circle(q0+Vector2(S*.5,S*.52),S*.40,Color(co.darkened(.35),.55));_busto(e[0],q0,S,fi,sa,hab,e[2]);x0=r.position.x+S+4.;tw=W-S-14.
 		var nm:String=Guion.NOM[e[0]];var nw:=T.w(nm)+14;T.caja(self,Rect2(x0-3,r.position.y-7.5,nw,14),co.darkened(.25),T.ORO,5.,2.);T.brillo(self,Rect2(x0-2,r.position.y-6.5,nw-2,11),.2);T.s(self,nm,Vector2(x0+4,r.position.y+3),Color.WHITE)
 	var t:String=e[2];var q_:=int(k);var y:=r.position.y+17.+(K-1.)*5.-(3. if ls.size()>3 else 0.);T.gr()
 	for l in ls:
@@ -83,6 +83,13 @@ func _draw()->void:
 	T.gr(false)
 	if k>=t.length() and n%30<18:T.ico(self,"flecha",Vector2(r.end.x-10,r.end.y-7+sin(n*.2)),13.)
 	if n>40:T.s(self,"SALTAR ▶▶" if G.used_touch else "SALTAR: MENÚ",Vector2(V.x-6,13),Color(1,1,1,.7),1,false);if sal>0:draw_rect(Rect2(V.x-60,16,55*sal/30.,2),T.ORO)
+
+var cab:Cabezon=null
+func _busto(k_:String,q0:Vector2,S:float,fi:int,sa:float,hab:bool,t:String)->void: ## la figura del juego, de cerca; si no la hay, el retrato
+	if cab==null:cab=Cabezon.new();add_child(cab)
+	var fg:String=j.m.ropa(k_) if k_ in Dat.HE and j.m else "p_"+str(Guion.SP.get(k_,k_));var tx:Texture2D=cab.pide(k_,fg,hab,t) if M3.hay(fg) or FileAccess.file_exists("res://m3/%s.dat"%fg) else null
+	if tx:draw_texture_rect(tx,Rect2(q0+Vector2(-6,-11),Vector2(S+12,S+12)),false,Color(1,1,1,sa))
+	else:T.cara(self,k_,q0,S,fi,Color(1,1,1,sa))
 
 func _cine(V:Vector2)->void: ## bandas de cine, el nombre y la frase debajo: nada tapa a los que hablan
 	if j.m.cine.fx.get("t","")=="negro":draw_rect(Rect2(-60,-10,V.x+120,V.y+20),Color(.01,.0,.05,.84*smoothstep(4.,22.,float(j.m.cine.lk))))

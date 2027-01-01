@@ -101,6 +101,8 @@ def real(q):
         a=q.get(k,(0.6,-8.0,.8));q[k]=tuple(c*1.2 for c in a)
     for k,f in(('y',1.3),('mx',1.25),('salto',1.15),('cox',1.1),('coz',1.1)):
         if k in q:q[k]*=f
+    # de pie, las piernas casi estiradas: sube la cadera lo que den de si, y nada si esta sentado o muy agachado
+    y=q.get('y',0.);L=[np.sqrt(max(0.,13.45**2-(f[0]-q.get('x',0.))**2-(f[2]-q.get('z',0.))**2))+f[1]-11.4-y for f in(q.get('pd',(0,0,0)),q.get('pi',(0,0,0)))];u=float(np.clip((y+7.)/4.5,0,1));q['y']=y+float(np.clip(min(L),0.,1.55))*u*u*(3-2*u)
     return q
 def rostro(e,s,q,H,cab,z): # ojos, cejas, gafas y boca pensados para verse de lejos: pocos trazos, grandes y con contraste
     gf=s.get('gafas');c0=cab[0];ab=q.get('ojos',1.);bo=max(0.,q.get('boca',0.));en=q.get('enf',0.);ri=q.get('risa',0.) # enf: 1 enfadado, -1 asombrado; risa: sonrisa
