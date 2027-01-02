@@ -32,7 +32,7 @@ func propone(d:Dictionary)->void:
 		pq=M.n;ix=i;av_=k;Snd.sfx("menu");var r:=int(M.est.fl.get("rec_%s%d"%[k,i],0))
 		match k:
 			"moto":M.hud.aviso("CARRERA DE VESPINOS: %s, %s.%s Púlsalo otra vez para salir."%[J.cir[i].nom,"dos vueltas" if int(J.cir[i].v)==2 else "de punta a punta"," Vuestro récord: %s."%reloj(r) if r>0 else ""])
-			"faro":M.hud.aviso("EL FARO se ha levantado. Baja aquí por las noches y pisa lo que pilla. %sPúlsalo otra vez para esperarlo."%("" if M.noche() else "Aún es de día: os quedáis hasta que oscurezca. "))
+			"faro":M.hud.aviso("EL FARO se ha levantado y baja por las noches. Púlsalo otra vez %s."%("para esperarlo" if M.noche() else "y lo esperáis hasta que oscurezca"))
 			"bus":M.hud.aviso("LA LÍNEA 13. No para desde 1994, y lleva gente dentro. Se la persigue en Vespino por el Paseo hasta que pare.%s Púlsalo otra vez para salir."%(" Vuestro récord: %s."%reloj(r) if r>0 else ""))
 			"fut":M.hud.aviso("FUTBITO EN LA ARENA contra Los del Real. Dos minutos. Abdel se pone de portero con el trapo. Púlsalo otra vez para jugar.")
 			"esc":M.hud.aviso("EL ESCONDITE. Unos se hacen pasar por macetas y cubos y otro busca. %s Púlsalo otra vez para empezar."%("Esta vez buscas tú." if M.ots.is_empty() and ron%2==0 else("Esta vez te escondes." if M.ots.is_empty() else "Os vais turnando.")))

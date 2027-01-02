@@ -21,7 +21,7 @@ class Parte extends Bicho: ## por donde se le puede dar: 0 y 1 los pies, 2 el pu
 var pa:=[];var agu:=0.;var agm:=1.;var dado:=false;var mont:=0;var tran:=1.;var sg:=1.;var paso_:=-1;var entra:=86;var gir:=0.;var ulh:=0;var ulk:=""
 static func empieza(m:Mundo)->void: ## quien manda: cae la noche y baja el Faro
 	if float(m.est.hora)>5.5 and float(m.est.hora)<20.6:m.est.hora=21.6;m.toca_est()
-	m.arena=[CEN,384.];Net.game(["are",CEN.x,CEN.y,384.])
+	m.hud.av.clear();m.arena=[CEN,384.];Net.game(["are",CEN.x,CEN.y,384.])
 	for h in m.jugs():if h.p.distance_to(CEN)>330.:h.p=CEN+Vector2(0,60)
 	for b in m.E.values():if b is Bicho and not b.jefe:m.E.erase(b.id);Net.game(["mue",b.id,1])
 	m.vida=m.vida.filter(func(v):return v.p.distance_to(CEN)>430.);var b:=m._pon_jefe("farazo",CEN+Vector2(0,-120),"");b.cen=CEN

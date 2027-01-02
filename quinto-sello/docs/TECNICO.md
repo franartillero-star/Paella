@@ -21,6 +21,11 @@
 | `charla.gd` | Lo que se dicen los cinco según barrio, hora, tiempo y lo que acaban de hacer |
 | `fiesta.gd` | Fechas señaladas: qué toca hoy, luces, puestos, procesión y cabalgata |
 | `juegos.gd` | Carreras, futbito y escondite |
+| `linea13.gd` | La persecución del autobús: por dónde va, qué ataque toca, vuelco y marcador |
+| `coloso.gd` | El Faro: partes a las que se le puede dar, ataques, caída y salto desde las azoteas |
+| `azotea.gd` | Subir a los tejados, saltar entre ellos y caer encima |
+| `rotos.gd` | Lo que se rompe en la calle y cómo se arregla solo |
+| `cabezon.gd` | Caras de cerca para diálogos y menús |
 | `mini.gd` | Los juegos cortos de los locales y de los puestos |
 | `arranque.gd` | Los primeros diez minutos: lo que se enseña, en qué orden y cuándo se da por sabido |
 | `duo.gd` | Los diez ataques de dos en dos |
@@ -46,7 +51,7 @@ Los enemigos de la calle viven en manchas (`_brota`, `hay_mancha` en `mundo.gd`)
 ## De dónde sale cada cosa
 Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
 - **Ciudad**: `plano0.py` reúne el plano real (calles, edificios, costa, árboles) en `tools/geo/plano.json.gz`, que ya va hecho. `plano.py` lo pasa a casillas (1234×1761); `casas3.py` levanta las fachadas sobre cada solar; `centro3.py` tiene la ficha de cada modelo de casa (colores, balcones, pilastras, miradores, cenefa, remate, esquina), dice cuál lleva cada edificio con nombre y reparte los demás para que dos vecinas no repitan; `monum3.py` lleva los monumentos y las casas con nombre, modelados a partir de fotos; `ciudad3.py todo` escribe las dos ciudades y las postales, y `lugares3.py` (después) coloca vecinos, cofres y puertas comprobando que se llega. Después van `alturas.py` (la altura de los tejados casilla a casilla, `*_h.dat`) y `postales.py` (elige el lado despejado de cada sitio conocido); el orden es `ciudad3.py todo`, `alturas.py`, `postales.py`, `lugares3.py`. `geo.py`, `mapa.py`, `ciudad.py` y `lugares.py` son los de las versiones anteriores.
-- **Sitios de las fiestas y los juegos**: después de rehacer la ciudad, `fiestas_sitios.py` (por dónde cuelgan las luces, recorrido de la procesión, huecos para puestos) y `juegos_sitios.py` (circuitos, campo, escondites). Los modelos de fiesta están en `fiestas3.py`.
+- **Sitios de las fiestas y los juegos**: después de rehacer la ciudad, `fiestas_sitios.py` (por dónde cuelgan las luces, recorrido de la procesión, huecos para puestos) y `paseo7.py` (recorrido de la Línea 13; siempre después del siguiente) y `juegos_sitios.py` (circuitos, campo, escondites). Los modelos de fiesta están en `fiestas3.py`.
 - **Mazmorras**: `salas.py` (dibujo de cada sala y su solución) y `salones.py` (muebles y adornos). Después, `pruebas/saca_sol.py`.
 - **Volumen**: las figuras se describen con formas suaves en `figuras.py`, `poses.py`, `fichas.py` y `gente2.py` (personas), `fauna.py` (40 enemigos), `jefes2.py` (15 jefes) y `animales.py`; `malla.py todo` las convierte en modelos con todos sus movimientos (`game/m3/`). `piezas3.py`: árboles, coches, muebles, piezas y objetos (con `props.py`, `enseres.py`, `objetos.py`, `patin.py`). `mundo3.py todo`: la ciudad, la otra ciudad, las mazmorras y las casas.
 - **Pintura**: `texturas3.py` (suelos y muros a brochazos), `huecos3.py` (ventanas, puertas y rótulos), `bustos3.py` y `retratos3.py` (los 28 retratos), `logo3.py` (logotipo e iconos), `letra.py`. Todo dibujado por estos programas: no hay fotos ni imágenes de fuera.

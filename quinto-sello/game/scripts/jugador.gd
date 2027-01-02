@@ -501,6 +501,7 @@ func orilla()->void: ## con el flotador se puede acabar en el agua: volver a tie
 		bo.eje=(Vector2(fin*16)+Vector2(8,8)-M.yo.p).normalized() if fin!=c else Vector2.ZERO;await tic()
 	apaga()
 func ve2(d:String,b:Vector2i)->bool: ## a un punto de una de las dos ciudades, cruzando si hace falta
+	await espera();if M.yo.tej>0.:di("  baja del tejado %s"%celda());M.yo.p=M.azo.a_la_calle(M.yo);M.yo.tej=0.;await tic(3)
 	if M.map.id=="casas" or not M.map.ciudad:await sal()
 	for i in 14:
 		await espera();await orilla()
@@ -513,7 +514,7 @@ func ve2(d:String,b:Vector2i)->bool: ## a un punto de una de las dos ciudades, c
 		## busca a pie el punto de cruce que deja mas cerca
 		if not M.est.inv.has("torcida"):falla("sin camino a %s"%b);return false
 		var ot:String="a" if M.map.id=="r" else "r";var O:Mapa=Mapa.cache.get(ot,null);if O==null:O=Mapa.de(ot)
-		var r:=_cruce(d,b);if r.is_empty():falla("sin cruce hacia %s %s"%[d,b]);return false
+		var r:=_cruce(d,b);if r.is_empty():falla("sin cruce hacia %s %s · col %d tej %.0f est %d z %.0f"%[d,b,M.map.c(celda().x,celda().y),M.yo.tej,M.yo.est,M.yo.z]);return false
 		if not await ve(r[0],{corre=1}):continue
 		if not await dim(ot):falla("no cambia de dimension");return false
 	return false
@@ -788,7 +789,9 @@ func _a_ver(i:String)->void: ## llega hasta alguien, este en la calle o dentro d
 		var a:Array=Guion.LU.casas[DON_[i]];await _salta("r",Vector2i(a[0]+1,a[1]+2));await puerta("r",DON_[i])
 	else:await _salta("r",Mapa.ce(Guion.cel("r","n:"+i)))
 func acepta(i:String)->void:
-	await _a_ver(i);await habla(i);await tic(20);await espera()
+	for v in 3: ## la primera vez puede saltar una escena de paso en vez de la charla
+		await _a_ver(i);await habla(i);await tic(20);await espera()
+		if M.est.mis.has(i):break
 	if M.map.id=="casas":await sal()
 	if not M.est.mis.has(i):falla("no acepta "+i)
 func termina_recados(L:PackedStringArray)->void:
@@ -869,7 +872,8 @@ func _gem2()->void: ## los puzles de dos
 			if G.arg.gem!="1" and not g in str(G.arg.gem):continue
 			var a:Array=Guion.PAR[g];await _salta(a[0],Vector2i(a[1]+3,a[2]+1));var n:=0
 			await ve(Vector2i(a[1],a[2]))
-			while not M.est.fl.has(g) and n<60*32:n+=1;await tic()
+			while not M.est.fl.has(g) and n<60*32:
+				n+=1;await tic();if n%180==0 and G.arg.has("pul"):di("gem %s · %s"%[M.gem,M.E.values().map(func(b):return [b.t,int(b.p.distance_to(Vector2(a[1]*16+64,a[2]*16+8))),int(b.tej),b.st,b.mision,M.map.c(Mapa.ce(b.p).x,Mapa.ce(b.p).y)])])
 			di("%s %s: %s en %d s, gem %s duros %d vmax %d nmax %d petmax %d"%[g,a[3],M.est.fl.has(g),n/60,M.gem,M.est.duros,M.est.vmax,M.est.nmax,M.est.petmax]);await tic(60);await espera()
 			if not M.est.fl.has(g):falla("gemelas "+g)
 		di("FIN GEMELAS fallos %s"%[fallos]);get_tree().quit();return
@@ -880,6 +884,7 @@ func _gem2()->void: ## los puzles de dos
 			await tic(5)
 		elif Guion.PAR[g][3]=="dos":await ve(Vector2i(Guion.PAR[g][1]+7,Guion.PAR[g][2]));await tic(30)
 		elif b:await golpea(b);await tic()
+		elif M.yo.p.distance_to(Vector2(Guion.PAR[g][1]*16+64,Guion.PAR[g][2]*16+8))>70.:await ve(Vector2i(Guion.PAR[g][1]+5,Guion.PAR[g][2]+1)) ## sin alejarse de la losa
 		else:await tic(5)
 func _sitio_zona(z:int)->Vector2i: ## un punto despejado de cada barrio
 	var m:=Mapa.de("r");var L:=[]

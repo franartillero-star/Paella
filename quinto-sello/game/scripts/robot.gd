@@ -116,6 +116,7 @@ func _physics_process(_d:float)->void:
 		"barr":m.est.cal[q[0]]=int(q[1]);m.vis.visk=Vector3i(-99,-99,0)
 		"hecho":for i in q:m.est.mis[i]={s=2,n=99}
 		"jefe":m._pon_jefe(q[0],m.yo.p+Vector2(0,-60),m.sala)
+		"criat":for i in range(1,q.size()):var b_:Bicho=m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]));b_.tej=m.map.te_en(b_.p-Vector2(0,3));b_.ini=b_.p;print("criat ",q[i]," ",b_.tej)
 		"cria":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2.from_angle(i*1.2)*float(q[0]))
 		"fila":for i in range(1,q.size()):m.cria(q[i],m.yo.p+Vector2(((i-1)%7-3)*40,-44+((i-1)/7)*40+float(q[0])))
 		"pat":m.yo.pat=true
@@ -175,6 +176,8 @@ func _physics_process(_d:float)->void:
 			for c_ in m.map.ES:for x_ in m.map.ES[c_]:if x_[0].distance_to(m.yo.p)<L_:L_=x_[0].distance_to(m.yo.p);me_=x_
 			m.yo.p=me_[0]+me_[1]*10.;m.yo.f=-me_[1];print("escal ",me_," a ",L_," -> ",m.azo.escalera(m.yo))
 		"tej":var c_:=Vector2(float(q[0])*16.,float(q[1])*16.);m.yo.p=c_;m.yo.tej=m.map.te_en(c_-Vector2(0,3));print("tej ",m.yo.tej)
+		"col":
+			for y in range(int(q[1])-7,int(q[1])+8):print("%d "%y,"".join(range(int(q[0])-12,int(q[0])+13).map(func(x):return ".#~~oo"[mini(5,m.map.c(x,y))])),"  ",cine_(int(q[0]),y))
 		"arr":print("arr p=",m.yo.p/16.," tej=",m.yo.tej," z=",m.yo.z," est=",m.yo.est," ob=",m.azo.ob," com=",m.com.map(func(x):return [x.h,x.p.distance_to(m.yo.p)as int,x.tej as int,x.est,x.ip])," np=",m.azo.np," E=",m.E.values().map(func(x):return [x.t,x.tej as int,x.p.distance_to(m.yo.p)as int]))
 		"vidas":print(a," vida=",m.vida.map(func(x):return [x.t,x.sp,x.p.distance_to(m.yo.p)as int,snappedf(x.va,.1)]))
 		"lin":j.dlg.i=mini(int(q[0]),j.dlg.L.size()-1);j.dlg.k=999.;j.dlg._voz();t=int(q[1]) if q.size()>1 else 50
@@ -328,3 +331,5 @@ func _pie(c:Vector2i,o:Dictionary)->bool: ## se llega andando desde la puerta de
 				if not v.has(w) and w.x>=int(o.x) and w.x<int(o.x)+20 and w.y>=int(o.y) and w.y<int(o.y)+12 and j.m.map.c(w.x,w.y)==0:v[w]=1;q.append(w)
 		pie_[k]=v
 	return pie_[k].has(c)
+
+func cine_(x:int,y:int)->String:return "%.0f"%Ent.M.map.te_al(x,y)

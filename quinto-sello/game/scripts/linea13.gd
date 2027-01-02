@@ -223,7 +223,10 @@ func amigo(h:Heroe)->void:
 		a.l=lerpf(a.l,clampf(l,-30.,30.),.07)
 		if c==46 and S-a.s<2.1 and cae<=0:
 			h.mga=16;h.son("tajo1",-10.);M.fx("chispa",h.p+h.f*14.+Vector2(0,-14));Snd.sfx("chapa",-9.,1.,.1,h.p);if randf()<.3:M.voz(h.h,"ata",1.)
-			if M.manda():hp=maxf(0.,hp-.38);golp[h.h]=float(golp.get(h.h,0.))+.38;_fase()
+			var tu:=0.;for w in M.jugs():tu+=float(golp.get(w.h,0.)) ## los amigos ayudan, no lo hacen por ti
+			if M.manda():
+				var q_:=.38 if tu*5.>float(Q.t)/60. else .17
+				hp=maxf(0.,hp-q_);golp[h.h]=float(golp.get(h.h,0.))+q_;_fase()
 	var e:Array=Q._en(a.s,a.l);var ant:=h.p;h.p=h.p.lerp(e[0],.25) if h.p.distance_to(e[0])<120. else e[0];var y:=atan2(e[1].x,e[1].y);var g:=angle_difference(h.der,y);h.der+=clampf(g*.2,-.1,.1);h.vira=lerpf(h.vira,clampf(g*2.4,-1.,1.),.1);h.f=Vector2(sin(h.der),cos(h.der));h.vel_=h.p-ant;h.gas=h.vel_.length()
 	if n%maxi(5,int(14.-h.gas*1.6))==0:h.son("motor",-22.+h.gas*.7,.7+h.gas*.16,.03)
 ## ---------------------------------------------------------------- dibujo
@@ -267,7 +270,7 @@ func hud(H:Control)->void:
 	for f in[.33,.66]:H.draw_rect(Rect2(x+w*f,y+1,1.2,6),Color(0,0,0,.6))
 	if cae>0:return
 	var yy:=y-14. if not G.used_touch else y+20.;var q:=TE-Q.t
-	if Q.t<620:T.s(H,"ATACAR: golpe · ESQUIVAR: quiebro · DON: acelerón" if not G.used_touch else "Botón grande: golpe. Esquivar: quiebro. El del don: acelerón.",Vector2(W.x*.5,yy),Color(T.CRE,minf(1.,(620-Q.t)/40.)),0)
+	if Q.t<620 and H.av.is_empty():T.s(H,"ATACAR: golpe · ESQUIVAR: quiebro · DON: acelerón" if not G.used_touch else "Botón grande: golpe. Esquivar: quiebro. El del don: acelerón.",Vector2(W.x*.5,yy),Color(T.CRE,minf(1.,(620-Q.t)/40.)),0)
 	elif D>6.5 and n%40<30:T.s(H,"Va %d metros por delante. ¡Dale gas!"%int(D*3.),Vector2(W.x*.5,yy),Color("ffb080"),0)
 	elif q<3600:T.s(H,"Se escapa en %d:%02d"%[q/3600,(q/60)%60],Vector2(W.x*.5,yy),Color("ff8060") if n%40<28 else T.CRE,0)
 	elif calado():T.s(H,"¡Ahora! Está calado: pega el doble.",Vector2(W.x*.5,yy),T.ORO,0)

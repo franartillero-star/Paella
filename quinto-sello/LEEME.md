@@ -1,6 +1,6 @@
 # MELILLA: LAS CRÓNICAS DEL QUINTO SELLO
 
-Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. Desde la 3.1 las calles, manzanas y edificios salen del plano real de Melilla (más de 8.600 edificios en su sitio) y los monumentos están modelados mirando fotos. Desde la 3.2 los edificios están siempre enteros y quietos: no se encogen, no se bajan y no se abren cuando te acercas; es la cámara la que se asoma o busca el hueco, y si aun así te tapa una pared se ve tu silueta. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa. Desde la 4.0 cada casa del Ensanche tiene su propio modelo (miradores, torreones, balaustradas, cenefas y remates distintos, mirando fotos de las de verdad), los demás barrios también, y podéis jugar los cinco a la vez. La 5.0 trae escenas de cine, juegos para los cinco, jefes de equipo, las fiestas de Melilla en sus fechas, el triple de conversación, veinte locales distintos con algo que hacer en cada uno y diseño para las casas que aún no lo tenían. La 6.0 cambia lo que se hace, no solo lo que se ve: se aprende jugando, cada uno pelea a su manera, los barrios viven solos, y hay reto del día, álbum de cromos, ropa, motos, segunda vuelta y modo foto.
+Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. Desde la 3.1 las calles, manzanas y edificios salen del plano real de Melilla (más de 8.600 edificios en su sitio) y los monumentos están modelados mirando fotos. Desde la 3.2 los edificios están siempre enteros y quietos: no se encogen, no se bajan y no se abren cuando te acercas; es la cámara la que se asoma o busca el hueco, y si aun así te tapa una pared se ve tu silueta. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa. Desde la 4.0 cada casa del Ensanche tiene su propio modelo (miradores, torreones, balaustradas, cenefas y remates distintos, mirando fotos de las de verdad), los demás barrios también, y podéis jugar los cinco a la vez. La 5.0 trae escenas de cine, juegos para los cinco, jefes de equipo, las fiestas de Melilla en sus fechas, el triple de conversación, veinte locales distintos con algo que hacer en cada uno y diseño para las casas que aún no lo tenían. La 6.0 cambia lo que se hace, no solo lo que se ve: se aprende jugando, cada uno pelea a su manera, los barrios viven solos, y hay reto del día, álbum de cromos, ropa, motos, segunda vuelta y modo foto. La 7.0 rehace a los cinco y a los jefes de cerca, pone luz nueva a toda la ciudad, deja romper la calle, abre las azoteas y suelta a dos gigantes: el Faro y la Línea 13.
 
 ## Instalar en el móvil
 1. Pasa `MelillaQuintoSello.apk` al móvil y ábrelo.
@@ -28,6 +28,9 @@ En Ajustes puedes alejar o acercar la cámara, decidir si gira sola, elegir la c
 - **El principio**: no hay carteles que leer. Lo que hace falta se aprende en los primeros diez minutos, haciéndolo.
 - **Cada uno a su manera**: los cinco tienen sus propios golpes, también el golpe cargado (mantén el rojo) y el último de la serie.
 - **De dos en dos**: cuando se llena la barra rosa aparece un botón con dos caras. Púlsalo y se lanza un ataque entre los dos. Cada pareja tiene el suyo.
+- **Parar y devolver**: si pulsas ATACAR justo cuando te va a caer el golpe, lo paras con el arma. Si lo que haces es ESQUIVAR en el último momento, también vale. El tiempo se frena un instante y sale «¡AHORA!»: pulsa ATACAR y se la devuelves doblada.
+- **Las azoteas**: junto a las escaleras de mano de las fachadas sale SUBIR. Arriba, acércate al borde y pulsa ESQUIVAR: saltas al tejado de enfrente o, si no hay, a la calle, encima de quien pille debajo. Vale para huir, atajar y sorprender.
+- **La calle se rompe**: farolas, mesas, puestos, contenedores, lunas y escaparates. Una farola que cae encima de un bicho también cuenta. Al rato, el barrio lo arregla.
 - **Lo que se aprende**: con cada sello y cada jefe eliges una mejora de entre tres. Están en Menú → MÁS → LO APRENDIDO.
 - **Apuntar andando**: con la escopeta de feria (y la garbancera), mantén pulsado el azul grande, mueve ese mismo dedo para apuntar y suelta para disparar (un toque corto apunta solo); con la palanca sigues andando hacia donde quieras.
 - **Sin ruido**: los bichos te oyen si corres, disparas o vas en moto. Andando despacio y por detrás no se enteran. De noche, a veces, cruza la calle una horda: se puede dejar pasar.
@@ -73,10 +76,12 @@ Menú → MÁS → INFORME. Apunta dónde os quedáis atascados, quién os tumba
 Ajustes → VER BIEN: tamaño de la letra, colores para daltónicos, frases pequeñas y abajo mientras se pelea, y quitar temblores y destellos.
 
 ## Los cinco, a jugar
-Por la calle hay carteles. Púlsalo una vez para ver qué es y otra para empezar. Vale igual solo (los demás los lleva el juego) que con amigos.
+Por la calle hay carteles (en el mapa, en amarillo). Púlsalo una vez para ver qué es y otra para empezar. Vale igual solo (los demás los lleva el juego) que con amigos.
 - **Carrera de Vespinos**: tres circuitos por calles de verdad, con salida en la Plaza de España y alrededores. Se guarda vuestro récord.
 - **Futbito en la arena**: dos minutos en la playa contra Los del Real, con Abdel de portero.
 - **El escondite**: en Melilla la Vieja. Unos se disfrazan de maceta o de cubo y otro busca.
+- **El Faro que se levantó**: en la explanada de debajo de Melilla la Vieja, desde el capítulo 1. Baja de noche. Se le pega en los pies y en el puño cuando lo deja clavado; desde una azotea se le puede saltar a la linterna. Si se cae de bruces, a por la bombilla.
+- **La Línea 13**: un autobús que no para desde 1994. Se le persigue en Vespino por el Paseo. ATACAR golpea, ESQUIVAR da un quiebro y el don es un acelerón para embestirlo. Avisa de todo lo que va a hacer: cambia de carril cuando se ponga rojo y quítate de detrás cuando vaya a frenar.
 - **Jefes de equipo**: a media pelea, el jefe se cierra. Según cuál sea, hay que pisar cada uno su losa, empujar dos palancas a la vez o que uno haga de cebo mientras los demás le pegan por detrás. Si no os sale, se abre solo al rato.
 
 Para dejar un juego a medias: Menú → DEJAR ESTE JUEGO.
@@ -96,7 +101,7 @@ Ajustes → Sonido → LA GRAMOLA. Están los 45 temas con el sitio donde suenan
 Oleadas sin fin, con un jefe cada cinco. Cuenta la oleada y el reloj; en solitario o en pareja. Las marcas se guardan en tu móvil: no hay clasificación mundial.
 
 ## Si vienes de una versión anterior
-Instala la 6.0 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar juntos, que todos tengáis la 6.0.
+Instala la 7.0 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar juntos, que todos tengáis la 7.0.
 
 ## Si va a tirones
 El juego baja solo un escalón de gráficos si ve que el móvil no llega. También puedes fijarlo tú en Ajustes → Imagen → Gráficos (Ligeros, Buenos, A tope o Máxima; esta última es para móviles potentes y nunca se pone sola).

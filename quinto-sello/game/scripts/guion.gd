@@ -456,7 +456,7 @@ static func gemelas(m:Mundo)->void: ## puzles de dos: solo los mueve quien manda
 	for g in PAR:
 		var a:Array=PAR[g];if a[0]!=m.map.id or m.est.fl.has(g):continue
 		var A:=Vector2(a[1]*16+8,a[2]*16+10);var B:=A+Vector2(112,0);var cen:=(A+B)*.5
-		if m.jugs().filter(func(h):return h.p.distance_to(cen)<190.).size()<2:
+		if m.jugs().filter(func(h):return h.p.distance_to(cen)<(190. if m.gem.get("g","")!=g else 280.)).size()<2:
 			if m.gem.get("g","")==g:_gem_fin(m)
 			continue
 		if m.gem.get("g","")!=g:m.gem={g=g,k=0,ol=0};avisa("Losas gemelas: una para cada uno, a la vez." if a[3]=="dos" else "Uno que no se mueva de la losa. El otro, a repartir.")
@@ -470,7 +470,14 @@ static func gemelas(m:Mundo)->void: ## puzles de dos: solo los mueve quien manda
 			else:m.gem.k=0
 			if m.gem.k==60:_gem_ya(m,g)
 		else:
-			var q:=0;for b in m.E.values():if b.mision=="gemela":q+=1
+			var q:=0
+			for b in m.E.values(): ## los de la losa no se van de paseo: ni huyendo ni de un empujon
+				if b.mision!="gemela":continue
+				q+=1;var d_:Vector2=b.p-cen
+				if d_.length()>125.:
+					var w_:Vector2=cen+d_.limit_length(122.)
+					if b.tej<=0. and b.cabe(w_,Ent.AND):b.p=w_
+					elif m.n%120==0:b.p=m.cine._libre(cen+d_.limit_length(60.));b.tej=0.
 			if not P[0] and not P[1]:
 				if m.gem.ol>0:m.gem.f=int(m.gem.get("f",0))+1
 				if int(m.gem.get("f",0))>90:avisa("La losa se ha apagado. Otra vez.");_gem_fin(m)

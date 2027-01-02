@@ -34,10 +34,15 @@ func escalera(h:Heroe)->Array: ## la que tiene a mano: [escalera, de donde sale,
 			var o:=_arriba(h,e)
 			if o.size()>0 and absf(o[1]-h.tej)<12. and h.p.distance_to(o[0])<20. and _cabe(h,pie+e[1]*3.,0.):return ["baja",h.p,pie+e[1]*3.,h.tej,0.]
 	return []
+func a_la_calle(h:Heroe)->Vector2: ## el sitio libre de la calle mas cercano
+	var t:=M.yo.tej;M.yo.tej=0.;var q:=M.cine._libre(h.p);M.yo.tej=t;return q
+var pel_:=-99
 func contexto(h:Heroe)->bool: ## que haria el boton de atacar. Arriba no hay nada de la calle
 	if not hay():return false
 	if h.est!=Heroe.LIB or h.pat:return h.tej>0.
-	var pelea:=M.cerca(h.p,40.)!=null
+	var pelea:=M.cerca(h.p,40.)!=null or h.est==Heroe.ATA or M.cerca(h.p+h.f*26.,40.)!=null ## con un bicho delante, el boton pega
+	if pelea:pel_=M.n
+	elif M.n-pel_<50 and h.tej<=0.:return false ## recien acabada una pelea, que el ultimo golpe no te suba por la escalera
 	if h.tej>0. and not pelea:
 		var a:=antena(h.p);if a>=0:M.ctx="ENDEREZAR";M.ctx_o=["antena",a];return true
 	if not pelea:
@@ -87,7 +92,7 @@ func llega(h:Heroe,v:Array)->void: ## aterriza
 	var ca:float=v[3]-v[4]
 	if v[0] in["balcon","torre"]:
 		if M.jefe is Coloso:M.jefe.llega(h,v)
-		else:h.cruza(["cae",h.p,M.cine._libre(h.p),v[4],0.,40,8.])
+		else:h.cruza(["cae",h.p,a_la_calle(h),v[4],0.,40,8.])
 		return
 	if v[0] in["sube","baja"]:
 		h.son("cae",-14.);if v[0]=="sube" and h==M.yo and M.jefe==null:M.j.charla.tras("azotea",60)

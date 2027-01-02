@@ -77,7 +77,7 @@ func _va(id:String,q:Vector2,puerta:=false,dim:=false)->void:
 func monta(id:String,q:Vector2)->void:
 	hud.jefe(null);map=Mapa.de(id);map.lee_tejados();azo.limpia();map.oc={};est.mapa=id;gem={};E={};P=[];X=[];N=[];C=[];CK={};act={};hielo={};jefe=null;cerrada="";arena=[];dr={};apagon=0;sala="";LC={};zona_n="";calle_n="";mat={};pel=0;foto={};foco=null;cor={};usado={};rom.limpia();ctx="";ctx_o=null
 	hor_=maxi(hor_,1800);hue=[];vida=[];rayo=0;gua={};tur_={};man=[];mani=0;motos=[];reb={};vis.manchado=true
-	for h_ in[yo]+com:h_.pat=false;h_.mot=0;h_.sen=false;h_.sit=Vector2.ZERO;h_.gas=0.
+	for h_ in[yo]+com:h_.pat=false;h_.mot=0;h_.sen=false;h_.sit=Vector2.ZERO;h_.gas=0.;h_.tej=0.;h_.z=0.;h_.vi=[]
 	if map.id=="r":for q_ in map.PZ:for a_ in map.PZ[q_]:if a_[0]=="moto":motos.append([a_[1]+Vector2(0,-1),fposmod(a_[1].x*.37+a_[1].y*.11,TAU)])
 	yo.p=q;yo.seg=q;yo.rast=[];yo._a(Heroe.LIB);yo.inv=maxi(yo.inv,50)
 	if ots.size()>0: ## cada jugador en su hueco, el mismo en todos los moviles
