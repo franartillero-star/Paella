@@ -491,7 +491,9 @@ func dano(d:float,desde:Vector2,tipo:="")->bool:
 		_ocasion(desde,"¡POR LOS PELOS!",Color("9cf0ff"));return false
 	if inv>0:return false
 	if tipo!="suelo" and _para_arma(desde):
-		pcd=70;inv=34;f=(desde-p).normalized() if desde.distance_to(p)>1. else f;v=-f*1.2;M.cong=5;M.sacude(3.);son("choque7",-1.);M.fx("chispa",p+f*12.+Vector2(0,-12));_ocasion(desde,"¡PARADA!",Color("ffe080"));_a(LIB);return false
+		pcd=70;inv=34;f=(desde-p).normalized() if desde.distance_to(p)>1. else f;v=-f*1.2;M.cong=5;M.sacude(3.);son("choque7",-1.);M.fx("chispa",p+f*12.+Vector2(0,-12));_ocasion(desde,"¡PARADA!",Color("ffe080"));_a(LIB)
+		if self==M.yo and randf()<.12:M.j.charla.tras("parada",80)
+		return false
 	baja();var pa:=parando(desde) if tipo!="suelo" else 0
 	if pa>0:
 		son("para");M.fx("chispa",p+(desde-p).normalized()*10+Vector2(0,-9));v=(p-desde).normalized()*1.6;inv=10

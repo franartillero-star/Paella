@@ -997,7 +997,7 @@ func jefe_muerto(b:Jefe)->void:
 	Guion.jefe(b)
 func _jmu()->void:
 	if int(est.get("vuel",1))>1:Album.ini();Album.d.sob+=1;Album.graba();hud.aviso("El jefe llevaba un sobre de cromos.")
-	jefe=null;cerrada="";arena=[];hud.jefe(null);Snd.sfx("victoria_c");yo.hp=yo.vmax();j.musica();j.charla.tras("tras_jefe",200)
+	var gig_:=jefe is Coloso;jefe=null;cerrada="";arena=[];hud.jefe(null);Snd.sfx("victoria_c");yo.hp=yo.vmax();j.musica();j.charla.tras("tras_jefe" if not gig_ else "tras_faro",200)
 func cae_heroe(h:Heroe)->void:Snd.sfx("cae_h");j.charla.pon("caido")
 func derrota()->void:j.derrota()
 # ==================================================================== la calle: manchas del Umbral en sitios fijos

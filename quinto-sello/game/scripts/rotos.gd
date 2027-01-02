@@ -73,6 +73,7 @@ func rompe(a:Array,d:Vector2,mia:bool)->void:
 	if mia and randf()<float({tablas=.35,puesto=.9,vuela=.30,barro=.3,naranjas=.6,terraza=.3}.get(k,0.)):M.pide(["premio",p.x,p.y+6.])
 	if mia:M.est.fl.rotas=int(M.est.fl.get("rotas",0))+1;_queja(k)
 func _queja(k:String)->void:
+	if randf()<.06 and M.jefe==null and M.jue.on=="":M.j.charla.tras("roto",50)
 	var t:=int(M.est.fl.rotas)
 	if t in[12,40,100]:M.hud.aviso({12:"El Ayuntamiento ha abierto un expediente.",40:"Carta certificada: «Muy señores nuestros: paren».",100:"Urbanismo os ha puesto una placa. De aviso."}[t])
 func _cristal(e:Array,d:int,mia:bool)->void:

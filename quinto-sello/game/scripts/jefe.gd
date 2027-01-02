@@ -226,7 +226,7 @@ func _atq(h:Heroe,u:Vector2)->void:
 			if k>110:_fin()
 		"embiste":
 			var ch:=mueve(dir*(3.1+fas*.35),modo())
-			if k%5==0:M.fx("humo",p)
+			if k%5==0:M.fx("humo",p);M.rom.golpe(p+dir*12.,26.,"jefe")
 			if k==1:son("embiste")
 			if ch!=Vector2.ZERO and k>4:
 				M.sacude(5.);son("mazazo",-3.)
@@ -236,7 +236,7 @@ func _atq(h:Heroe,u:Vector2)->void:
 		"salta":
 			z=sin(clampf(k/44.,0,1)*PI)*70.;mueve((tg-p).limit_length(3.),modo())
 			if k==1:son("salto")
-			if k>=44:z=0.;M.sacude(6.);son("mazazo");M.tira("onda",p,Vector2.ZERO,d[2]*.7,200);_fin()
+			if k>=44:z=0.;M.sacude(6.);son("mazazo");M.rom.golpe(p,38.,"jefe");M.tira("onda",p,Vector2.ZERO,d[2]*.7,200);_fin()
 		"lluvia":
 			if k%[14,11,8][fas-1]==1:M.tira("aviso",h.p+h.eje*18+Vector2(randf_range(-34,34),randf_range(-26,26))*(1. if k%3 else .2),Vector2.ZERO,d[2]*.75,48)
 			if k>90:_fin()

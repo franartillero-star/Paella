@@ -89,7 +89,9 @@ func llega(h:Heroe,v:Array)->void: ## aterriza
 		if M.jefe is Coloso:M.jefe.llega(h,v)
 		else:h.cruza(["cae",h.p,M.cine._libre(h.p),v[4],0.,40,8.])
 		return
-	if v[0] in["sube","baja"]:h.son("cae",-14.);return
+	if v[0] in["sube","baja"]:
+		h.son("cae",-14.);if v[0]=="sube" and h==M.yo and M.jefe==null:M.j.charla.tras("azotea",60)
+		return
 	M.fx("polvo2" if ca>30. else "polvo",h.p);h.son("golpe1" if ca<40. else "golpe3",-8. if ca<40. else -2.,.8)
 	if v[0]!="cae" or h.mod==1:return
 	M.onda_(h.p,46.+minf(40.,ca*.2),Dat.H[h.h].col.lightened(.3));M.sacude(4.+minf(4.,ca*.03));G.vib(60);h.gol={};var n0:=h.nv

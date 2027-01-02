@@ -19,6 +19,7 @@ grupo(){ local n=$1 c=$2 N=$3 i e; local S="--limpio --local --robot=historia --
  local q=$(cat $O/$n.?.txt | grep -c 'jugando con') f=$(cat $O/$n.?.txt | grep -c 'SCRIPT ERROR'); echo "$n: entran $q de $N, vuelve $(grep -c reentra $O/$n.1.txt), errores $f"; [ $q -ge $N ] && [ $f = 0 ] || M=1; }
 cinco(){ grupo cinco5 TRWQPK 5 "--desde=9 --hasta=10 --dios=1" "--hasta=10"; grupo corte3 MNHJKP 3 "--desde=9 --hasta=10 --dios=1" "--hasta=10" "--corte=8,14"; }
 juegos(){ # carreras, futbito y escondite con 2, 3 y 5 moviles: todos tienen que contar el mismo final
- T=190 grupo jue2 WQHJKM 2 '--desde=32 --jue=moto:1,esc:0' '--jue=moto:1,esc:0'; iguales jue2; T=170 grupo jue3 RTPKMN 3 '--desde=32 --jue=fut:0,esc:0' '--jue=fut:0,esc:0'; iguales jue3; T=110 grupo jue5 FGHDSA 5 '--desde=32 --jue=moto:2' '--jue=moto:2'; iguales jue5; }
+ T=190 grupo jue2 WQHJKM 2 '--desde=32 --jue=moto:1,esc:0' '--jue=moto:1,esc:0'; iguales jue2; T=170 grupo jue3 RTPKMN 3 '--desde=32 --jue=fut:0,esc:0' '--jue=fut:0,esc:0'; iguales jue3; T=110 grupo jue5 FGHDSA 5 '--desde=32 --jue=moto:2' '--jue=moto:2'; iguales jue5
+ T=230 grupo bus3 KWNHTR 3 '--desde=32 --jue=bus:0' '--jue=bus:0'; iguales bus3; T=200 grupo faro3 PQWMNH 3 '--desde=32 --jefe=farazo' '--jefe=farazo'; grep -h 'JEFE\|jefe acabado\|FIN RED\|FALLO' $O/faro3.?.txt | cut -c1-120; }
 iguales(){ local f; f=$(grep -h 'JUEGO' $O/$1.?.txt | sed 's/ tic=[0-9]* ando=[0-9]*//; s/^.*JUEGO/JUEGO/' | sort | uniq -c); echo "$f" | cut -c1-260; grep -h 'FIN RED\|FALLO' $O/$1.?.txt | sort | uniq -c; }
 case ${1:-todo} in revisa)revisa;; historia)historia;; extras)extras;; pareja)pareja;; cinco)cinco;; juegos)juegos;; todo)revisa;historia;extras;pareja;cinco;juegos;; esac; exit $M

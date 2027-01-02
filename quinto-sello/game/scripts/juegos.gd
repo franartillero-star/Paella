@@ -89,10 +89,17 @@ func _celebra(g:int)->void:
 	for h in eq():var x:=heroe(h);if x.mod!=2 and not x.pat and x.est==Heroe.LIB:x.gesto(["vic","apl","bai","ris","vic"][i%5],i*9);i+=1
 	if M.j.charla:M.j.charla.tras({moto="tras_carrera",fut="tras_futbol",esc="tras_escondite",bus="tras_bus"}[on],60)
 func para()->bool:return on!="" and(cu>50 and not(on=="esc") or on=="esc" and bus==M.yo.h and cu>0 or fin_>0)
+var rum_:=3000
+func _rumor()->void: ## alguien lo ha visto: asi se entera uno de que estan
+	var E:Dictionary=M.est.fl;if M.n<rum_ or int(M.est.cap)<1 or M.map.id!="r" or M.quieto() or M.jefe or M.arena.size()>0 or M.yo.pat or M.cerca(M.yo.p,260.)!=null or Guion.M()==null:return
+	if not E.has("pis_bus") and not E.has("bus"):E.pis_bus=1;rum_=M.n+15000;M.hud.aviso("Dicen que por el Paseo sigue pasando la 13. La quitaron en 1994. Su parada sale en el mapa, en amarillo.")
+	elif not E.has("pis_faro") and not E.has("farazo") and int(M.est.cap)>=2:E.pis_faro=1;rum_=M.n+15000;M.hud.aviso("Esta noche el Faro no da luz: da pasos. Lo han visto en la explanada de debajo de Melilla la Vieja. Sale en el mapa, en amarillo.")
 static func reloj(k:int)->String:return "%d:%02d,%d"%[k/3600,(k/60)%60,(k%60)/6]
 func tick()->void:
 	if avk>0:avk-=1
-	if on=="":return
+	if on=="":
+		if M.n%300==0:_rumor()
+		return
 	if fin_>0:
 		fin_+=1;if fin_>420 or fin_>90 and G.bits()&G.ATQ:_limpia()
 		return

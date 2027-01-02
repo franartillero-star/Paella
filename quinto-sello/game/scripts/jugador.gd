@@ -642,7 +642,10 @@ func _jefe2()->void: ## --jefe=d1,d2 : quien manda entra en la sala del jefe y l
 	apaga();await tic(60)
 	for q in String(G.arg.jefe).split(","):
 		if G.arg.red=="host":
-			await espera();var S:Dictionary=Mapa.de(q).js.salas.H;M.va(q,Vector2(int(S.x)*16+160,int(S.y)*16+96));await tic(150);await espera()
+			await espera()
+			if q=="farazo":M.va("r",Coloso.CEN+Vector2(0,150));await tic(150);await espera();Coloso.empieza(M)
+			else:var S:Dictionary=Mapa.de(q).js.salas.H;M.va(q,Vector2(int(S.x)*16+160,int(S.y)*16+96))
+			await tic(150);await espera()
 			if M.jefe==null:falla("no sale el jefe de "+q);continue
 			var n_:=0
 			while M.jefe and n_<60*75:n_+=1;await jefe()

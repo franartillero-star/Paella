@@ -502,6 +502,12 @@ fran: Levanta la guardia, hermano. Que esto nos va a doler a los dos.
 joaquin: ¡Se va a enterar de la hora que es!
 @j_umbral
 karim: ¡Uno por uno! ¡Miradlo a los ojos!
+@j_farazo
+jose: Me he tomado dos cañas. ¿Vosotros también veis el faro andando?|fran: Dos tuyas son cuatro nuestras. Sí, anda.
+joserra: Doce metros de piedra que se levantan para ir a trabajar. No aprendo.|nacho: ¡A los pies! ¡Todos a los pies!
+@j_bus
+nacho: Esa línea la quitaron en el noventa y cuatro.|jose: Pues a esa no se lo ha dicho nadie.
+fran: ¡Treinta años esperando la 13 y pasa de largo! ¡A por ella!|joaquin: ¡Por fin! ¡Por fin algo a mi velocidad!
 @fuego
 joserra>fran: Esto sí. Esto sí que es una aventura: sentado.|fran: Llevas media noche pidiendo sentarte y te sientas como si lo hubieras inventado.
 fran>jose: ¿Os acordáis de San Lorenzo? Cinco tíos y un mechero.|jose: Y el mechero era del socorrista.
@@ -658,6 +664,32 @@ jose: Me he dormido dentro. Cinco estrellas.
 fran: ¿Cómo me habéis visto?|nacho: Eras una maceta que silbaba.
 joaquin: ¡He cambiado de sitio once veces! ¡Nadie me ha visto! ¡Bueno, todos!
 nacho: Lo importante es no moverse.|jose: Por eso soy el mejor de todos los tiempos.
+@tras_bus
+jose: La he parado yo. Con la mirada.|nacho: La has parado con la rueda de delante.
+fran: Un euro cuarenta y sin aire acondicionado. No me extraña que se cabree.
+joserra: ¿Y ahora en qué volvemos?|nacho: En la moto.|joserra: Yo pensaba en un autobús.
+joaquin: ¡Otra vez! ¡Que salga la 14!
+@tras_faro
+fran: He salido con gente más alta.|nacho: No ha acabado bien tampoco.
+joserra: Se ha vuelto a su sitio. Ojalá me dejaran a mí.
+jose: Toda la vida guiando barcos y se pierde en una plaza.
+joaquin: ¡Le he dado en la bombilla! ¡Era de bajo consumo!
+@azotea
+jose: Aquí arriba se está fresquito. ¿Y el ascensor?|nacho: Lo tienes delante. Se llama escalera.
+joserra: Desde aquí se ve mi casa. Y mi cama. Me voy.
+fran: Yo por las azoteas he ligado más que por las bodas.|jose: Ligar, no. Te caíste en un tendedero.
+joaquin: ¡Se salta! ¡Se salta de una a otra! ¡Lo he probado antes de mirar!
+nacho: Cuidado con las antenas, que luego no se ve el partido.
+@roto
+fran: Eso ya estaba así.|nacho: Ahora sí.
+nacho: Apunto: una farola. Otra farola. Un banco.|jose: Pon que fue el levante.
+joserra: Yo no he sido. No tengo ni las ganas.
+jose: Con mis impuestos lo han puesto y con mis impuestos lo quito.
+joaquin: ¡Ese lo he roto sin querer! ¡Ese otro, queriendo!
+@parada
+nacho: Eso es parar un golpe. Apuntad.|joserra: ¿Con qué mano?
+fran: ¡Ni me despeina!|jose: Con lo que queda, normal.
+joaquin: ¡Lo he visto venir! ¡Por una vez lo he visto venir!
 @tras_mini
 fran: ¿Habéis visto qué pulso?|jose: He visto un temblor con suerte.
 joserra: Yo lo hago mejor.|nacho: Pues hazlo.|joserra: He dicho mejor, no ahora.

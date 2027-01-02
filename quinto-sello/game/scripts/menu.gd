@@ -370,6 +370,9 @@ func _p_mapa(e:Dictionary)->void:
 			elif i=="sello5" and e.sal.any(func(x):return str(x).begins_with(k+":")):draw_circle(o,4.,Color("0d1018"));draw_circle(o,3.,Color("e04060"))
 		if m.map.id=="r":for k in Guion.LU.casas:var a:Array=Guion.LU.casas[k];var o:Vector2=P.call(Vector2(a[0]+1,a[1]+1));if R.has_point(o):draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("0d1018"));draw_rect(Rect2(o-Vector2(2,2),Vector2(4,4)),Color("ffe080"))
 		if Net.role!="":for k in Guion.PAR:var a:Array=Guion.PAR[k];if a[0]==m.map.id and not e.fl.has(k):for dx in[-5.,5.]:var o:Vector2=P.call(Vector2(a[1]+4,a[2]))+Vector2(dx,0);if R.has_point(o):draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("0d1018"));draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("ffd050"))
+		if m.jue:for a in m.jue.car: ## los juegos de la calle, el Faro y la 13
+			var o:Vector2=P.call(a[2]/16.);if not R.grow(-4).has_point(o):continue
+			T.rombo(self,o,5.,Color("0d1018"));T.rombo(self,o,3.8,Color("ffd040"));if mz>=.45 or a[0] in["faro","bus"]:T.s(self,{moto="CARRERA",fut="FUTBITO",esc="ESCONDITE",faro="EL FARO",bus="LA 13"}[a[0]],o+Vector2(0,-6),Color("ffe48a"),0)
 		var g:=Guion.meta()
 		if g.size()>1 and g[1]!=null and n%30<22:
 			var o:Vector2=P.call(g[1]/16.);var f:=R.grow(-7);var o2:=Vector2(clampf(o.x,f.position.x,f.end.x),clampf(o.y,f.position.y,f.end.y));T.ico(self,"marca",o2,16.)
@@ -377,7 +380,7 @@ func _p_mapa(e:Dictionary)->void:
 		for w in m.ots:var q:Vector2=P.call(w.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0d1018"));draw_circle(q,3.,Dat.H[w.h].col);T.s(self,w.dat.n,q+Vector2(0,-6),w.dat.col.lightened(.4),0)
 		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP;draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
 		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.125,mz*.5))
-		T.s(self,"Arrastra para moverte. Rojo: mazmorras. Azul: COA. Naranja: carrillos.",Vector2(6,size.y-6),T.GRI,-1,false)
+		T.s(self,"Rojo: mazmorras. Azul: COA. Naranja: carrillos. Amarillo: juegos y gigantes.",Vector2(6,size.y-6),T.GRI,-1,false)
 	elif m.map.js.has("salas"):
 		var S:Dictionary=m.map.js.salas;var pl:bool=e.plano.has(m.map.id) or m.map.id in["casas","des"];var br:bool=e.bruj.has(m.map.id);var mx:=Vector2.ZERO
 		for s in S:mx=mx.max(Vector2(int(S[s].x)/20+1,int(S[s].y)/12+1))

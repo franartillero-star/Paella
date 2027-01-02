@@ -6,7 +6,7 @@ var M:Mundo;var Q:Juegos;var S:=3.7;var V:=0.;var L:=0.;var hp:=AG;var mx:=AG;va
 var at:="";var k:=0;var ar:=[];var cd:=170;var fas:=1;var ult:="";var IT:=[];var n:=0;var cae:=0;var golp:={};var gan:=false;var fl:=0;var am:={};var gen:=[];var D:=3.7;var ay:={};var lej:=0;var vivo:=true
 var cg:=0;var tur:=0;var lat:=0;var lsg:=1.;var cal:=0;var cur_:=0.;var par:=0 ## lo de quien juega en este movil: golpe, aceleron, quiebro y caida
 func _init(q:Juegos)->void:
-	Q=q;M=q.M;var h_:=q.eq().filter(q.humano).size();mx=AG*(.72+.28*h_)*[.8,1.,1.2][int(G.cfg.dif)];hp=mx;sg=1. if Q.sem%2 else -1.;_sitio(true);_mira(1.)
+	Q=q;M=q.M;var h_:=q.eq().filter(q.humano).size();mx=AG*(.55+.45*h_)*[.8,1.,1.2][int(G.cfg.dif)];hp=mx;sg=1. if Q.sem%2 else -1.;_sitio(true);_mira(1.)
 	for h in q.eq():golp[h]=0.
 func _sitio(ya:=false)->void: ## los dos ejes pisan el recorrido: asi dobla las esquinas como un autobus
 	var A:Array=Q._en(S+.93,L);var B:Array=Q._en(S-.93,L);var q:Vector2=(A[0]+B[0])*.5;var w:Vector2=(A[0]-B[0]).normalized()
@@ -25,7 +25,7 @@ func tick()->void:
 		if n%16==0:Snd.sfx("bus",-9.,.9,.03,p)
 		if n==70:Snd.sfx("claxon13",-2.,1.,.02,p)
 		return
-	if Q.cu==50:Snd.sfx("claxon13",1.,1.,.02,p);V=.06
+	if Q.cu==50:Snd.sfx("claxon13",1.,1.,.02,p);V=.06;M.j.charla.jefe("bus")
 	if cae>0:_cae()
 	else:
 		Q._avance();var m:=-9.
