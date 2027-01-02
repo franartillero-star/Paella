@@ -89,6 +89,7 @@ func _physics_process(_d:float)->void:
 				print("   ",s_)
 		"jue":print("JUE ",a," on=",m.jue.on," due=",m.jue.due," b=",m.jue.b-m.jue.F.position if m.jue.on=="fut" else Vector2.ZERO," yo=",m.yo.p-m.jue.F.position if m.jue.on=="fut" else m.yo.p," f=",m.yo.f," est=",m.yo.est," F=",m.jue.F.size," cer=",m.jue._cerca_b(1).k if m.jue.on=="fut" else ""," t=",m.jue.t," fin=",m.jue.fin_," ",m.jue.ti," res=",m.jue.res," go=",m.jue.go," pro=",m.jue.pro," lle=",m.jue.lle," bus=",m.jue.bus," pil=",m.jue.pil," duros=",m.est.duros," mini=",j.mini.pts,"/",j.mini.fin_," ",j.mini.eti)
 		"s":_foto(a)
+		"ranura":j.menu._ranura(int(a));t=90
 		"nueva":j.nueva(a,1);t=60
 		"des":j.desafio(a);t=60
 		"sigue":j.continua(int(a));t=90
