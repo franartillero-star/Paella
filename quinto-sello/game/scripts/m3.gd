@@ -19,12 +19,14 @@ static func lee(n:String)->Dictionary:
 	var t:=ImageTexture.create_from_image(Image.create_from_data(nr*3,nc,false,Image.FORMAT_RGBAH,d.slice(o)))
 	F[n]={m=m,t=t,nc=nc,esc=float(js.get("esc",1.)),alto=float(js.get("alto",30.)),an=js.get("an",{}),rz=int(js.get("rz",-1)),paso=js.get("paso",{})};return F[n]
 const F6:=Mesh.ARRAY_CUSTOM_RGB_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT;const F7:=F6|Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT|Mesh.ARRAY_CUSTOM_RGB_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
+static func basta(n:String)->bool:return int(G.cfg.cal)==0 or int(G.cfg.cal)==1 and not n.substr(2).get_slice("_",0) in Dat.HE ## la figura ligera
+static func calidad()->void: ## al cambiar los graficos en marcha
+	for n in F:if F[n].has("lig"):F[n].m=F[n].lig if basta(n) else F[n].fina
 static func _lee7(n:String,b:PackedByteArray)->Dictionary: ## figuras de una piel (tools/piel.py): dos mallas, la fina y la ligera
 	var nr:=b.decode_u32(4);var nc:=b.decode_u32(8);var lj:=b.decode_u32(12);var lr:=b.decode_u32(16);var js:Dictionary=JSON.parse_string(b.slice(20,20+lj).get_string_from_utf8());var d:=b.slice(20+lj).decompress(lr,FileAccess.COMPRESSION_DEFLATE);var o:=0;var L:Array=js.ma;var M:=[]
-	var q:=int(G.cfg.cal);var k:=mini(L.size()-1,1 if q==0 or q==1 and not n.substr(2).get_slice("_",0) in Dat.HE else 0)
 	for i in L.size():
 		var nv:=int(L[i][0]);var ni:=int(L[i][1]);var mu:=int(L[i][2])==1;var tam:=nv*(44+(28 if mu else 0))+ni*4
-		if i==k or L.size()>1 and i==0:
+		if i<2:
 			var A:=[];A.resize(Mesh.ARRAY_MAX);var p:=o;var f:=F6
 			A[Mesh.ARRAY_VERTEX]=d.slice(p,p+nv*12).to_vector3_array();p+=nv*12
 			A[Mesh.ARRAY_NORMAL]=d.slice(p,p+nv*12).to_vector3_array();p+=nv*12
@@ -35,7 +37,7 @@ static func _lee7(n:String,b:PackedByteArray)->Dictionary: ## figuras de una pie
 		o+=tam
 	var an:Dictionary=js.get("an",{});var rz:=int(js.get("rz",-1));var f0:int=int(an.idl[0]) if an.has("idl") else 0;var cu:=Vector3(0,21,0)
 	if rz>=0:var q0:=o+(f0*nr*3+rz*3+1)*8;cu=Vector3(d.decode_half(q0),d.decode_half(q0+2),d.decode_half(q0+4)) ## donde tiene el cuello en reposo
-	return {cue=cu,m=M[-1] if k>0 else M[0],fina=M[0],t=ImageTexture.create_from_image(Image.create_from_data(nr*3,nc,false,Image.FORMAT_RGBAH,d.slice(o))),nc=nc,esc=float(js.get("esc",1.)),alto=float(js.get("alto",30.)),an=js.get("an",{}),rz=int(js.get("rz",-1)),paso=js.get("paso",{})}
+	return {cue=cu,m=M[-1] if basta(n) else M[0],fina=M[0],lig=M[-1],t=ImageTexture.create_from_image(Image.create_from_data(nr*3,nc,false,Image.FORMAT_RGBAH,d.slice(o))),nc=nc,esc=float(js.get("esc",1.)),alto=float(js.get("alto",30.)),an=js.get("an",{}),rz=int(js.get("rz",-1)),paso=js.get("paso",{})}
 ## ---------------------------------------------------------------- texturas y materiales comunes
 static func capas(n:String)->Texture2DArray: ## tira vertical (WebP) -> capas con niveles lejanos. Van como .dat para que viajen enteras en el APK
 	var im:=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://gfx3/%s.dat"%n));im.convert(Image.FORMAT_RGB8);var L:Array[Image]=[];var w:=im.get_width()

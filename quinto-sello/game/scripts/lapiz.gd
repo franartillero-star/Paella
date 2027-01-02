@@ -43,7 +43,7 @@ func cuerpo(n:String,p:Vector2,z:float,yaw:float,A:Anim,m:=Color.WHITE,des:=Vect
 	if F.is_empty():return
 	_fi(n,F,p,z,yaw,Vector4(A.fa.x,A.fa.y,A.fa.z,F.esc*es),A.fp,A.fs,Vector4(A.ti.x,A.ti.y,A.ti.z,F.rz),m,des,al,ic,A.ca,A.cuelga(p,z,yaw),Vector2(clampf(A.ti.y*1.1,-.9,.9),0.))
 func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4,su:Vector4,to:Vector4,m:Color,des:Vector4,al:float,ic:Vector2,ca:=Vector4.ZERO,va:=Vector4.ZERO,mi:=Vector2.ZERO)->void:
-	var x:=_nodo(n,F.m)
+	var x:=_nodo(n,F.m);if x.mesh!=F.m:x.mesh=F.m
 	if x.material_override==null:var t:=ShaderMaterial.new();t.shader=sf;t.set_shader_parameter(&"hue",F.t);x.material_override=t
 	var t:ShaderMaterial=x.material_override;t.set_shader_parameter(&"cua",cu);t.set_shader_parameter(&"cara",ca);t.set_shader_parameter(&"vai",va);t.set_shader_parameter(&"mir",mi);t.set_shader_parameter(&"pre",pe);t.set_shader_parameter(&"sup",su);t.set_shader_parameter(&"tor",to);t.set_shader_parameter(&"tin",Vector4(m.r,m.g,m.b,1));t.set_shader_parameter(&"des",des);t.set_shader_parameter(&"alfa",al*m.a)
 	var si:bool=al*m.a>.6 and w.map!=null and w.map.ciudad and w.hh.size()>0 and n.left(2)!="v_" and w.oculto(p,(bas+z)*.0625)
@@ -54,7 +54,10 @@ func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4
 	elif t.next_pass:t.next_pass=null
 	var b:=Basis(Vector3.UP,yaw);var L:=ic.length()
 	if L>.004:b=Basis(Vector3(ic.y,0.,-ic.x)/L,L)*b
-	x.transform=Transform3D(b,v3(p,z));x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if al*m.a>.6 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	x.transform=Transform3D(b,v3(p,z));var so:bool=al*m.a>.6;var dos:bool=F.has("lig") and F.lig!=F.m
+	x.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if so and not dos else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if dos and x.get_child_count()==0:var u:=MeshInstance3D.new();u.mesh=F.lig;u.material_override=t;u.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;x.add_child(u) ## la sombra, con la figura ligera
+	if x.get_child_count()>0:x.get_child(0).visible=so and dos
 static func alto(n:String)->float:var F:=M3.lee(n);return F.alto*F.esc if not F.is_empty() else 30.
 ## pieza fija (objetos o_, iconos i_ o mobiliario)
 func obj(n:String,p:Vector2,z:=0.,yaw:=0.,m:=Color.WHITE,es:=1.,incl:=0.,ladeo:=0.)->void:

@@ -99,6 +99,7 @@ func _physics_process(_d:float)->void:
 		"post":m.ve_foto(int(q[0]));m.foto.n=int(q[1]) if q.size()>1 else 0
 		"gira":m.vis.gira(deg_to_rad(float(q[0])))
 		"rumbo":m.vis.gira(wrapf(deg_to_rad(float(q[0])+27.)-m.vis.gm,-PI,PI))
+		"mz":var o_:Mapa=Mapa.de(str(q[0]));m.va(q[0],Vector2(int(o_.js.ini[0])*16+8,int(o_.js.ini[1])*16-20));t=70
 		"va":m.va(q[0],Vector2(float(q[1])*16+8,float(q[2])*16+8));t=70
 		"cel":var z:Vector2=Guion.cel(q[0],q[1]);m.va(q[0],z+Vector2(0,float(q[2]) if q.size()>2 else 24.));t=70
 		"maz":var o:Dictionary=Mapa.de(q[0]).js.salas[q[1]];m.va(q[0],Vector2(int(o.x)*16+160,int(o.y)*16+(float(q[2]) if q.size()>2 else 110.)));t=70
@@ -145,6 +146,7 @@ func _physics_process(_d:float)->void:
 		"paz":m.gua={};m.limp={};m.E.clear();j.hud.av=[];for yy in 400:for xx in 400:m.limp["%s%d,%d"%[m.map.id,xx,yy]]=1e9
 		"ges":m.gesto(a)
 		"voztest":_voz()
+		"cuenta":cuenta_(m.vis.w3)
 		"prim":print("PRIM ",q[0]," ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)," llamadas ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		"micro":j.estu.fake=Snd.st(a);j.estu.q="graba";j.estu.empieza()
 		"micro?":print("estudio grabando=%s muestras=%d msg=%s hay=%s"%[j.estu.rec,j.estu.S.size(),j.estu.msg,Estudio.HAY.keys()])
@@ -333,3 +335,23 @@ func _pie(c:Vector2i,o:Dictionary)->bool: ## se llega andando desde la puerta de
 	return pie_[k].has(c)
 
 func cine_(x:int,y:int)->String:return "%.0f"%Ent.M.map.te_al(x,y)
+
+func cuenta_(r:Node)->void: ## triangulos de lo que esta puesto en escena, por clase
+	var O:={};var w3_=Ent.M.vis.w3
+	for di_ in[w3_.mm,w3_.esm]:for n_ in di_:
+		if di_[n_] is MultiMeshInstance3D and di_[n_].multimesh.mesh is ArrayMesh and di_[n_].visible:
+			var me_:Mesh=di_[n_].multimesh.mesh;var t_:int=me_.surface_get_array_index_len(0)/3;if t_==0:t_=me_.surface_get_array_len(0)/3
+			var v_:int=di_[n_].multimesh.visible_instance_count;if v_<0:v_=di_[n_].multimesh.instance_count
+			if v_*t_>1200:print("MM ",n_," ",t_," x ",v_," = ",t_*v_)
+	for x in r.find_children("*","GeometryInstance3D",true,false):
+		if not x.is_visible_in_tree():continue
+		var me:Mesh=null;var k:=1
+		if x is MeshInstance3D:me=x.mesh
+		elif x is MultiMeshInstance3D and x.multimesh:me=x.multimesh.mesh;k=x.multimesh.visible_instance_count if x.multimesh.visible_instance_count>=0 else x.multimesh.instance_count
+		if me==null or not me is ArrayMesh:continue
+		var t:=0
+		for i in me.get_surface_count():var ix:int=me.surface_get_array_index_len(i);t+=(ix if ix>0 else me.surface_get_array_len(i))/3
+		var q:String=str(x.get_parent().name).rstrip("0123456789")+"/"+x.get_class()+"/"+str(x.name).rstrip("0123456789").left(24)+"/s%d"%x.cast_shadow
+		if not O.has(q):O[q]=[0,0,0]
+		O[q][0]+=t*k;O[q][1]+=1;O[q][2]=maxi(O[q][2],t)
+	var K:=O.keys();K.sort_custom(func(a,b):return O[a][0]>O[b][0]);for q in K.slice(0,22):print("CU ",q," ",O[q])

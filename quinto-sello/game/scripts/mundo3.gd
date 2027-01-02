@@ -158,6 +158,7 @@ func escalas(L_:Array,az:Azotea)->void:
 		if k>0:D[n].resize(u.instance_count*12);u.buffer=D[n]
 		u.visible_instance_count=k;esm[n].custom_aabb=AABB(cen-Vector3(60,2,60),Vector3(120,30,120))
 func cambia()->void:if _seca():clt.update(cls)
+const GOR:=["coche","furgo","palm","datil","pino","plat","naran","ficus","terr","quio","kios","arbol","barca","puesto"] ## en Ligeros solo dan sombra las cosas grandes
 func piezas(L_:Array,otra:=false)->void: ## L_: [nombre, posicion en pixeles]
 	var D:={}
 	for a in L_:
@@ -176,6 +177,7 @@ func piezas(L_:Array,otra:=false)->void: ## L_: [nombre, posicion en pixeles]
 		var u:MultiMesh=mm[n].multimesh;var k:int=D[n].size()/12
 		if u.instance_count<k:u.instance_count=k+6
 		D[n].resize(u.instance_count*12);u.buffer=D[n];u.visible_instance_count=k;mm[n].custom_aabb=AABB(cen-Vector3(48,2,48),Vector3(96,16,96))
+		mm[n].cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if int(G.cfg.cal)>0 or GOR.any(func(g):return n.begins_with(g)) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 var mam:MultiMeshInstance3D=null
 func manchas(L_:Array)->void: ## [sitio, radio, giro, dibujo]: tinta 0-3, rodada 4
 	if mam==null:

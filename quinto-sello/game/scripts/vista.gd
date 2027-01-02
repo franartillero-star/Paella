@@ -33,7 +33,7 @@ var pun:=0.;var pun_:=0.;var puq:=Vector2.ZERO;var puz:=.16;var pud:=60.
 func asoma(q:Vector2,z:float,d:float)->void:pun=1.;puq=q;puz=z;pud=d
 func mide()->void: ## pixeles enteros: la escena se amplia x2, x3, x4…
 	R=get_viewport().get_visible_rect().size;if R.y<=0:return
-	qk=int(G.cfg.cal);var H:=float(get_window().size.y) if DisplayServer.get_name()!="headless" else 720.;var k:=maxi(1,roundi(H/[280.,350.,525.,1050.][clampi(qk,0,3)]));var v:=Vector2(ceilf(H/k*R.x/R.y),ceilf(H/k))
+	qk=int(G.cfg.cal);M3.calidad();var H:=float(get_window().size.y) if DisplayServer.get_name()!="headless" else 720.;var k:=maxi(1,roundi(H/[280.,350.,525.,1050.][clampi(qk,0,3)]));var v:=Vector2(ceilf(H/k*R.x/R.y),ceilf(H/k))
 	if v.y<200. or v.y>1600.:v=Vector2(ceilf(360.*R.x/R.y),360.)
 	V=v;if vp.size!=Vector2i(v):vp.size=Vector2i(v)
 	pan.size=R;pan.position=Vector2.ZERO;w3.hierba([0,1,2][clampi(qk,0,2)]);w3.sun.shadow_enabled=qk>0 or true;RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072,4096][clampi(qk,0,3)],true);RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,RenderingServer.SHADOW_QUALITY_SOFT_LOW,RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,RenderingServer.SHADOW_QUALITY_SOFT_HIGH][clampi(qk,0,3)]);w3.aire([0,0,2,3][clampi(qk,0,3)]);lz.size=Vector2i(1,1)*(256 if qk<2 else 512)
