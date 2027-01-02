@@ -174,6 +174,14 @@ func _physics_process(_d:float)->void:
 			if q[0]=="vidrio":for c_ in Mundo3.vidrios().e:for x_ in Mundo3.vidrios().e[c_]:if not m.rom.vid.has(x_[5]) and x_[0].distance_to(m.yo.p)<L_:L_=x_[0].distance_to(m.yo.p);me_=x_[0]+x_[1]*6.
 			if me_!=null:print("rom ",q[0]," a ",L_);if q.size()>2:m.yo.p=me_+Vector2(0,26)
 			if me_!=null:m.rom.golpe(me_+Vector2(-4,3),8.,q[1] if q.size()>1 else "bomba")
+		"limpav":j.hud.av=[];j.hud.ot=999 ## solo los avisos: los bichos se quedan
+		"denso": ## donde hay mas cosas que romper juntas (para las fotos)
+			var l_:=[];for c_ in m.map.PZ:for x_ in m.map.PZ[c_]:if str(x_[0]).begins_with("puesto") or str(x_[0]).begins_with("terraza"):l_.append(x_)
+			var re:=[]
+			for o_ in l_:
+				var s_:=0.;for c_ in m.map.PZ:if Vector2(c_*128+Vector2i(64,64)).distance_to(o_[1])<230.:for x_ in m.map.PZ[c_]:if Rotos.FR.has(x_[0]) and x_[1].distance_to(o_[1])<115.:s_+={p=3.,t=2.5,c=1.5,f=1.,b=1.}.get(str(x_[0])[0],.5)
+				re.append([s_,(o_[1]/16.).round()])
+			re.sort_custom(func(a_,b_):return a_[0]>b_[0]);print("DENSO ",re.slice(0,24))
 		"escal": ## a la escalera mas cercana
 			var L_:=1e9;var me_:=[]
 			for c_ in m.map.ES:for x_ in m.map.ES[c_]:if x_[0].distance_to(m.yo.p)<L_:L_=x_[0].distance_to(m.yo.p);me_=x_

@@ -171,7 +171,7 @@ func rec(a:Array)->void:
 		"ba":
 			if cae>0:return
 			at=str(a[2]);k=0;ar=a[3];M.fx("aro",p);Snd.sfx("ruge" if at in["maletas","billetes"] else "alerta",-3.,.8,.04,p)
-			var x:String={maletas="¡EQUIPAJE! Cambia de carril",billetes="¡EL REVISOR!",inter="¡VOLANTAZO A LA VISTA!",freno="¡VA A FRENAR! Apártate de detrás"}[at];Q._pinta(x,62)
+			var x:String={maletas="¡VAN MALETAS!",billetes="¡EL REVISOR!",inter="¡VOLANTAZO A LA VISTA!",freno="¡QUE FRENA!"}[at];Q._pinta(x,62)
 		"bp":
 			golp[a[2]]=float(golp.get(a[2],0.))+float(a[3]);fl=6;if M.manda():hp=maxf(0.,hp-float(a[3]));_fase()
 		"bc":if M.manda():hp=minf(mx,hp+mx*float(a[2]))

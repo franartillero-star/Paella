@@ -172,7 +172,7 @@ func _an()->float: ## lo ancho que es
 	return r*.0625
 func _gen(s:=1.)->Dictionary:var c:=_gr();return _v(c,maxf(4.3,_an()*1.42)*s,g0+.10,17. if not dentro else 25.,1.25,7.)
 func _cara(d:Doble,al:float,ba:float,la:=0.)->Dictionary: ## plano de una persona: un poco de lado, a la altura de los ojos
-	var g:=atan2(d.f.x,d.f.y);var s:=signf(angle_difference(g0,g)) if absf(angle_difference(g0,g))>.05 else(1. if d.ix%2 else -1.);g-=s*.34;g=g0+clampf(angle_difference(g0,g),-.95,.95);var hd:=d.alto()-.44*d.es
+	var g:=atan2(d.f.x,d.f.y);var s:=signf(angle_difference(g0,g)) if absf(angle_difference(g0,g))>.05 else(1. if d.ix%2 else -1.);g-=s*.34;g=g0+clampf(angle_difference(g0,g),-.95,.95);var hd:=d.alto()-.26*d.es
 	return _v(d.p+Vector2(cos(g),-sin(g))*la,al,g,8. if not dentro else 13.,hd-ba,1.5)
 func fija(g:float,p_:float,al:float,y:float,d:Vector2)->void: ## para hacer fotos en las pruebas
 	on=true;g0=g;a_=_v(M.yo.p+d*16.,al,g,rad_to_deg(p_),y,6.);b_=a_;pk=0;pt=10
