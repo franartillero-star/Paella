@@ -17,6 +17,7 @@ func _ready()->void:set_anchors_preset(PRESET_FULL_RECT);mouse_filter=MOUSE_FILT
 func base()->Vector2:var q=G.cfg.pos.get("X");return Vector2(q[0],size.y-180.+q[1]) if q else Vector2(home.x,size.y-48)
 func pos_(i:int)->Vector2:
 	var q=G.cfg.pos.get(B[i][0]);var y:float=q[1] if q else B[i][4];return Vector2(size.x+(q[0] if q else B[i][3]),y if i>=6 and i!=10 else size.y+y)
+var gx:=0.
 func rad(i:int)->float:return B[i][5]*float(G.cfg.bs)
 func hitb(p:Vector2)->int:
 	var b:=-1;var m:=1e9
@@ -41,7 +42,7 @@ func toque(e:InputEvent)->bool: ## true si lo ha usado
 			if b==1 and ap<0 and _tira():ap=e.index;ao=pos_(1);ac=e.position;ao=e.position;G.vib(8)
 			elif b>=0:st[e.index]=b;G.vib(8)
 			elif e.position.x<size.x*.48 and stick<0:stick=e.index;orig=e.position;cur=e.position
-			elif e.position.x>=size.x*.48 and gi<0:gi=e.index
+			elif e.position.x>=size.x*.48 and gi<0:gi=e.index;gx=0.
 		else:
 			if ed:sel=-1;G.save();return true
 			st.erase(e.index)
@@ -60,7 +61,8 @@ func toque(e:InputEvent)->bool: ## true si lo ha usado
 		if e.index==ap:
 			ac=e.position;var w:=ac-ao;G.taim=w.limit_length(APR)/APR if w.length()>7. else Vector2.ZERO
 		elif e.index==gi: ## un dedo en lo despejado de la derecha gira la camara
-			if j.m and j.m.vis:j.m.vis.gira(-e.relative.x*.014)
+			gx+=e.relative.x
+			if absf(gx)>16. and int(G.cfg.gir)>0 and j.m and j.m.vis:j.m.vis.gira(-e.relative.x*.012) ## solo si se ha elegido en Ajustes, y arrastrando de verdad
 		elif e.index==stick:
 			cur=e.position
 			if cur.distance_to(orig)>26.:orig=cur+(orig-cur).normalized()*26.

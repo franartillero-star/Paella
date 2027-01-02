@@ -288,7 +288,7 @@ func _opc(y:float)->void:
 	y+=20.;var SN:=["NO","SÍ"]
 	match otab:
 		0:_bar("mu",y,"Música","music");_bar("ef",y+18,"Efectos","sfx");_bar("vo",y+36,"Voces","voice");_bar("am",y+54,"Mar, calle y viento","amb");_eli("su",y+72,"Charlas por el camino","sub",SN);b("gra",Rect2(x-140,y+91,138,16),"LA GRAMOLA",func():abre("gramola"),true,Color("7c4020"),"");b("est",Rect2(x+2,y+91,138,16),"GRABAR VUESTRAS VOCES",func():abre("estudio"),true,Color("2c6048"),"")
-		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE","MÁXIMA"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("gi_",y+54,"La cámara gira sola","gicam",SN);_eli("sh",y+72,"Temblor en los golpes","shake",SN);_eli("fl",y+90,"Destellos","flash",SN);_eli("ci",y+108,"Escenas de cine","cine",SN)
+		1:_eli("zo",y,"Cámara","zoom",["CERCA","NORMAL","LEJOS"]);_eli("ca",y+18,"Gráficos","cal",["LIGEROS","BUENOS","A TOPE","MÁXIMA"]);_eli("mi_",y+36,"Plano en pantalla","mini",SN);_eli("gi_",y+54,"Girar la cámara","gir",["SOLO CON SU BOTÓN","BOTÓN O CON EL DEDO","ELLA SOLA"]);_eli("sh",y+72,"Temblor en los golpes","shake",SN);_eli("fl",y+90,"Destellos","flash",SN);_eli("ci",y+108,"Escenas de cine","cine",SN)
 		2:_eli("di",y,"Dificultad","dif",["PASEO","MELILLA","LEVANTE"]);_eli("cl",y+18,"Bichos por la calle","calle",["CASI NINGUNO","LOS JUSTOS","MUCHOS"]);_eli("co",y+36,"Correr sin pulsar nada","cor",SN);_eli("au",y+54,"Apuntar solo","auto",SN);_eli("fi",y+72,"Fiesta en la calle","fies",["LA DE LA FECHA","NINGUNA"]+Fiesta.NOM.values().map(func(x):return x.to_upper()),func():if j.m:j.m.refiesta());T.s(self,["Para disfrutar de la historia.","Como está pensado.","Para quien no se corta con el levante."][int(G.cfg.dif)],Vector2(x,y+104),T.GRI,0)
 		3:
 			_eli("le",y,"Tamaño de la letra","letra",["NORMAL","GRANDE","MUY GRANDE"]);_eli("da",y+18,"Colores","dal",["NORMALES","ROJO Y VERDE","ROJO FLOJO","AZUL Y AMARILLO"]);_eli("bo",y+36,"Frases al pelear","boca",["ABAJO Y PEQUEÑAS","NINGUNA"]);_eli("sh2",y+54,"Temblor en los golpes","shake",SN);_eli("fl2",y+72,"Destellos","flash",SN)
@@ -353,15 +353,19 @@ func _p_moch(e:Dictionary)->void:
 func _p_mapa(e:Dictionary)->void:
 	var m:Mundo=j.m;var R:=Rect2(4,21,size.x-8,size.y-40)
 	if m.map.ciudad:
-		draw_rect(R,Color("0c1838"));var t:=m.map.dibuja_mini();var c:=m.yo.p/16.+mof/mz*.5;c.x=clampf(c.x,0,m.map.w);c.y=clampf(c.y,0,m.map.h);mof=(c-m.yo.p/16.)*mz*2.;var vw:=R.size/mz;var s:=Rect2(c-vw*.5,vw);draw_texture_rect_region(t,R,s,Color.WHITE if m.map.id=="r" else Color(.8,.6,1.))
-		var P:=func(q:Vector2)->Vector2:return R.position+(q-s.position)*mz
+		draw_rect(R,Color("0c1838"));var t:=m.map.dibuja_mini();var gi:float=m.vis.gb;var c:=m.yo.p/16.+mof.rotated(-gi)/mz*.5;c.x=clampf(c.x,0,m.map.w);c.y=clampf(c.y,0,m.map.h);mof=((c-m.yo.p/16.)*mz*2.).rotated(gi)
+		ro_=[];var P:=func(q:Vector2)->Vector2:return R.get_center()+((q-c)*mz).rotated(gi) ## orientado como la calle: lo que tienes arriba en la pantalla esta arriba en el mapa
+		var tam:=Vector2(m.map.w,m.map.h);var cu:=PackedVector2Array([P.call(Vector2.ZERO),P.call(Vector2(tam.x,0)),P.call(tam),P.call(Vector2(0,tam.y))])
+		for po in Geometry2D.intersect_polygons(cu,PackedVector2Array([R.position,Vector2(R.end.x,R.position.y),R.end,Vector2(R.position.x,R.end.y)])):
+			var uv:=PackedVector2Array();for v in po:uv.append((c+(v-R.get_center()).rotated(-gi)/mz)/tam)
+			if po.size()>2:draw_colored_polygon(po,Color.WHITE if m.map.id=="r" else Color(.8,.6,1.),uv,t)
 		for z in e.zon:
 			if not m.map.js.has("zc"):_zc(m.map)
 			var q=m.map.js.zc.get(z);if q!=null and z!="mar":var o:Vector2=P.call(q);if R.has_point(o):T.s(self,(Dat.RN[z] if m.map.id=="r" else Dat.RA[z]).to_upper() if mz<.45 else "",o,Color(1,1,1,.85),0)
 		for a in m.map.js.get("pos",[]): ## los sitios conocidos, con su nombre al acercarse
 			var o:Vector2=P.call(Vector2(a[2],a[3])/16.);if not R.grow(-4).has_point(o):continue
 			T.rombo(self,o,3.4,Color("0d1018"));T.rombo(self,o,2.3,Color("ffe9b0"))
-			if mz>=.45:T.s(self,a[0],o+Vector2(0,-4.5),Color(1,.95,.80),0)
+			if mz>=.45:T.s(self,a[0],_rot(R,o,a[0]),Color(1,.95,.80),0)
 		var S:Dictionary=m.map.js.sitios
 		for k in S:
 			var o:Vector2=P.call(Vector2(S[k][0],S[k][1]));if not R.grow(-5).has_point(o):continue
@@ -372,15 +376,21 @@ func _p_mapa(e:Dictionary)->void:
 		if Net.role!="":for k in Guion.PAR:var a:Array=Guion.PAR[k];if a[0]==m.map.id and not e.fl.has(k):for dx in[-5.,5.]:var o:Vector2=P.call(Vector2(a[1]+4,a[2]))+Vector2(dx,0);if R.has_point(o):draw_rect(Rect2(o-Vector2(4,4),Vector2(8,8)),Color("0d1018"));draw_rect(Rect2(o-Vector2(3,3),Vector2(6,6)),Color("ffd050"))
 		if m.jue:for a in m.jue.car: ## los juegos de la calle, el Faro y la 13
 			var o:Vector2=P.call(a[2]/16.);if not R.grow(-4).has_point(o):continue
-			T.rombo(self,o,5.,Color("0d1018"));T.rombo(self,o,3.8,Color("ffd040"));if mz>=.45 or a[0] in["faro","bus"]:T.s(self,{moto="CARRERA",fut="FUTBITO",esc="ESCONDITE",faro="EL FARO",bus="LA 13"}[a[0]],o+Vector2(0,-6),Color("ffe48a"),0)
+			T.rombo(self,o,5.,Color("0d1018"));T.rombo(self,o,3.8,Color("ffd040"));if mz>=.45 or a[0] in["faro","bus"]:var nj:String={moto="CARRERA",fut="FUTBITO",esc="ESCONDITE",faro="EL FARO",bus="LA 13"}[a[0]];T.s(self,nj,_rot(R,o,nj),Color("ffe48a"),0)
 		var g:=Guion.meta()
 		if g.size()>1 and g[1]!=null and n%30<22:
 			var o:Vector2=P.call(g[1]/16.);var f:=R.grow(-7);var o2:=Vector2(clampf(o.x,f.position.x,f.end.x),clampf(o.y,f.position.y,f.end.y));T.ico(self,"marca",o2,16.)
-		var y:Vector2=P.call(m.yo.p/16.);if R.has_point(y):draw_circle(y,4.,Color("0d1018"));draw_circle(y,3.,Dat.H[m.yo.h].col.lightened(.3) if n%20<12 else Color.WHITE)
-		for w in m.ots:var q:Vector2=P.call(w.p/16.);if R.has_point(q):draw_circle(q,4.,Color("0d1018"));draw_circle(q,3.,Dat.H[w.h].col);T.s(self,w.dat.n,q+Vector2(0,-6),w.dat.col.lightened(.4),0)
-		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP;draw_line(cc-no*9,cc+no*9,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
-		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.125,mz*.5))
-		T.s(self,"Rojo: mazmorras. Azul: COA. Naranja: carrillos. Amarillo: juegos y gigantes.",Vector2(6,size.y-6),T.GRI,-1,false)
+		for w in m.ots:
+			var q:Vector2=P.call(w.p/16.);if not R.grow(-5).has_point(q):continue
+			T.flecha(self,q,_mira_a(w).rotated(gi),6.5,Dat.H[w.h].col);T.s(self,w.dat.n,q+Vector2(0,-8),w.dat.col.lightened(.4),0)
+		var y:Vector2=P.call(m.yo.p/16.);var cu_:Color=Dat.H[m.yo.h].col.lightened(.3)
+		if R.grow(-6).has_point(y): ## tu: una flecha que mira a donde miras, con lo que tienes delante aclarado
+			var d:=_mira_a(m.yo).rotated(gi);T.cono(self,y,d,36.+2.*sin(n*.1),Color(1,.97,.80));T.flecha(self,y,d,11.5+.8*sin(n*.15),Color.WHITE);T.flecha(self,y+d*.4,d,7.,cu_,false)
+		else: ## te has ido lejos con el mapa: por donde quedas
+			var f2:=R.grow(-12);var o2:=Vector2(clampf(y.x,f2.position.x,f2.end.x),clampf(y.y,f2.position.y,f2.end.y));T.flecha(self,o2,(y-o2).normalized(),6.,cu_);T.s(self,"TÚ",o2-(y-o2).normalized()*9.+Vector2(0,3),Color.WHITE,0)
+		draw_rect(R,T.ORO,false,1.);var cc:=R.position+Vector2(17,R.size.y-17);draw_circle(cc,12.,Color(0.055,0.071,0.108,.8));var no:=Vector2.UP.rotated(gi);draw_line(cc-no*9,cc+no*5,T.CRE,1.);T.s(self,"N",cc+no*9+Vector2(0,4),Color("ff6050"),0)
+		b("z+",Rect2(R.end.x-24,R.position.y+4,20,18),"+",func():mz=minf(4.,mz*2.));b("z-",Rect2(R.end.x-24,R.position.y+25,20,18),"-",func():mz=maxf(.125,mz*.5));b("zy",Rect2(R.end.x-24,R.position.y+46,20,18),"TÚ",func():mof=Vector2.ZERO)
+		T.s(self,"Flecha: tú. Rojo: mazmorras. Azul: COA. Naranja: carrillos. Amarillo: juegos.",Vector2(6,size.y-6),T.GRI,-1,false)
 	elif m.map.js.has("salas"):
 		var S:Dictionary=m.map.js.salas;var pl:bool=e.plano.has(m.map.id) or m.map.id in["casas","des"];var br:bool=e.bruj.has(m.map.id);var mx:=Vector2.ZERO
 		for s in S:mx=mx.max(Vector2(int(S[s].x)/20+1,int(S[s].y)/12+1))
@@ -389,13 +399,21 @@ func _p_mapa(e:Dictionary)->void:
 			var vis:bool=m.map.id+":"+s in e.sal
 			if not vis and not pl:continue
 			var r:=Rect2(o+Vector2(int(S[s].x)/20*u,int(S[s].y)/12*v)+Vector2(1,1),Vector2(u-2,v-2));draw_rect(r,Color("0d1018"));draw_rect(r.grow(-1),Color("6848b0") if vis else Color("353e52"))
-			if s==m.sala:draw_rect(r.grow(-1),T.ORO,false,1.);if n%24<16:draw_circle(r.get_center(),3.,Color.WHITE)
+			if s==m.sala:draw_rect(r.grow(-1),T.ORO,false,1.);var q:=((m.yo.p-Vector2(int(S[s].x),int(S[s].y))*16.)/Vector2(320,192)).clamp(Vector2(.12,.15),Vector2(.88,.85));q=r.position+q*r.size;var d:=_mira_a(m.yo);T.cono(self,q,d,13.,Color.WHITE);T.flecha(self,q,d,6.,Color.WHITE)
 		for c in m.C:
 			if br and c.t=="cofre" and c.s!=1 and S.has(c.sala):var r:=o+Vector2((int(S[c.sala].x)/20+.8)*u,(int(S[c.sala].y)/12+.3)*v);draw_rect(Rect2(r-Vector2(3,2),Vector2(6,4)),Color("ffc040"))
 		if br:for x in m.map.js.ent:if x.t=="jefe" and not m.ab("J:%s:%s"%[m.map.id,x.k]):var r:=o+Vector2((int(S[x.s].x)/20+.5)*u,(int(S[x.s].y)/12+.5)*v);draw_circle(r,4.,Color("0d1018"));draw_circle(r,3.,Color("e83848"))
 		for a in[Vector2(1,0),Vector2(0,1)]:for c in m.C:
 			if c.t=="puerta" and c.s==0 and c.d.k in["k","j"] and m.map.id+":"+c.sala in e.sal:var r:=o+Vector2(c.p.x/320.*u,c.p.y/192.*v);draw_rect(Rect2(r-Vector2(1,2),Vector2(3,3)),Color("ff9040") if c.d.k=="k" else Color("ff4060"))
 		var tt:=T.lines(("" if pl else "Sin plano: solo ves lo que has pisado. ")+("" if br else "Sin brújula: ni idea de los cofres."),size.x-34.);for i in tt.size():T.s(self,tt[i],Vector2(6,size.y-6-(tt.size()-1-i)*11),T.GRI,-1,false)
+var ro_:=[]
+func _rot(R:Rect2,o:Vector2,t:String)->Vector2: ## donde va el nombre de un sitio: encima, o debajo si no cabe, y sin salirse por los lados ni meterse en los botones
+	var w:=T.w(t)*.5+2.;var q:=Vector2.ZERO
+	for y in([o.y-6.,o.y+14.] if o.y>R.position.y+17. else [o.y+14.,o.y+26.]):
+		q=Vector2(clampf(o.x,R.position.x+w,(R.end.x if y>R.position.y+78. else R.end.x-26.)-w),y);var r:=Rect2(q.x-w,y-9.,w*2.,11.)
+		if y<R.end.y-1. and not ro_.any(func(x):return x.intersects(r)):ro_.append(r);return q
+	return q
+func _mira_a(h:Heroe)->Vector2:return h.f.normalized() if h.f.length()>.1 else Vector2.DOWN
 func _zc(m:Mapa)->void: ## centro de cada zona, para poner su nombre
 	var A:={}
 	for y in range(0,m.h,6):

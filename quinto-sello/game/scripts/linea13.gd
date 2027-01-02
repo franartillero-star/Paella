@@ -47,8 +47,16 @@ func tick()->void:
 		if n%maxi(5,int(15.-V*90.))==0:Snd.sfx("bus",-5.,.75+V*4.,.03,p)
 		if n%7==0:M.fx("humo",tras(-LAR-6.,-13.)+Vector2(0,-4))
 	_cosas();_yo();_mira(.03)
+var mr:=INF ## rumbo de la camara
 func _mira(u:float)->void: ## la camara, detras: la calle siempre hacia arriba
-	M.vis.gm=lerp_angle(M.vis.gm,atan2(-d.x,-d.y)+deg_to_rad(27.),u);M.vis.gman=M.vis.n;M.vis.gob=INF;M.vis.gv=0.
+	var h:=atan2(-d.x,-d.y)+deg_to_rad(27.)
+	if int(G.cfg.gir)<2: ## dobla las esquinas de una vez y no culebrea con cada curva: solo se mueve si la calle cambia de verdad
+		if mr==INF:mr=h
+		elif cae<=0:
+			var s:Vector2=Q._en(S+3.)[1];var h2:=atan2(-s.x,-s.y)+deg_to_rad(27.)
+			if absf(angle_difference(mr,h2))>.62 and absf(angle_difference(mr,h))>.30:mr=h2
+		h=mr
+	M.vis.gm=lerp_angle(M.vis.gm,h,u);M.vis.gman=M.vis.n;M.vis.gob=INF;M.vis.gv=0.
 ## ---------------------------------------------------------------- lo que hace el
 func _elige()->void:
 	var O:=["maletas","inter"] if fas==1 else(["maletas","inter","freno","billetes"] if fas==2 else ["maletas","billetes","inter","freno","maletas"]);O=O.filter(func(x):return x!=ult);if ult=="inter" and fas>1 or golp.size()>0 and fas>1 and randf()<.25:O=["freno"]

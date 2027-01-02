@@ -43,6 +43,16 @@ static func caja(c:CanvasItem,r:Rect2,a:Color,b:=Color.TRANSPARENT,rad:=4.,som:=
 		SB[k]=x
 	c.draw_style_box(SB[k],r)
 static func rombo(c:CanvasItem,q:Vector2,r:float,col:Color)->void:c.draw_colored_polygon(PackedVector2Array([q+Vector2(0,-r),q+Vector2(r,0),q+Vector2(0,r),q+Vector2(-r,0)]),col)
+## flecha del mapa: la punta es hacia donde mira. Y el cono, lo que tiene delante
+static func flecha(c:CanvasItem,o:Vector2,d:Vector2,r:float,col:Color,borde:=true)->void:
+	var P:=func(k:float)->PackedVector2Array:return PackedVector2Array([o+d*r*k,o+d.rotated(2.45)*r*.86*k,o-d*r*.30*k,o+d.rotated(-2.45)*r*.86*k])
+	if borde:
+		var q:PackedVector2Array=P.call(1.);q.append(q[0]);c.draw_colored_polygon(P.call(1.),NOC);c.draw_polyline(q,NOC,2.6,true)
+	c.draw_colored_polygon(P.call(1.),col)
+static func cono(c:CanvasItem,o:Vector2,d:Vector2,r:float,col:Color)->void:
+	var p:=PackedVector2Array([o]);var k:=PackedColorArray([Color(col,.62)])
+	for i in 9:p.append(o+d.rotated(lerpf(-.52,.52,i/8.))*r);k.append(Color(col,.10))
+	c.draw_polygon(p,k)
 static func brillo(c:CanvasItem,r:Rect2,k:=.10)->void: ## luz que cae desde arriba
 	var a:=Color(1,.95,1.,k);var z:=Color(1,1,1,0);var e:=r.position+Vector2(r.size.x,0);var m:=r.size.y*.55;c.draw_polygon(PackedVector2Array([r.position,e,e+Vector2(0,m),r.position+Vector2(0,m)]),PackedColorArray([a,a,z,z]))
 ## marco con remates de azulejo melillense

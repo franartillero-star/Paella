@@ -1,7 +1,7 @@
 class_name Lapiz extends Node3D
 ## Dibuja en volumen todo lo que se mueve. Cada cuadro se vuelve a pedir entero y los nodos se reutilizan.
 ## Las posiciones van en pixeles de juego (p = pies, z = altura): 16 px son una unidad de la escena
-var w:Mundo3;var c:CanvasItem;var esc:=Vector2.ONE;var U:={};var K:={};var mb:=[];var bu:=[PackedFloat32Array(),PackedFloat32Array()];var cv:=[PackedVector3Array(),PackedVector3Array()];var cc:=[PackedColorArray(),PackedColorArray()];var ci:=[];var dr:=Vector3.RIGHT;var da:=Vector3.UP;var luz:=1.;var sf:Shader;var sp:Shader
+var mio:="";var w:Mundo3;var c:CanvasItem;var esc:=Vector2.ONE;var U:={};var K:={};var mb:=[];var bu:=[PackedFloat32Array(),PackedFloat32Array()];var cv:=[PackedVector3Array(),PackedVector3Array()];var cc:=[PackedColorArray(),PackedColorArray()];var ci:=[];var dr:=Vector3.RIGHT;var da:=Vector3.UP;var luz:=1.;var sf:Shader;var sp:Shader
 var ss:Shader
 func _init(m:Mundo3)->void:w=m
 func _ready()->void:
@@ -50,7 +50,7 @@ func _fi(n:String,F:Dictionary,p:Vector2,z:float,yaw:float,cu:Vector4,pe:Vector4
 	if si:
 		var s:ShaderMaterial=t.next_pass
 		if s==null:s=ShaderMaterial.new();s.shader=ss;s.render_priority=3;s.set_shader_parameter(&"hue",F.t);t.next_pass=s
-		s.set_shader_parameter(&"cua",cu);s.set_shader_parameter(&"pre",pe);s.set_shader_parameter(&"sup",su);s.set_shader_parameter(&"tor",to);s.set_shader_parameter(&"sil",Color(1.,.30,.26,.80) if n.left(2)=="b_" else(Color(.20,.95,1.,1.) if n.left(2) in["w_","e_"] or n.substr(2).get_slice("_",0) in Dat.HE else Color(.92,.92,1.,1.)))
+		s.set_shader_parameter(&"cua",cu);s.set_shader_parameter(&"pre",pe);s.set_shader_parameter(&"sup",su);s.set_shader_parameter(&"tor",to);s.set_shader_parameter(&"sil",Color(1.,.30,.26,.80) if n.left(2)=="b_" else Color(1.,.84,.20,1.) if n.substr(2).get_slice("_",0)==mio else(Color(.20,.95,1.,1.) if n.left(2) in["w_","e_"] or n.substr(2).get_slice("_",0) in Dat.HE else Color(.92,.92,1.,1.)))
 	elif t.next_pass:t.next_pass=null
 	var b:=Basis(Vector3.UP,yaw);var L:=ic.length()
 	if L>.004:b=Basis(Vector3(ic.y,0.,-ic.x)/L,L)*b

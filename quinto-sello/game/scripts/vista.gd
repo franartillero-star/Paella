@@ -52,6 +52,12 @@ func monta()->void: ## mapa nuevo
 const PAR:={aljibe="5c7470",raices="5c4838",cueva="5c4a40",barco="6c4c30",fuerte="745c50",inundada="4c6c7c",espejo="5c3c70",sello="40386c",faro="6c5848"}
 var yt:=0.;var gm:=0.;var gb:=0.;var pib:=.7;var cb:=Vector2.ZERO;var alb:=18.;var yv:=0.;var pw:=0. ## gm: lo que ha girado el jugador la camara; *b: camara normal, sin postal
 func gira(d:float)->void:if ciu:gm=wrapf(gm+d,-PI,PI);gman=n;gv=0.;gob=INF
+func recto()->void:gira(-gm) ## otra vez como al empezar
+var avg:=0;var avn:=0;var gj:=INF
+func presta()->void:gj=gm ## en los juegos de la calle la camara se coloca; al acabar, vuelve a donde la tenias
+func vuelve()->void:
+	if gj!=INF and int(G.cfg.gir)<2:gira(wrapf(gj-gm,-PI,PI))
+	gj=INF
 ## ---- las casas no se mueven: es la camara la que se asoma. Mira la calle que viene y planea el giro entero antes de empezarlo:
 ## un rumbo por cada paso del camino, con lo que cuesta no ver al protagonista y lo que cuesta marear a quien mira
 static var PIB:=54.;const RU:=24
@@ -110,13 +116,16 @@ func _asoma(ya:bool)->void:
 		if gob!=INF and a.length()>1.: ## si al paso que va se va a tapar antes de que la camara llegue, que gire con mas ganas
 			for k in range(1,mini(6,lsig.size())):
 				if w3.pende(lsig[k],.5,u)>lim:urg=1.-.12*(k-1);break
-	if not G.cfg.gicam:gob=INF
+	if int(G.cfg.gir)<2:gob=INF ## la camara no se mueve de su rumbo si no lo pide el jugador
 	elif ya: ## al llegar a un sitio: la que mejor vea, cerca de la de siempre
 		var V:=_tapa(M.yo.p*.0625,true);var m:=1e9
 		for i in RU:var a:=i*TAU/RU;var c:=V[i]+.5*(V[posmod(i+1,RU)]+V[posmod(i-1,RU)])+.5*absf(angle_difference(g,a))/PI;if c<m:m=c;gob=a
 		if V[posmod(roundi(g/TAU*RU),RU)]<.3:gob=INF
 	elif n%8==0 and n>gman+150:gob=_planea(g)
 	if n%8==0:atr=clampf(atr+(8. if w3.oculto(M.yo.p,yt) else -3.),0.,140.)
+	if atr>=136. and n%30==0 and int(G.cfg.gir)<2 and n>gman+240 and G.bot==null and M.j and not M.quieto(): ## lleva un rato detras de una casa: que lata el boton de girar
+		M.j.mando.pul[G.GIR]=40
+		if avg<2 and n>avn:avg+=1;avn=n+3600;M.hud.aviso("Te tapa una casa: pulsa GIRAR.")
 	if gob!=INF:
 		var f:=angle_difference(g,gob)
 		if ya:gm=wrapf(gm+f,-PI,PI);gob=INF;gv=0.
@@ -130,6 +139,7 @@ func _asoma(ya:bool)->void:
 	pib=deg_to_rad(pt) if ya else lerpf(pib,deg_to_rad(pt),AJ[2]*(1.+.8*smoothstep(0.,40.,atr)) if deg_to_rad(pt)>pib else .012)
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
+	lap.mio=M.yo.h ## tu silueta, dorada; la de los amigos, celeste
 	var at_:float=(M.yo.tej+(M.yo.z if M.yo.est in[Heroe.SUB,Heroe.SAL] else 0.))*.0625;yt=at_ if ya else lerpf(yt,at_,.075);if absf(yt-at_)<.01:yt=at_
 	if M.map.ciudad and M.foco==null and M.foto.is_empty():_asoma(ya)
 	var gq:=deg_to_rad(-27.)+gm if M.map.ciudad else deg_to_rad(16.);gb=gq if ya else lerp_angle(gb,gq,.14);giro=gb;pica=pib
@@ -161,7 +171,7 @@ func cam(ya:=false)->void: ## un paso de camara
 		pun=maxf(0.,pun-1./pud);var k_:=smoothstep(0.,1.,minf((1.-pun)*5.,1.))*smoothstep(0.,1.,minf(pun*2.6,1.));pun_=k_;alz*=1.-puz*k_;ce=ce.lerp(puq,.45*k_)
 	else:pun_=0.
 	if not M.foto.is_empty():
-		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.));var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,float(f.get("pi",.506)),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
+		var f:Dictionary=M.foto;pw=smoothstep(0.,1.,minf(f.n/52.,(M.FT-f.n)/44.)) if int(G.cfg.gir)==2 or M.posa!=null else float(f.n>=16 and f.n<M.FT-16);var r_:=sin(f.n*.012)*.05;giro=lerp_angle(gb,f.g+r_,pw);pica=lerpf(pib,float(f.get("pi",.506)),pw);ce=cb.lerp(f.c,pw);alz=lerpf(alb,f.al,pw);yv=f.y*pw
 	if M.foco==null:yv+=yt*(1.-pw)
 	if M.cine and M.cine.on:M.cine.cam(self)
 	w3.giro=giro;w3.pica=pica;w3.lej=pw;w3.calla=pw>.25

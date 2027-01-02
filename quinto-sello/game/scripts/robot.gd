@@ -175,6 +175,32 @@ func _physics_process(_d:float)->void:
 			if me_!=null:print("rom ",q[0]," a ",L_);if q.size()>2:m.yo.p=me_+Vector2(0,26)
 			if me_!=null:m.rom.golpe(me_+Vector2(-4,3),8.,q[1] if q.size()>1 else "bomba")
 		"limpav":j.hud.av=[];j.hud.ot=999 ## solo los avisos: los bichos se quedan
+		"rumbos": ## que rumbo fijo de camara deja ver mejor las calles: cuanta calle queda tapada con cada uno
+			var w_:=m.vis.w3;var PU:=[];var rg_:=RandomNumberGenerator.new();rg_.seed=7
+			for q_ in [[735,758],[774,807],[801,852],[760,900],[848,771],[846,880],[700,760],[690,1040],[822,1000],[434,650],[820,1100],[640,700]]:
+				for k_ in 260:
+					var v_:=Vector2(q_[0]+rg_.randf_range(-34,34),q_[1]+rg_.randf_range(-34,34));if m.map.c(int(v_.x),int(v_.y))==0:PU.append(v_)
+			for g_ in [-90,-60,-45,-35,-27,-20,-10,0,10,20,30,45,60,90,135,180]:
+				var u_:=Vector2(sin(deg_to_rad(g_)),cos(deg_to_rad(g_)));var c1:=0;var c2:=0;var c3:=0
+				for v_ in PU:
+					var p_:float=rad_to_deg(atan(w_.pende(v_,.5,u_)));if p_>54.:c1+=1
+					if p_>63.:c2+=1
+					if p_>76.:c3+=1
+				print("RUMBO %d  se inclina %.1f%%  mucho %.1f%%  tapado %.1f%%  (%d)"%[g_,100.*c1/PU.size(),100.*c2/PU.size(),100.*c3/PU.size(),PU.size()])
+		"tapados": ## puertas y sitios de la historia que quedan detras de una casa con la camara en su sitio
+			var w_:=m.vis.w3;var S_:={};for k_ in Guion.LU.casas:S_["casa "+str(k_)]=Vector2(Guion.LU.casas[k_][0]+1,Guion.LU.casas[k_][1]+2.5)
+			for k_ in m.map.js.sitios:S_["sitio "+str(k_)]=Vector2(m.map.js.sitios[k_][0]+.5,m.map.js.sitios[k_][1]+1.)
+			for x_ in m.N:S_["gente "+str(x_.get("k") if x_ is Object else x_)]=x_.p/16.
+			for g_ in [-27,45]:
+				var u_:=Vector2(sin(deg_to_rad(g_)),cos(deg_to_rad(g_)));var L_:=[]
+				for k_ in S_:
+					var p_:float=rad_to_deg(atan(w_.pende(S_[k_],.9,u_)));if p_>63.:L_.append("%s %d"%[k_,int(p_)])
+				print("TAPADOS %d: %d de %d  %s"%[g_,L_.size(),S_.size(),L_])
+		"arrastra": ## un dedo por la parte libre de la derecha, de x0 a x1 (en puntos de la interfaz)
+			var mn_:Mando=j.mando;var e0_:=InputEventScreenTouch.new();e0_.index=5;e0_.pressed=true;e0_.position=Vector2(float(q[0]),float(q[2]));mn_.toque(e0_)
+			for k_ in 10:var e1_:=InputEventScreenDrag.new();e1_.index=5;e1_.relative=Vector2((float(q[1])-float(q[0]))*.1,0.);e1_.position=e0_.position+e1_.relative*(k_+1);mn_.toque(e1_)
+			var e2_:=InputEventScreenTouch.new();e2_.index=5;e2_.pressed=false;e2_.position=Vector2(float(q[1]),float(q[2]));mn_.toque(e2_)
+		"rumbo?":print("RUMBO? ",roundi(rad_to_deg(m.vis.gm))," ",m.vis.gj)
 		"denso": ## donde hay mas cosas que romper juntas (para las fotos)
 			var l_:=[];for c_ in m.map.PZ:for x_ in m.map.PZ[c_]:if str(x_[0]).begins_with("puesto") or str(x_[0]).begins_with("terraza"):l_.append(x_)
 			var re:=[]

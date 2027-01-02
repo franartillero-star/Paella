@@ -83,6 +83,7 @@ func pausado()->bool:return menu.abierto() and Net.role==""
 func cambia_ocu()->void:
 	if ocupado()!=ocu:ocu=ocupado();Net.game(["ocu",ocu])
 func reloj(t:float)->String:var s:=int(t);return "%d:%02d:%02d"%[s/3600,s/60%60,s%60] if s>=3600 else "%d:%02d"%[s/60,s%60]
+var gik:=0
 func avisa(t:String)->void:av_=t;avt=180
 func _input(e:InputEvent)->void:
 	if not(e is InputEventScreenTouch or e is InputEventScreenDrag):return
@@ -105,7 +106,9 @@ func _physics_process(_d:float)->void:
 		if p&G.MEN:menu.abre("mochila")
 		elif p&G.MAP:menu.abre("mapa")
 		if not m.foto.is_empty() and p:m.quita_foto()
-		elif p&G.GIR:m.vis.gira(PI/4.);Snd.sfx("tac",-10.)
+		elif p&G.GIR:m.vis.gira(PI/4.);gik=0;Snd.sfx("tac",-10.)
+		elif b&G.GIR:
+			gik+=1;if gik==28:m.vis.recto();G.vib(12);Snd.sfx("menu",-8.) ## dejandolo pulsado, la camara vuelve a su sitio
 		elif p&G.GII:m.vis.gira(-PI/4.);Snd.sfx("tac",-10.)
 		if m.ots.size()>0 and m.manda() and m.jugs().all(func(h):return h.caido() and h.k>90 or h.lejos and h!=m.yo):derrota()
 	cambia_ocu();hud.visible=not m.cine.on and not mini.act;mando.visible=not m.cine.on and not mini.act

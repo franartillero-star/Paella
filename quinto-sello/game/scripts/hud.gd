@@ -29,7 +29,10 @@ func ico(k:String,q:Vector2,m:=Color.WHITE,t:=16.)->void:T.ico(self,k,q,t,m)
 func pild(r:Rect2,a:=.72)->void:T.caja(self,r,Color(0.061,0.080,0.126,a),Color(1,.85,.5,.28*a),r.size.y*.5,2.)
 var hv_:=0.;var hg:=0.;var nv_:=0.;var du_:=0.;var pl_:=0.
 func _postal(V:Vector2)->void: ## nombre del sitio, en la franja de abajo
-	var f:Dictionary=M.foto;var a:=smoothstep(0.,1.,minf(f.n/34.,(M.FT-f.n)/34.));var z:=15.;draw_rect(Rect2(0,0,V.x,12*a),Color(.02,.03,.05));draw_rect(Rect2(0,V.y-31*a,V.x,31*a),Color(.02,.03,.05));draw_rect(Rect2(0,V.y-31*a-1.,V.x,1.),Color(1,.8,.3,a))
+	var f:Dictionary=M.foto;var a:=smoothstep(0.,1.,minf(f.n/34.,(M.FT-f.n)/34.));var z:=15.
+	if int(G.cfg.gir)<2 and M.posa==null: ## la postal entra y sale por corte, como una foto: la camara no da la vuelta
+		var k:=minf(1.,f.n/14.) if f.n<34 else(1.-smoothstep(34.,50.,f.n) if f.n<100 else smoothstep(M.FT-32.,M.FT-18.,f.n)*(1.-smoothstep(M.FT-13.,M.FT-1.,f.n)));draw_rect(Rect2(Vector2.ZERO,V),Color(.02,.03,.05,k))
+	draw_rect(Rect2(0,0,V.x,12*a),Color(.02,.03,.05));draw_rect(Rect2(0,V.y-31*a,V.x,31*a),Color(.02,.03,.05));draw_rect(Rect2(0,V.y-31*a-1.,V.x,1.),Color(1,.8,.3,a))
 	while z>9. and T.B.get_string_size(f.nom,0,-1,int(z)).x>V.x-40.:z-=1.
 	T.h(self,f.nom,Vector2(V.x*.5,V.y-15.+(1.-a)*20.),Color(1,.93,.72,a),0,z);T.s(self,f.lin,Vector2(V.x*.5,V.y-4.5+(1.-a)*20.),Color(.86,.90,.95,a),0);T.rombo(self,Vector2(V.x*.5,V.y-31*a-.5),3.,Color(1,.8,.3,a))
 func _draw()->void:
@@ -172,6 +175,7 @@ func _hueco(w:float,y:float,oc:Array)->Vector2: ## centrado y abajo, pero por en
 	return r.position
 ## plano redondo con el objetivo (arriba a la derecha)
 var pm:PackedVector2Array=[];var pu:PackedVector2Array=[]
+var fa_:=PI*.5 ## hacia donde miras, suavizado
 func _plano(V:Vector2,e:Dictionary)->void:
 	if not G.cfg.mini or not M.map.ciudad or jf!=null or V.x<300.:return
 	var r:=21.;var o:=Vector2(V.x-r-8.-(0. if G.used_touch else 30.),r+8.+(21. if G.used_touch else 0.));var t:=M.map.dibuja_mini();var c:=M.yo.p/16.;var R:=42.;var tam:=Vector2(M.map.w,M.map.h);var gi:float=M.vis.giro;pm.clear();pu.clear()
@@ -179,8 +183,10 @@ func _plano(V:Vector2,e:Dictionary)->void:
 	for a in 32:var u:=Vector2.from_angle(a*TAU/32.);pm.append(o+u*r);pu.append((c+u.rotated(-gi)*R)/tam)
 	draw_colored_polygon(pm,Color.WHITE if M.map.id=="r" else Color(.82,.64,1.),pu,t);draw_arc(o,r-.6,0,TAU,40,Color(0.015,0.024,0.045,.35),1.4,true)
 	var P:=func(q:Vector2)->Vector2:return o+((q-c)*r/R).rotated(gi)
+	if M.yo.f.length()>.1:fa_=lerp_angle(fa_,M.yo.f.angle(),.35)
+	var d2:=Vector2.from_angle(fa_+gi)
 	for k in e.par:var sq=M.map.js.sitios.get(k);if sq!=null:var q:Vector2=P.call(Vector2(sq[0],sq[1]));if q.distance_to(o)<r-3:draw_circle(q,1.8,T.NOC);draw_circle(q,1.2,Color("58b8f0"))
-	for w in M.ots:if not w.lejos:var q:Vector2=P.call(w.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,w.dat.col)
+	for w in M.ots:if not w.lejos:var q:Vector2=P.call(w.p/16.);q=o+(q-o).limit_length(r-1);T.flecha(self,q,(w.f.normalized() if w.f.length()>.1 else Vector2.DOWN).rotated(gi),4.,w.dat.col)
 	if M.jue:
 		for z in M.jue.car:var q:Vector2=P.call(z[2]/16.);if q.distance_to(o)<r-3:draw_circle(q,2.2,T.NOC);draw_circle(q,1.5,Color("ffd040"))
 		if M.jue.on=="bus" and M.jue.li:var q:Vector2=P.call(M.jue.li.p/16.);q=o+(q-o).limit_length(r-2.);draw_circle(q,3.6,T.NOC);draw_circle(q,2.7,Color("ff4838"))
@@ -195,7 +201,7 @@ func _plano(V:Vector2,e:Dictionary)->void:
 	if g.size()>1 and g[1]!=null:
 		var q:Vector2=P.call(g[1]/16.);var f:=(q-o).length()>r-2.;q=o+(q-o).limit_length(r-1.);var b:=1.+.25*sin(n*.12);T.rombo(self,q,4.4*b,T.NOC);T.rombo(self,q,3.2*b,Color("ff5868"));T.rombo(self,q,1.2*b,Color.WHITE)
 		if f:var d:=roundi(g[1].distance_to(M.yo.p)/16.);T.s(self,"%d m"%d,o+Vector2(0,r+10),T.CRE,0)
-	var d2:Vector2=(M.yo.f.normalized() if M.yo.f.length()>.1 else Vector2.DOWN).rotated(gi);draw_colored_polygon(PackedVector2Array([o+d2*4.4,o+d2.rotated(2.45)*3.8,o+d2.rotated(-2.45)*3.8]),T.NOC);draw_colored_polygon(PackedVector2Array([o+d2*3.2,o+d2.rotated(2.45)*2.6,o+d2.rotated(-2.45)*2.6]),Color.WHITE)
+	T.cono(self,o,d2,r-2.,Color(1,.97,.80));T.flecha(self,o,d2,8.,Color.WHITE)
 func en_faena()->bool: ## peleando, jugando o con un jefe delante: nada de bocadillos en medio
 	if jf!=null or M.arena.size()>0 or M.jue and M.jue.on!="":return true
 	if n%10==0:fae_=M.cerca(M.yo.p,130.)!=null

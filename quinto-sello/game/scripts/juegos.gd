@@ -73,7 +73,7 @@ func _ini(k:String,i:int,s:int,ro:int)->void:
 		if b is Bicho and not b.jefe:M.E.erase(b.id)
 	M.P=[];M.vida=M.vida.filter(func(v):return v.t!="coche");if M.manda():M.hor_=maxi(M.hor_,7200)
 	for h in eq():var x:=heroe(h);x.ges="";x.sen=false;x.gas=0.;x.vel_=Vector2.ZERO;if x!=M.yo or x.est==Heroe.LIB:x.pat=false;x.mot=0
-	M.yo._a(Heroe.LIB);M.yo.rast=[];call("_i_"+k);M.toca_est()
+	M.yo._a(Heroe.LIB);M.yo.rast=[];M.vis.presta();call("_i_"+k);M.toca_est()
 func _limpia()->void:
 	if on=="":return
 	for h in eq():
@@ -82,7 +82,7 @@ func _limpia()->void:
 	if on=="moto" or on=="bus":
 		li=null;if M.yo.pat:M.yo.baja()
 		for c in M.com:c.pat=false;c.mot=0
-	on="";fin_=0;M.vis.gman=M.vis.n-999;M.j.musica()
+	on="";fin_=0;M.vis.vuelve();M.vis.gman=M.vis.n-999;M.j.musica()
 func _celebra(g:int)->void:
 	if g>0 and M.manda():M.duros(g)
 	var i:=0

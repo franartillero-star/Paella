@@ -35,7 +35,7 @@ func _postal()->void:
 		if est.fl.has(k) or yo.p.distance_to(Vector2(a[2],a[3]))>float(a[7])*16. or cerca(yo.p,150.)!=null:continue
 		est.fl[k]=1;ve_foto(i);return
 func ve_foto(i:int)->void:var a:Array=map.js.pos[i];foto={n=0,nom=a[0],lin=a[1],c=Vector2(a[2],a[3]),g=deg_to_rad(float(a[4])),al=float(a[5]),y=float(a[6]),pi=deg_to_rad(float(a[8]) if a.size()>8 else 29.)}
-func quita_foto()->void:if not foto.is_empty() and foto.n>24:foto.n=maxi(foto.n,FT-44)
+func quita_foto()->void:if not foto.is_empty() and foto.n>(44 if int(G.cfg.gir)<2 else 24):foto.n=maxi(foto.n,FT-(32 if int(G.cfg.gir)<2 else 44))
 func dureza()->float:return (1.+.13*(int(est.cap)-1)+.40*(int(est.get("vuel",1))-1))*(1.+.25*ots.size())
 func fiereza()->float:return 1.+.11*(int(est.cap)-1)+.16*minf(3.,int(est.get("vuel",1))-1)
 func dureza_j()->float:return (1.+.35*minf(3.,int(est.get("vuel",1))-1))*(1.+.45*ots.size())*[.75,1.,1.25][int(G.cfg.dif)]

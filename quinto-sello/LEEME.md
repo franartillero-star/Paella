@@ -1,6 +1,6 @@
 # MELILLA: LAS CRÓNICAS DEL QUINTO SELLO
 
-Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. Desde la 3.1 las calles, manzanas y edificios salen del plano real de Melilla (más de 8.600 edificios en su sitio) y los monumentos están modelados mirando fotos. Desde la 3.2 los edificios están siempre enteros y quietos: no se encogen, no se bajan y no se abren cuando te acercas; es la cámara la que se asoma o busca el hueco, y si aun así te tapa una pared se ve tu silueta. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa. Desde la 4.0 cada casa del Ensanche tiene su propio modelo (miradores, torreones, balaustradas, cenefas y remates distintos, mirando fotos de las de verdad), los demás barrios también, y podéis jugar los cinco a la vez. La 5.0 trae escenas de cine, juegos para los cinco, jefes de equipo, las fiestas de Melilla en sus fechas, el triple de conversación, veinte locales distintos con algo que hacer en cada uno y diseño para las casas que aún no lo tenían. La 6.0 cambia lo que se hace, no solo lo que se ve: se aprende jugando, cada uno pelea a su manera, los barrios viven solos, y hay reto del día, álbum de cromos, ropa, motos, segunda vuelta y modo foto. La 7.0 rehace a los cinco y a los jefes de cerca, pone luz nueva a toda la ciudad, deja romper la calle, abre las azoteas y suelta a dos gigantes: el Faro y la Línea 13.
+Aventura y acción vista desde arriba para Android. Desde la versión 3.0 la ciudad está hecha en volumen: sol bajo y cálido, sombras largas azuladas, noche cerrada con farolas y hogueras, y píxel fino. Desde la 3.1 las calles, manzanas y edificios salen del plano real de Melilla (más de 8.600 edificios en su sitio) y los monumentos están modelados mirando fotos. Desde la 3.2 los edificios están siempre enteros y quietos: no se encogen, no se bajan y no se abren cuando te acercas; es la cámara la que se asoma un poco, y si aun así te tapa una pared se ve tu silueta en dorado. **Es un juego original**: nombre, historia, personajes, mapas, gráficos, puzles, jefes, música y voces son propios. De los clásicos del género solo toma el aire general; no lleva nada de Nintendo ni de ninguna otra casa. Desde la 4.0 cada casa del Ensanche tiene su propio modelo (miradores, torreones, balaustradas, cenefas y remates distintos, mirando fotos de las de verdad), los demás barrios también, y podéis jugar los cinco a la vez. La 5.0 trae escenas de cine, juegos para los cinco, jefes de equipo, las fiestas de Melilla en sus fechas, el triple de conversación, veinte locales distintos con algo que hacer en cada uno y diseño para las casas que aún no lo tenían. La 6.0 cambia lo que se hace, no solo lo que se ve: se aprende jugando, cada uno pelea a su manera, los barrios viven solos, y hay reto del día, álbum de cromos, ropa, motos, segunda vuelta y modo foto. La 7.0 rehace a los cinco y a los jefes de cerca, pone luz nueva a toda la ciudad, deja romper la calle, abre las azoteas y suelta a dos gigantes: el Faro y la Línea 13. Desde la 7.0.1 la cámara se queda quieta y los mapas enseñan con una flecha hacia dónde miras.
 
 ## Instalar en el móvil
 1. Pasa `MelillaQuintoSello.apk` al móvil y ábrelo.
@@ -14,7 +14,7 @@ No lleva anuncios, compras ni registro. Se guarda solo en el móvil: tres partid
 | Botón | Qué hace |
 |---|---|
 | Palanca izquierda | Andar en cualquier dirección |
-| GIRAR, o arrastrar el dedo por la parte libre de la derecha | Dar la vuelta a la cámara (en la ciudad). Si no la tocas, ella sola busca el lado en el que se te ve |
+| GIRAR | Dar un cuarto corto de vuelta a la cámara (en la ciudad). Si lo dejas pulsado, vuelve a como estaba al principio. La cámara no gira sola |
 | Rojo | Atacar. Delante de alguien o algo: hablar, abrir, leer, comprar |
 | Azul grande | Usar el objeto elegido (azul pequeño: cambiar de objeto) |
 | Amarillo | El don del personaje |
@@ -22,7 +22,7 @@ No lleva anuncios, compras ni registro. Se guarda solo en el móvil: tres partid
 | Morado | Relevo: pasa delante otro de los cinco |
 | Arriba a la derecha | Mapa y menú |
 
-En Ajustes puedes alejar o acercar la cámara, decidir si gira sola, elegir la calidad de los gráficos, la dificultad y cuántos bichos quieres por la calle, mover los botones, cambiar su tamaño y brillo y quitar temblores y destellos. También vale un mando Bluetooth o un teclado (WASD, J, K, L, Mayús, U, I, M, Esc).
+En Ajustes puedes alejar o acercar la cámara, elegir cómo se gira (solo con su botón, también arrastrando el dedo por la derecha, o ella sola como antes), elegir la calidad de los gráficos, la dificultad y cuántos bichos quieres por la calle, mover los botones, cambiar su tamaño y brillo y quitar temblores y destellos. También vale un mando Bluetooth o un teclado (WASD, J, K, L, Mayús, U, I, M, Esc).
 
 - **Los cinco**: Fran rompe, José empuja, Joserra se escaquea, Nacho para los golpes, Joaquín corre. Cada mazmorra pide mezclarlos.
 - **El principio**: no hay carteles que leer. Lo que hace falta se aprende en los primeros diez minutos, haciéndolo.
@@ -34,7 +34,7 @@ En Ajustes puedes alejar o acercar la cámara, decidir si gira sola, elegir la c
 - **Lo que se aprende**: con cada sello y cada jefe eliges una mejora de entre tres. Están en Menú → MÁS → LO APRENDIDO.
 - **Apuntar andando**: con la escopeta de feria (y la garbancera), mantén pulsado el azul grande, mueve ese mismo dedo para apuntar y suelta para disparar (un toque corto apunta solo); con la palanca sigues andando hacia donde quieras.
 - **Sin ruido**: los bichos te oyen si corres, disparas o vas en moto. Andando despacio y por detrás no se enteran. De noche, a veces, cruza la calle una horda: se puede dejar pasar.
-- **Postales**: la primera vez que llegas a un sitio conocido, la cámara te lo enseña con su nombre. Toca la pantalla para saltarlo. En el mapa salen todos.
+- **Postales**: la primera vez que llegas a un sitio conocido, sale una foto del sitio con su nombre. Toca la pantalla para saltarlo. En el mapa salen todos.
 - **Motos**: las que están aparcadas se pueden coger. Corren mucho y se oyen más.
 - **Escenas de cine**: los momentos importantes de la historia se ruedan con varias cámaras. El botón de menú las salta, y en Ajustes → Imagen se pueden quitar.
 - **Los locales**: en cada uno hay algo que hacer (dardos, churros, té, afeitados, discos, sardinas…). Ponte delante y pulsa el rojo.
@@ -101,7 +101,7 @@ Ajustes → Sonido → LA GRAMOLA. Están los 45 temas con el sitio donde suenan
 Oleadas sin fin, con un jefe cada cinco. Cuenta la oleada y el reloj; en solitario o en pareja. Las marcas se guardan en tu móvil: no hay clasificación mundial.
 
 ## Si vienes de una versión anterior
-Instala la 7.0 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar juntos, que todos tengáis la 7.0.
+Instala la 7.0.1 encima, sin borrar la que tengas: las partidas siguen valiendo. Para jugar juntos, que todos tengáis la 7.0.1.
 
 ## Si va a tirones
 El juego baja solo un escalón de gráficos si ve que el móvil no llega. También puedes fijarlo tú en Ajustes → Imagen → Gráficos (Ligeros, Buenos, A tope o Máxima; esta última es para móviles potentes y nunca se pone sola).
