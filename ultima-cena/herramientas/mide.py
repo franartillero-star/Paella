@@ -1,0 +1,4 @@
+import sys;sys.path.insert(0,'/home/user/Paella/quinto-sello/tools');from orquesta import *;import soundfile as sf;from scipy.signal import resample_poly
+x,sr=sf.read('/tmp/claude-0/s/191856514490/scratchpad/cena/mezcla.wav');x=resample_poly(x,147,160,axis=0)
+for a,b,n in((0,5,'intro'),(5,10.2,'fran'),(10.3,15,'titulo'),(15.6,30.7,'dialogo1'),(31,34.5,'risa'),(35.3,56,'dialogo2'),(56,59.5,'risa2'),(64.5,68,'discurso'),(68.3,72.3,'silencio+r3'),(72.4,76,'carcajada'),(83,98.7,'intimo'),(99.3,103,'miradas'),(108,118,'cuenta'),(118,124.5,'feliz'),(125,142,'final hablado'),(142,146,'final'),(146,149,'acorde')):
+    y=x[int(a*SR):int(b*SR)];S=np.abs(np.fft.rfft(y.mean(1)))**2;f=np.fft.rfftfreq(len(y),1/SR);T_=S.sum();q=[10*np.log10(S[(f>=l)&(f<h)].sum()/T_+1e-9) for l,h in((20,120),(120,500),(500,2000),(2000,6000),(6000,16000))];print('%-14s %.1f LUFS pico %.2f  '%(n,lufs(y),np.abs(y).max()),' '.join('%5.1f'%v for v in q))

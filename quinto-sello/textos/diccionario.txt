@@ -1,0 +1,55 @@
+A|Entanarse|Quedarse apalancado en un sitio. Véase: Joserra.
+A|Dar un rule|Dar una vuelta. Suele acabar en urgencias.
+A|Chatarra|Dicho a alguien: que es un desastre.
+A|COA|El autobús urbano. Vendrá.
+A|Botijo|Recogido en el vocabulario local. Sin confirmar el uso exacto: preguntad en casa.
+A|Cirilas|Horquillas del pelo. Fran ya no gasta.
+A|Fosconear|Cotillear, meter la nariz donde no te llaman.
+A|Ziriguizo|El juego de la rayuela. Con tiza y con trampas.
+A|Chivani|Persona mayor o veterana.
+A|Carrillo|El quiosco. Pipas, hielo y noticias del barrio.
+A|Masiso|Expresión coloquial recogida en el habla local.
+A|Iwa, ¿qué?|Reacción, sorpresa o saludo. Depende de la ceja.
+A|Bulla|Ruido, alboroto, los cinco en un ascensor.
+A|Hermano|Trato cercano. No hace falta parentesco.
+A|Nichan|Vocablo de origen amazigh, usado al hablar con alguien.
+A|Ganso|Aportada por la pandilla. Aquí: grande, tremendo, fuera de lo normal.
+B|Está potente|Está muy bien.
+B|Salir potente|Quedar muy bien, sobre todo en la foto.
+B|Está top|Está muy bien, con flequillo.
+B|Está pro|Se le da muy bien.
+B|Llevar un flipe|Ir flipado, muy subido.
+B|Volando en el espacio|Estar en otra cosa. O sin dormir.
+B|Va del rollo|Va de ese estilo.
+B|Echar la peta|Echar la bronca.
+B|De chill|Con calma.
+B|Kie|Saludo o llamada entre jóvenes.
+B|Otaku|Aficionado al manga y al anime.
+B|Mg|Abreviatura escrita: me gusta.
+B|Bg|Abreviatura escrita juvenil.
+B|Lite|Un poco, sin pasarse.
+B|Mela|Expresión juvenil recogida en el material.
+B|Aqh|Abreviatura escrita juvenil.
+B|Delti|Expresión juvenil recogida en el material.
+B|Stalkear|Mirarle la vida a alguien por internet. Fosconear con móvil.
+B|Dar un voltio|Dar una vuelta.
+B|Combo|Conjunto o jugada buena.
+C|Safi|Se acabó, ya está.
+C|Ualo|Nada.
+C|Agach|Toma.
+C|Ég ua|Transcripción por confirmar. Escritura y significado pendientes de revisión.
+C|Aghrum|Pan.
+C|Batata|Patata.
+C|Tjfeh|Manzana.
+C|Banan|Plátano.
+C|Cúcar|Azúcar.
+C|Leshen|Naranja.
+C|Leimon|Limón.
+C|Nagna|Hierbabuena.
+C|Qawit|Cacahuetes.
+C|Ttubis|Autobús.
+D|¡Weio!|Grito de guerra de Fran. Sirve para todo.
+D|¿Qué dises?|Incredulidad ante lo que se acaba de oír.
+D|¡Te piso la cabesa!|Amenaza cariñosa. Casi siempre.
+D|¡Damos un rule!|Propuesta que nadie debería aceptar.
+D|¡Está ganso!|Admiración. Vale para un cofre y para un monstruo.
