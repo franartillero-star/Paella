@@ -17,6 +17,7 @@ farero={mov="fijo",deb="reflejo",bala="fuego",v=0,a=[["faro","abanico"],["faro",
 prisa={mov="persigue",deb="esprint",bala="orbe",v=104,a=[["embiste"],["embiste","embiste","abanico"],["embiste","circulo","embiste"]],pista="Solo la alcanza quien corre más que ella."},
 mohamed={mov="flota",deb="reflejo",bala="orbe",v=56,a=[["abanico","lluvia"],["olas","rayos","abanico"],["espiral","canonazo","rayos","copias"]],pista="Usa los cinco sellos. Lo que lanza vuelve si se lo devuelves."},
 relojero={mov="flota",deb="espalda",bala="reloj",v=46,a=[["agujas","abanico"],["para","agujas","circulo"],["para","espiral","agujas","invoca"]],inv="reloj",pista="Siempre mira la hora. Nunca mira detrás."},
+farazo={mov="persigue",deb="linterna",bala="fuego",v=22,a=[["pisa"],["pisa"],["pisa"]],pista="Dale en los pies y en el puño que deja clavado. O sube a una azotea y sáltale a la linterna."},
 umbral={mov="fijo",deb="ojo",bala="orbe",v=0,a=[["abanico","lluvia"],["rayos","espiral","lluvia"],["espiral","agujas","rayos","olas","invoca"]],inv="sombra",pista="Cinco ojos. A cada uno solo le duele quien dejó de mirar."}}
 ## reparto: cuando le queda esa parte de la vida, se cierra y hay que abrirlo entre todos
 ## losas: cada uno a la de su color, todos a la vez · palancas: las dos casi a la vez · cebo: mira a uno; los demas, por detras

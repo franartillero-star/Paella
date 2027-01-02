@@ -147,7 +147,9 @@ func _libre()->void:
 		if ch.x!=0.:vel_.x*=.3
 		if ch.y!=0.:vel_.y*=.3
 		if tej>0.: ## arriba no se empuja nada: si se aprieta contra el borde, se salta al tejado de enfrente
-			if ch!=Vector2.ZERO and eje.length()>.7:M.azo.bor+=2 if corre else 1;if M.azo.bor>12:M.azo.bor=0;M.azo.salta(self,false)
+			if ch!=Vector2.ZERO and eje.length()>.7:
+				M.azo.bor+=2 if corre else 1
+				if M.azo.bor>12:M.azo.bor=0;M.azo.salta(self,false)
 			else:M.azo.bor=0
 		elif ch!=Vector2.ZERO and eje.length()>.3:
 			var D_:=Vector2i(int(ch.x),0) if absf(eje.x)>absf(eje.y) else Vector2i(0,int(ch.y)) ## solo cuenta apretar de frente y siempre hacia el mismo lado
@@ -267,8 +269,9 @@ func _escolta(J:Heroe)->void:
 		var g:=angle_difference(der,atan2(vel_.x,vel_.y));der+=clampf(g*.2,-.09,.09);vira=lerpf(vira,clampf(g*2.,-1.,1.)*minf(1.,gas*.4),.12)
 	else:der=lerp_angle(der,atan2(fj.x,fj.y),.04);vira=lerpf(vira,0.,.1)
 	f=Vector2(sin(der),cos(der))
+var mga:=0 ## golpe desde la moto
 func _pose_moto(mv:Vector2)->void:
-	sv=sv.lerp(mv.limit_length(8.),.3);muelle(-Vector2(sin(yaw),cos(yaw))*bot_*.02,.14,.7);A.arriba("",0.);A.ti.y=lerpf(A.ti.y,clampf(vira*.7,-.6,.6),.1);A.ti.x=lerpf(A.ti.x,0.,.2)
+	sv=sv.lerp(mv.limit_length(8.),.3);muelle(-Vector2(sin(yaw),cos(yaw))*bot_*.02,.14,.7);mga=maxi(0,mga-1);A.arriba("a1" if mga>0 else "",(16-mga)/16.*A.lar("a1"),false,1.,3.);A.ti.y=lerpf(A.ti.y,clampf(vira*.7,-.6,.6),.1);A.ti.x=lerpf(A.ti.x,0.,.2)
 	if mot>0:yaw=der;A.pon("mon",1. if mot==1 else 2.,false,8.);A.ti.z=lerpf(A.ti.z,-.10+gas*.03,.1)
 	else:gira(f,.2);A.pon("emp" if false else "com",n/24.,true,8.);A.ti.z=lerpf(A.ti.z,clampf(sv.length()*.05,0.,.22),.1)
 func _dib_moto(e:Lapiz)->void:
@@ -459,20 +462,20 @@ func _arriba()->void: ## sigue el suelo del tejado; si le han puesto en la calle
 	if a>0.:tej=lerpf(tej,a,.3) if absf(a-tej)<40. else a;sin_=0
 	else:sin_+=1;if sin_>6 or not M.map.ciudad:tej=0.;sin_=0
 func cruza(v:Array)->void:
-	vi=v;_a(SUB if v[0] in["sube","baja"] else SAL);vel_=Vector2.ZERO;inv=maxi(inv,int(v[5])+12);apu=false;sen=false;reg=0;cgk=0;emp=0;f=(v[2]-v[1]).normalized() if v[0]!="baja" else (v[1]-v[2]).normalized();z=tej;tej=0.
+	vi=v;_a(SUB if v[0] in["sube","baja","torre"] else SAL);vel_=Vector2.ZERO;inv=maxi(inv,int(v[5])+12);apu=false;sen=false;reg=0;cgk=0;emp=0;f=(v[2]-v[1]).normalized() if v[0]!="baja" else (v[1]-v[2]).normalized();z=tej;tej=0.
 	if self==M.yo:M.azo.anota(v)
 	if est==SAL:son("esquiva",-5.,.8);M.fx("polvo",p)
 func _cruza()->void:
 	if vi.is_empty():_a(LIB);return
 	var u:=minf(1.,k/float(vi[5]));var a:Vector2=vi[1];var b_:Vector2=vi[2]
 	match vi[0]:
-		"sube":
-			var c:=smoothstep(.88,1.,u);p=p.lerp(a,.35) if c<=0. else a.lerp(b_,c);z=float(vi[4])*clampf(u/.88,0.,1.)+sin(c*PI)*6.
+		"sube","torre":
+			var c:=smoothstep(.88,1.,u);p=p.lerp(a,.35) if c<=0. else a.lerp(b_,c);z=lerpf(float(vi[3]),float(vi[4]),clampf(u/.88,0.,1.))+sin(c*PI)*6.
 			if k%13==3 and c<=0.:son("trepa",-9.)
 		"baja":
 			var c:=smoothstep(0.,.16,u);p=a.lerp(b_,c);z=float(vi[3])*(1.-smoothstep(.12,1.,u))
 			if k%7==3:son("trepa",-12.,1.2)
-		_:p=a.lerp(b_,u);z=maxf(0.,lerpf(vi[3],vi[4],u if vi[0]=="salta" else u*u)+float(vi[6])*4.*u*(1.-u))
+		_:p=a.lerp(b_,u);z=maxf(0.,lerpf(vi[3],vi[4],u if vi[0]!="cae" else u*u)+float(vi[6])*4.*u*(1.-u))
 	if u>=1.:p=b_;tej=vi[4];z=0.;var w:=vi;vi=[];_a(LIB);M.azo.llega(self,w)
 ## ------------------------------------------------------------ dano
 func dano(d:float,desde:Vector2,tipo:="")->bool:
@@ -497,6 +500,7 @@ func dano(d:float,desde:Vector2,tipo:="")->bool:
 		return false
 	if est==ATA and h=="fran" and mej("f3"):hp-=maxf(.5,snappedf(d*.5*dat.def,.5));inv=50;M.cong=4;M.sacude(3.);M.vis.rojo=.7;son("dolor",-4.);M.nota("dolor",self);_rev();return true
 	d*=dat.def*[1.,.85,.7,.55][eq("ropa")]*(.85 if eq("anillo")==6 else 1.)*[.6,1.,1.35][int(G.cfg.dif)]
+	if G.arg.has("robot"):print("DANO %.1f hp %.1f %s"%[d,hp,M.jefe.at+" st%d k%d fas%d"%[M.jefe.st,M.jefe.k,M.jefe.fas] if M.jefe else ""])
 	hp-=maxf(.5,snappedf(d,.5));inv=78;v=(p-desde).normalized()*3.6;_a(DOL);M.cong=6;M.sacude(4.);M.vis.rojo=1.;golpea_cuerpo(v*.07);son("dolor");M.voz(h,"dol",.8);G.vib(60);M.fx("chispa",p+Vector2(0,-14),Color(1,.5,.45));M.nota("dolor",self);_rev();return true
 func cura(q:float)->void:hp=minf(vmax(),hp+q)
 func _caido()->void:
@@ -731,7 +735,7 @@ func dib(e:Lapiz)->void:
 	if mot>0:var r_:=Vector2(cos(der),-sin(der));ic=r_*vira*.42;zz+=0.
 	e.cuerpo(M.ropa(h),p,zz,yaw,A,Color.WHITE,de,al,1.,ic)
 	# armas: en la mano si hay pelea, a la espalda si no
-	var gun:String=M.est.obj if M.est.obj in["escopeta","garbancera"] and mod!=1 else "";var ve:=eq("esp");var ma:bool=(est in[ATA,CAR] or est==DON and(aire==1 or h=="fran") or des>0 and est in[LIB,DOL] and A.a in["idl","com","and","tro","cor","pas","dol"]) and not agua and not pat
+	var gun:String=M.est.obj if M.est.obj in["escopeta","garbancera"] and mod!=1 else "";var ve:=eq("esp");var ma:bool=(est in[ATA,CAR] or est==DON and(aire==1 or h=="fran") or des>0 and est in[LIB,DOL] and A.a in["idl","com","and","tro","cor","pas","dol"]) and not agua and not pat or mga>0
 	var en_gun:bool=ma and lar_=="gun" and gun!="" and est in[LIB,DOL] or gun!="" and(apu or dis<46) and lar_=="gun" and est==LIB
 	if est==CAI or est==MUE or est==FUE:pass
 	else:

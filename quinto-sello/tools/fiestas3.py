@@ -167,6 +167,21 @@ def copa_t(e):cil(e,(0,2,0),5,5,2,'mad');cil(e,(0,6,0),1.2,1.2,3,'oro');cil(e,(0
 def plataf(e):
     for i in range(6):a=i*PI/3;palo(e,(C(a)*13,0,S(a)*13),(C(a)*13,1.5,S(a)*13),1.,'oro')
     cil(e,(0,1,0),15,14,1,'pid')
-FI=dict(f_arbol=arbol,f_estrella=estrella,f_luna=luna,f_fanal=fanal,f_farolillo=farolillo,f_belen=belen,f_noria=noria,f_rueda=rueda_n,f_tiovivo=tiovivo,f_paso=paso,f_mesa=mesa_if,g_porteria=porteria,g_meta=meta,g_bandera=bandera,g_cono=cono,g_balon=balon,g_copa=copa_t,
+def farito(e): # el Faro en pequeno, para senalar donde baja
+    caja(e,(0,7,0),(7,7,7),'mad',.6);caja(e,(0,14.6,0),(7.8,.8,7.8),'bla',.3);cil(e,(0,19,0),3.4,3.,4.4,'bla');cil(e,(0,24,0),3.8,3.8,.6,'bla');cil(e,(0,26.6,0),2.,2.,2.2,'luz');bola(e,(0,29.,0),2.4,'gri')
+    for s in(-1,1):bola(e,(s*3,9,7),1.7,'bla');bola(e,(s*3,9,8.4),.7,'osc')
+def buseto(e):
+    caja(e,(0,8,0),(5.,4.,13.),'roj',.9);caja(e,(0,14,0),(4.8,3.,12.6),'bla',.9);caja(e,(0,14,0),(5.05,1.8,10.6),'osc',.3)
+    for s in(-1,1):
+        for z in(-8,8):palo(e,(s*4.2,4,z),(s*5.4,4,z),3.4,'osc')
+        bola(e,(s*2.4,14.2,-12.6),1.9,'bla');bola(e,(s*2.4,14.2,-14.1),.8,'osc')
+def maleta(k):
+    def f(e):
+        c=('mad','azu','roj')[k];caja(e,(0,6,0),(7.5,5.5,3.2),c,.9);palo(e,(-2.4,12,0),(2.4,12,0),.7,'osc')
+        for s in(-1,1):caja(e,(s*4.4,6,0),(.9,5.7,3.5),'bla' if k else 'oro',.2)
+        bola(e,(2,7,3.2),1.1,'oro')
+    return f
+def billete(e):caja(e,(0,0,0),(5.,.35,2.6),'bla',.1);caja(e,(-2.6,.15,0),(.8,.4,2.2),'roj',.05);caja(e,(1.2,.15,0),(2.2,.4,.4),'osc',.05)
+FI=dict(f_arbol=arbol,g_billete=billete,**{f'g_maleta{k}':maleta(k) for k in range(3)},g_faro=farito,g_bus=buseto,f_estrella=estrella,f_luna=luna,f_fanal=fanal,f_farolillo=farolillo,f_belen=belen,f_noria=noria,f_rueda=rueda_n,f_tiovivo=tiovivo,f_paso=paso,f_mesa=mesa_if,g_porteria=porteria,g_meta=meta,g_bandera=bandera,g_cono=cono,g_balon=balon,g_copa=copa_t,
  **{f'f_caseta{k}':caseta(k) for k in range(4)},**{f'f_choza{k}':chocita(k) for k in range(3)},**{f'f_cabina{k}':cabina(k) for k in range(4)},**{f'f_carroza{k}':carroza(k) for k in range(3)})
 LIBRE={'f_estrella','f_luna','f_fanal','f_farolillo','g_balon','f_rueda',*(f'f_cabina{k}' for k in range(4))} # las que cuelgan: sin sombra de suelo

@@ -7,10 +7,11 @@ func _init(m:Mundo)->void:
 	M=m
 	if J.is_empty():
 		J=JSON.parse_string(FileAccess.get_file_as_string("res://mapa/juegos.json"))
-		for c in J.cir:var q:=PackedVector2Array();for a in c.p:q.append(Vector2(a[0],a[1])*16.);c.q=q
+		for c in J.cir+[J.bus]:var q:=PackedVector2Array();for a in c.p:q.append(Vector2(a[0],a[1])*16.);c.q=q
 	if M.map.id!="r":return
 	for i in J.cir.size():_cartel("moto",i,px(J.cir[i].s),"CARRERA")
 	var k:Array=J.campo;_cartel("fut",0,Vector2(k[0]-3.,k[1]+k[3]*.5)*16.,"FUTBITO");_cartel("esc",0,px(J.esc.c)+Vector2(-20,0),"ESCONDITE")
+	if int(M.est.cap)>=1:_cartel("faro",0,Coloso.CEN+Vector2(0,150),"EL FARO");_cartel("bus",0,px(J.bus.s),"PARADA DE LA 13")
 static func px(a)->Vector2:return Vector2(float(a[0])*16.+8.,float(a[1])*16.+8.)
 var car:=[]
 func _cartel(k:String,i:int,q:Vector2,ct:String)->void:
@@ -26,16 +27,20 @@ func eq()->Array:return Dat.HE.filter(func(h):return heroe(h)!=null)
 func propone(d:Dictionary)->void:
 	if on!="" or M.jefe or M.arena.size()>0:return
 	var k:String=d.jue;var i:=int(d.i)
+	if k=="faro" and not M.manda():M.hud.aviso("Al Faro lo despierta quien ha montado la partida.");return
 	if M.n-pq>420 or ix!=i or av_!=k:
 		pq=M.n;ix=i;av_=k;Snd.sfx("menu");var r:=int(M.est.fl.get("rec_%s%d"%[k,i],0))
 		match k:
 			"moto":M.hud.aviso("CARRERA DE VESPINOS: %s, %s.%s Púlsalo otra vez para salir."%[J.cir[i].nom,"dos vueltas" if int(J.cir[i].v)==2 else "de punta a punta"," Vuestro récord: %s."%reloj(r) if r>0 else ""])
+			"faro":M.hud.aviso("EL FARO se ha levantado. Baja aquí por las noches y pisa lo que pilla. %sPúlsalo otra vez para esperarlo."%("" if M.noche() else "Aún es de día: os quedáis hasta que oscurezca. "))
+			"bus":M.hud.aviso("LA LÍNEA 13. No para desde 1994, y lleva gente dentro. Se la persigue en Vespino por el Paseo hasta que pare.%s Púlsalo otra vez para salir."%(" Vuestro récord: %s."%reloj(r) if r>0 else ""))
 			"fut":M.hud.aviso("FUTBITO EN LA ARENA contra Los del Real. Dos minutos. Abdel se pone de portero con el trapo. Púlsalo otra vez para jugar.")
 			"esc":M.hud.aviso("EL ESCONDITE. Unos se hacen pasar por macetas y cubos y otro busca. %s Púlsalo otra vez para empezar."%("Esta vez buscas tú." if M.ots.is_empty() and ron%2==0 else("Esta vez te escondes." if M.ots.is_empty() else "Os vais turnando.")))
 		return
 	pq=-999;M.pide(["juego",k,i])
 func pon(k:String,i:int,ro:=-1)->void: ## quien manda: arranca para todos
 	if on!="" or M.jefe or M.arena.size()>0 or M.trans or M.map.id!="r":return
+	if k=="faro":Coloso.empieza(M);return
 	if ro>=0:ron=ro
 	var a:=["jue","ini",k,i,randi()&0xffff,ron];Net.game(a);rec(a);if k=="esc":ron+=1
 func deja()->void: ## alguien lo deja a medias
@@ -49,6 +54,7 @@ func rec(a:Array)->void:
 		"ini":_ini(str(a[2]),int(a[3]),int(a[4]),int(a[5]))
 		"nada":M.hud.aviso("Lo dejáis para otro rato.");_limpia()
 		"fin":res=a[2];ti=str(a[3]);fin_=1;Snd.sfx("victoria_c");_celebra(int(a[4]))
+		"bs","ba","bp","bc","bx" when on=="bus":li.rec(a)
 		"s" when on=="moto":for i in mini(bo.size(),a[2].size()):bo[i].s=lerpf(bo[i].s,float(a[2][i]),.5)
 		"ll" when on=="moto":
 			if not lle.has(a[2]):
@@ -73,15 +79,15 @@ func _limpia()->void:
 	for h in eq():
 		var x:=heroe(h);if x.mod!=2:x.sit=Vector2.ZERO;x.ges=""
 		if on=="esc" and x.mod==1:x.p=M.cine._libre(M.yo.p+Vector2(randf_range(-26,26),randf_range(-26,26)))
-	if on=="moto":
-		if M.yo.pat:M.yo.baja()
+	if on=="moto" or on=="bus":
+		li=null;if M.yo.pat:M.yo.baja()
 		for c in M.com:c.pat=false;c.mot=0
 	on="";fin_=0;M.vis.gman=M.vis.n-999;M.j.musica()
 func _celebra(g:int)->void:
 	if g>0 and M.manda():M.duros(g)
 	var i:=0
 	for h in eq():var x:=heroe(h);if x.mod!=2 and not x.pat and x.est==Heroe.LIB:x.gesto(["vic","apl","bai","ris","vic"][i%5],i*9);i+=1
-	if M.j.charla:M.j.charla.tras({moto="tras_carrera",fut="tras_futbol",esc="tras_escondite"}[on],60)
+	if M.j.charla:M.j.charla.tras({moto="tras_carrera",fut="tras_futbol",esc="tras_escondite",bus="tras_bus"}[on],60)
 func para()->bool:return on!="" and(cu>50 and not(on=="esc") or on=="esc" and bus==M.yo.h and cu>0 or fin_>0)
 static func reloj(k:int)->String:return "%d:%02d,%d"%[k/3600,(k/60)%60,(k%60)/6]
 func tick()->void:
@@ -100,14 +106,15 @@ func amigo(h:Heroe)->bool: ## true si a este amigo lo mueve el juego
 	if on=="":return false
 	match on:
 		"moto":_a_moto(h)
+		"bus":li.amigo(h)
 		"fut":_a_fut(h)
 		"esc":_a_esc(h)
 	return true
-func musica()->String:return {moto="moto",fut="f_feria",esc="vieja2"}.get(on,"")
+func musica()->String:return {bus="j_g_joaquin",moto="moto",fut="f_feria",esc="vieja2"}.get(on,"")
 ## ================================================================ CARRERA
-var bo:=[];var lle:={};var pro:={};var R:PackedVector2Array;var tot:=0.;var vu_:=1;var malo:=0;var atas_:=0;var resc:=-1
+var bo:=[];var lle:={};var pro:={};var R:PackedVector2Array;var tot:=0.;var vu_:=1;var malo:=0;var atas_:=0;var resc:=-1;var cer:=true;var li:Linea13=null
 func _i_moto()->void:
-	var c:Dictionary=J.cir[ix];R=c.q;vu_=int(c.v);tot=float(R.size()*vu_-(0 if c.cierra else 1));lle={};pro={};bo=[];malo=0;atas_=0;resc=-1;var d:=(R[2]-R[0]).normalized();var y:=atan2(d.x,d.y);var i:=0
+	var c:Dictionary=J.cir[ix];R=c.q;vu_=int(c.v);cer=c.cierra;tot=float(R.size()*vu_-(0 if c.cierra else 1));lle={};pro={};bo=[];malo=0;atas_=0;resc=-1;var d:=(R[2]-R[0]).normalized();var y:=atan2(d.x,d.y);var i:=0
 	for h in eq():
 		var x:=heroe(h);var q:=R[0]-d*(10.+22.*(i/2))+d.orthogonal()*(-11. if i%2 else 11.);pro[h]=0.
 		if x.mod==2:i+=1;continue
@@ -115,26 +122,22 @@ func _i_moto()->void:
 		if x.mod==1:bo.append({h=h,s=-.2-.45*(i/2),l=-11. if i%2 else 11.,v=0.,k=.094+.011*float((sem>>(i*2))&3)/3.,f=float((sem>>i)%7)})
 		i+=1
 	M.vis.cam(true);Snd.sfx("motor",-4.,.8);_pinta("",0)
+func _i_bus()->void: ## la persecucion: todos a la moto y el autobus, delante
+	R=J.bus.q;cer=true;vu_=1;tot=1e6;lle={};pro={};bo=[];malo=0;atas_=0;resc=-1;li=null;var i:=0
+	for h in eq():
+		var x:=heroe(h);var a:=_en(-.3-.45*(i/2),-13. if i%2 else 13.);pro[h]=0.
+		if x.mod==2:i+=1;continue
+		x.p=a[0] if x.cabe(a[0],Ent.AND) else _en(-.4*i)[0];x.pat=true;x.mot=1;x.der=atan2(a[1].x,a[1].y);x.yaw=x.der;x.f=a[1];x.vira=0.;i+=1
+	li=Linea13.new(self);M.vis.cam(true);Snd.sfx("motor",-4.,.8);_pinta("",0)
+func _t_bus()->void:li.tick()
+func _d_bus(e:Lapiz)->void:li.dib(e)
 func _en(s:float,l:=0.)->Array: ## punto y direccion del circuito en s
-	var n_:=R.size();var c:bool=J.cir[ix].cierra;var i:=floori(s);var u:=s-i;var g:=func(k:int)->Vector2:return R[posmod(k,n_)] if c else R[clampi(k,0,n_-1)]
+	var n_:=R.size();var c:=cer;var i:=floori(s);var u:=s-i;var g:=func(k:int)->Vector2:return R[posmod(k,n_)] if c else R[clampi(k,0,n_-1)]
 	var a:Vector2=g.call(i);var b:Vector2=g.call(i+1);var d:Vector2=(g.call(i+2)-g.call(i-1)).normalized();if s<0. and not c:a=R[0]+d*s*48.;b=a
 	return [a.lerp(b,u)+d.orthogonal()*l,d]
 func _t_moto()->void:
 	if cu>50:return
-	var n_:=R.size();var mx:=0.
-	for h in eq(): ## por donde va cada persona
-		if not humano(h):continue
-		var x:=heroe(h)
-		for k in range(6,0,-1):
-			if pro[h]+k<=tot+.5 and x.p.distance_to(R[posmod(int(pro[h])+k,n_)])<62.:pro[h]=floorf(pro[h])+k;break
-		mx=maxf(mx,pro[h])
-		if x==M.yo and not lle.has(h):
-			if pro[h]>=tot-.6:di(["ll",h,t])
-			var d:Vector2=_en(pro[h])[1];malo=malo+1 if x.f.dot(d)<-.45 and absf(x.gas)>1. else 0
-			atas_=atas_+1 if absf(x.gas)<.9 or x.vel_.length()<.5 else 0 ## contra una pared un rato
-			if x.p.distance_to(R[posmod(int(pro[h]),n_)])>330. and t%20==0 or atas_>150:
-				if int(pro[h])==resc:pro[h]=minf(tot,pro[h]+1.)
-				resc=int(pro[h]);atas_=0;x.p=R[posmod(int(pro[h]),n_)];x.der=atan2(d.x,d.y);x.gas=0.;x.vel_=Vector2.ZERO;M.hud.aviso("De vuelta al circuito.")
+	var mx:=_avance()
 	for b in bo:
 		if lle.has(b.h):b.v=move_toward(b.v,.02,.002);b.s+=b.v;continue
 		var d0:Vector2=_en(b.s)[1];var d1:Vector2=_en(b.s+2.4)[1];var cur:=absf(d0.angle_to(d1));var go:=clampf((mx-b.s)*.010,-.030+.008*float(G.cfg.dif),.020)*(.6+.4*float(G.cfg.dif))
@@ -145,6 +148,22 @@ func _t_moto()->void:
 		if t%30==0 and bo.size()>0 and not M.ots.is_empty():Net.game(["jue","s",bo.map(func(b):return snappedf(b.s,.01))])
 		var hu:=eq().filter(humano);var fa:=hu.filter(func(h):return not lle.has(h)).size()
 		if fa==0 and(lle.size()==eq().size() or t%60==0) or lle.size()>0 and hu.size()>fa and t-int(lle[hu.filter(func(h):return lle.has(h))[0]])>1500 or t>18000 or lle.size()==eq().size()-1 and t-int(lle.values().max())>2700:_f_moto()
+func _avance()->float: ## por donde va cada persona
+	var n_:=R.size();var mx:=0.
+	for h in eq():
+		if not humano(h):continue
+		var x:=heroe(h)
+		for k in range(6,0,-1):
+			if pro[h]+k<=tot+.5 and x.p.distance_to(R[posmod(int(pro[h])+k,n_)])<62.:pro[h]=floorf(pro[h])+k;break
+		mx=maxf(mx,pro[h])
+		if x==M.yo and not lle.has(h):
+			if pro[h]>=tot-.6:di(["ll",h,t])
+			var d:Vector2=_en(pro[h])[1];malo=malo+1 if x.f.dot(d)<-.45 and absf(x.gas)>1. else 0
+			atas_=atas_+1 if absf(x.gas)<.9 or x.vel_.length()<.5 else 0 ## contra una pared un rato
+			if x.p.distance_to(R[posmod(int(pro[h]),n_)])>330. and t%20==0 or atas_>(150 if on!="bus" else 60):
+				if int(pro[h])==resc:pro[h]=minf(tot,pro[h]+1.)
+				resc=int(pro[h]);atas_=0;x.p=R[posmod(int(pro[h]),n_)];x.der=atan2(d.x,d.y);x.gas=0.;x.vel_=Vector2.ZERO;M.hud.aviso("De vuelta al circuito.")
+	return mx
 func _f_moto()->void:
 	var O:=puestos();var L:=[];var pr:=[25,15,10,6,4];var g:=0
 	for i in O.size():
@@ -164,16 +183,18 @@ func _a_moto(h:Heroe)->void:
 		var D:=M.yo.p-h.p;if M.yo.pat and D.length()<15. and D.length()>.1:M.yo.mueve(D.normalized()*1.6,Ent.AND);b.v*=.97;if M.n%20==0:M.fx("chispa",h.p+D*.5+Vector2(0,-8));Snd.sfx("golpe2",-10.)
 		if M.n%maxi(5,int(14.-h.gas*1.6))==0:h.son("motor",-22.+h.gas*.7,.7+h.gas*.16,.03)
 func _d_moto(e:Lapiz)->void:
-	var c:bool=J.cir[ix].cierra;var s:float=pro.get(M.yo.h,0.);var co:=Color(1.,.80,.25)
+	_flechas(e)
+	for z in([0.] if cer else[0.,tot]):var a:=_en(z);if a[0].distance_to(M.yo.p)<620.:e.obj("g_meta",a[0],0.,atan2(a[1].x,a[1].y),Color.WHITE,1.)
+	for k in range(0,R.size(),20):
+		if k==0 or R[k].distance_to(M.yo.p)>420.:continue
+		var a:=_en(k);for l in[-26.,26.]:e.obj("g_cono",a[0]+a[1].orthogonal()*l,0.,k)
+func _flechas(e:Lapiz)->void:
+	var s:float=pro.get(M.yo.h,0.);var co:=Color(1.,.80,.25)
 	for k in range(1,15): ## flechas en el suelo: por ahi
 		var i:=int(s)+k;if i>=tot:break
 		if i%2:continue
 		var a:=_en(i);var q:Vector2=a[0];var d:Vector2=a[1]*7.;var o:=d.orthogonal();var al:=(1.-k/15.)*(.55+.35*sin(M.n*.15-k));var P:=func(v:Vector2)->Vector3:return Lapiz.v3(v,1.4)
 		e.tri(P.call(q+d),P.call(q-d*.5+o),P.call(q-d*.1),Color(co,al),Color(co,al*.5),Color(co,al),true);e.tri(P.call(q+d),P.call(q-d*.1),P.call(q-d*.5-o),Color(co,al),Color(co,al),Color(co,al*.5),true)
-	for z in([0.] if c else[0.,tot]):var a:=_en(z);if a[0].distance_to(M.yo.p)<620.:e.obj("g_meta",a[0],0.,atan2(a[1].x,a[1].y),Color.WHITE,1.)
-	for k in range(0,R.size(),20):
-		if k==0 or R[k].distance_to(M.yo.p)>420.:continue
-		var a:=_en(k);for l in[-26.,26.]:e.obj("g_cono",a[0]+a[1].orthogonal()*l,0.,k)
 ## ================================================================ FUTBITO: cinco contra cinco y porteros
 class Cu: ## un cuerpo en el campo
 	var k:="";var e:Ent;var eq:=0;var po:=Vector2.ZERO;var cd:=0;var hu:=false;var gk:=false;var gan:=Vector2.ZERO;var ve:=1.
@@ -462,8 +483,8 @@ func esconde(h:Heroe)->bool: ## no se dibuja: es una maceta
 ## ================================================================ dibujo comun
 func dib(e:Lapiz)->void:
 	for c in car:
-		if on!="" or c[2].distance_to(M.yo.p)>330.:continue
-		var s:float=sin(M.n*.06)*2.;e.obj({moto="g_bandera",fut="g_balon",esc="o_olla"}[c[0]],c[2],0. if c[0]!="fut" else 4.+absf(s)*2.,M.n*.012 if c[0]=="fut" else .4,Color.WHITE,1.35 if c[0]!="esc" else 1.);e.obj("o_marca",c[2],34.+s,M.n*.04,Color(1.3,1.1,.5));e.aro(c[2],.8,12.,1.6,Color(1.,.82,.3,.5+.2*sin(M.n*.08)),true)
+		if on!="" or M.jefe!=null or c[2].distance_to(M.yo.p)>330.:continue
+		var s:float=sin(M.n*.06)*2.;e.obj({moto="g_bandera",fut="g_balon",esc="o_olla",faro="g_faro",bus="g_bus"}[c[0]],c[2],0. if c[0]!="fut" else 4.+absf(s)*2.,M.n*.012 if c[0]=="fut" else .4,Color.WHITE,1.35 if c[0] in["moto","fut"] else 1.);e.obj("o_marca",c[2],34.+s,M.n*.04,Color(1.3,1.1,.5));e.aro(c[2],.8,12.,1.6,Color(1.,.82,.3,.5+.2*sin(M.n*.08)),true)
 	if on!="":call("_d_"+on,e)
 func hud(H:Control)->void:
 	var V:=H.size;if on=="":return
@@ -473,7 +494,7 @@ func hud(H:Control)->void:
 		var a:=minf(1.,fin_/16.);var h_:=46.+res.size()*17.;var r:=Rect2(V.x*.5-118.,V.y*.5-h_*.5,236.,h_);T.marco(H,r,Color(.10,.12,.20,.94*a),T.ORO);T.h(H,ti,Vector2(V.x*.5,r.position.y+18.),T.ORO,0,15.)
 		for i in res.size():
 			var y:=r.position.y+31.+i*17.;var q:Array=res[i];if fin_<16+i*10:break
-			if q[0]!="":T.disco(H,q[0],Vector2(r.position.x+18,y+5),7.,Dat.H[q[0]].col);T.s(H,Guion.NOM.get(q[0],""),Vector2(r.position.x+30,y+9),T.CRE);T.s(H,q[1],Vector2(V.x*.5+(6 if on=="moto" else -16),y+9),T.ORO if on=="moto" else T.GRI);T.s(H,q[2],Vector2(r.end.x-10,y+9),T.CRE,1)
+			if q[0]!="":T.disco(H,q[0],Vector2(r.position.x+18,y+5),7.,Dat.H[q[0]].col);T.s(H,Guion.NOM.get(q[0],""),Vector2(r.position.x+30,y+9),T.CRE);T.s(H,q[1],Vector2(V.x*.5+(6 if on!="esc" else -16),y+9),T.ORO if on!="esc" else T.GRI);T.s(H,q[2],Vector2(r.end.x-10,y+9),T.CRE,1)
 			else:T.h(H,q[1],Vector2(r.position.x+16,y+10),T.CRE,-1,13.);T.h(H,q[2],Vector2(r.end.x-22,y+10),T.ORO,0,17.)
 		return
 	if on!="esc" and cu>0:
@@ -482,6 +503,7 @@ func hud(H:Control)->void:
 		var z:=24.;while z>11. and T.B.get_string_size(av_,0,-1,int(z)).x>V.x-150.:z-=1.
 		T.h(H,av_,Vector2(V.x*.5,V.y*.34),Color(T.ORO,minf(1.,avk/20.)),0,z)
 	match on:
+		"bus":li.hud(H)
 		"moto":
 			var O:=puestos();var p_:=O.find(M.yo.h);var s:float=pro.get(M.yo.h,0.);T.caja(H,Rect2(V.x*.5-62,4,124,24),Color(.07,.09,.15,.82),Color(1,.85,.4,.5));T.h(H,"%dº"%(p_+1),Vector2(V.x*.5-42,23),T.ORO,0,19.);T.s(H,reloj(int(lle.get(M.yo.h,t))),Vector2(V.x*.5+56,14),T.CRE,1)
 			T.s(H,"VUELTA %d DE %d"%[mini(vu_,1+int(s/R.size())),vu_] if vu_>1 else "%d%%"%int(100.*clampf(s/tot,0,1)),Vector2(V.x*.5+56,25),T.GRI,1)
@@ -500,6 +522,7 @@ func boton(h:Heroe)->bool: ## true: el juego se queda con los botones
 		elif h.pul(G.DON):chuta_yo(1)
 		if h.pul(G.ESQ) and h.cd<=0:return false
 		if h.pul(G.ATQ) or h.pul(G.DON) or h.b&(G.OBJ|G.REL|G.ANT|G.SIG):return true
+	elif on=="bus":return li.boton(h)
 	elif on=="moto":
 		if h.pul(G.ATQ) or h.pul(G.ESQ) or h.pul(G.DON) or h.pul(G.OBJ) or h.pul(G.REL) or h.pul(G.ANT):return true
 	elif on=="esc":

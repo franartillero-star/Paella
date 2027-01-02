@@ -7,7 +7,7 @@ import malla as A_,gente7 as G7,piel as K
 from malla import fauna,jefes2,figuras,F,HE,SEQ,ESC,RA,RH,LUZ,persona,V,ARM,RAMX
 from piel import Gr
 PI=np.pi
-CL=dict(rata=dict(gr=10),gaviota=dict(bl2=10,gr=10),paloma=dict(gr=10,go=10,tu=10),gato=dict(ne=10),cucaracha=dict(ma=12,mr=12,mc=12),murcielago=dict(mo2=10,mr2=1),avispa=dict(am=10,ne=12),sabana=dict(bl2=3,az=3),recibo=dict(bl2=3),grieta=dict(pi=11),ojo=dict(bl2=13,ir=8),gremial=dict(mo2=3),umbral=dict(umb=13,mo2=3,bl2=3),canon=dict(ma=15),reloj=dict(go=12),farolillo=dict(go=6),buzon=dict(am=12,go=6),contenedor=dict(ve=12,vo=12),estrella=dict(nar=1,am=1),percebe=dict(pct=11,pct2=1,mar=13),caracol=dict(cr=12,nar=12,ma=13),sombra=dict(osc=13),espejo=dict(),pulpo=dict(ro=1),planta=dict(ro=13,hu=12),
+CL=dict(rata=dict(gr=10),gaviota=dict(bl2=10,gr=10),paloma=dict(gr=10,go=10,tu=10),gato=dict(ne=10),cucaracha=dict(ma=12,mr=12,mc=12),murcielago=dict(mo2=10,mr2=1),avispa=dict(am=10,ne=12),sabana=dict(bl2=3,az=3),recibo=dict(bl2=3),grieta=dict(pi=11),farazo=dict(sil=11,sil2=11,rok=11,rok2=11),ojo=dict(bl2=13,ir=8),gremial=dict(mo2=3),umbral=dict(umb=13,mo2=3,bl2=3),canon=dict(ma=15),reloj=dict(go=12),farolillo=dict(go=6),buzon=dict(am=12,go=6),contenedor=dict(ve=12,vo=12),estrella=dict(nar=1,am=1),percebe=dict(pct=11,pct2=1,mar=13),caracol=dict(cr=12,nar=12,ma=13),sombra=dict(osc=13),espejo=dict(),pulpo=dict(ro=1),planta=dict(ro=13,hu=12),
     gato0=0,gato1=0)
 FR={}
 _p0=fauna.persona

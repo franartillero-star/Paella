@@ -355,7 +355,7 @@ func foto(m:Mundo)->void:
 			if ot!=null:_bichos(m,ot,b)
 		_to(l,_pk(FOT,_u32(l.pid)+b))
 func _bichos(m:Mundo,ot:Heroe,b:PackedByteArray)->void: ## los que tiene cerca quien va a recibir la foto
-	var L:=[];for e in m.E.values():if e.p.distance_to(ot.p)<430. or e.jefe:L.append(e)
+	var L:=[];for e in m.E.values():if not e is Coloso.Parte and(e.p.distance_to(ot.p)<430. or e.jefe):L.append(e)
 	L.sort_custom(func(x,y):return x.p.distance_squared_to(ot.p)<y.p.distance_squared_to(ot.p) if x.jefe==y.jefe else x.jefe);L=L.slice(0,46);b.append(L.size())
 	for e in L:
 		var i:=b.size();b.resize(i+2);b.encode_u16(i,e.id&0xffff);b.append(Dat.B.keys().find(e.t) if not e.jefe else 100+Dat.J.keys().find(e.t));_i16(b,e.p.x*2);_i16(b,e.p.y*2)

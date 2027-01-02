@@ -184,9 +184,87 @@ def _(e,a,t):
         for i in range(3):
             e.grupo();p=V(s*(4.+i*1.6),3.+i*3.,1.)
             for q_ in range(5):n=p+V(s*(1.6+S(2*PI*t+q_+i*2)*1.2),(1.4 if al else -.6)+C(2*PI*t+q_*1.2+i)*1.1,(2.4 if k else 1.2));e.cap(p,n,1.6-.26*q_,1.34-.26*q_,'umb',.6);p=n
+@j('farazo')
+def _(e,a,t): # el Faro de Melilla la Vieja, que se ha levantado: la casa de piedra es el cuerpo y la linterna, el ojo que mas le duele
+    w=S(2*PI*t);c2=C(2*PI*t);k=a=='act';al=a=='avi';v=st(a);lf=[max(0.,w)*5.,max(0.,-w)*5.];zf=[c2*5.,-c2*5.];y=13.5-abs(w)*.8;R=rz(-.06*w)@rx(.05);rl=.06*w
+    if al:lf=[9.+t*2,0.];zf=[3.,-2.];y=14.;R=rz(.10)@rx(-.14)
+    if k:f=min(1.,t*2.2);lf=[9.*(1-f),0.];zf=[6.,-3.];y=13.5-1.6*f;R=rz(.10-.20*f)@rx(-.12+.50*f)
+    if v:lf=[0,0];zf=[-13.,-13.];y=9.6+.2*w;R=rx(1.50)@rz(.03*w)
+    P=lambda *q:V(0,y,0)+R@V(*q)
+    for i,s in enumerate((1,-1)):
+        h=P(s*5.6,1.,0);f=V(s*7.6,2.2+lf[i],zf[i]);m=(h+f)/2+V(s*(1.4 if not v else 2.6),0 if not v else 1.6,2.6 if not v else 0.);e.grupo();e.cap(h,m,3.5,3.1,'rok',.9);e.grupo();e.cap(m,f+V(0,1.6,-1.),3.3,3.9,'rok',.9);e.grupo();e.esf(m,(3.9,3.5,3.9),'rok2',.9)
+        e.grupo();e.caja(f+V(0,-.1,.8),(4.5,2.1,5.6),'rok2',1.3);[(e.grupo(),e.esf(f+V(x*2.9,-.7,6.2),(1.6,1.5,1.7),'rok',.5)) for x in(-1,0,1)];e.grupo();e.toro(f+V(0,3.4,-.6),4.,1.,'alg',.8)
+    e.grupo();e.caja(P(0,10.4,0),(9.6,10.6,8.6),'sil',.9,0,R);e.grupo();e.caja(P(0,.6,0),(10.4,1.5,9.4),'sil2',.6,0,R);e.grupo();e.caja(P(0,11.,0),(10.,.55,9.),'bl2',.3,0,R);e.grupo();e.caja(P(0,21.3,0),(10.9,.8,9.9),'bl2',.3,0,R);e.grupo();e.caja(P(0,24.2,0),(10.7,.45,9.7),'bl2',.3,0,R)
+    for s in(1,-1):
+        for z in(1,-1):e.grupo();e.caja(P(s*9.,10.6,z*8.),(1.3,10.2,1.3),'sil2',.3,0,R)
+    for i in range(7):x=-9.+i*3.;[(e.grupo(),e.cap(P(x,21.8,z*9.3),P(x,24.,z*9.3),.62,.62,'bl2')) for z in(1,-1)]
+    for i in range(1,5):z=-9.+i*3.6;[(e.grupo(),e.cap(P(x*10.3,21.8,z),P(x*10.3,24.,z),.62,.62,'bl2')) for x in(1,-1)]
+    # la torrecilla y la linterna
+    e.grupo();e.cil(P(0,28.,-1.),4.9,4.5,6.4,'bl2',0,R,.3);e.grupo();e.cil(P(0,34.8,-1.),5.3,5.3,.7,'bl2',0,R,.2);e.grupo();e.cil(P(0,38.,-1.),3.7,3.4,3.,'bl2',0,R,.3);e.grupo();e.cil(P(0,41.4,-1.),5.,5.,.6,'bl2',0,R,.2)
+    for i in range(10):an=i*PI/5;e.grupo();q=P(C(an)*4.6,41.6,-1.+S(an)*4.6);e.cap(q,P(C(an)*4.6,43.8,-1.+S(an)*4.6),.3,.3,'met')
+    e.grupo();e.toro(P(0,43.8,-1.),4.6,.34,'met',0,R);e.grupo();e.cil(P(0,45.4,-1.),3.,3.,3.3,'lam' if not v else 'lam2',0,R,.3);e.grupo();e.esf(P(0,45.4,1.9),(1.5,2.3+(.5 if k or al else 0),.8),'pu',0,R)
+    for i in range(6):an=i*PI/3+.5;e.grupo();e.cap(P(C(an)*3.1,42.2,-1.+S(an)*3.1),P(C(an)*3.1,48.6,-1.+S(an)*3.1),.34,.34,'met')
+    e.grupo();e.cil(P(0,49.,-1.),3.8,3.8,.6,'bl2',0,R,.2);e.grupo();e.esf(P(0,49.4,-1.),(3.3,2.6,3.3),'met',.4,R);e.grupo();e.cap(P(0,51.4,-1.),P(0,56.,-1.),.5,.3,'met')
+    # cara: dos ventanas encendidas y el porton, que es la boca
+    for s in(1,-1):e.grupo();e.caja(P(s*4.5,15.2,8.7),(3.1,2.9,.5),'bl2',.5,0,R);e.grupo();e.caja(P(s*4.5,15.2,9.2),(2.3,2.1 if not v else .7,.45),'luz',.4,0,R);e.grupo();e.esf(P(s*4.1,14.9,9.7),(.85,1.25 if not v else .4,.4),'pu',0,R);e.grupo();e.cap(P(s*1.5,17.2-(0 if not v else -1.2),10.),P(s*7.6,19.6-(0 if not v else 2.),9.6),1.05,.8,'cej',.3)
+    ab=3.4 if(al or k) else(1.7+.5*w if not v else 2.6);e.grupo();e.caja(P(0,6.6,8.7),(5.2,2.1+ab*.5,.6),'sil2',.6,0,R);e.grupo();e.caja(P(0,6.6,9.1),(4.4,1.3+ab*.5,.5),'boq',.6,0,R)
+    for i in range(5):x=-3.5+i*1.75;e.grupo();e.cap(P(x,8.1+ab*.5,9.6),P(x,6.9+ab*.42,9.8),.75,.45,'bl');e.grupo();e.cap(P(x,5.1-ab*.5,9.6),P(x,6.1-ab*.42,9.8),.75,.45,'bl')
+    for i in range(6):e.grupo();x=-5.+i*2.;e.cap(P(x,3.6-ab*.3,9.),P(x*1.1+w*.6,-2.6-(i%3)*1.3-ab*.3,9.8),.9,.3,'alg',.5)
+    # brazos: piedra y, en la punta, un puno de rocas y el ancla de la ensenada
+    for i,s in enumerate((1,-1)):
+        h=P(s*11.,17.5,0);sw=w*s*4.
+        if al:b,m=(P(s*17.,24.,-2.),P(s*17.5,35.,2.)) if s>0 else(P(s*16.,12.,3.),P(s*17.,4.,8.))
+        elif k:f=min(1.,t*2.2);b,m=(P(s*17.,22.,0.)*(1-f)+V(s*17.5,19.,15.)*f,P(s*17.,34.,2.)*(1-f)+V(15.,5.6,24.)*f) if s>0 else(P(s*16.,12.,1.),P(s*17.,5.,2.))
+        elif v:b,m=V(s*20.5,5.,25.),V(s*19.,5.,38.)
+        else:b,m=P(s*16.,11.5,sw*.5),P(s*16.5,2.5,sw+3.)
+        e.grupo();e.esf(h,(3.9,3.9,3.9),'sil2',.8);e.grupo();e.cap(h,b,2.8,2.5,'sil',.8);e.grupo();e.esf(b,(3.1,3.1,3.1),'rok2',.8);e.grupo();e.cap(b,m,2.7,3.2,'sil',.8);u=(m-b)/(np.linalg.norm(m-b)+1e-6)
+        if s>0:e.grupo();e.esf(m+u*2.2,(4.6,4.2,4.6),'rok',1.1);[(e.grupo(),e.esf(m+u*5.+V(-2.7+j_*1.8,0,1.6*(1 if u[1]<0 else -1)),(1.25,1.6,1.7),'rok2',.4)) for j_ in range(4)]
+        else:
+            q=m+u*3.;e.grupo();e.cap(m,q+u*6.,1.,1.,'ne2');e.grupo();e.cap(q+V(-3.4,0,0),q+V(3.4,0,0),.8,.8,'ne2');z=q+u*7.
+            for d in(1,-1):e.grupo();x1=z+V(0,0,d*3.)-u*.8;e.cap(z,x1,1.1,1.,'ne2');x2=z+V(0,0,d*5.6)-u*3.6;e.cap(x1,x2,1.,.8,'ne2');e.grupo();e.cap(x2+V(0,0,-d*1.2),x2+V(0,0,d*.9)-u*1.4,1.4,.3,'ne2')
+@j('autobus')
+def _(e,a,t): # la Linea 13: un autobus de los de antes que no para desde 1994. Por detras, que es por donde se le persigue, tambien tiene cara
+    w=S(2*PI*t);k=a=='act';al=a=='avi';v=st(a);y=3.+abs(S(4*PI*t))*.5;R=rz(.035*w)@rx(.012*C(2*PI*t))
+    if al:R=rz(.11+.03*w)@rx(-.03)
+    if k:R=rz(.03*w)@rx(.05)
+    if v:R=rz(.16+.03*w)@rx(-.05);y=2.2
+    tu=v and t>.4 # volcado del todo, con las ruedas al aire
+    if tu:R=rz(1.52)@rx(.0);y=8.9
+    P=lambda *q:V(0,y,0)+R@V(*q);ab=3.2*t if k and t<1 else(.8+.5*w if not v else 2.8);ab=3.4 if k else ab
+    WW=(lambda q:V(0,y,0)+R@q) if tu else(lambda q:q);RW=R if tu else np.eye(3)
+    for s in(1,-1):
+        for z in(19.,-19.):
+            c=V(s*7.6,4.4,z);e.grupo();e.cil(WW(c),4.4,4.4,1.7,'ne2',0,RW@rz(PI/2),.6);e.grupo();e.cil(WW(c+V(s*1.5,0,0)),2.3,2.3,.5,'met',0,RW@rz(PI/2),.2)
+            for i in range(3):an=i*2*PI/3+2*PI*t/3;e.grupo();e.cap(WW(c+V(s*2.,0,0)),WW(c+V(s*2.,S(an)*1.9,C(an)*1.9)),.5,.4,'go2')
+            e.grupo();e.toro(P(s*8.2,3.2,z),5.,.7,'bur',0,R@rz(PI/2))
+    e.grupo();e.caja(P(0,6.6,0),(8.3,5.,31.),'bur',1.2,0,R);e.grupo();e.caja(P(0,14.6,0),(8.1,4.4,30.6),'bcr',1.4,0,R);e.grupo();e.caja(P(0,10.9,0),(8.55,.7,31.2),'dor',.3,0,R);e.grupo();e.caja(P(0,2.2,0),(8.6,.9,31.4),'met',.4,0,R)
+    e.grupo();e.caja(P(0,19.,0),(7.7,1.2,30.),'bcr',1.,0,R) # techo
+    for z in(-20.,0.,18.):e.grupo();e.caja(P(0,20.5,z),(3.6,.8,4.2),'met',.5,0,R)
+    e.grupo();e.caja(P(2.6,20.6,-10.),(.9,.45,3.8),'bur',.1,0,R)
+    for d in((1.6,-13.4,2.3,.8),(1.6,-10.,2.3,.8),(1.6,-6.6,2.3,.8),(3.5,-10.,.8,4.2)):e.grupo();e.caja(P(-d[0]-1.2,20.6,d[1]),(d[2],.45,d[3]),'bur',.1,0,R)
+    for s in(1,-1):
+        for i in range(6):
+            z=-24.+i*8.6
+            if s<0 and i==5:continue
+            e.grupo();e.caja(P(s*8.15,14.7,z),(.35,2.6,3.5),'cris',.4,0,R)
+            if(i+int(s))%3==0:e.grupo();e.esf(P(s*8.3,13.8,z),(.5,1.5,1.3),'umb');[(e.grupo(),e.esf(P(s*8.8,14.1,z+q*.5),(.25,.4,.3),'lam')) for q in(-1,1)] # viajeros que llevan dentro desde entonces
+    e.grupo();e.caja(P(-8.5,9.4,24.),(.4,7.4,3.2),'cris',.4,0,R) # la puerta
+    # por delante: faros, luna y letrero
+    e.grupo();e.caja(P(0,14.6,30.7),(7.,3.6,.6),'cris',.6,0,R);e.grupo();e.caja(P(0,20.2,29.4),(5.4,1.5,1.3),'pu',.4,0,R);e.grupo();e.caja(P(0,20.2,30.6),(4.6,.9,.3),'lam',.2,0,R)
+    for s in(1,-1):e.grupo();e.esf(P(s*5.6,6.4,31.2),(1.9,1.9,.9),'lam')
+    e.grupo();e.caja(P(0,5.6,31.4),(3.,1.5,.5),'met',.3,0,R)
+    # por detras: la luna son los ojos y el maletero, la boca
+    for s in(1,-1):
+        c=P(s*4.,15.2,-30.9);e.grupo();e.esf(c,(3.5,3.4 if not v else 1.5,1.1),'bl');e.grupo();e.esf(c+V(-s*.5+(.9*w if not k else 0),-.3,-1.),(1.3,1.5 if not v else .7,.5),'pu');e.grupo();e.cap(P(s*1.2,17.4-(0 if not v else -1.4),-32.),P(s*7.4,20.-(0 if not v else 2.8),-31.6),1.05,.85,'cej',.3)
+        e.grupo();e.caja(P(s*7.,8.8,-31.2),(1.,1.7,.5),'ro',.3,0,R);e.grupo();e.caja(P(s*7.,6.4,-31.2),(1.,.6,.5),'nar',.2,0,R)
+    e.grupo();e.caja(P(0,6.9,-31.),(5.4,1.5+ab*.75,.6),'boq',.7,0,R);e.grupo();e.cap(P(0,5.8-ab*.3,-31.3),P(.6*w,4.8-ab*.55,-32.4-(2.6 if k else .6)),1.8,1.3,'ro',.3)
+    for i in range(6):x=-4.3+i*1.72;e.grupo();e.cap(P(x,8.5+ab*.72,-31.5),P(x,7.2+ab*.6,-31.8),.72,.4,'bl');e.grupo();e.cap(P(x,5.3-ab*.72,-31.5),P(x,6.3-ab*.6,-31.8),.72,.4,'bl')
+    e.grupo();e.caja(P(0,2.,-31.8),(8.,.9,.8),'met',.4,0,R)
+    for s in(1,-1):e.grupo();e.cap(P(s*5.6,1.4,-30.),P(s*5.6,1.2,-33.),.8,1.,'go2')
+    for i in range(4):x=-5.5+i*3.7;e.grupo();e.cap(P(x,20.6,-27.+i*3),P(x*1.15+w,18.-(i%2)*3.,-32.2),.8,.3,'umb',.4) # lo que lleva dentro se le sale
 for n in('reflejo','ladron','camarero','farero','prisa','relojero','coronel','mohamed'):pass
-fauna.RA.update(jam=r('b0502c'),jam2=r('f0b898'),ang=r('3c7c6c'),ang2=r('a8c088'),fin=r('e0a040'),boq=R('5c1430 a02848 d85868'),agu=R('80c8e0 c8f0f8 ffffff ffffff'),tro=r('8c6040'),hoj1=r('3c8c40'),hoj2=r('6cb048'),mrr=r('5c3c28'),brz=r('6c7060'),pct=r('70586c'),pct2=r('4c3c50'),una=r('c8c0b0'),mar=r('2c4078'),per=r('6c5048'),tor=r('4c3c50'),umb=R('0c0420 180a34 2c1458 482488'))
-CJ,HJ,OX_,OY_=144,136,72,116;SEQJ=[('mov',i/6.) for i in range(6)]+[('avi',0.),('avi',.5)]+[('act',i/4.) for i in range(4)]+[('atu',0.),('atu',.5)];ESJ=dict(anguila=2.35,ficus=2.05,canon=2.3,percebe=2.35,coronel=1.85,marea=2.05,reflejo=1.9,ladron=1.7,camarero=1.72,perro=2.35,toro=2.25,farero=1.8,prisa=1.85,mohamed=1.7,relojero=1.8,umbral=2.3)
+fauna.RA.update(jam=r('b0502c'),jam2=r('f0b898'),ang=r('3c7c6c'),ang2=r('a8c088'),fin=r('e0a040'),boq=R('5c1430 a02848 d85868'),agu=R('80c8e0 c8f0f8 ffffff ffffff'),tro=r('8c6040'),hoj1=r('3c8c40'),hoj2=r('6cb048'),mrr=r('5c3c28'),brz=r('6c7060'),pct=r('70586c'),pct2=r('4c3c50'),una=r('c8c0b0'),mar=r('2c4078'),per=r('6c5048'),tor=r('4c3c50'),umb=R('0c0420 180a34 2c1458 482488'),sil=r('8c6858'),sil2=r('6c4c40'),rok=r('7c7474'),rok2=r('605860'),alg=r('3c8c50'),lam=R('ffc840 ffe890 ffffe0 ffffff'),lam2=R('805820 a88038 c8a860'),bur=r('a83434'),bcr=r('e8dcc0'),cris=R('142430 1c3848 305468 5c8ca0'))
+CJ,HJ,OX_,OY_=144,136,72,116;SEQJ=[('mov',i/6.) for i in range(6)]+[('avi',0.),('avi',.5)]+[('act',i/4.) for i in range(4)]+[('atu',0.),('atu',.5)];ESJ=dict(anguila=2.35,ficus=2.05,canon=2.3,percebe=2.35,coronel=1.85,marea=2.05,reflejo=1.9,ladron=1.7,camarero=1.72,perro=2.35,toro=2.25,farero=1.8,prisa=1.85,mohamed=1.7,relojero=1.8,umbral=2.3,farazo=3.56,autobus=2.35)
 def cj(n,a,t,d,S_=3):
     e=Esc();J[n](e,a,t);escala(e,ESJ[n]);a_,_,_=pixela(e,{**fauna.RA,**RH.get(n,{})},CJ,HJ,OX_,OY_,-d*PI/4,.45,S_,peso=PE,dz=3.4);return a_
 def jefe(n):return n,np.vstack([np.hstack([cj(n,a,t,d) for a,t in SEQJ]) for d in range(3)])

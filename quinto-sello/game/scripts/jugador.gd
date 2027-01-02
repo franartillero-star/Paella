@@ -176,8 +176,10 @@ func limpia(s:String,mx:=5400)->void: ## mata a todo lo que hay en la sala
 const DEB:={fuego="farol",chancla="chancla",bomba="petardos",cana="cana_p",piedra="tirachinas",hielo="poniente",viento="levante"}
 var co_:="";var cok_:=0
 func _jefes()->void: ## cada jefe en una sala vacia, con los cinco
-	j.nueva("fran",1);await tic(80);M=j.m;avanzada(M.est,30);M.est.vmax=40;M.sincro();Snd.para()
+	j.nueva("fran",1);await tic(80);M=j.m;avanzada(M.est,int(G.arg.get("ava","30")));M.est.vmax=int(G.arg.get("vm","40"));M.sincro();Snd.para()
 	for q in str(G.arg.jefes).split(","):
+		if q=="farazo":
+			M.est.hora=12.;M.va("r",Coloso.CEN+Vector2(0,150));await tic(90);await espera();M.yo.hp=M.yo.vmax();Coloso.empieza(M);await tic(5);await jefe();await tic(200);await espera();di("duros %d vmax %d"%[int(M.est.duros),int(M.est.vmax)]);continue
 		M.est.ab["J:d1:anguila"]=1;M.va("d1",Vector2(20*16+160,110.));await tic(90);await espera();M._pon_jefe(q,M.yo.p+Vector2(0,-30),"H");await tic(5)
 		di("grupo %s com %d"%[M.est.grupo,M.com.size()]);await jefe();await tic(150);await espera()
 	di("FIN fallos=%d"%fallos.size());get_tree().quit()
@@ -195,6 +197,24 @@ func _repar(b:Jefe)->bool: ## cerrado: a su losa o a la palanca mas cercana
 	var wf:=w_;if w_!=Vector2.ZERO:w_=b.via(M.yo,w_)
 	if w_!=Vector2.ZERO:bo.b=0;bo.eje=(w_-M.yo.p).limit_length(1.) if wf!=w_ or w_.distance_to(M.yo.p)>5. else Vector2.ZERO;await tic();return true
 	return false
+var azc:=0
+func _coloso(b:Coloso)->void: ## el Faro: a los pies, al puno o a la linterna; y fuera de las marcas
+	var Y:=M.yo;azc+=1
+	if Y.hp<=Y.vmax()*.35 and int(M.est.inv.get("bocata",0))>0:M.pide(["obj","bocata"]);await pulsa(G.OBJ);await espera();return
+	var hu:=Vector2.ZERO;var D:=Y.p-b.p
+	if b.st in[Bicho.AVISO,Bicho.ACTUA]:
+		match b.at:
+			"pisa":var q:=b.de_(Coloso.PUN) if b.k>30 else b.tg;if b.k>18 and Y.p.distance_to(q)<74.:hu=(Y.p-q).normalized()
+			"salto":if Y.p.distance_to(b.tg)<92.:hu=(Y.p-b.tg).normalized()
+			"gira":if D.length()<180. and D.length()>44.:hu=D.normalized()*(1. if D.length()>100. else -1.)
+			"luz":if b._haz_da(b.dir.rotated(b.sg*.16)):bo.eje=-b.dir.orthogonal()*b.sg;bo.b=0;await tic();bo.b=G.ESQ;await tic(3);bo.b=0;await tic(8);return
+	if hu!=Vector2.ZERO:bo.eje=hu;bo.b=G.ESQ if Y.cd<=0 and azc%30==0 else 0;await tic();return
+	var x:Bicho=null;var m:=1e9
+	for z in b.pa:if z.on:var l:float=z.p.distance_to(Y.p)-(60. if z.i>1 else 0.);if l<m:m=l;x=z
+	if x==null:bo.eje=Vector2.ZERO;bo.b=0;await tic();return
+	var d:=x.p-Y.p;if d.length()<Y.alcance()+14.:bo.eje=d.normalized() if ang(Y.f,d)>.5 else Vector2.ZERO;bo.b=G.ATQ if azc%5<2 else 0
+	else:bo.eje=d.normalized();bo.b=0
+	await tic()
 func jefe()->void: ## pelea con el jefe que haya
 	co_=""
 	var b:Jefe=M.jefe;var n:=0;var u0:=0;var hp0:=M.yo.hp
@@ -203,6 +223,7 @@ func jefe()->void: ## pelea con el jefe que haya
 	while M.jefe==b and is_instance_valid(b) and n<60*60*6 and not par_:
 		if b.hp<=0.:apaga();await tic(10);continue
 		if not libre():await espera();continue
+		if b is Coloso:n+=1;await _coloso(b);continue
 		n+=1;var d:=b.p-M.yo.p;var L:=d.length();var u:=d.normalized();var c:String=b.c.deb;var am:=amenaza();if b.co!="" and b.co!=co_:di("  cerrado: "+b.co)
 		if b.co=="" and co_!="":di("  abierto en %d pasos"%cok_)
 		co_=b.co;cok_=b.cok;if b.co!="":c=""

@@ -6,13 +6,15 @@ var ob:=[];var bor:=0;var vis:={} ## ob: a donde se saltaria ahora · vis: trozo
 func _init(m:Mundo)->void:M=m
 func limpia()->void:pas=[];np=0;ob=[];bor=0;vis={}
 func hay()->bool:return M.map!=null and M.map.ciudad and not M.map.tj.is_empty()
-func libre()->bool:return hay() and M.arena.is_empty() and M.jefe==null and(M.jue==null or M.jue.on=="") and not M.cine.on and M.cerrada==""
+func col()->Coloso:return M.jefe as Coloso if M.jefe is Coloso and M.jefe.hp>0. else null ## con el Faro delante, las azoteas son media pelea
+func libre()->bool:return hay() and(M.arena.is_empty() and M.jefe==null or col()!=null) and(M.jue==null or M.jue.on=="") and not M.cine.on and M.cerrada==""
 func _cabe(h:Ent,q:Vector2,al:float)->bool: ## cabria de pie en q, a esa altura?
 	var t:=h.tej;h.tej=al;var o:=h.cabe(q,Ent.AND);h.tej=t;return o
 func alto_casa(x:int,y:int)->float: ## lo mas alto que hay en esa casilla, en pixeles
 	var w:=M.vis.w3;return w.hh[y*w.hw+x]*2. if w.hh.size()>0 and x>=0 and y>=0 and x<w.hw and y<w.hz else 0.
 func pisa(x:int,y:int,mo:int,e:Ent)->bool: ## quien esta arriba: por donde puede ir
 	if not e is Heroe and mo&(Ent.VUELA|Ent.SALTO)!=0:return alto_casa(x,y)<e.tej+14.
+	if M.arena.size()>0 and Vector2(x*16+8,y*16+8).distance_to(M.arena[0])>M.arena[1]+70.:return false
 	var a:=M.map.te_al(x,y);return a>0. and absf(a-e.tej)<9.
 # ------------------------------------------------------------------ escaleras
 func _arriba(h:Ent,e:Array)->Array: ## donde se pone el pie al acabar de subir: [sitio, altura]
@@ -71,15 +73,22 @@ func calle(h:Heroe,d:Vector2)->Array: ## donde cae si no hay tejado: [sitio, 0]
 	return me
 func salta(h:Heroe,queriendo:bool)->bool:
 	var d:=(h.eje if h.eje.length()>.25 else h.f).normalized()
+	if col()!=null and col().alcanza(h) and d.angle_to(col().p-h.p)<1.2 and d.angle_to(col().p-h.p)>-1.2:col().salta_a(h);return true
 	if not borde(h,d):return false
 	var o:=destino(h,d);if o.is_empty() and queriendo:o=calle(h,d)
 	if o.is_empty():
 		if queriendo:h.son("no",-10.)
 		return false
 	var L:=h.p.distance_to(o[0]);var ca:=h.tej-float(o[1]);h.cruza(["salta" if o[1]>0. else "cae",h.p,o[0],h.tej,o[1],int(15.+L*.17+maxf(0.,ca)*.13),15.+L*.11+maxf(0.,-ca)*.6]);M.est.fl.saltos=int(M.est.fl.get("saltos",0))+1;return true
-func anota(v:Array)->void:pas.append(v);np+=1;if pas.size()>14:pas.pop_front()
+func anota(v:Array)->void:
+	if v[0] in["balcon","torre"] or M.jefe is Coloso and v[0]=="cae" and float(v[3])>180.:return ## ahi sube uno solo
+	pas.append(v);np+=1;if pas.size()>14:pas.pop_front()
 func llega(h:Heroe,v:Array)->void: ## aterriza
 	var ca:float=v[3]-v[4]
+	if v[0] in["balcon","torre"]:
+		if M.jefe is Coloso:M.jefe.llega(h,v)
+		else:h.cruza(["cae",h.p,M.cine._libre(h.p),v[4],0.,40,8.])
+		return
 	if v[0] in["sube","baja"]:h.son("cae",-14.);return
 	M.fx("polvo2" if ca>30. else "polvo",h.p);h.son("golpe1" if ca<40. else "golpe3",-8. if ca<40. else -2.,.8)
 	if v[0]!="cae" or h.mod==1:return
@@ -100,8 +109,12 @@ func amigo(h:Heroe)->bool: ## los amigos repiten cada escalera y cada salto del 
 	var J:=M.yo
 	if h.ip<0 or h.ip>np:h.ip=np
 	if h.ip>=np:
-		if absf(h.tej-J.tej)>40. and not J.est in[Heroe.SUB,Heroe.SAL]:h.esp_+=1;if h.esp_>50:_reune(h,J)
-		elif J.tej>0. and M.map.te_en(h.p-Vector2(0,3))<=0.:h.esp_+=1;if h.esp_>24:_reune(h,J)
+		if absf(h.tej-J.tej)>40. and not J.est in[Heroe.SUB,Heroe.SAL]:
+			h.esp_+=1
+			if h.esp_>50:_reune(h,J)
+		elif J.tej>0. and M.map.te_en(h.p-Vector2(0,3))<=0.:
+			h.esp_+=1
+			if h.esp_>24:_reune(h,J)
 		else:h.esp_=0
 		return false
 	var i:=pas.size()-(np-h.ip)
@@ -119,7 +132,7 @@ func _reune(h:Heroe,J:Heroe)->void:
 		var q:=J.p+Vector2.from_angle(k*2.4+h.ix)*(14.+k*1.2)
 		if _cabe(h,q,J.tej):h.p=q;M.fx("humo",q);break
 func _puebla(J:Heroe)->void: ## quien vive arriba: pocos, y no en todos los tejados
-	if J.est!=Heroe.LIB or not libre() or int(G.cfg.calle)==0 or int(M.est.cap)<1 or M.cerca(J.p,260.)!=null:return
+	if J.est!=Heroe.LIB or not libre() or M.jefe!=null or int(G.cfg.calle)==0 or int(M.est.cap)<1 or M.cerca(J.p,260.)!=null:return
 	var k:=Vector2i(int(J.p.x)>>8,int(J.p.y)>>8);if float(vis.get(k,-1e9))>float(M.est.t):return
 	vis[k]=float(M.est.t)+260.;if M.dado(k.x,k.y,31)>.55:return
 	var L:=[];for i in 60:
@@ -162,7 +175,8 @@ func dib(e:Lapiz)->void:
 		if t>0. and J.tej>0. and a[0].distance_to(J.p)<330.:e.obj("o_marca",a[0],44.+3.*g,M.n*.04,Color(1.5,1.2,.5))
 	Lapiz.bas=0.
 	if J.est==Heroe.LIB and not J.pat and libre():
-		if J.tej<=0.:for s in M.map.escaleras(J.p,120.) if int(M.est.fl.get("saltos",0))<5 else []:e.obj("o_marca",s[0]+s[1]*8.,40.+3.*g,M.n*.04,Color(1.5,1.3,.4))
+		if J.tej<=0.:for s in M.map.escaleras(J.p,120. if M.jefe==null else 420.) if int(M.est.fl.get("saltos",0))<5 or M.jefe!=null else []:e.obj("o_marca",s[0]+s[1]*8.,40.+3.*g,M.n*.04,Color(1.5,1.3,.4))
+		elif col()!=null and col().alcanza(J):var q:=col().p;Lapiz.bas=0.;e.aro(q,Coloso.ALB,30.+3.*g,3.,Color(1,.9,.35,.95),true);e.obj("o_marca",q,Coloso.ALL+34.+4.*g,M.n*.05,Color(1.8,1.4,.4),1.6)
 		elif ob.size()>0:
 			Lapiz.bas=ob[1];var c:=Color(1,.9,.35,.9) if ob[1]>0. else Color(.45,.9,1.,.9);e.aro(ob[0],1.6,10.+2.*g,2.2,c,true);e.aro(ob[0],1.4,4.,2.,c,true)
 			for i in range(1,8):var u:=i/8.;Lapiz.bas=lerpf(J.tej,ob[1],u)+(16.+J.p.distance_to(ob[0])*.11)*4.*u*(1.-u);e.mota(Lapiz.v3(J.p.lerp(ob[0],u),6.),2.2,Color(c.r,c.g,c.b,.75),0,true)

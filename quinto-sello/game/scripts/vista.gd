@@ -25,6 +25,8 @@ var lupa:=0. ## solo para fotos de prueba y para el modo foto
 func alto_()->float: ## unidades de mundo que caben de arriba abajo
 	if lupa>0.:return lupa
 	if M.map==null:return 18.
+	if M.map.ciudad and M.jue and M.jue.on=="bus":return [23.,25.,28.][clampi(int(G.cfg.zoom),0,2)]
+	if M.map.ciudad and M.jefe is Coloso:return [26.,28.,31.][clampi(int(G.cfg.zoom),0,2)]
 	if M.map.ciudad:return [18.5,21.5,25.][clampi(int(G.cfg.zoom),0,2)]
 	return 14.2 if M.map.id=="casas" else [15.,16.2,17.6][clampi(int(G.cfg.zoom),0,2)]
 var pun:=0.;var pun_:=0.;var puq:=Vector2.ZERO;var puz:=.16;var pud:=60.
@@ -123,7 +125,8 @@ func _asoma(ya:bool)->void:
 			if absf(f)<.02 and absf(gv)<.05:gob=INF
 	elif gv!=0.:gv=move_toward(gv,0.,.020);gm=wrapf(gm+gv/60.,-PI,PI)
 	var pm:=PIM+13.*smoothstep(AJ[10],AJ[10]*2.+12.,atr) ## encajonado entre casas y sin verse un rato: entonces si, un poco mas desde arriba
-	var pt:=clampf(rad_to_deg(atan(nec))+3.,PIB,pm) if nec<tan(deg_to_rad(pm+8.)) else minf(PIB+8.,PIM)
+	var pt:float=clampf(rad_to_deg(atan(nec))+3.,PIB,pm) if nec<tan(deg_to_rad(pm+8.)) else minf(PIB+8.,PIM)
+	if M.jue and M.jue.li:pt=clampf(rad_to_deg(atan(nec))+2.,PIB-9.,PIB+7.) ## detras del autobus, mas tumbada: se ve la calle que viene
 	pib=deg_to_rad(pt) if ya else lerpf(pib,deg_to_rad(pt),AJ[2]*(1.+.8*smoothstep(0.,40.,atr)) if deg_to_rad(pt)>pib else .012)
 func cam(ya:=false)->void: ## un paso de camara
 	if M.yo==null or M.map==null:return
@@ -136,8 +139,10 @@ func cam(ya:=false)->void: ## un paso de camara
 	elif yo.pat:a=yo.vel_*17.
 	mira=mira.lerp(a.limit_length(54. if not yo.pat else 86.),(.045 if not yo.apu else .075) if not ya else 1.);pat_*=.78
 	if M.foco:q=M.foco[0]
+	elif M.jefe is Coloso:q=q.lerp(M.jefe.p,.36)
 	elif M.arena.size()>0:q=q.lerp(M.arena[0],.35)
 	elif M.jefe and M.jefe.hp>0.:q=q.lerp(M.jefe.p,.30)
+	elif M.jue and M.jue.li:q=q+mira*.55+(M.jue.li.p-q).limit_length(190.)*(.40 if M.jue.li.cae<=0 else .78)
 	else:q+=mira
 	if M.otro and M.foco==null and M.map.ciudad and M.otro.p.distance_to(yo.p)<W.y*.6:q=q.lerp(M.otro.p,.22)
 	if M.sala!="" and M.map.js.salas.has(M.sala): ## la sala entera cabe en la pantalla: la camara apenas se mueve
@@ -299,7 +304,8 @@ func _junta(g:Rect2)->void:
 		for l in M.map.js.get("luces",[]):P_.call(Vector2(l[0],l[1]+14),92.+sin(n*.19+l[0])*4,92.,Color(1,.64,.32) if l[2]<3 else(Color(.4,.8,1.) if l[2]==3 else Color(.8,.4,1.)),.85)
 	for b in M.E.values():
 		if b.t in["farolillo","candil","medusa","ojo","fantasma","sombra","gremial"]:P_.call(b.p,46.,46.,Color(1,.65,.3) if b.t in["farolillo","candil"] else Color(.6,.55,1.),.55*b.alfa)
-		elif b.jefe:P_.call(b.p,120.,110.,Color(.95,.75,.7),.35)
+		elif b is Coloso:b.luces(L)
+		elif b.jefe and b is Jefe:P_.call(b.p,120.,110.,Color(.95,.75,.7),.35)
 	for x in M.vida:if x.t=="coche" and no>.2:P_.call(x.p+x.f*58,62.,62.,Color(1,.92,.7),no*.9)
 	if L.size()>72:L.resize(72)
 var LN:=[] ## rotulos y escaparates encendidos
@@ -327,7 +333,7 @@ func _linternas(c:CanvasItem)->void: ## de noche, cada uno alumbra lo que mira; 
 	for x in LI:
 		var h:Heroe=x[0]
 		if h.caido() or h.est==Heroe.FUE or h.agua or h.sen:continue
-		if h.pat and h.mot>0:_haz(c,h.p+Vector2(sin(h.der),cos(h.der))*12.,h.der,.36,230.,Color(1,.90,.66),noc*.85*x[1],h)
+		if h.pat and h.mot>0:_haz(c,h.p+Vector2(sin(h.der),cos(h.der))*12.,h.der,.36,230.,Color(1,.90,.66),noc*(.85 if M.jue==null or M.jue.li==null else .32)*x[1],h)
 		else:_haz(c,h.p,h.yaw+h.A.ti.x+h.A.ti.y*.35,.40,176. if ciu else 140.,Color(1,.93,.76),(noc-.25)*(.95 if ciu else .55)*x[1],h)
 const NR:=30
 func _haz(c:CanvasItem,q:Vector2,yaw:float,ab:float,L:float,co:Color,w:float,due:Heroe)->void:
@@ -367,7 +373,7 @@ func _dibuja(c:CanvasItem)->void:
 		Lapiz.bas=0.
 	if manchado:manchado=false;w3.manchas(M.man)
 	for m_ in M.motos:if g.has_point(m_[0]):e.obj(M.vespino(),m_[0],0.,m_[1],Color.WHITE,1.,0.,.13);e.sombra(m_[0],11.,.4)
-	if M.arena.size()>0:for k in 48:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/48+M.n*.004)*M.arena[1];e.halo(q,7.+2.*sin(M.n*.08+k),7.,Color(.7,.4,1.,.9));e.mota(Lapiz.v3(q,7.+2.*sin(M.n*.08+k)),2.6,Color(.95,.85,1.),1)
+	if M.arena.size()>0:var nk:=maxi(48,int(M.arena[1]*.3));for k in nk:var q:Vector2=M.arena[0]+Vector2.from_angle(TAU*k/nk+M.n*.004)*M.arena[1];e.halo(q,7.+2.*sin(M.n*.08+k),7.,Color(.7,.4,1.,.9));e.mota(Lapiz.v3(q,7.+2.*sin(M.n*.08+k)),2.6,Color(.95,.85,1.),1)
 	if M.cerrada!="" and M.map.js.salas.has(M.cerrada):
 		var o:Dictionary=M.map.js.salas[M.cerrada]
 		for k in 2:for q in[Vector2(int(o.x)+9+k,int(o.y)+1),Vector2(int(o.x)+9+k,int(o.y)+10)]:if M.map.c(int(q.x),int(q.y))==0:e.obj("o_pinchos1",q*16+Vector2(8,8))

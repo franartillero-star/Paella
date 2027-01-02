@@ -15,6 +15,7 @@ func _auto()->void: ## juega solo a las carreras, al futbito y al escondite
 	var m:Mundo=j.m;if m==null or m.jue==null or m.jue.on=="" or m.jue.fin_>0:bo.eje=Vector2.ZERO;bo.b=0;return
 	var J:Juegos=m.jue;var y:=m.yo;bo.b=0
 	match J.on:
+		"bus":if J.li:J.li.robot(bo)
 		"moto":var a:=J._en(J.pro.get(y.h,0.)+1.1);bo.eje=(a[0]-y.p).normalized()
 		"fut":
 			if J.due==y.h:
@@ -66,12 +67,20 @@ func _physics_process(_d:float)->void:
 		"w":t=int(a)
 		"juego":m.pide(["juego",q[0],int(q[1]),int(q[2]) if q.size()>2 else -1]);t=3
 		"mini":j.mini.abre(a);t=3
+		"faro":Coloso.empieza(m);if int(a)>0:m.jefe.entra=1
+		"farp":var fp:=a.split(",");m.jefe.p=m.jefe.cen+Vector2(float(fp[0]),float(fp[1]));m.jefe.st=0;m.jefe.cd=900
+		"farh":m.jefe.hp=m.jefe.mx*float(a)
+		"fara":var fq:=m.yo.p;m.jefe._dice(a,fq)
 		"jre":if m.jefe:m.jefe.rei=9;m.jefe._reparte(a)
 		"proc":var c_=m.fiesta.cola[0];m.yo.p=c_.q+c_.f*float(q[0])+Vector2(-c_.f.y,c_.f.x)*float(q[1]);t=2
 		"lev":m.levq=float(a);m.levante=m.levq;t=2
 		"minx":j.mini.cierra()
 		"locales":_locales(a)
 		"auto":auto=a!="0";G.bot=bo
+		"busq":var l_:Linea13=m.jue.li;print("BUS n=",m.n," on=",m.jue.on," fin=",m.jue.fin_," t=",m.jue.t," ",("hp=%.1f/%.1f S=%.1f D=%.1f V=%.3f at=%s k=%d fas=%d cae=%d par=%d yo=%.1f nv=%.1f golp=%s it=%d"%[l_.hp,l_.mx,l_.S,l_.D,l_.V,l_.at,l_.k,l_.fas,l_.cae,l_.par,m.yo.hp,m.yo.nv,l_.golp,l_.IT.size()] if l_ else str([m.jue.ti,m.jue.res,m.est.duros,m.est.vmax])))
+		"bush":m.jue.li.hp=m.jue.li.mx*float(a)
+		"busa":m.jue.li.ult="";m.jue.di(["ba",a,{maletas=[[0,1],[1,2]],billetes=[0.,18.],inter=[1.],freno=[]}[a]])
+		"busc":m.jue.li.cd=int(a)
 		"jt":m.jue.t=int(a);m.jue.cu=mini(m.jue.cu,50)
 		"jup":
 			var y:Heroe=m.yo;var c_:=Mapa.ce(y.p);print("JUP p=",y.p/16.," vel=",y.vel_," gas=",y.gas," der=",rad_to_deg(y.der)," eje=",bo.eje," obj=",m.jue._en(m.jue.pro.get(y.h,0.)+1.1)[0]/16.," atas=",m.jue.atas_," est=",y.est," pat=",y.pat)

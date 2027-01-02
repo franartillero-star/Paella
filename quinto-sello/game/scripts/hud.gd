@@ -158,11 +158,12 @@ func _draw()->void:
 	if M.ctx!="" and not M.quieto():
 		if G.used_touch:T.s(self,M.ctx,j.mando.pos_(0)+Vector2(0,-j.mando.rad(0)-5),T.ORO,0)
 		else:
-			var w:=T.w(M.ctx)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),T.ORO,7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("d84848"),true,-1.,true);T.s(self,"A" if G.pad_seen else "J",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,M.ctx,q+Vector2(17,10.6),T.CRE,-1,false)
-	if M.yo.tej>0. and M.azo.ob.size()>0 and not M.quieto():
-		var tx_:="SALTAR" if M.azo.ob[1]>0. else "¡ABAJO!"
+			var w:=T.w(M.ctx)+24.;var q:=Vector2(V.x*.5-w*.5,(V.y-34. if jf==null else V.y-62.) if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),T.ORO,7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("d84848"),true,-1.,true);T.s(self,"A" if G.pad_seen else "J",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,M.ctx,q+Vector2(17,10.6),T.CRE,-1,false)
+	var co_:=M.azo.col();var alc:bool=co_!=null and co_.alcanza(M.yo)
+	if M.yo.tej>0. and(M.azo.ob.size()>0 or alc) and not M.quieto():
+		var tx_:="¡A LA LINTERNA!" if alc else("SALTAR" if M.azo.ob[1]>0. else "¡ABAJO!")
 		if G.used_touch:T.s(self,tx_,j.mando.pos_(3)+Vector2(0,-j.mando.rad(3)-4),Color("9cf0ff"),0)
-		elif M.ctx=="":var w:=T.w(tx_)+24.;var q:=Vector2(V.x*.5-w*.5,V.y-34. if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),Color("9cf0ff"),7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("38a070"),true,-1.,true);T.s(self,"B" if G.pad_seen else "L",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,tx_,q+Vector2(17,10.6),T.CRE,-1,false)
+		elif M.ctx=="":var w:=T.w(tx_)+24.;var q:=Vector2(V.x*.5-w*.5,(V.y-34. if jf==null else V.y-62.) if av.is_empty() and c==null else V.y*.5+38.);T.caja(self,Rect2(q,Vector2(w,14)),Color(0.070,0.092,0.144,.85),Color("9cf0ff"),7.,3.);draw_circle(q+Vector2(9,7),4.6,Color("38a070"),true,-1.,true);T.s(self,"B" if G.pad_seen else "L",q+Vector2(9,10.4),Color.WHITE,0,false);T.s(self,tx_,q+Vector2(17,10.6),T.CRE,-1,false)
 ## plano redondo con el objetivo (arriba a la derecha)
 var pm:PackedVector2Array=[];var pu:PackedVector2Array=[]
 func _plano(V:Vector2,e:Dictionary)->void:
@@ -176,7 +177,8 @@ func _plano(V:Vector2,e:Dictionary)->void:
 	for w in M.ots:if not w.lejos:var q:Vector2=P.call(w.p/16.);q=o+(q-o).limit_length(r-1);draw_circle(q,2.,T.NOC);draw_circle(q,1.4,w.dat.col)
 	if M.jue:
 		for z in M.jue.car:var q:Vector2=P.call(z[2]/16.);if q.distance_to(o)<r-3:draw_circle(q,2.2,T.NOC);draw_circle(q,1.5,Color("ffd040"))
-		if M.jue.on=="moto":
+		if M.jue.on=="bus" and M.jue.li:var q:Vector2=P.call(M.jue.li.p/16.);q=o+(q-o).limit_length(r-2.);draw_circle(q,3.6,T.NOC);draw_circle(q,2.7,Color("ff4838"))
+		if M.jue.on in["moto","bus"]:
 			var s0:=int(M.jue.pro.get(M.yo.h,0.));var ant=null
 			for i in range(s0,mini(s0+40,int(M.jue.tot)),2):
 				var q:Vector2=P.call(M.jue._en(i)[0]/16.);if q.distance_to(o)>r-2.:break

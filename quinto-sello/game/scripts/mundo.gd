@@ -396,7 +396,7 @@ func tira(k:String,q:Vector2,w:Vector2,dn:float,vida:=150)->void: ## disparo ene
 	var o:=Proy.new(k,q,w,dn,vida);if k=="onda":o.r=8.
 	P.append(o);Net.lote([k,q.x,q.y,w.x,w.y,dn,vida])
 func cria(k:String,q:Vector2,sl:="")->Bicho:
-	var b:=Bicho.new(k,q) if Dat.B.has(k) else Jefe.new(k,q);nid+=1;b.id=nid;b.sala=sl;E[b.id]=b;fx("humo",q)
+	var b:Bicho=Bicho.new(k,q) if Dat.B.has(k) else(Jefe.new(k,q) if k!="farazo" else Coloso.new(k,q));nid+=1;b.id=nid;b.sala=sl;E[b.id]=b;fx("humo",q)
 	if Dat.B.has(k):est.vis[k]=int(est.vis.get(k,0))
 	return b
 func quita(b:Bicho)->void:E.erase(b.id)
@@ -514,6 +514,7 @@ func _haz(a:Array,h:Heroe)->void: ## solo se ejecuta en quien manda
 		"compra":Guion.compra(str(a[1]),h)
 		"juego":jue.pon(str(a[1]),int(a[2]))
 		"deja":jue.deja()
+		"col":if jefe is Coloso:jefe._dice("monta",Vector2.ZERO)
 		"paga":duros(-clampi(int(a[1]),0,200))
 		"gana":duros(clampi(int(a[2]),0,120));est.fl["mj_"+str(a[1])]=int(est.fl.get("mj_"+str(a[1]),0))+1;toca_est()
 		"tinte":
@@ -636,7 +637,7 @@ func contexto()->void: ## que haria el boton de atacar aqui delante
 			elif c.t=="tienda":ctx="COMPRAR"
 			elif c.t=="parada":ctx="COA"
 			elif c.t=="banco":ctx="DESCANSAR" if not yo.sen else ""
-			elif c.d.has("ct"):ctx=str(c.d.ct)
+			elif c.d.has("ct") and not(jefe!=null and c.d.has("jue")):ctx=str(c.d.ct)
 			if ctx!="":ctx_o=c;return
 	if azo.contexto(yo):return
 	if not pelea and not yo.pat and yo.est==Heroe.LIB and yo.reg<=0:
@@ -1149,9 +1150,10 @@ func rec(a:Array,w:=0)->void: ## w: quien lo ha hecho
 		"dro":X.append(Cogido.new(a[1],Vector2(a[2],a[3]),int(a[4])))
 		"nodro":for x in X:if x is Cogido and x.nid==int(a[1]):x.fin=true
 		"jef":
-			var b:=Jefe.new(str(a[2]),Vector2(a[3],a[4]));b.id=int(a[1]);b.red=true;b.hp=b.mx;b.sala=str(a[5]);E[b.id]=b;jefe=b;cerrada=b.sala;_intro(b)
+			var b:Jefe=Jefe.new(str(a[2]),Vector2(a[3],a[4])) if str(a[2])!="farazo" else Coloso.new("farazo",Vector2(a[3],a[4]));b.id=int(a[1]);b.red=true;b.hp=b.mx;b.sala=str(a[5]);E[b.id]=b;jefe=b;cerrada=b.sala;_intro(b)
 		"are":arena=[Vector2(a[1],a[2]),float(a[3])] if a.size()>2 else []
 		"jca":var b=E.get(int(a[1]));if b:_jcae(b)
+		"col":if jefe is Coloso:jefe.haz(a)
 		"jre":if jefe:jefe.cierra(str(a[1]),a[2])
 		"jro":if jefe:jefe.abre_(false)
 		"jle":if jefe and int(a[1])<jefe.los.size():jefe.los[int(a[1])].t=int(a[2]);Snd.sfx("clic")

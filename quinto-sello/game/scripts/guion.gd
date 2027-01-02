@@ -242,6 +242,10 @@ static func jefe(b:Jefe)->void:
 	if m.map.id=="des":return
 	otra_mej()
 	if b.t=="camarero":es.fl.camar2=1;es.ab.erase("J:r:camarero");da("bocata",m.yo);Snd.sfx("consigue") if Snd.st("consigue") else null;m.toca_est();return
+	if b.t=="farazo":
+		es.ab.erase("J:r:farazo");var v_:=int(es.fl.get("farazo",0));es.fl.farazo=v_+1;es.duros=int(es.duros)+(300 if v_==0 else 120)
+		if v_==0:es.vmax=mini(40,int(es.vmax)+2);m.yo.hp=float(es.vmax)
+		m.toca_est();m.hud.aviso("El Faro se ha vuelto a su sitio. Ha prometido no bajar… tanto. %d duros%s."%[300 if v_==0 else 120," y aguantas dos tragos más" if v_==0 else ""]);return
 	if b.t in GU and m.map.ciudad:
 		es.fl["g_"+b.t]=1;m.j.escena("g_%s2"%b.t,func():da("caja",m.yo,true);_guard())
 		return

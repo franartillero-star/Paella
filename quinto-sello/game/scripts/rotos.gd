@@ -5,7 +5,7 @@ var M:Mundo;var rot:={};var gol:={};var vid:={};var lib:={};var apa:={};var V:=[
 const FR:={farolav=[3,"farola"],farola1=[3,"farola"],farola2=[3,"farola"],farola3=[3,"farola"],senal=[2,"farola"],banco=[3,"tablas"],macetero=[2,"barro"],flores=[1,"hojas"],cajas=[1,"tablas"],papelera=[1,"vuela"],contenedor_b=[4,"vuela"],hamaca=[1,"vuela"],sombrilla0=[1,"vuela"],sombrilla1=[1,"vuela"],sombrilla2=[1,"vuela"],sombrilla3=[1,"vuela"],terraza0=[2,"terraza"],terraza1=[2,"terraza"],puesto0=[4,"puesto"],puesto1=[4,"puesto"],puesto2=[4,"puesto"],puesto3=[4,"puesto"],
 	naranjo=[2,"naranjas"],coche0f=[3,"coche"],coche1f=[3,"coche"],coche2f=[3,"coche"],coche3f=[3,"coche"],coche4f=[3,"coche"],coche5f=[3,"coche"],coche6f=[3,"coche"],furgo0f=[3,"coche"],furgo1f=[3,"coche"]}
 const DN:={mazazo=3,bomba=9,moto=9,jefe=9,cuerpo=2,escopeta=3,remate=2,giro=2,lanza=2,pisoton=3,escudazo=2,empujon=2,choque=2}
-const HU:={terraza0=Vector2(2,1),terraza1=Vector2(2,1),puesto0=Vector2(2,1),puesto1=Vector2(2,1),puesto2=Vector2(2,1),puesto3=Vector2(2,1),hamaca=Vector2(2,1),contenedor_b=Vector2(1.8,.9)}
+const HU:={terraza0=Vector2(2,1),terraza1=Vector2(2,1),puesto0=Vector2(2,1),puesto1=Vector2(2,1),puesto2=Vector2(2,1),puesto3=Vector2(2,1),hamaca=Vector2(2,1),contenedor_b=Vector2(1.8,.9)};const HC:=Vector2(3.2,1.6)
 const MADE:=[Color(.52,.34,.18),Color(.62,.43,.24),Color(.44,.28,.15)];const VID:=[Color(.72,.90,.96,1.3),Color(.86,.97,1.,1.5),Color(.55,.78,.88,1.2)];const BAR:=[Color(.70,.36,.22),Color(.60,.30,.18),Color(.30,.21,.14),Color(.36,.55,.24)];const FRU:=[Color(.92,.42,.12),Color(.80,.16,.14),Color(.45,.66,.20),Color(.95,.78,.22),Color(.55,.36,.20)];const HIE:=[Color(.20,.24,.24),Color(.30,.33,.33)]
 func _init(m:Mundo)->void:M=m
 func limpia()->void:
@@ -37,11 +37,13 @@ func llega(a:Array)->void: ## lo ha roto otro jugador
 	else:
 		var x:=de(Vector2(a[1],a[2]));if x.size()>0 and not rot.has(x[1]):rompe(x,Vector2(a[3],a[4]),false)
 func rompe(a:Array,d:Vector2,mia:bool)->void:
-	var k:String=FR[a[0]][1];var p:Vector2=a[1];rot[p]={n=a[0],t=M.n,k=k,l=[]};tot+=1;M.vis.visk=Vector3i(-99,-99,0);if mia:Net.game(["rot","p",p.x,p.y,d.x,d.y])
+	var k:String=FR[a[0]][1];var p:Vector2=a[1]
+	if k=="coche" and M.jue and M.jue.li and p.distance_to(M.jue.li.p)<190.:k="lanza" ## la 13 no los aparca: los quita de en medio
+	rot[p]={n=a[0],t=M.n,k=k,l=[]};tot+=1;M.vis.visk=Vector3i(-99,-99,0);if mia:Net.game(["rot","p",p.x,p.y,d.x,d.y])
 	if k!="coche" and k!="naranjas":
 		var L_:=[Mapa.ce(p)]
-		if HU.has(a[0]):
-			var c:=cos(a[2]);var s:=-sin(a[2]);var H:Vector2=HU[a[0]]
+		if HU.has(a[0]) or k=="lanza":
+			var c:=cos(a[2]);var s:=-sin(a[2]);var H:Vector2=HU.get(a[0],HC)
 			for y in range(-2,3):for x in range(-2,3):var q:=Mapa.ce(p)+Vector2i(x,y);var o:=Vector2(q.x+.5,q.y+.5)-p/16.;if absf(o.x*c+o.y*s)<H.x*.5+.12 and absf(-o.x*s+o.y*c)<H.y*.5+.12:L_.append(q)
 		for q in L_:if M.map.c(q.x,q.y)==1 and not lib.has(q):lib[q]=1;rot[p].l.append(q)
 	if M.near_(p,330.):M.sacude(1.6 if k!="farola" else 2.4)
@@ -56,6 +58,10 @@ func rompe(a:Array,d:Vector2,mia:bool)->void:
 			var g:bool=a[0]=="contenedor_b";var al:float={contenedor_b=6.,papelera=3.5,hamaca=2.}.get(a[0],2.);V.append({k="vuela",n=a[0],p=p,z=2.,v=d*(2.6 if not g else 1.5)+Vector2(randf_range(-.4,.4),randf_range(-.4,.4)),vz=3.4 if not g else 2.,b=Basis(Vector3.UP,a[2]),ej=Vector3(d.y,0,-d.x).normalized(),w=.13 if not g else .07,gi=0.,al=al,r=false,t=0})
 			Snd.sfx("chapa" if not a[0].begins_with("s") and a[0]!="hamaca" else "tablas",-4.,1.,.08,p)
 			if a[0] in["papelera","contenedor_b"]:_cachos(p,12.,16 if g else 8,[Color(.9,.9,.86),Color(.75,.62,.42),Color(.3,.45,.7),Color(.8,.3,.25)],1.8,d)
+		"lanza":
+			var b:Linea13=M.jue.li;var o:=b.d.orthogonal();var s:=signf((p-b.p).dot(o));if s==0.:s=1.
+			V.append({k="vuela",n=a[0],p=p,z=3.,v=b.d*randf_range(2.2,3.2)+o*s*randf_range(2.2,3.),vz=randf_range(3.6,4.8),b=Basis(Vector3.UP,a[2]),ej=Vector3(b.d.x,0.,b.d.y)*-s,w=randf_range(.09,.13),gi=0.,al=9.,r=false,t=0})
+			Snd.sfx("choque7",-2.,.7,.06,p);Snd.sfx("vidrio",-4.,.9,.05,p);_cachos(p,14.,14,VID,2.6,b.d,Vector3(1.4,.4,1.4));M.fx("boom",p+Vector2(0,-8));M.fx("polvo2",p);if M.near_(p,300.):M.sacude(4.)
 		"tablas":Snd.sfx("tablas",-3.,1.,.08,p);_cachos(p,8.,16,MADE,2.6,d,Vector3(2.,.5,6.));M.fx("polvo2",p)
 		"terraza":
 			Snd.sfx("tablas",-3.,1.15,.06,p);Snd.sfx("vidrio",-9.,1.2,.05,p);_cachos(p,12.,12,MADE,2.6,d,Vector3(1.4,.5,7.));_cachos(p,12.,10,[Color(.95,.95,.92),Color(.85,.9,.95),Color(.9,.8,.5)],2.4,d);M.fx("polvo2",p)
