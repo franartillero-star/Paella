@@ -1,5 +1,5 @@
 """7.0: por donde se puede andar en los tejados y donde hay escalera para subir. Sale de las mallas ya hechas.
-   mapa/r_t.dat : u32 w,h,largo del json ; zlib(w*h bytes: altura del suelo del tejado en octavos, 0 = no se pisa) ; zlib(json [[x,z,rumbo,alto]...] en centesimas)"""
+   mapa/r_az.dat : u32 w,h,largo del json ; zlib(w*h bytes: altura del suelo del tejado en octavos, 0 = no se pisa) ; zlib(json [[x,z,rumbo,alto]...] en centesimas)"""
 import struct,zlib,json,numpy as np,zstandard,cielo7 as c7
 from numba import njit
 GM=c7.GM
@@ -89,6 +89,6 @@ def main():
     while len(S_)<24:
         i=int(np.argmax(np.minimum(d,90)*(1.25-np.clip(pe/900,0,1))));S_.append(i);d=np.minimum(d,np.hypot(*(ca[:,:2]-ca[i,:2]).T)) # mas en el centro que en las afueras
     A=[[int(v*100) for v in ca[i]] for i in S_];print('antenas',len(A),'de',len(ca),'candidatas; la primera en',A[0])
-    js=json.dumps(dict(e=L,a=A),separators=(',',':')).encode();z=zlib.compress(T.tobytes(),9);open(GM+'r_t.dat','wb').write(struct.pack('<IIII',w,h,len(z),len(js))+z+zlib.compress(js,9));print('escaleras',len(L),'KB',(len(z))//1024)
+    js=json.dumps(dict(e=L,a=A),separators=(',',':')).encode();z=zlib.compress(T.tobytes(),9);open(GM+'r_az.dat','wb').write(struct.pack('<IIII',w,h,len(z),len(js))+z+zlib.compress(js,9));print('escaleras',len(L),'KB',(len(z))//1024)
     from PIL import Image;O=np.stack([T,(col==0)*60,np.zeros_like(T)],-1);[O.__setitem__((e[1]//100,e[0]//100),(255,255,255)) for e in L];Image.fromarray(O[700:900,690:890].astype(np.uint8)).resize((1000,1000),0).save('/tmp/claude-0/s/191856514490/scratchpad/te.png')
 main()

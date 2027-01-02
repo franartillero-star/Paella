@@ -63,6 +63,8 @@ Todo se puede volver a generar (Python 3 con numpy, scipy, Pillow, pyworld):
 
 ## Pruebas
 `bash pruebas/pruebas.sh todo`. El robot juega la historia, los recados, los sitios secretos y el modo con dos, tres y cinco copias, cortes de cobertura y mala conexión. Para una prueba suelta:
+
+`bash pruebas/apk.sh`, después de `tools/export.sh`: saca el juego de dentro del APK y lo hace jugar. Caza lo que se queda fuera al empaquetar (ojo: los `mapa/*_t.dat` no viajan).
 `godot --headless --path game --fixed-fps 60 -- --limpio --robot=historia --rapido --desde=9 --hasta=10 --heroe=nacho`
 
 ## Habla melillense

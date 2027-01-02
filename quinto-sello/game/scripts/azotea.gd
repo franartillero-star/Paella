@@ -1,6 +1,6 @@
 class_name Azotea extends RefCounted
 ## 7.0: las azoteas. Se sube por las escaleras amarillas, se salta de casa en casa, se pelea arriba y se cae encima de quien este debajo.
-## Cada cual lleva en tej la altura del suelo que pisa; lo que se sabe de los tejados sale de tools/tejado7.py (mapa/r_t.dat)
+## Cada cual lleva en tej la altura del suelo que pisa; lo que se sabe de los tejados sale de tools/tejado7.py (mapa/r_az.dat)
 var M:Mundo;var pas:=[];var np:=0 ## pas: por donde se ha subido y saltado, para que los amigos lo repitan · np: cuantas van
 var ob:=[];var bor:=0;var vis:={} ## ob: a donde se saltaria ahora · vis: trozos de tejado ya visitados y hasta cuando
 func _init(m:Mundo)->void:M=m
